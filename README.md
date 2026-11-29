@@ -3,16 +3,16 @@
 [![GitHub stars](https://img.shields.io/github/stars/komako-workshop/stringers?style=flat-square&label=Star)](https://github.com/komako-workshop/stringers/stargazers)
 [![License: MIT](https://img.shields.io/badge/License-MIT-black?style=flat-square)](LICENSE)
 
-**200+ real iOS UI visual systems (`DESIGN.md`) + 520k-app market intelligence MCP — both tracks work immediately with zero login.**
+**200+ real iOS UI visual systems (`DESIGN.md`) + real-device Onboarding & Paywalls (`FLOW.md`) + 520k-app market intelligence MCP — all three tracks work immediately with zero login.**
 
-[English](README.md) · [中文文档](README.zh-CN.md) · [Browse Mobile UI Styles](https://stringers.io/en/styles/) · [Configure MCP (30s)](https://stringers.io/en/start.html)
+[English](README.md) · [中文文档](README.zh-CN.md) · [UI Styles](https://stringers.io/en/styles/) · [Onboarding & Paywalls](https://stringers.io/en/flows/) · [Configure MCP (30s)](https://stringers.io/en/start.html)
 
-| | Mobile UI Design Track | 520k-App Market Intelligence Track |
-|---|---|---|
-| **What it gives your AI** | 200+ real iOS visual style specs (`DESIGN.md` + 4-screen strips + anti-AI-slop craft floor) for SwiftUI, Expo & React Native | 520k apps' revenue, downloads, 7d growth, 430+ profitable niches, 300+ early birds, 12.4M reviews, 4-platform ad creatives & growth playbooks |
-| **Zero-login experience** | **100% free & zero login** | **3 live read-only trial queries/day per IP** (`POST /mcp/trial/call`) |
-| **Full unlock** | Included right after `npx skills add` | Full **13-tool remote MCP** (30s free sign-in, no card required) |
-| **Install** | `npx skills add komako-workshop/stringers` | [Get your personal MCP URL](https://stringers.io/en/start.html) |
+| | Mobile UI Styles | Onboarding & Paywalls | 520k-App Market Intelligence |
+|---|---|---|---|
+| **What it gives your AI** | 200+ real iOS visual style specs (`DESIGN.md` + 4-screen strips + anti-AI-slop craft floor) for SwiftUI, Expo & RN | Real iPhone-captured 10–26 screen flows & paywalls backed by monthly revenue, ads, and objective `FLOW.md` sheets | 520k apps' revenue, downloads, 7d growth, 430+ niches, 300+ early birds, 12.4M reviews, 4-platform ads & playbooks |
+| **Zero-login experience** | **100% free & zero login** | **100% free & zero login** (`index.tsv` + `cards/*.md` + full-res screenshots) | **3 live read-only trial queries/day per IP** (`POST /mcp/trial/call`) |
+| **Full unlock** | Included via `npx skills add` | Included via `npx skills add` + `search_flows` / `get_flow` MCP | Full **15-tool remote MCP** (30s free sign-in, no card) |
+| **Install** | `npx skills add komako-workshop/stringers` | [Browse Onboarding & Paywalls](https://stringers.io/en/flows/) | [Get your personal MCP URL](https://stringers.io/en/start.html) |
 
 ---
 
@@ -116,12 +116,14 @@ url = "https://stringers.io/mcp/<token>"
 
 ---
 
-## MCP Tools (13)
+## MCP Tools (15)
 
 Read-only tools are annotated with `readOnlyHint: true`, so clients like Codex don't prompt on every query.
 
 | Tool | Trial | What it does |
 |---|:---:|---|
+| `search_flows` | Yes | Search real iPhone-captured Onboarding & Paywall flows by niche, revenue, exit-intent discount, trial timeline, or early rating prompt |
+| `get_flow` | Yes | Objective `FLOW.md` fact sheet for one app (commercial truth header + screen-by-screen verbatim copy table + full-resolution screenshot URLs) |
 | `list_waves` | Yes | Profitable niches ranked by recent earning entrants; supports `q`, `category`, `store`, `detail=true`, `offset` |
 | `get_wave` | Yes | Full niche dossier: positioning, month-by-month entry pace, every earning member; pass any app to find its niche & entry rank |
 | `list_early_apps` | Yes | Recently launched apps already earning with no look-alike yet; supports `q`, `category`, `store`, `min_rev`, sorting |

@@ -1,15 +1,15 @@
 # Stringers（什么值得做）— 独立 App 创业者的 AI Skill & MCP
 
-**移动端 UI 设计 Skill + 52 万 App 商业情报 MCP——两条轨道均支持免登录立即可用。**
+**移动端 UI 风格（`DESIGN.md`）+ 真机实采引导与付费墙（`FLOW.md`）+ 52 万 App 商业情报 MCP——三条轨道均支持免登录立即可用。**
 
-[English](README.md) · [中文文档](README.zh-CN.md) · [浏览移动端 UI 风格库](https://stringers.io/styles/) · [30 秒配置 MCP](https://stringers.io/start.html)
+[English](README.md) · [中文文档](README.zh-CN.md) · [UI 风格库](https://stringers.io/styles/) · [引导与付费墙](https://stringers.io/flows/) · [30 秒配置 MCP](https://stringers.io/start.html)
 
-| | 移动端 UI 设计 | 52 万 App 商业情报 |
-|---|---|---|
-| **给 AI 什么** | 200+ 套真实 iOS 界面风格（每套含精确数值 `DESIGN.md` + 4 屏参考图 + 反 AI 味底线），支持 SwiftUI / Expo / React Native | 52 万 App 收入、下载、增速、430+ 热门赛道、300+ 早鸟独苗、1,241 万真实评论、四平台买量素材与增长打法库 |
-| **免登录体验** | **完全免费、免登录** | **每 IP 每天 3 次真实库只读试查**（`POST /mcp/trial/call`） |
-| **完整解锁** | `npx skills add` 装完即全量可用 | 完整 **13 工具远程 MCP**（30 秒免费登录，免绑卡） |
-| **安装入口** | `npx skills add komako-workshop/stringers` | [领取专属 MCP 地址](https://stringers.io/start.html) |
+| | 移动端 UI 风格 | 引导与付费墙 | 52 万 App 商业情报 |
+|---|---|---|---|
+| **给 AI 什么** | 200+ 套真实 iOS 视觉风格（`DESIGN.md` + 4 屏参考图 + 反 AI 味底线），支持 SwiftUI / Expo / RN | 真机实采 10–26 屏完整引导与付费墙，挂真实月入/广告与纯客观 `FLOW.md` 索引 | 52 万 App 收入、下载、增速、430+ 热门赛道、300+ 早鸟独苗、1,241 万评论、四平台买量素材 |
+| **免登录体验** | **完全免费、免登录** | **完全免费、免登录**（`index.tsv` + `cards/*.md` + 全量高清屏） | **每 IP 每天 3 次真实库只读试查**（`POST /mcp/trial/call`） |
+| **完整解锁** | `npx skills add` 装完即全量可用 | 装完即用 + `search_flows` / `get_flow` MCP | 完整 **15 工具远程 MCP**（30 秒免费登录，免绑卡） |
+| **入口** | `npx skills add komako-workshop/stringers` | [浏览引导与付费墙](https://stringers.io/flows/) | [领取专属 MCP 地址](https://stringers.io/start.html) |
 
 ---
 
@@ -104,12 +104,14 @@ url = "https://stringers.io/mcp/<token>"
 
 ---
 
-## 工具清单（13 个）
+## 工具清单（15 个）
 
 只读工具均已标注 `readOnlyHint: true`（Codex 等客户端无需每次弹窗确认）。
 
 | 工具 | 免登录试查 | 做什么 |
 |---|:---:|---|
+| `search_flows` | 支持 | 检索真机实采的高收入 App 引导与付费墙库（按品类、关键词、月入、退出挽留、试用时间轴、提前好评筛选） |
+| `get_flow` | 支持 | 取单款 App 完整纯客观 `FLOW.md` 索引（商业真值头 + 每屏 1 行原文 + 全部高清单屏 URL） |
 | `list_waves` | 支持 | 热门赛道列表，按近 3 月新进赚钱家数排；支持 `q` 混合搜、`category`、`store`、`detail=true`、`offset` |
 | `get_wave` | 支持 | 单条赛道完整档案：定位、分析、逐月进场节奏、赚钱成员；传任意 App 可反查赛道与进场顺位 |
 | `list_early_apps` | 支持 | 早鸟新苗子列表：近期上架已赚钱、0 跟进的独苗 |
