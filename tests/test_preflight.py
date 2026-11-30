@@ -2234,6 +2234,127 @@ class TestRealWorldFalsePositives(PreflightCase):
         }))
         self.clear(r)
 
+    # --- nested scripts/ folders are build tooling at any depth
+    def test_scripts_dir_is_ignored_at_any_depth(self):
+        self.assertIn('scripts', pf.NON_CLIENT_ANY_DEPTH_DIRS)
+        tooling = "const u = 'http://localhost:9222';\nconst k = '%s';\n" % FAKE_OPENAI
+        base = self.scan(rn_app())
+        r = self.scan(rn_app({'scripts/dev.mjs': tooling,
+                              'frontend/scripts/pdf/chrome-pdf.mjs': tooling,
+                              'src/app/scripts/seed.ts': tooling}))
+        self.clear(r)
+        self.assertEqual(r.files_scanned, base.files_scanned)
+
+    def test_scripts_lookalike_dirs_and_files_are_still_scanned(self):
+        r = self.scan(rn_app({'frontend/scripting/api.ts': "const u = 'http://localhost:3000';\n",
+                              'src/scripts.ts': "const u = 'http://localhost:3001';\n",
+                              'src/Scripts/api.ts': "const u = 'http://localhost:3002';\n"}))
+        self.assertEqual(sorted(f['file'] for f in self.flagged(r, 'IOS-BUILD-001')),
+                         ['frontend/scripting/api.ts', 'src/Scripts/api.ts', 'src/scripts.ts'])
+
+    # --- IOS-BUILD-001: loopback URLs that are shown, compared or logged are not request targets
+    def test_build001_trap_loopback_in_ui_hint_or_inline_help(self):
+        self.clear(self.scan(rn_app({'src/Server.tsx':
+            'export const A = () => <TextInput placeholder="http://localhost:11434" />;\n'
+            "export const B = () => <TextInput placeholder={'http://127.0.0.1:8080/v1'} />;\n"
+            'export const C = () => <TextField helperText="e.g. http://localhost:3000" />;\n'
+            'export const D = () => <p>Run the server at <code>http://localhost:8080</code> first.</p>;\n'
+            "export const E = () => <code className=\"x\">{'localhost:5173'}</code>;\n"
+            "export const F = { placeholder: 'ws://localhost:9000' };\n"})))
+        self.clear(self.scan(flutter_app({'lib/login.dart':
+            "final field = TextField(\n"
+            "  decoration: InputDecoration(hintText: 'http://localhost:8096', helperText: 'like http://127.0.0.1:1'),\n);\n"})))
+
+    def test_build001_hint_line_with_a_real_endpoint_is_still_reported(self):
+        r = self.scan(rn_app({'src/Server.tsx':
+            'export const A = () => <TextInput placeholder="Server" defaultValue="http://localhost:3000" />;\n'
+            "export const B = { placeholder: hint, url: 'http://localhost:3001' };\n"
+            'export const C = () => <TextInput placeholder="https://abc123.ngrok.io" />;\n'
+            "export const D = () => <code>docs</code>; fetch('http://127.0.0.1:8080');\n"}))
+        self.assertEqual([f['line'] for f in self.flagged(r, 'IOS-BUILD-001', 'src/Server.tsx')], [1, 2, 3, 4])
+
+    def test_build001_trap_runtime_host_or_origin_check(self):
+        self.clear(self.scan(rn_app({'src/env.ts':
+            "export const isLocal = window.location.host === 'localhost:3000';\n"
+            "export const isLoop = location.origin === 'http://127.0.0.1:8080' || location.origin.startsWith('http://localhost');\n"
+            "export const origin = window.location?.origin || 'https://localhost';\n"
+            "export const other = globalThis.location?.origin ??\n"
+            "  'http://localhost';\n"
+            "export let api = 'https://api.demo.app';\n"
+            "if (location.hostname === 'localhost') {\n"
+            "  api = 'http://localhost:3000';\n"
+            "}\n"})))
+
+    def test_build001_host_check_does_not_cover_later_or_negated_lines(self):
+        r = self.scan(rn_app({'src/env.ts':
+            "const isLocal = location.hostname === 'localhost';\n"
+            "const ready = true;\n"
+            "export const api = 'http://localhost:3000';\n"
+            "if (location.hostname !== 'localhost') {\n"
+            "  connect('http://localhost:4000');\n"
+            "}\n"
+            "const origin = somewhere.origin || 'http://localhost:5000';\n"}))
+        self.assertEqual([f['line'] for f in self.flagged(r, 'IOS-BUILD-001', 'src/env.ts')], [3, 5, 7])
+
+    def test_build001_trap_log_line_printing_a_local_preview_url(self):
+        self.clear(self.scan(rn_app({'src/preview.ts':
+            "export function announce(port: number) {\n"
+            "  console.log(`Preview: http://localhost:${port}`);\n"
+            "  console.info('Listening on http://127.0.0.1:8080');\n"
+            "  logger.debug('dev server at localhost:5173');\n"
+            "}\n"})))
+        self.clear(self.scan(swift_app({'Demo/Preview.swift':
+            'func announce(port: Int) {\n    print("Serving on http://localhost:\\(port)")\n}\n'})))
+
+    def test_build001_log_line_wrapping_a_real_request_is_still_reported(self):
+        r = self.scan(rn_app({'src/api.ts':
+            "console.log(await fetch('http://localhost:3000/status'));\n"
+            "console.log('tunnel https://abc123.ngrok.io');\n"
+            "const res = fetch('http://localhost:3000'); console.log(res);\n"}))
+        self.assertEqual([f['line'] for f in self.flagged(r, 'IOS-BUILD-001', 'src/api.ts')], [1, 2, 3])
+
+    def test_build001_real_hardcoded_client_endpoints_stay_critical(self):
+        self.assertEqual(pf.RULES['IOS-BUILD-001'][0], 'CRITICAL')
+        r = self.scan(rn_app({'src/api.ts': "export const load = () => fetch('http://localhost:3000');\n"
+                                            "const API_URL = 'http://localhost:8000';\n"
+                                            "const TUNNEL = 'https://abc123.ngrok-free.app/api';\n"}))
+        hits = self.flagged(r, 'IOS-BUILD-001', 'src/api.ts')
+        self.assertEqual([f['line'] for f in hits], [1, 2, 3])
+        self.assertEqual(set(f['severity'] for f in hits), {'CRITICAL'})
+        self.assertEqual(r.verdict(), 'BLOCKED')
+        r = self.scan(swift_app({'Demo/API.swift': 'let base = URL(string: "http://127.0.0.1:8080")!\n'
+                                                   'let hook = URL(string: "https://demo.ngrok.io/hook")!\n'}))
+        hits = self.flagged(r, 'IOS-BUILD-001', 'Demo/API.swift')
+        self.assertEqual([f['line'] for f in hits], [1, 2])
+        self.assertEqual(set(f['severity'] for f in hits), {'CRITICAL'})
+
+    # --- fastlane/metadata holding only Google Play files is not App Store metadata
+    ANDROID_ONLY = {'fastlane/metadata/android/en-US/title.txt': 'Demo\n',
+                    'fastlane/metadata/android/en-US/full_description.txt': 'Get it on Google Play.\n',
+                    'fastlane/metadata/android/en-US/changelogs/12.txt': 'Fixes.\n'}
+
+    def test_auto_discovered_android_only_fastlane_metadata_is_skipped(self):
+        self.clear(self.scan(swift_app(dict(self.ANDROID_ONLY))))
+        self.clear(self.scan(swift_app({'fastlane/metadata/README.md': 'empty\n'})))
+
+    def test_explicit_metadata_dir_without_store_files_is_still_reported(self):
+        r = self.scan(swift_app(dict(self.ANDROID_ONLY)), metadata='fastlane/metadata')
+        hits = self.flagged_meta_missing(r)
+        self.assertEqual(hits[0]['file'], 'fastlane/metadata')
+        r = self.scan(swift_app({'meta/README.md': 'empty\n'}), metadata='meta')
+        self.assertEqual(self.flagged_meta_missing(r)[0]['file'], 'meta')
+
+    def flagged_meta_missing(self, report):
+        hits = [f for f in report.findings if f['rule_id'] == 'IOS-META-001']
+        self.assertEqual(len(hits), 1, report.rule_ids())
+        self.assertEqual(hits[0]['title'], 'Store metadata not found')
+        return hits
+
+    def test_auto_discovered_ios_metadata_next_to_android_is_still_audited(self):
+        files = swift_app(meta_files('fastlane/metadata/en-US/', name='A' * 31))
+        files.update(self.ANDROID_ONLY)
+        self.flagged(self.scan(files), 'IOS-META-001', 'fastlane/metadata/en-US/name.txt')
+
 
 if __name__ == '__main__':
     unittest.main()

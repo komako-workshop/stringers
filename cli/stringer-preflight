@@ -46,6 +46,8 @@ SKIP_DIR_SUFFIXES = ('.framework', '.xcframework', '.xcassets', '.xcarchive', '.
 # (fastlane/metadata is still audited: the metadata rules read it directly, not through the walk.)
 NON_CLIENT_TOP_DIRS = {'server', 'backend', 'api', 'functions', 'supabase', 'scripts', 'docs', 'fastlane', 'tools',
                        'ci', 'dev-env', 'examples', 'example', 'demo', 'demos', 'website'}
+# Tooling folders that are never shipped client code wherever they sit (frontend/scripts/pdf/render.mjs).
+NON_CLIENT_ANY_DEPTH_DIRS = {'scripts'}
 TEST_DIR_NAMES = {'tests', 'test', 'uitests', '__tests__', '__mocks__', '__e2e__', 'fixtures', 'integration_test',
                   'test_driver', 'e2e'}
 TEST_FILE_RE = re.compile(r'(?:Tests?\.(?:swift|m|mm)|\.(?:test|spec|e2e)\.[cm]?[jt]sx?|_test\.dart)$')
@@ -268,6 +270,38 @@ HTTP_OK_HOST_RE = re.compile(
     r'schema\.org|(?:www\.)?sitemaps\.org)$', re.I)
 XML_NAMESPACE_RE = re.compile(r'xmlns|xml_?namespace', re.I)
 PRIVATE_IP_RE = re.compile(r'^(?:10(?:\.\d{1,3}){3}|192\.168(?:\.\d{1,3}){2})$')
+# IOS-BUILD-001 traps: a loopback URL that is displayed, compared or logged is not an endpoint the app calls.
+LOOPBACK_RE = re.compile(r'(?:localhost|127\.0\.0\.1)(?::\d+)?$')
+_LOOPBACK_LIT = r'''["'`](?:(?:https?|wss?|capacitor|ionic)://)?(?:localhost|127\.0\.0\.1)'''
+_RUNTIME_HOST = r'(?:\blocation\??\.(?:host|hostname|origin)|\bUri\.base\.(?:host|origin))'
+# location.host === 'localhost:3000' / location.hostname != "127.0.0.1" / location.origin.startsWith('http://localhost')
+HOST_COMPARE_RE = re.compile(_RUNTIME_HOST + r'\s*(?:[!=]==?\s*|\??\.(?:startsWith|endsWith|includes|contains)\(\s*)'
+                             + _LOOPBACK_LIT)
+# The line before only guards when it tests *for* the local host (an `if` that opens the local-only branch).
+HOST_GUARD_RE = re.compile(_RUNTIME_HOST + r'\s*(?:===?\s*|\??\.(?:startsWith|endsWith|includes|contains)\(\s*)'
+                           + _LOOPBACK_LIT)
+# location?.origin || 'https://localhost' : the WebView's own origin, with a fallback (Capacitor / Ionic)
+ORIGIN_FALLBACK_RE = re.compile(r'\blocation\??\.origin\s*(?:\|\||\?\?)\s*' + _LOOPBACK_LIT)
+ORIGIN_FALLBACK_OPEN_RE = re.compile(r'\blocation\??\.origin\s*(?:\|\||\?\?)\s*$')
+# The URL has to sit inside the hint's own string literal, so `placeholder="Server" value="http://localhost"` still counts.
+DEV_HOST_HINT = r'''(?i:\b(?:placeholder|hintText|helperText)\s*[:=][^"'`,;\n]{0,40}(["'`])(?:(?!\1).)*?%s|<code\b[^>]*>[^<]*?%s)'''
+# A log statement whose own text carries the URL; any call before the URL (fetch(...), URL(...)) keeps it reportable.
+DEV_HOST_LOG = (r'^\s*(?:console\.(?:log|info|warn|error|debug)|print|println|debugPrint|NSLog|os_log|'
+                r'(?:\w+\.)?(?:log|logger|Logger)\.\w+)\s*\([^()]*?%s')
+
+
+def _dev_host_is_benign(text, src, prev):
+    """True when a loopback match is a UI hint, a runtime host check or a log line, not a request target."""
+    if not LOOPBACK_RE.search(text):
+        return False  # ngrok tunnels, emulator and wildcard hosts are never display-only
+    esc = re.escape(text)
+    if re.search(DEV_HOST_HINT % (esc, esc), src) or re.search(DEV_HOST_LOG % esc, src):
+        return True
+    if HOST_COMPARE_RE.search(src) or ORIGIN_FALLBACK_RE.search(src):
+        return True
+    return bool(HOST_GUARD_RE.search(prev) or ORIGIN_FALLBACK_OPEN_RE.search(prev))
+
+
 UI_HINT_RE = re.compile(r'hint|placeholder|prompt|example', re.I)  # prompt: is SwiftUI's placeholder
 SECRET_PLACEHOLDER_RE = re.compile(r'your|example|placeholder|xxxx|sample|dummy|redacted|0000000', re.I)
 USAGE_PLACEHOLDER_RE = re.compile(r'\b(?:todo|tbd|fixme|placeholder|lorem ipsum)\b|^\s*(?:test|testing|xxx+|n/?a|'
@@ -738,7 +772,7 @@ def collect(root):
             rel = (rel_dir + '/' + d) if rel_dir else d
             if d.startswith('.') or d in SKIP_DIRS or d.endswith(SKIP_DIR_SUFFIXES):
                 continue
-            if not rel_dir and d in NON_CLIENT_TOP_DIRS:
+            if d in NON_CLIENT_ANY_DEPTH_DIRS or (not rel_dir and d in NON_CLIENT_TOP_DIRS):
                 continue
             if is_test_path(rel + '/x') or _path_ignored(rel, ctx.ignore_paths):
                 continue
@@ -1297,6 +1331,8 @@ def _rules_build(ctx, emit):
         return lines[line - 1] if 0 < line <= len(lines) else ''
 
     for rel, line, text in ctx.hits.get('dev_host', []):
+        if _dev_host_is_benign(text, line_text(rel, line), line_text(rel, line - 1)):
+            continue
         emit('IOS-BUILD-001', rel, line, 'Development host `%s` is reachable only from your machine; the reviewer '
              'will see a broken app.' % text)
     for rel, line, text in ctx.hits.get('secret', []):
@@ -1400,7 +1436,7 @@ def _load_metadata(meta_dir):
     return locales, demo
 
 
-def _rules_metadata(ctx, emit, meta_dir):
+def _rules_metadata(ctx, emit, meta_dir, explicit=True):
     locales, _ = _load_metadata(meta_dir)
 
     def rel(p):
@@ -1408,6 +1444,8 @@ def _rules_metadata(ctx, emit, meta_dir):
         return p if r.startswith('..') else r.replace(os.sep, '/')
 
     if not locales:
+        if not explicit:
+            return  # auto-discovered fastlane/metadata holding only Google Play files: nothing to audit
         emit('IOS-META-001', rel(meta_dir), None, 'No store metadata (name.txt, description.txt, ... or a JSON file) '
              'was found in this directory.', title='Store metadata not found')
         return
@@ -1465,6 +1503,7 @@ def scan(project_dir, metadata_dir=None):
     if metadata_dir is not None and not os.path.exists(metadata_dir):
         raise PreflightError('metadata directory does not exist: %s' % metadata_dir)
     ctx = collect(root)
+    explicit_metadata = metadata_dir is not None
     if metadata_dir is None:
         auto = os.path.join(root, 'fastlane', 'metadata')
         if os.path.isdir(auto):
@@ -1484,7 +1523,7 @@ def scan(project_dir, metadata_dir=None):
     _rules_iap(ctx, emit)
     _rules_build(ctx, emit)
     if metadata_dir is not None:
-        _rules_metadata(ctx, emit, metadata_dir)
+        _rules_metadata(ctx, emit, metadata_dir, explicit_metadata)
     report.findings.sort(key=lambda f: (SEV_RANK[f['severity']], f['rule_id'], f['file'], f['line'] or 0))
     report.elapsed_ms = int(round((time.monotonic() - started) * 1000))
     return report
