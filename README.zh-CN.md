@@ -2,14 +2,14 @@
 
 **移动端 UI 风格（`DESIGN.md`）+ 真机实采引导与付费墙（`FLOW.md`）+ 52 万 App 商业情报 MCP + App Store 过审预检（`stringer-preflight`）——四条轨道均支持免登录立即可用。**
 
-[English](README.md) · [中文文档](README.zh-CN.md) · [UI 风格库](https://stringers.io/styles/) · [引导与付费墙](https://stringers.io/flows/) · [30 秒配置 MCP](https://stringers.io/start.html)
+[English](README.md) · [中文文档](README.zh-CN.md) · [UI 风格库](https://stringers.io/styles/) · [引导与付费墙](https://stringers.io/flows/) · [过审预检](https://stringers.io/preflight/) · [30 秒配置 MCP](https://stringers.io/start.html)
 
 | | 移动端 UI 风格 | 引导与付费墙 | 52 万 App 商业情报 | App Store 过审预检 |
 |---|---|---|---|---|
 | **给 AI 什么** | 200+ 套真实 iOS 视觉风格（`DESIGN.md` + 4 屏参考图 + 反 AI 味底线），支持 SwiftUI / Expo / RN | 真机实采 10–26 屏完整引导与付费墙，挂真实月入/广告与纯客观 `FLOW.md` 索引 | 52 万 App 收入、下载、增速、430+ 热门赛道、300+ 早鸟独苗、1,241 万评论、四平台买量素材 | 确定性扫描器（Python 标准库单文件），支持 iOS / Expo / RN / Flutter：26 条拒审规则，给出 `文件:行号`、对应审核条款和改法 |
 | **免登录体验** | **完全免费、免登录** | **完全免费、免登录**（`index.tsv` + `cards/*.md` + 全量高清屏） | **每 IP 每天 3 次真实库只读试查**（`POST /mcp/trial/call`） | **完全免费、免登录**（本地运行、只读、不联网） |
 | **完整解锁** | `npx skills add` 装完即全量可用 | 装完即用 + `search_flows` / `get_flow` MCP | 完整 **15 工具远程 MCP**（30 秒免费登录，免绑卡） | 扫描器 + PreToolUse 提交拦截钩子 + Review Notes / 申诉回复流程，全部自带 |
-| **入口** | `npx skills add komako-workshop/stringers` | [浏览引导与付费墙](https://stringers.io/flows/) | [领取专属 MCP 地址](https://stringers.io/start.html) | [`cli/stringer-preflight`](cli/stringer-preflight)（单文件） |
+| **入口** | `npx skills add komako-workshop/stringers` | [浏览引导与付费墙](https://stringers.io/flows/) | [领取专属 MCP 地址](https://stringers.io/start.html) | [了解过审预检](https://stringers.io/preflight/) · [`cli/stringer-preflight`](cli/stringer-preflight)（单文件） |
 
 ---
 
