@@ -1,15 +1,15 @@
 # Stringers（什么值得做）— 独立 App 创业者的 AI Skill & MCP
 
-**移动端 UI 风格（`DESIGN.md`）+ 真机实采引导与付费墙（`FLOW.md`）+ 52 万 App 商业情报 MCP——三条轨道均支持免登录立即可用。**
+**移动端 UI 风格（`DESIGN.md`）+ 真机实采引导与付费墙（`FLOW.md`）+ 52 万 App 商业情报 MCP + App Store 过审预检（`stringer-preflight`）——四条轨道均支持免登录立即可用。**
 
 [English](README.md) · [中文文档](README.zh-CN.md) · [UI 风格库](https://stringers.io/styles/) · [引导与付费墙](https://stringers.io/flows/) · [30 秒配置 MCP](https://stringers.io/start.html)
 
-| | 移动端 UI 风格 | 引导与付费墙 | 52 万 App 商业情报 |
-|---|---|---|---|
-| **给 AI 什么** | 200+ 套真实 iOS 视觉风格（`DESIGN.md` + 4 屏参考图 + 反 AI 味底线），支持 SwiftUI / Expo / RN | 真机实采 10–26 屏完整引导与付费墙，挂真实月入/广告与纯客观 `FLOW.md` 索引 | 52 万 App 收入、下载、增速、430+ 热门赛道、300+ 早鸟独苗、1,241 万评论、四平台买量素材 |
-| **免登录体验** | **完全免费、免登录** | **完全免费、免登录**（`index.tsv` + `cards/*.md` + 全量高清屏） | **每 IP 每天 3 次真实库只读试查**（`POST /mcp/trial/call`） |
-| **完整解锁** | `npx skills add` 装完即全量可用 | 装完即用 + `search_flows` / `get_flow` MCP | 完整 **15 工具远程 MCP**（30 秒免费登录，免绑卡） |
-| **入口** | `npx skills add komako-workshop/stringers` | [浏览引导与付费墙](https://stringers.io/flows/) | [领取专属 MCP 地址](https://stringers.io/start.html) |
+| | 移动端 UI 风格 | 引导与付费墙 | 52 万 App 商业情报 | App Store 过审预检 |
+|---|---|---|---|---|
+| **给 AI 什么** | 200+ 套真实 iOS 视觉风格（`DESIGN.md` + 4 屏参考图 + 反 AI 味底线），支持 SwiftUI / Expo / RN | 真机实采 10–26 屏完整引导与付费墙，挂真实月入/广告与纯客观 `FLOW.md` 索引 | 52 万 App 收入、下载、增速、430+ 热门赛道、300+ 早鸟独苗、1,241 万评论、四平台买量素材 | 确定性扫描器（Python 标准库单文件），支持 iOS / Expo / RN / Flutter：26 条拒审规则，给出 `文件:行号`、对应审核条款和改法 |
+| **免登录体验** | **完全免费、免登录** | **完全免费、免登录**（`index.tsv` + `cards/*.md` + 全量高清屏） | **每 IP 每天 3 次真实库只读试查**（`POST /mcp/trial/call`） | **完全免费、免登录**（本地运行、只读、不联网） |
+| **完整解锁** | `npx skills add` 装完即全量可用 | 装完即用 + `search_flows` / `get_flow` MCP | 完整 **15 工具远程 MCP**（30 秒免费登录，免绑卡） | 扫描器 + PreToolUse 提交拦截钩子 + Review Notes / 申诉回复流程，全部自带 |
+| **入口** | `npx skills add komako-workshop/stringers` | [浏览引导与付费墙](https://stringers.io/flows/) | [领取专属 MCP 地址](https://stringers.io/start.html) | [`cli/stringer-preflight`](cli/stringer-preflight)（单文件） |
 
 ---
 
@@ -47,7 +47,7 @@ npx skills add komako-workshop/stringers
 
 只要通过 `npx skills add komako-workshop/stringers` 装了 Skill，不用配 MCP 就能立刻通过 `POST https://stringers.io/mcp/trial/call` 实测 8 个只读发现工具（`list_waves`、`get_wave`、`list_early_apps`、`search_apps`、`list_apps`、`get_app`、`feed`、`plays`）。
 
-### 30 秒接上完整 13 工具 MCP（测试期免费）
+### 30 秒接上完整 15 工具 MCP（测试期免费）
 
 1. 打开 [stringers.io/start.html](https://stringers.io/start.html) 登录（手机号 + 验证码，或 Google 账号；免绑卡）。
 2. 复制配置提示词发给你的 Agent，或按下方手动配置。
@@ -94,6 +94,56 @@ url = "https://stringers.io/mcp/<token>"
 
 ---
 
+## 快速开始 3：App Store 过审预检（免登录，本地运行）
+
+`stringer-preflight` 是一个零依赖的 Python 3 单文件。它只读你的工程，不改任何文件，也不联网。
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/komako-workshop/stringers/main/cli/stringer-preflight -o ~/.local/bin/stringer-preflight && chmod +x ~/.local/bin/stringer-preflight
+
+stringer-preflight .                                  # 扫描 iOS / Expo / React Native / Flutter 工程
+stringer-preflight . --json                           # 输出 JSON 报告
+stringer-preflight . --strict                         # HIGH 也按不通过处理（退出码 2）
+stringer-preflight . --metadata fastlane/metadata     # 顺带检查名称 / 副标题 / 关键词 / 描述 / 链接
+```
+
+每条问题按 `CRITICAL` / `HIGH` / `WARN` 分级，带规则编号、对应的苹果审核条款、`文件:行号` 和改法，最后给出结论 `Verdict: BLOCKED | HIGH | WARN | CLEAR`（不通过时退出码为 `2`）。26 条规则覆盖：
+
+- **隐私与权限**：用了 Required Reason API 却没有或没写全 `PrivacyInfo.xcprivacy`、接了追踪 SDK 却没做 ATT、用了相机 / 相册 / 定位 / 麦克风却没写用途说明、用途说明是占位符或太含糊。
+- **账号、AI 与内购**：有第三方登录却没有 Sign in with Apple、能注册却不能在 App 内删除账号、调用外部 AI 服务却没有告知、有内购却没有「恢复购买」、付费墙没有使用条款和隐私政策链接。
+- **构建卫生**：`localhost` / ngrok 地址、写死的线上密钥、`Lorem ipsum`、跳过登录或付费墙的开关、私有 API、明文 `http://` 链接、`UIWebView`、全局关闭 ATS。
+- **商店元数据**：名称 / 副标题 / 关键词超长、提到其他平台、隐私政策和支持链接缺失或是占位符。
+
+注释、`#if DEBUG`、`#Preview`、`__DEV__` / `kDebugMode` 分支、测试代码和第三方依赖都会被排除，报出来的就是会随包上线的内容。两千个文件的工程大约一秒扫完。确认是误报的，在那一行加 `// preflight-ignore: IOS-BUILD-005`，或在 `.stringers-preflight.json` 里按工程关闭。
+
+装了 Skill 之后，直接对 Agent 说「帮我做一次提审检查」即可：它先跑扫描器，只按最小改动修你同意修的问题，再生成 `REVIEW_NOTES.md`；如果已经被拒审，则帮你起草一份客观平和的 Resolution Center 回复。
+
+### 可选：还有 CRITICAL 问题时拦住 `eas submit` / `fastlane deliver`
+
+钩子只在提交和归档命令上触发扫描（`eas submit`、`fastlane deliver` / `pilot` / `release`、`xcrun altool --upload-app`、`xcodebuild archive`、`flutter build ipa`），其他命令直接放行。
+
+**Claude Code**（`.claude/settings.json`）
+
+```json
+{
+  "hooks": {
+    "PreToolUse": [
+      { "matcher": "Bash", "hooks": [{ "type": "command", "command": "stringer-preflight --hook" }] }
+    ]
+  }
+}
+```
+
+**Cursor**（`.cursor/hooks.json`）
+
+```json
+{ "version": 1, "hooks": { "beforeShellExecution": [{ "command": "stringer-preflight --hook" }] } }
+```
+
+确认要照常提交时，单次放行：`STRINGER_PREFLIGHT_OK=1 eas submit ...`。
+
+---
+
 ## 能问什么
 
 - 用 stringers 帮我重做这个 SwiftUI 界面，去掉 AI 味。
@@ -101,6 +151,8 @@ url = "https://stringers.io/mcp/<token>"
 - 做「按预算排一周晚饭」的 App 有多少个？各自月入多少、第几个进场、谁在买量？
 - 这个 App（贴商店链接）月入多少、1–2 星差评痛点是什么、在 Meta / Google / TikTok / Apple 投了什么广告？
 - 我做了一个工具 App 没人知道，有哪些可照抄的起量打法和实证案例？
+- 帮我给这个 Expo App 做一次提审检查：先跑扫描器，告诉我哪些地方会被拒，只修我同意修的。
+- 被拒审了，理由是 5.1.1(v)，这是 Resolution Center 的原文，帮我找到原因并起草回复。
 
 ---
 
@@ -128,7 +180,7 @@ url = "https://stringers.io/mcp/<token>"
 
 ---
 
-## 命令行（可选，单文件零依赖）
+## 商业情报命令行（可选，单文件零依赖）
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/komako-workshop/stringers/main/cli/stringer -o ~/.local/bin/stringer && chmod +x ~/.local/bin/stringer
@@ -145,6 +197,6 @@ stringer plays
 
 ## 仓库结构与许可
 
-本仓库是公开接入层（说明、Claude Code 插件、Skill、命令行），采集与服务端不在这里。代码 MIT 开源；网站文章、判断和数据版权归「什么值得做（Stringers）」所有，引用请注明出处并附链接。
+本仓库是公开接入层（说明、Claude Code 插件、Skill、命令行），采集与服务端不在这里。过审预检扫描器在 [`cli/stringer-preflight`](cli/stringer-preflight)，回归测试在 [`tests/test_preflight.py`](tests/test_preflight.py)（`python3 -m unittest discover -s tests -v`），Skill 的预检流程在 [`references/preflight.md`](skills/stringers/references/preflight.md)。代码 MIT 开源；网站文章、判断和数据版权归「什么值得做（Stringers）」所有，引用请注明出处并附链接。
 
 如果 Stringers 帮到了你，欢迎顺手点一颗 **★ Star** 支持！

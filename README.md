@@ -3,16 +3,16 @@
 [![GitHub stars](https://img.shields.io/github/stars/komako-workshop/stringers?style=flat-square&label=Star)](https://github.com/komako-workshop/stringers/stargazers)
 [![License: MIT](https://img.shields.io/badge/License-MIT-black?style=flat-square)](LICENSE)
 
-**200+ real iOS UI visual systems (`DESIGN.md`) + real-device Onboarding & Paywalls (`FLOW.md`) + 520k-app market intelligence MCP — all three tracks work immediately with zero login.**
+**200+ real iOS UI visual systems (`DESIGN.md`) + real-device Onboarding & Paywalls (`FLOW.md`) + 520k-app market intelligence MCP + App Store Preflight (`stringer-preflight`) — all four tracks work immediately with zero login.**
 
 [English](README.md) · [中文文档](README.zh-CN.md) · [UI Styles](https://stringers.io/en/styles/) · [Onboarding & Paywalls](https://stringers.io/en/flows/) · [Configure MCP (30s)](https://stringers.io/en/start.html)
 
-| | Mobile UI Styles | Onboarding & Paywalls | 520k-App Market Intelligence |
-|---|---|---|---|
-| **What it gives your AI** | 200+ real iOS visual style specs (`DESIGN.md` + 4-screen strips + anti-AI-slop craft floor) for SwiftUI, Expo & RN | Real iPhone-captured 10–26 screen flows & paywalls backed by monthly revenue, ads, and objective `FLOW.md` sheets | 520k apps' revenue, downloads, 7d growth, 430+ niches, 300+ early birds, 12.4M reviews, 4-platform ads & playbooks |
-| **Zero-login experience** | **100% free & zero login** | **100% free & zero login** (`index.tsv` + `cards/*.md` + full-res screenshots) | **3 live read-only trial queries/day per IP** (`POST /mcp/trial/call`) |
-| **Full unlock** | Included via `npx skills add` | Included via `npx skills add` + `search_flows` / `get_flow` MCP | Full **15-tool remote MCP** (30s free sign-in, no card) |
-| **Install** | `npx skills add komako-workshop/stringers` | [Browse Onboarding & Paywalls](https://stringers.io/en/flows/) | [Get your personal MCP URL](https://stringers.io/en/start.html) |
+| | Mobile UI Styles | Onboarding & Paywalls | 520k-App Market Intelligence | App Store Preflight |
+|---|---|---|---|---|
+| **What it gives your AI** | 200+ real iOS visual style specs (`DESIGN.md` + 4-screen strips + anti-AI-slop craft floor) for SwiftUI, Expo & RN | Real iPhone-captured 10–26 screen flows & paywalls backed by monthly revenue, ads, and objective `FLOW.md` sheets | 520k apps' revenue, downloads, 7d growth, 430+ niches, 300+ early birds, 12.4M reviews, 4-platform ads & playbooks | Deterministic Python stdlib scanner for iOS, Expo, RN & Flutter: 26 rejection rules with `file:line`, Apple guideline, and fix |
+| **Zero-login experience** | **100% free & zero login** | **100% free & zero login** (`index.tsv` + `cards/*.md` + full-res screenshots) | **3 live read-only trial queries/day per IP** (`POST /mcp/trial/call`) | **100% free & zero login** (runs locally, read-only, no network) |
+| **Full unlock** | Included via `npx skills add` | Included via `npx skills add` + `search_flows` / `get_flow` MCP | Full **15-tool remote MCP** (30s free sign-in, no card) | Scanner + PreToolUse submit hook + Review Notes / appeal workflow, all included |
+| **Install** | `npx skills add komako-workshop/stringers` | [Browse Onboarding & Paywalls](https://stringers.io/en/flows/) | [Get your personal MCP URL](https://stringers.io/en/start.html) | [`cli/stringer-preflight`](cli/stringer-preflight) (one file) |
 
 ---
 
@@ -22,8 +22,9 @@ Coding agents like Claude Code, Cursor, and Codex already write code well — wh
 
 - Without real iOS references, AI-generated mobile screens default to generic web-style cards and purple gradients.
 - Without live App Store / Google Play revenue and ad data, AI guesses which niches make money and how top apps price their paywalls.
+- Without a deterministic check, AI "reviews" an app for App Store compliance by guessing, and the missing privacy manifest or Restore Purchases button surfaces as a rejection days later.
 
-Stringers packs both into **one unified Skill + MCP** that loads only the half you need.
+Stringers packs all of it into **one unified Skill + MCP** that loads only the track you need.
 
 ---
 
@@ -59,7 +60,7 @@ Stringers indexes ~520,000 iOS & Android apps across five complementary data lay
 
 Once you run `npx skills add komako-workshop/stringers`, your agent can immediately query live data via `POST https://stringers.io/mcp/trial/call` across **8 read-only discovery tools** (`list_waves`, `get_wave`, `list_early_apps`, `search_apps`, `list_apps`, `get_app`, `feed`, `plays`).
 
-### Connect the full 13-tool MCP in 30 seconds (free during beta)
+### Connect the full 15-tool MCP in 30 seconds (free during beta)
 
 1. Open [stringers.io/en/start.html](https://stringers.io/en/start.html) and sign in (Google or phone number; no card required).
 2. Copy the setup prompt and paste it into your agent — or configure manually below.
@@ -106,6 +107,56 @@ url = "https://stringers.io/mcp/<token>"
 
 ---
 
+## Quickstart 3: App Store Preflight (Zero Login, Runs Locally)
+
+`stringer-preflight` is one Python 3 file with no dependencies. It reads your project, never edits it, and never touches the network.
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/komako-workshop/stringers/main/cli/stringer-preflight -o ~/.local/bin/stringer-preflight && chmod +x ~/.local/bin/stringer-preflight
+
+stringer-preflight .                                  # scan an iOS / Expo / React Native / Flutter app
+stringer-preflight . --json                           # machine-readable report
+stringer-preflight . --strict                         # exit 2 on HIGH as well as CRITICAL
+stringer-preflight . --metadata fastlane/metadata     # also audit name / subtitle / keywords / description / URLs
+```
+
+It reports each finding as `CRITICAL` / `HIGH` / `WARN` with the rule id, Apple guideline, `file:line`, and a fix, then prints `Verdict: BLOCKED | HIGH | WARN | CLEAR` (exit code `2` when blocked). The 26 rules cover:
+
+- **Privacy & permissions** — missing or incomplete `PrivacyInfo.xcprivacy` for Required Reason APIs, tracking SDKs without ATT, camera / photos / location / microphone used without a usage description, vague or placeholder usage strings.
+- **Accounts, AI & purchases** — social login without Sign in with Apple, sign-up without in-app account deletion, external AI providers without disclosure, purchases without Restore Purchases, paywalls without Terms / Privacy links.
+- **Build hygiene** — `localhost` / ngrok hosts, hardcoded live API secrets, `Lorem ipsum`, login or paywall bypass flags, private APIs, plain `http://` URLs, `UIWebView`, global ATS exceptions.
+- **Store metadata** — over-length name / subtitle / keywords, mentions of other platforms, placeholder or missing privacy and support URLs.
+
+Comments, `#if DEBUG` blocks, `#Preview`, `__DEV__` / `kDebugMode` branches, tests, and dependencies are excluded, so what it flags is what ships. A 2,000-file repo scans in about a second. Silence a confirmed false positive with `// preflight-ignore: IOS-BUILD-005` on the line, or project-wide in `.stringers-preflight.json`.
+
+With the skill installed, just ask your agent: *"preflight this app for App Store review"*. It runs the scanner first, fixes only the findings you approve with minimal diffs, then writes `REVIEW_NOTES.md` (or, after a rejection, drafts a factual Resolution Center reply).
+
+### Optional: block `eas submit` / `fastlane deliver` while CRITICAL findings remain
+
+The hook only scans on submission and archive commands (`eas submit`, `fastlane deliver` / `pilot` / `release`, `xcrun altool --upload-app`, `xcodebuild archive`, `flutter build ipa`); everything else passes straight through.
+
+**Claude Code** (`.claude/settings.json`)
+
+```json
+{
+  "hooks": {
+    "PreToolUse": [
+      { "matcher": "Bash", "hooks": [{ "type": "command", "command": "stringer-preflight --hook" }] }
+    ]
+  }
+}
+```
+
+**Cursor** (`.cursor/hooks.json`)
+
+```json
+{ "version": 1, "hooks": { "beforeShellExecution": [{ "command": "stringer-preflight --hook" }] } }
+```
+
+Override once with `STRINGER_PREFLIGHT_OK=1 eas submit ...`.
+
+---
+
 ## Example Prompts
 
 - *"Redesign this SwiftUI screen with stringers so it doesn't look AI-generated."*
@@ -113,6 +164,8 @@ url = "https://stringers.io/mcp/<token>"
 - *"How many apps help users plan a week of budget dinners? What does each earn, who entered when, and who is buying ads?"*
 - *"Research this app (paste App Store / Google Play URL): revenue, 1–2 star review pain points, and active ads on Meta / Google / TikTok / Apple."*
 - *"I shipped a utility app nobody knows about — show me real cold-start growth plays and case studies I can copy."*
+- *"Preflight this Expo app for App Store review: run the scanner, show me what would get it rejected, and fix only what I approve."*
+- *"Apple rejected my build under 5.1.1(v) — here is the Resolution Center message. Find the cause and draft a reply."*
 
 ---
 
@@ -140,7 +193,7 @@ Read-only tools are annotated with `readOnlyHint: true`, so clients like Codex d
 
 ---
 
-## Optional CLI (Single Python File, Stdlib Only)
+## Optional Market Data CLI (Single Python File, Stdlib Only)
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/komako-workshop/stringers/main/cli/stringer -o ~/.local/bin/stringer && chmod +x ~/.local/bin/stringer
@@ -161,7 +214,11 @@ This repository is the public access layer (docs, Claude Code plugin, Agent Skil
 
 - [`skills/stringers/SKILL.md`](skills/stringers/SKILL.md) — unified routing skill that loads only the track you need:
   - [`references/design.md`](skills/stringers/references/design.md), [`craft-floor.md`](skills/stringers/references/craft-floor.md), [`mobile-stacks.md`](skills/stringers/references/mobile-stacks.md) for mobile UI work
+  - [`references/flows.md`](skills/stringers/references/flows.md) for onboarding & paywall teardowns
   - [`references/market.md`](skills/stringers/references/market.md) for market intelligence & zero-login trial
+  - [`references/preflight.md`](skills/stringers/references/preflight.md) for App Store preflight, Review Notes & rejection appeals
+- [`cli/stringer-preflight`](cli/stringer-preflight) — the App Store preflight scanner and submit hook; [`tests/test_preflight.py`](tests/test_preflight.py) is its regression suite (`python3 -m unittest discover -s tests -v`)
+- [`cli/stringer`](cli/stringer) — market data CLI and stdio MCP bridge
 
 ## License
 
