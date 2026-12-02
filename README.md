@@ -9,7 +9,7 @@
 
 | | Mobile UI Styles | Onboarding & Paywalls | 520k-App Market Intelligence | App Store Preflight |
 |---|---|---|---|---|
-| **What it gives your AI** | 200+ real iOS visual style specs (`DESIGN.md` + 4-screen strips + anti-AI-slop craft floor) for SwiftUI, Expo & RN | Real iPhone-captured 10–26 screen flows & paywalls backed by monthly revenue, ads, and objective `FLOW.md` sheets | 520k apps' revenue, downloads, 7d growth, 430+ niches, 300+ early birds, 12.4M reviews, 4-platform ads & playbooks | Deterministic Python stdlib scanner for iOS, Expo, RN & Flutter: 26 rejection rules with `file:line`, Apple guideline, and fix |
+| **What it gives your AI** | 200+ real iOS visual style specs (`DESIGN.md` + 4-screen strips + anti-AI-slop craft floor) for SwiftUI, Expo & RN | 166+ real iPhone-captured onboarding flows & paywalls backed by monthly revenue, ads, App Store billing-backlash rate, and objective `FLOW.md` sheets | 520k apps' revenue, downloads, 7d growth, 430+ niches, 300+ early birds, 12.4M reviews, 4-platform ads & playbooks | Deterministic Python stdlib scanner for iOS, Expo, RN & Flutter: 26 rejection rules with `file:line`, Apple guideline, and fix |
 | **Zero-login experience** | **100% free & zero login** | **100% free & zero login** (`index.tsv` + `cards/*.md` + full-res screenshots) | **3 live read-only trial queries/day per IP** (`POST /mcp/trial/call`) | **100% free & zero login** (runs locally, read-only, no network) |
 | **Full unlock** | Included via `npx skills add` | Included via `npx skills add` + `search_flows` / `get_flow` MCP | Full **15-tool remote MCP** (30s free sign-in, no card) | Scanner + PreToolUse submit hook + Review Notes / appeal workflow, all included |
 | **Install** | `npx skills add komako-workshop/stringers` | [Browse Onboarding & Paywalls](https://stringers.io/en/flows/) | [Get your personal MCP URL](https://stringers.io/en/start.html) | [See App Store Preflight](https://stringers.io/en/preflight/) · [`cli/stringer-preflight`](cli/stringer-preflight) (one file) |
@@ -175,8 +175,8 @@ Read-only tools are annotated with `readOnlyHint: true`, so clients like Codex d
 
 | Tool | Trial | What it does |
 |---|:---:|---|
-| `search_flows` | Yes | Search real iPhone-captured Onboarding & Paywall flows by niche, revenue, exit-intent discount, trial timeline, or early rating prompt |
-| `get_flow` | Yes | Objective `FLOW.md` fact sheet for one app (commercial truth header + screen-by-screen verbatim copy table + full-resolution screenshot URLs) |
+| `search_flows` | Yes | Search 166+ real iPhone-captured Onboarding & Paywall flows by niche, revenue, exit-intent discount, trial timeline, or early rating prompt (includes App Store paywall-backlash %) |
+| `get_flow` | Yes | Objective `FLOW.md` fact sheet for one app (commercial truth header + App Store paywall-backlash % & sample 1★ quote + screen-by-screen copy table + full-res screenshot URLs) |
 | `list_waves` | Yes | Profitable niches ranked by recent earning entrants; supports `q`, `category`, `store`, `detail=true`, `offset` |
 | `get_wave` | Yes | Full niche dossier: positioning, month-by-month entry pace, every earning member; pass any app to find its niche & entry rank |
 | `list_early_apps` | Yes | Recently launched apps already earning with no look-alike yet; supports `q`, `category`, `store`, `min_rev`, sorting |
