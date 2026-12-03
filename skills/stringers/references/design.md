@@ -1,6 +1,6 @@
 # Mobile UI Design Track (`stringers.io/styles/`)
 
-Give any mobile app (SwiftUI, Expo / React Native, Flutter) an intentional, non-AI-slop visual identity backed by real iOS-verified `DESIGN.md` style cards.
+Give any mobile app (SwiftUI, Expo / React Native, Flutter) an intentional, non-AI-slop visual identity backed by iOS Simulator-rendered `DESIGN.md` style specs and 4-screen demo strips.
 
 ## Step 0 — Classify the task before doing anything
 
@@ -21,7 +21,7 @@ Do **not** ask "would you like to pick a style?" as an empty extra turn. Go stra
    ```bash
    curl -fsS https://stringers.io/styles/index.tsv -o /tmp/stringers-index.tsv
    ```
-   *(Columns: `slug`, `tier`, `mode`, `variants`, `accent`, `skeleton`, `mood`, `material`, `typeface`, `reskin_fits`. Every row is a real-iOS style with a full numerical `DESIGN.md` card and 4-screen reference strip. Rows are shuffled inside `S` / `A` / `B` craft tiers — never rely on row order.)*
+   *(Columns: `slug`, `tier`, `mode`, `variants`, `accent`, `skeleton`, `mood`, `material`, `typeface`, `reskin_fits`. `variants` is `light+dark`, `light`, or `dark` — which color schemes the `DESIGN.md` defines. Every row is an iOS Simulator-rendered demo style with a full numerical `DESIGN.md` card and 4-screen reference strip. Rows are shuffled inside `S` / `A` / `B` craft tiers — never rely on row order.)*
 
 2. **Map the user's app to 1–2 UI layout skeletons** (match visual structure, not narrow industry keywords — e.g. a sleek sleep or music style can reskin a finance or habit app brilliantly if the layout skeleton fits):
    - `hero-metric` — KPI ring / gauge / big stat hero + metric cards
@@ -37,7 +37,7 @@ Do **not** ask "would you like to pick a style?" as an empty extra turn. Go stra
    ```bash
    curl -fsS https://stringers.io/styles/sheets/<skeleton>.jpg -o /tmp/stringers-sheet-<skeleton>.jpg
    ```
-   Open the 1–2 downloaded sheets (each shows 15–20 real iOS home screens with `<slug>` printed on every tile, pre-shuffled to remove position bias). Cross-check `/tmp/stringers-index.tsv` to shortlist **10 diverse, high-craft styles** that actually look great together for this brief:
+   Open the 1–2 downloaded sheets (each displays up to 20 representative iOS Simulator-rendered home screens for that skeleton with `<slug>` printed on every tile, pre-shuffled to remove position bias — the full pool for every skeleton lives in `/tmp/stringers-index.tsv`). Cross-check `/tmp/stringers-index.tsv` to shortlist **10 diverse, high-craft styles** that actually look great together for this brief:
    - Prefer `S` and `A` tiers; skip `native` (the user already has `skip` for native defaults).
    - **Span both `light` and `dark`** (unless the user explicitly asked for one mode only) and mix moods/materials — never return 10 near-clones, and in Redesign mode never lock all 10 to the app's current mode.
    - Put your 3 strongest contrasting recommendations first (`#1` most natural high-craft fit, `#2` strong opposite-mode alternative, `#3` bold/unexpected direction), followed by 7 more visually distinct high-craft candidates (`#4–#10`).
@@ -52,7 +52,7 @@ Do **not** ask "would you like to pick a style?" as an empty extra turn. Go stra
      - Full gallery (200+ styles): `https://stringers.io/en/styles/`
    - Message shape (write it in the user's language, using the matching pair of links above):
      ```
-     I shortlisted 10 styles for this app (4 real iOS screens each — click one to copy, or tick multiple to compare previews):
+     I shortlisted 10 styles for this app (4 iOS demo screens each — click one to copy, or tick multiple to compare previews):
      https://stringers.io/en/styles/?pick=<s1>,<s2>,<s3>,<s4>,<s5>,<s6>,<s7>,<s8>,<s9>,<s10>
      Or browse all 200+ styles: https://stringers.io/en/styles/
 
@@ -71,9 +71,9 @@ Do **not** ask "would you like to pick a style?" as an empty extra turn. Go stra
 
 The card (`DESIGN.md`) is the exact numerical spec, and the 4-screen reference image gives visual calibration for proportion, density, and visual weight. Once a style (`<slug>`) is locked:
 
-1. Fetch ONLY that style's card into the project root (fail cleanly on 404 so an empty `DESIGN.md` is never left behind):
+1. Fetch ONLY that style's card via a temp file first so a 404 never clobbers or deletes an existing `DESIGN.md`:
    ```bash
-   curl -fsS https://stringers.io/styles/cards/<slug>.md -o DESIGN.md || { rm -f DESIGN.md; echo "STYLE_NOT_FOUND"; }
+   curl -fsS https://stringers.io/styles/cards/<slug>.md -o /tmp/stringers-card.md && mv /tmp/stringers-card.md DESIGN.md || { rm -f /tmp/stringers-card.md; echo "STYLE_NOT_FOUND"; }
    ```
    If `STYLE_NOT_FOUND` is printed, ask the user for the exact slug shown in the gallery instead of continuing. Otherwise read `DESIGN.md` in full before writing code.
 2. **View the 4-screen reference image (default whenever you can inspect images):**
@@ -84,7 +84,7 @@ The card (`DESIGN.md`) is the exact numerical spec, and the 4-screen reference i
    - Exact colors, font sizes, radii, and spacing always come from `DESIGN.md`, not from eyeballing the image.
    - The image's subject matter, copy, and brand belong to the reference app — never copy its content.
    - If your runtime cannot view images, skip this step gracefully; `DESIGN.md` alone is verified to work.
-3. If the user asked for any customization (e.g. "swap the amber accent for espresso brown") or you resolved a conflict between the card and the product's needs (e.g. adding tabs), record a short `## Project overrides` block **immediately after the YAML front matter (`---`)** at the top of `DESIGN.md` — **the user's brief always wins**.
+3. If the user asked for any customization (e.g. "swap the amber accent for espresso brown") or you resolved a conflict between the card and the product's needs (e.g. adding tabs), record a short `## Project overrides` block **immediately after the YAML front matter (`---`)** at the top of `DESIGN.md` — **the user's brief always wins**. If the app genuinely needs forms, input sheets, tab bars, or user photos that the card doesn't cover (or discourages), keep those product controls and dress them in the card's surface, typography, spacing, and border tokens.
 4. Create **one centralized theme/tokens file** (`Theme.swift`, `src/theme/tokens.ts`, etc.) from `DESIGN.md` before writing screen code.
 
 ## Step 3 — Build with Craft Floor
