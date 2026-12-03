@@ -17,12 +17,12 @@ Inspect the workspace first (`DESIGN.md`, existing views/screens, theme files).
 
 Do **not** ask "would you like to pick a style?" as an empty extra turn. Go straight to delivering value:
 
-1. Fetch the compact 28-style starter index (single tiny request, ~7KB — saves context tokens while spanning every major light/dark temperament and app domain):
+1. Fetch the full style index (one compact TSV covering every verified iOS style in the library):
    ```bash
-   curl -s https://stringers.io/styles/featured-index.tsv
+   curl -s https://stringers.io/styles/index.tsv
    ```
-   *(Columns: `rank`, `slug`, `name`, `mode`, `categories`, `tagline`, `fits`. All 204 styles in the library are extracted from real iOS apps with full numerical `DESIGN.md` cards and 4-screen strips; this 28-style starter index is simply a compact representative shortlist for fast initial picking, while the full 204-style gallery lets users browse deeper by domain or mood and pick any slug.)*
-2. Pick **3 candidates that sit as far apart from each other as possible** while each still suits the app. In our human pick tests, people repeatedly chose a direction nobody would have predicted from the app as it stood — a light editorial style for a dark social app, a bold dark instrument style for a light habit tracker. Three near-neighbours waste the user's one look at real alternatives, so spread the picks:
+   *(Columns: `rank`, `slug`, `name`, `mode`, `categories`, `tagline`, `fits`. Every row in the index is a curated real-iOS style with a full numerical `DESIGN.md` card and 4-screen reference strip.)*
+2. Pick **3 candidates that sit as far apart from each other as possible** while each still suits the app. **Scan the full index, not just the top rows** — `rank` is catalog order, not a quality hierarchy, so match on `fits`, `tagline`, `mode`, and `categories` across the whole table. In our human pick tests, people repeatedly chose a direction nobody would have predicted from the app as it stood — a light editorial style for a dark social app, a bold dark instrument style for a light habit tracker. Three near-neighbours waste the user's one look at real alternatives, so spread the picks:
    - **#1 — the most natural, high-craft fit** for this app's domain and content shape (trackers/dashboards, reading/notes, cover shelves…).
    - **#2 — a comfortable everyday style in the opposite `mode` from #1**, so the comparison always contains at least one `light` and one `dark` style.
    - **#3 — the bold / unexpected one:** a direction the user would not have asked for, from a different `categories` family than #1 and #2 (e.g. `editorial-print` vs `dark-instrument` vs `bold-graphic` / `playful-illustrated`).
@@ -31,14 +31,14 @@ Do **not** ask "would you like to pick a style?" as an empty extra turn. Go stra
 3. Present ONE concise message that puts **two links side by side at the top** — the 3-style comparison and the full gallery. The gallery link is a first-class option on its own line, not a footnote: many users find their favourite by browsing.
    - Chinese users:
      - 3-style comparison: `https://stringers.io/styles/?pick=<slug1>,<slug2>,<slug3>`
-     - Full gallery (all 204 styles): `https://stringers.io/styles/`
+     - Full gallery (200+ styles): `https://stringers.io/styles/`
    - English users:
      - 3-style comparison: `https://stringers.io/en/styles/?pick=<slug1>,<slug2>,<slug3>`
-     - Full gallery (all 204 styles): `https://stringers.io/en/styles/`
+     - Full gallery (200+ styles): `https://stringers.io/en/styles/`
    - Message shape (write it in the user's language, using the matching pair of links above):
      ```
      Side by side, 4 real iOS screens each: https://stringers.io/en/styles/?pick=<slug1>,<slug2>,<slug3>
-     Or browse all 204 styles yourself: https://stringers.io/en/styles/ — send me any style name or slug you like.
+     Or browse all 200+ styles yourself: https://stringers.io/en/styles/ — send me any style name or slug you like.
 
      1. <Name> (light) — <the vibe, and why it fits this app>
      2. <Name> (dark) — <…>
