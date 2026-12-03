@@ -17,50 +17,68 @@ Inspect the workspace first (`DESIGN.md`, existing views/screens, theme files).
 
 Do **not** ask "would you like to pick a style?" as an empty extra turn. Go straight to delivering value:
 
-1. Fetch the full style index (one compact TSV covering every verified iOS style in the library):
+1. Fetch the compact Visual-DNA index to a local file (avoids terminal truncation):
    ```bash
-   curl -s https://stringers.io/styles/index.tsv
+   curl -fsS https://stringers.io/styles/index.tsv -o /tmp/stringers-index.tsv
    ```
-   *(Columns: `rank`, `slug`, `name`, `mode`, `categories`, `tagline`, `fits`. Every row in the index is a curated real-iOS style with a full numerical `DESIGN.md` card and 4-screen reference strip.)*
-2. Pick **3 candidates that sit as far apart from each other as possible** while each still suits the app. **Scan the full index, not just the top rows** — `rank` is catalog order, not a quality hierarchy, so match on `fits`, `tagline`, `mode`, and `categories` across the whole table. In our human pick tests, people repeatedly chose a direction nobody would have predicted from the app as it stood — a light editorial style for a dark social app, a bold dark instrument style for a light habit tracker. Three near-neighbours waste the user's one look at real alternatives, so spread the picks:
-   - **#1 — the most natural, high-craft fit** for this app's domain and content shape (trackers/dashboards, reading/notes, cover shelves…).
-   - **#2 — a comfortable everyday style in the opposite `mode` from #1**, so the comparison always contains at least one `light` and one `dark` style.
-   - **#3 — the bold / unexpected one:** a direction the user would not have asked for, from a different `categories` family than #1 and #2 (e.g. `editorial-print` vs `dark-instrument` vs `bold-graphic` / `playful-illustrated`).
-   - **The existing app's color mode is not a preference.** In Redesign mode, never return three styles in the mode the app already has; at least one pick must cross over. Narrow to a single mode only when the user says so in words (e.g. "dark only"), and then push the contrast on categories and temperament instead.
-   - Contrast lives in look and mood, never in fitness: every pick must still suit the app's content shape — don't offer a style whose layout fights the product.
-3. Present ONE concise message that puts **two links side by side at the top** — the 3-style comparison and the full gallery. The gallery link is a first-class option on its own line, not a footnote: many users find their favourite by browsing.
+   *(Columns: `slug`, `tier`, `mode`, `variants`, `accent`, `skeleton`, `mood`, `material`, `typeface`, `reskin_fits`. Every row is a real-iOS style with a full numerical `DESIGN.md` card and 4-screen reference strip. Rows are shuffled inside `S` / `A` / `B` craft tiers — never rely on row order.)*
+
+2. **Map the user's app to 1–2 UI layout skeletons** (match visual structure, not narrow industry keywords — e.g. a sleek sleep or music style can reskin a finance or habit app brilliantly if the layout skeleton fits):
+   - `hero-metric` — KPI ring / gauge / big stat hero + metric cards
+   - `editorial-list` — airy reading, notes, journal, feed, or clean list hierarchy
+   - `visual-grid` — photo / cover / album / inspiration cards in a 2–3 col grid
+   - `tactile-tool` — calculator, converter, timer, recorder, physical hardware feel
+   - `atmosphere-media` — full-bleed artwork, ambient player, wellness / audio mood
+   - `timeline-tracker` — calendar, streak, schedule, daily log, habit / health timeline
+   - `playful-guide` — friendly companion, gamified coaching, illustrated cards
+   - `data-console` — dense multi-metric dashboard, trading / analytics / pro instrument
+
+3. **Visually inspect 1–2 matching skeleton contact sheets (whenever you can view images):**
+   ```bash
+   curl -fsS https://stringers.io/styles/sheets/<skeleton>.jpg -o /tmp/stringers-sheet-<skeleton>.jpg
+   ```
+   Open the 1–2 downloaded sheets (each shows 15–20 real iOS home screens with `<slug>` printed on every tile, pre-shuffled to remove position bias). Cross-check `/tmp/stringers-index.tsv` to shortlist **10 diverse, high-craft styles** that actually look great together for this brief:
+   - Prefer `S` and `A` tiers; skip `native` (the user already has `skip` for native defaults).
+   - **Span both `light` and `dark`** (unless the user explicitly asked for one mode only) and mix moods/materials — never return 10 near-clones, and in Redesign mode never lock all 10 to the app's current mode.
+   - Put your 3 strongest contrasting recommendations first (`#1` most natural high-craft fit, `#2` strong opposite-mode alternative, `#3` bold/unexpected direction), followed by 7 more visually distinct high-craft candidates (`#4–#10`).
+   - *(If your runtime cannot view images, skip downloading the `.jpg` sheets and shortlist the 10 styles directly from `/tmp/stringers-index.tsv` using `skeleton`, `tier`, `mode`, `mood`, `material`, and `reskin_fits`.)*
+
+4. Present ONE concise message that puts the **10-style visual board** and the **full gallery** right at the top, followed by your top 3 highlights in plain text:
    - Chinese users:
-     - 3-style comparison: `https://stringers.io/styles/?pick=<slug1>,<slug2>,<slug3>`
+     - 10-style board: `https://stringers.io/styles/?pick=<s1>,<s2>,<s3>,<s4>,<s5>,<s6>,<s7>,<s8>,<s9>,<s10>`
      - Full gallery (200+ styles): `https://stringers.io/styles/`
    - English users:
-     - 3-style comparison: `https://stringers.io/en/styles/?pick=<slug1>,<slug2>,<slug3>`
+     - 10-style board: `https://stringers.io/en/styles/?pick=<s1>,<s2>,<s3>,<s4>,<s5>,<s6>,<s7>,<s8>,<s9>,<s10>`
      - Full gallery (200+ styles): `https://stringers.io/en/styles/`
    - Message shape (write it in the user's language, using the matching pair of links above):
      ```
-     Side by side, 4 real iOS screens each: https://stringers.io/en/styles/?pick=<slug1>,<slug2>,<slug3>
-     Or browse all 200+ styles yourself: https://stringers.io/en/styles/ — send me any style name or slug you like.
+     I shortlisted 10 styles for this app (4 real iOS screens each — click one to copy, or tick multiple to compare previews):
+     https://stringers.io/en/styles/?pick=<s1>,<s2>,<s3>,<s4>,<s5>,<s6>,<s7>,<s8>,<s9>,<s10>
+     Or browse all 200+ styles: https://stringers.io/en/styles/
 
+     Top 3 standouts:
      1. <Name> (light) — <the vibe, and why it fits this app>
      2. <Name> (dark) — <…>
-     3. <Name> (dark · the bold one) — <…>
+     3. <Name> (dark · bold take) — <…>
 
-     Reply 1 / 2 / 3, or any style name/slug from the gallery (plus any color or tweak you want), or `skip` to build with clean native defaults.
+     Reply 1 / 2 / 3, paste the prompt from the page (1 style or multiple to compare), send any slug from the gallery, or `skip` for clean native defaults.
      ```
-   - If the user sends back a style from the gallery, use it exactly like a pick. A slug is the style name lowercased and hyphenated (`Oat Margin` → `oat-margin`); if that card is not found in Step 2, ask for the slug shown in the gallery.
-4. **Unattended / benchmark runs** (when no human can reply): state the 3 picks + `?pick=` URL + full gallery URL, auto-select #1, and continue directly to Step 2.
+   - **Single or multi-style follow-up:** If the user sends back 1 style (or any slug from the gallery — lowercased & hyphenated, e.g. `Oat Margin` → `oat-margin`), lock it in Step 2. If the user selects multiple styles to compare, fetch each selected style's `cards/<slug>.md` and `refs/<slug>.jpg` and build a visual preview of each so they can compare and pick one to lock in as `DESIGN.md`.
+
+5. **Unattended / benchmark runs** (when no human can reply): state the 10-style `?pick=` URL + full gallery URL + top 3, auto-select `#1`, and continue directly to Step 2.
 
 ## Step 2 — Lock `DESIGN.md` + View 4-Screen Reference Strip
 
 The card (`DESIGN.md`) is the exact numerical spec, and the 4-screen reference image gives visual calibration for proportion, density, and visual weight. Once a style (`<slug>`) is locked:
 
-1. Fetch ONLY that style's card into the project root:
+1. Fetch ONLY that style's card into the project root (fail cleanly on 404 so an empty `DESIGN.md` is never left behind):
    ```bash
-   curl -s https://stringers.io/styles/cards/<slug>.md -o DESIGN.md
+   curl -fsS https://stringers.io/styles/cards/<slug>.md -o DESIGN.md || { rm -f DESIGN.md; echo "STYLE_NOT_FOUND"; }
    ```
-   Read it in full before writing code.
+   If `STYLE_NOT_FOUND` is printed, ask the user for the exact slug shown in the gallery instead of continuing. Otherwise read `DESIGN.md` in full before writing code.
 2. **View the 4-screen reference image (default whenever you can inspect images):**
    ```bash
-   curl -s https://stringers.io/styles/refs/<slug>.jpg -o /tmp/stringers-ref-<slug>.jpg
+   curl -fsS https://stringers.io/styles/refs/<slug>.jpg -o /tmp/stringers-ref-<slug>.jpg
    ```
    Open and view `/tmp/stringers-ref-<slug>.jpg` before coding to calibrate visual weight, spacing density, and component proportions.
    - Exact colors, font sizes, radii, and spacing always come from `DESIGN.md`, not from eyeballing the image.
