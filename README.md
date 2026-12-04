@@ -17,6 +17,23 @@
 
 ---
 
+## Free Online Tools & Guides (Zero Login)
+
+Nothing to install: these run in the browser, and the four tools are 100% client-side, so what you paste or drop never leaves your machine.
+
+| Free tool | What it does |
+|---|---|
+| [Info.plist / app.json Checker](https://stringers.io/en/guides/info-plist-app-store-checker/) | Paste an `Info.plist` or Expo `app.json`, get a Blocker / Warning / Passed report with Apple guideline numbers and copyable fixes |
+| [PrivacyInfo.xcprivacy Generator](https://stringers.io/en/guides/privacyinfo-xcprivacy-generator/) | Tick the Required Reason APIs you use, copy a valid privacy manifest as Xcode XML or Expo JSON (fixes `ITMS-91053`) |
+| [2026 App Store Screenshot Validator](https://stringers.io/en/guides/app-store-screenshot-sizes-calculator/) | Drop screenshots to verify exact pixel sizes and catch PNG transparency, with the full 2026 size table |
+| [iOS Subscription Proceeds Calculator](https://stringers.io/en/guides/ios-subscription-proceeds-calculator/) | Net proceeds per 1,000 installs after the 15% or 30% commission and refunds, 12-month LTV and break-even CPI |
+
+**Browse the libraries:** [UI Styles](https://stringers.io/en/styles/) (`DESIGN.md` per style) · [Onboarding & Paywall Flows](https://stringers.io/en/flows/) (`FLOW.md` per app) · [Mobile Motion](https://stringers.io/en/motion/) (60fps, SwiftUI + Expo source) · [App Store Preflight](https://stringers.io/en/preflight/) (26 rejection rules)
+
+**Read the guides:** [stringers.io/en/guides](https://stringers.io/en/guides/) has 28 practical references: App Store rejection fixes by guideline number (2.1, 3.1.1, 3.1.2, 4.2, 4.3, 5.1.1), Expo EAS `ITMS-` error fixes, review notes and appeal templates, paywall benchmarks, and `CLAUDE.md` / Cursor rules starter packs.
+
+---
+
 ## Why Stringers?
 
 Coding agents like Claude Code, Cursor, and Codex already write code well — what they lack is **real-world mobile taste** and **commercial truth**:
