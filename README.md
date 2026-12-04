@@ -2,6 +2,7 @@
 
 [![GitHub stars](https://img.shields.io/github/stars/komako-workshop/stringers?style=flat-square&label=Star)](https://github.com/komako-workshop/stringers/stargazers)
 [![License: MIT](https://img.shields.io/badge/License-MIT-black?style=flat-square)](LICENSE)
+[![Stringers MCP connector](https://glama.ai/mcp/connectors/io.stringers/stringers/badges/score.svg)](https://glama.ai/mcp/connectors/io.stringers/stringers)
 
 **200+ real iOS UI visual systems (`DESIGN.md`) + real-device Onboarding & Paywalls (`FLOW.md`) + 520k-app market intelligence MCP + App Store Preflight (`stringer-preflight`) — all four tracks work immediately with zero login.**
 
@@ -72,6 +73,8 @@ https://stringers.io/mcp/wt_xxxxxxxxxxxxxxxxxxxxxxxx
 ```
 
 Keep this URL private (it is your token). If it leaks, rotate it on the same page and the old token stops working immediately.
+
+**Prefer OAuth?** The token-less endpoint `https://stringers.io/mcp` also supports standard **OAuth 2.1** — add it as a remote MCP server / custom connector in Claude, Cursor, ChatGPT, or [Glama](https://glama.ai/mcp/connectors/io.stringers/stringers) and sign in with one click, no token in the URL.
 
 #### Claude Code Plugin (Skill + MCP together)
 
