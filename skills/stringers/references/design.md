@@ -46,15 +46,15 @@ Do **not** ask "would you like to pick a style?" as an empty extra turn. Go stra
 4. Present ONE concise message that puts the **10-style visual board** and the **full gallery** right at the top, followed by your top 3 highlights in plain text:
    - Chinese users:
      - 10-style board: `https://stringers.io/styles/?pick=<s1>,<s2>,<s3>,<s4>,<s5>,<s6>,<s7>,<s8>,<s9>,<s10>`
-     - Full gallery (200+ styles): `https://stringers.io/styles/`
+     - Full gallery (300+ styles): `https://stringers.io/styles/`
    - English users:
      - 10-style board: `https://stringers.io/en/styles/?pick=<s1>,<s2>,<s3>,<s4>,<s5>,<s6>,<s7>,<s8>,<s9>,<s10>`
-     - Full gallery (200+ styles): `https://stringers.io/en/styles/`
+     - Full gallery (300+ styles): `https://stringers.io/en/styles/`
    - Message shape (write it in the user's language, using the matching pair of links above):
      ```
      I shortlisted 10 styles for this app (4 iOS demo screens each — click one to copy, or tick multiple to compare previews):
      https://stringers.io/en/styles/?pick=<s1>,<s2>,<s3>,<s4>,<s5>,<s6>,<s7>,<s8>,<s9>,<s10>
-     Or browse all 200+ styles: https://stringers.io/en/styles/
+     Or browse all 300+ styles: https://stringers.io/en/styles/
 
      Top 3 standouts:
      1. <Name> (light) — <the vibe, and why it fits this app>
