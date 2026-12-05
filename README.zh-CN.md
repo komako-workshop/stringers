@@ -105,7 +105,10 @@ url = "https://stringers.io/mcp/<token>"
 `stringer-preflight` 是一个零依赖的 Python 3 单文件。它只读你的工程，不改任何文件，也不联网。
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/komako-workshop/stringers/main/cli/stringer-preflight -o ~/.local/bin/stringer-preflight && chmod +x ~/.local/bin/stringer-preflight
+# 方式 A：已经装了 Skill / 插件？扫描器已随 Skill 打包，无需下载：
+#   python3 <skill-dir>/scripts/stringer-preflight .
+# 方式 B：克隆仓库（先自行审阅，或检出某个 tag / 固定 commit），原地运行：
+git clone https://github.com/komako-workshop/stringers && alias stringer-preflight="python3 $PWD/stringers/cli/stringer-preflight"
 
 stringer-preflight .                                  # 扫描 iOS / Expo / React Native / Flutter 工程
 stringer-preflight . --json                           # 输出 JSON 报告

@@ -6,23 +6,23 @@ Three steps, in order. The scanner decides what is wrong; you do not guess, and 
 
 ## Step 1 — Deterministic scan first (read-only)
 
-`stringer-preflight` is a single-file Python 3 stdlib scanner. It never edits files. Find it in this order:
+`stringer-preflight` is a single-file Python 3 stdlib scanner. It never edits files and never touches the network. It ships **inside this skill** at `scripts/stringer-preflight`, so there is nothing to download or install. Find it in this order:
 
-1. `stringer-preflight` on `PATH`
-2. `${CLAUDE_PLUGIN_ROOT}/cli/stringer-preflight` (Claude Code plugin install)
-3. Otherwise fetch the one file:
-   ```bash
-   curl -fsSL https://raw.githubusercontent.com/komako-workshop/stringers/main/cli/stringer-preflight -o ~/.local/bin/stringer-preflight && chmod +x ~/.local/bin/stringer-preflight
-   ```
+1. The bundled copy: `<skill-dir>/scripts/stringer-preflight`, where `<skill-dir>` is the directory that holds this skill's `SKILL.md` (this file is `<skill-dir>/references/preflight.md`). In a Claude Code plugin install that is `${CLAUDE_PLUGIN_ROOT}/skills/stringers/scripts/stringer-preflight`.
+2. `stringer-preflight` already on `PATH` (the user installed it themselves).
 
-Run it from the app's root:
+**Do not download the scanner.** Never `curl` / `wget` it from a branch URL, never pipe a download into a shell, and never install it into `~/.local/bin` or change file permissions on the user's behalf. If neither copy exists (you are running outside an installed skill), stop and ask the user to install the skill (`npx skills add komako-workshop/stringers`) or `git clone https://github.com/komako-workshop/stringers` and review the checkout — ideally a tagged release or a pinned commit — then run `python3 <clone>/cli/stringer-preflight`.
+
+Run it from the app's root with `python3` (no execute bit or install needed):
 
 ```bash
-stringer-preflight .                       # human-readable report
-stringer-preflight . --json                # same findings, machine-readable
-stringer-preflight . --metadata fastlane/metadata   # also audit name / subtitle / keywords / description / URLs
-stringer-preflight . --strict              # exit 2 on HIGH as well as CRITICAL
+python3 <skill-dir>/scripts/stringer-preflight .                       # human-readable report
+python3 <skill-dir>/scripts/stringer-preflight . --json                # same findings, machine-readable
+python3 <skill-dir>/scripts/stringer-preflight . --metadata fastlane/metadata   # also audit name / subtitle / keywords / description / URLs
+python3 <skill-dir>/scripts/stringer-preflight . --strict              # exit 2 on HIGH as well as CRITICAL
 ```
+
+(If it is already on `PATH`, plain `stringer-preflight . …` is equivalent.)
 
 Exit code `0` = `CLEAR` (or only `HIGH` / `WARN`), `2` = `BLOCKED` (at least one `CRITICAL`), `1` = usage or scanner error.
 
@@ -59,7 +59,7 @@ Re-run the scanner after the fixes and show the new verdict next to the old one.
 ```markdown
 # Review Notes — <App name> <version> (<build>)
 ## What the app does            (2–3 sentences, no marketing)
-## Test account                 (username / password, or "no login required"; never a real user's)
+## Test account                 (exactly "Username: <DEMO_ACCOUNT_EMAIL>" / "Password: <DEMO_ACCOUNT_PASSWORD>", or "no login required")
 ## How to reach each feature    (numbered taps from launch to every gated or paid screen)
 ## Permissions                  (each permission requested, where it is asked, why)
 ## Purchases & subscriptions    (product ids, prices, trial terms, where Restore Purchases is)
@@ -67,7 +67,16 @@ Re-run the scanner after the fixes and show the new verdict next to the old one.
 ## Anything unusual             (hardware needed, region limits, content behind a server flag)
 ```
 
-Fill in only what the code and the user confirm; leave a visible `TODO` where a fact is missing rather than guessing. Never put real credentials or API keys in the file, and remind the user it should not be committed if it holds a demo password.
+Fill in only what the code and the user confirm; leave a visible `TODO` where a fact is missing rather than guessing.
+
+**Demo credentials never pass through you.** In the Test account section, always write the literal placeholders `<DEMO_ACCOUNT_EMAIL>` and `<DEMO_ACCOUNT_PASSWORD>` — every time, even if a real demo login is visible in the code, an `.env` file, or earlier in the chat:
+
+- Do not ask the user for the demo email or password, and do not read them out of the project to fill them in.
+- If the user offers or pastes real credentials, do not copy them into `REVIEW_NOTES.md` or any other file, and do not repeat them back; keep the placeholders and tell the user they did not need to share them.
+- Tell the user to type the real demo username and password **directly into App Store Connect → App Review Information → Sign-in required**, and never to paste them into an AI chat or commit them to git.
+- The same goes for API keys and tokens: none in this file.
+
+With placeholders only, `REVIEW_NOTES.md` is safe to commit.
 
 **Already rejected** — ask for the full Resolution Center message, then:
 
@@ -111,7 +120,7 @@ A `PreToolUse` hook runs the scan only when the agent is about to run a submissi
 }
 ```
 
-Use the full path (for example `~/.local/bin/stringer-preflight --hook`) if the binary is not on the hook's `PATH`. Add `--strict` to block on `HIGH` findings too. To submit anyway once, prefix the command: `STRINGER_PREFLIGHT_OK=1 eas submit ...`.
+If `stringer-preflight` is not on the hook's `PATH`, point the hook at the bundled copy by absolute path instead: `python3 /absolute/path/to/skills/stringers/scripts/stringer-preflight --hook`. Add `--strict` to block on `HIGH` findings too. To submit anyway once, prefix the command: `STRINGER_PREFLIGHT_OK=1 eas submit ...`.
 
 ---
 

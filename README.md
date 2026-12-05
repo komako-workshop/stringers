@@ -138,7 +138,10 @@ url = "https://stringers.io/mcp/<token>"
 `stringer-preflight` is one Python 3 file with no dependencies. It reads your project, never edits it, and never touches the network.
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/komako-workshop/stringers/main/cli/stringer-preflight -o ~/.local/bin/stringer-preflight && chmod +x ~/.local/bin/stringer-preflight
+# Option A — installed the skill / plugin? The scanner is already bundled; nothing to download:
+#   python3 <skill-dir>/scripts/stringer-preflight .
+# Option B — clone the repository (review it, or check out a tagged release / pinned commit) and run it in place:
+git clone https://github.com/komako-workshop/stringers && alias stringer-preflight="python3 $PWD/stringers/cli/stringer-preflight"
 
 stringer-preflight .                                  # scan an iOS / Expo / React Native / Flutter app
 stringer-preflight . --json                           # machine-readable report

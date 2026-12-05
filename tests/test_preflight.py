@@ -2356,5 +2356,35 @@ class TestRealWorldFalsePositives(PreflightCase):
         self.flagged(self.scan(files), 'IOS-META-001', 'fastlane/metadata/en-US/name.txt')
 
 
+
+class BundledSkillCopyTest(unittest.TestCase):
+    """The skill ships its own copy of the scanner so agents never download it; it must not drift."""
+
+    BUNDLED = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                           'skills', 'stringers', 'scripts', 'stringer-preflight')
+
+    def test_bundled_copy_exists_and_is_byte_identical_to_cli(self):
+        self.assertTrue(os.path.isfile(self.BUNDLED),
+                        'missing %s - run: cp -p cli/stringer-preflight skills/stringers/scripts/' % self.BUNDLED)
+        with open(CLI, 'rb') as a, open(self.BUNDLED, 'rb') as b:
+            self.assertEqual(a.read(), b.read(),
+                             'skills/stringers/scripts/stringer-preflight drifted from cli/stringer-preflight - '
+                             'run: cp -p cli/stringer-preflight skills/stringers/scripts/')
+
+    def test_bundled_copy_is_executable(self):
+        self.assertTrue(os.access(self.BUNDLED, os.X_OK))
+
+    def test_skill_docs_never_tell_agents_to_download_the_scanner(self):
+        root = os.path.dirname(os.path.dirname(self.BUNDLED))
+        for dirpath, _dirs, names in os.walk(root):
+            for name in names:
+                if not name.endswith('.md'):
+                    continue
+                with open(os.path.join(dirpath, name), encoding='utf-8') as fh:
+                    text = fh.read()
+                self.assertNotIn('raw.githubusercontent.com', text, name)
+                self.assertNotIn('chmod +x', text, name)
+
+
 if __name__ == '__main__':
     unittest.main()

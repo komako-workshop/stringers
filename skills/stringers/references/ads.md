@@ -11,23 +11,36 @@ Before touching ad templates, inspect the current workspace (README, screens, pa
 2. Who actually feels the pain (or holds the wallet) and what awkward excuse / old habit / skepticism stops them today.
 3. Production constraint: **faceless screen-recording** (`A_faceless_screen`), **talking-head / UGC** (`C_ugc_talking`), or **hybrid** — and whether the user needs zero third-party IP (`ip: false`).
 
-## Step 2 — Pick 2–3 fitting Creative Plays & fetch real teardowns (zero login!)
+## Step 2 — Pick 2–3 fitting Creative Plays & fetch real teardowns (zero login, play-first, low-token)
 
-Fetch the compact index or specific play & frame-by-frame teardown Markdown files directly over HTTP (use `/en/ads/` for English or `/ads/` for Chinese):
+**Language:** use `https://stringers.io/ads/` (Chinese) when the user works in Chinese and `https://stringers.io/en/ads/` (English) otherwise. Paths below are identical under both; only the prefix changes.
+
+**No workspace clutter:** never create download folders or scratch files inside the user's workspace (no `.dl/`, `tmp/`, `downloads/`, or similar). Read `.md` files straight from `curl -s` stdout. If something must be saved (the JSON index, an MP4), write it only under `/tmp/stringers-ads/`.
+
+**Fetch in this order — cheapest first:**
+
+1. Pick 2–3 play IDs from the table below (it is already in context; no fetch needed to choose).
+2. Read those plays (~3–6KB each). Each one holds the psychology, execution micro-craft, pitfalls, **and links to its top 10 longest-running winning ad teardowns**:
+   ```bash
+   curl -s https://stringers.io/en/ads/plays/<play-id>.md
+   ```
+3. Read 2–3 of the ad teardowns linked from those plays (~1,600 chars each: second-by-second table + 3 micro-craft insights):
+   ```bash
+   curl -s https://stringers.io/en/ads/reports/<ad-id>.md
+   ```
+
+That is enough for most requests. Do **not** fetch the full index by default.
+
+**Only when the user needs strict filtering** (faceless only → `tier == "A_faceless_screen"`, a specific category → `cat`, zero third-party IP → `ip == false`, minimum days live, etc.), download the full index (814 ads, ~540KB) to `/tmp` and filter it locally. Never `curl` it to stdout or `cat` it — print only the rows you need:
 
 ```bash
-# Full index (814 ads + 26 plays + stats, ~500KB JSON, zero login)
-curl -s https://stringers.io/en/ads/ads_814_index.json
-
-# Read any specific play's full psychology, execution micro-craft, pitfall, and top 10 ad links
-curl -s https://stringers.io/en/ads/plays/<play-id>.md
-
-# Read any winning ad's full frame-by-frame teardown (~1,600 chars, second-by-second table + 3 micro-craft insights)
-curl -s https://stringers.io/en/ads/reports/<ad-id>.md
-
-# Raw MP4 video (when inspecting pacing/framing visually)
-https://stringers.io/media/mv/<ad-id>.mp4
+mkdir -p /tmp/stringers-ads && curl -s https://stringers.io/en/ads/ads_814_index.json -o /tmp/stringers-ads/index.json
+python3 -c "import json;A=json.load(open('/tmp/stringers-ads/index.json'))['ads'];[print(a['id'],a['days'],a['cat'],a['app'],','.join(a['plays']),sep=' | ') for a in sorted((a for a in A if a['tier']=='A_faceless_screen' and not a['ip']),key=lambda a:-a['days'])[:15]]"
 ```
+
+Adjust the `if` clause as needed (e.g. `a['cat']=='Fitness'`, `'result-first' in a['plays']`). Ad fields: `id`, `app`, `title`, `cat`, `days`, `rev`, `dur`, `tier` (`A_faceless_screen` / `B_light_pov` / `C_ugc_talking` …), `ip`, `plays`, `one`, `url`. Then `curl -s` the matching `reports/<ad-id>.md` as in step 3.
+
+**Raw MP4** (only when pacing or framing must be inspected visually): `https://stringers.io/media/mv/<ad-id>.mp4` — save to `/tmp/stringers-ads/<ad-id>.mp4`, never into the workspace.
 
 ### The 26 Parallel Creative Plays (pick 2–3 that fit the product's truth — no hierarchy, combine freely)
 
