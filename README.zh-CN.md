@@ -6,16 +6,16 @@
   </a>
 </p>
 
-**300+ 套精选 iOS UI 设计系统（`DESIGN.md` + 模拟器演示屏）+ 100 个真机 60fps 的 SwiftUI 与 Expo 动效 + 166+ 款 iPhone 真机实采引导与付费墙（`FLOW.md`）+ 26 条规则的离线 App Store 拒审扫描器（`stringer-preflight`）+ 52 万 App 数据库与 15 工具 OAuth 2.1 MCP——五大板块均支持免登录立即可用。**
+**300+ 套精选 iOS UI 设计系统（`DESIGN.md` + 模拟器演示屏）+ 100 个真机 60fps 的 SwiftUI 与 Expo 动效 + 166+ 款 iPhone 真机实采引导与付费墙（`FLOW.md`）+ 814 条真赚钱 App 常青推广视频（逐帧 `.md` 拆解 + 26 张打法灵感卡）+ 26 条规则的离线 App Store 拒审扫描器（`stringer-preflight`）+ 52 万 App 数据库与 15 工具 OAuth 2.1 MCP——六大板块均支持免登录立即可用。**
 
-[English](README.md) · [中文文档](README.zh-CN.md) · [UI 风格库](https://stringers.io/styles/) · [移动端动效](https://stringers.io/motion/) · [引导与付费墙](https://stringers.io/flows/) · [过审预检](https://stringers.io/preflight/) · [30 秒配置 MCP](https://stringers.io/start.html)
+[English](README.md) · [中文文档](README.zh-CN.md) · [UI 风格库](https://stringers.io/styles/) · [移动端动效](https://stringers.io/motion/) · [引导与付费墙](https://stringers.io/flows/) · [视频推广](https://stringers.io/ads/) · [过审预检](https://stringers.io/preflight/) · [30 秒配置 MCP](https://stringers.io/start.html)
 
-| | 移动端 UI 风格 | 移动端动效 | 引导与付费墙 | 52 万 App 商业情报 | App Store 过审预检 |
-|---|---|---|---|---|---|
-| **给 AI 什么** | 300+ 套精选 iOS UI 设计系统（`DESIGN.md` + 每套 4 张模拟器演示屏 + 反 AI 味底线），支持 SwiftUI / Expo / RN | 100 个真机 60fps 动效，附可直接复制的源码：100 个都有 SwiftUI，其中 97 个另有 Expo | 166+ 款真机实采引导与付费墙，挂真实月入、广告、App Store 收费差评反噬率与纯客观 `FLOW.md` 索引 | 52 万 App 收入、下载、增速、430+ 热门赛道、300+ 早鸟独苗、1,241 万评论、四平台买量素材 | 确定性扫描器（Python 标准库单文件），支持 iOS / Expo / RN / Flutter：26 条拒审规则，给出 `文件:行号`、对应审核条款和改法 |
-| **免登录体验** | **完全免费、免登录** | **完全免费、免登录**（在线浏览、预览、复制源码） | **完全免费、免登录**（`index.tsv` + `cards/*.md` + 全量高清屏） | **每 IP 每天 3 次真实库只读试查**（`POST /mcp/trial/call`） | **完全免费、免登录**（本地运行、只读、不联网） |
-| **完整解锁** | `npx skills add` 装完即全量可用 | 网页直接用：逐个预览，再复制 SwiftUI 或 Expo 源码 | 装完即用 + `search_flows` / `get_flow` MCP | 完整 **15 工具远程 MCP**（30 秒免费登录，免绑卡） | 扫描器 + PreToolUse 提交拦截钩子 + Review Notes / 申诉回复流程，全部自带 |
-| **入口** | `npx skills add komako-workshop/stringers` | [浏览移动端动效](https://stringers.io/motion/) | [浏览引导与付费墙](https://stringers.io/flows/) | [领取专属 MCP 地址](https://stringers.io/start.html) | [了解过审预检](https://stringers.io/preflight/) · [`cli/stringer-preflight`](cli/stringer-preflight)（单文件） |
+| | 移动端 UI 风格 | 移动端动效 | 引导与付费墙 | 视频推广 | 52 万 App 商业情报 | App Store 过审预检 |
+|---|---|---|---|---|---|---|
+| **给 AI 什么** | 300+ 套精选 iOS UI 设计系统（`DESIGN.md` + 每套 4 张模拟器演示屏 + 反 AI 味底线），支持 SwiftUI / Expo / RN | 100 个真机 60fps 动效，附可直接复制的源码：100 个都有 SwiftUI，其中 97 个另有 Expo | 166+ 款真机实采引导与付费墙，挂真实月入、广告、App Store 收费差评反噬率与纯客观 `FLOW.md` 索引 | 814 条连投 60–865 天、月入 ≥ $10K 的非游戏 App 常青广告，每条附逐帧 `.md` 拆解、原片 `.mp4` 与 26 张跨品类打法卡 | 52 万 App 收入、下载、增速、430+ 热门赛道、300+ 早鸟独苗、1,241 万评论、四平台买量素材 | 确定性扫描器（Python 标准库单文件），支持 iOS / Expo / RN / Flutter：26 条拒审规则，给出 `文件:行号`、对应审核条款和改法 |
+| **免登录体验** | **完全免费、免登录** | **完全免费、免登录**（在线浏览、预览、复制源码） | **完全免费、免登录**（`index.tsv` + `cards/*.md` + 全量高清屏） | **完全免费、免登录**（`ads_814_index.json` + `plays/*.md` + `reports/*.md` + 原片 MP4） | **每 IP 每天 3 次真实库只读试查**（`POST /mcp/trial/call`） | **完全免费、免登录**（本地运行、只读、不联网） |
+| **完整解锁** | `npx skills add` 装完即全量可用 | 网页直接用：逐个预览，再复制 SwiftUI 或 Expo 源码 | 装完即用 + `search_flows` / `get_flow` MCP | 装完即全量可用（814 篇逐帧报告 + 26 张打法卡） | 完整 **15 工具远程 MCP**（30 秒免费登录，免绑卡） | 扫描器 + PreToolUse 提交拦截钩子 + Review Notes / 申诉回复流程，全部自带 |
+| **入口** | `npx skills add komako-workshop/stringers` | [浏览移动端动效](https://stringers.io/motion/) | [浏览引导与付费墙](https://stringers.io/flows/) | [浏览视频推广](https://stringers.io/ads/) | [领取专属 MCP 地址](https://stringers.io/start.html) | [了解过审预检](https://stringers.io/preflight/) · [`cli/stringer-preflight`](cli/stringer-preflight)（单文件） |
 
 ---
 
