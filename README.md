@@ -1,228 +1,314 @@
-# Stringers — Indie Mobile App Builder's AI Skill & MCP
+<div align="center">
 
-[![GitHub stars](https://img.shields.io/github/stars/komako-workshop/stringers?style=flat-square&label=Star)](https://github.com/komako-workshop/stringers/stargazers)
-[![License: MIT](https://img.shields.io/badge/License-MIT-black?style=flat-square)](LICENSE)
-[![Stringers MCP connector](https://glama.ai/mcp/connectors/io.stringers/stringers/badges/score.svg)](https://glama.ai/mcp/connectors/io.stringers/stringers)
+<img src="brand/png/avatar-square-400.png" alt="Stringers" width="68" />
 
-<p align="center">
-  <a href="https://stringers.io/en/styles/">
-    <img src="brand/png/readme-hero.png" alt="Stringers — 300+ iOS UI Styles, 100 60fps Motions, 166 Paywall Flows, App Store Preflight & 520k-App MCP" width="100%">
-  </a>
-</p>
+# Stringers
 
-**300+ curated iOS UI design systems (`DESIGN.md` + simulator demo screens) + 100 on-device 60fps SwiftUI & Expo motions + 166+ real iPhone-captured onboarding & paywall flows (`FLOW.md`) + 814 evergreen winning app promo video ads (frame-by-frame `.md` teardowns + 26 creative plays) + a 26-rule offline App Store rejection scanner (`stringer-preflight`) + a 520k-app database & 15-tool OAuth 2.1 MCP — all six pillars work immediately with zero login.**
+**The Open-Source Indie Mobile App Stack for AI Coding Agents**
 
-[English](README.md) · [中文文档](README.zh-CN.md) · [UI Styles](https://stringers.io/en/styles/) · [Mobile Motions](https://stringers.io/en/motion/) · [Onboarding & Paywalls](https://stringers.io/en/flows/) · [Promo Videos](https://stringers.io/en/ads/) · [App Store Preflight](https://stringers.io/en/preflight/) · [Configure MCP (30s)](https://stringers.io/en/start.html)
+*Stop letting your AI guess generic mobile UI, invent paywall pricing, or ship straight into an App Store rejection.*
 
-| | Mobile UI Styles | Mobile Motions | Onboarding & Paywalls | Promo Videos | 520k-App Market Intelligence | App Store Preflight |
-|---|---|---|---|---|---|---|
-| **What it gives your AI** | 300+ curated iOS UI design systems (`DESIGN.md` + 4 simulator demo screens per style + anti-AI-slop craft floor) for SwiftUI, Expo & RN | 100 on-device 60fps motions with copy-paste source: SwiftUI for all 100, Expo for 97 | 166+ real iPhone-captured onboarding flows & paywalls backed by monthly revenue, ads, App Store billing-backlash rate, and objective `FLOW.md` sheets | 814 evergreen winning mobile app video ads (60–865d live, ≥$10K/mo apps) with frame-by-frame `.md` teardowns, raw `.mp4` URLs, and 26 creative plays | 520k apps' revenue, downloads, 7d growth, 430+ niches, 300+ early birds, 12.4M reviews, 4-platform ads & playbooks | Deterministic Python stdlib scanner for iOS, Expo, RN & Flutter: 26 rejection rules with `file:line`, Apple guideline, and fix |
-| **Zero-login experience** | **100% free & zero login** | **100% free & zero login** (browse, preview, copy the source) | **100% free & zero login** (`index.tsv` + `cards/*.md` + full-res screenshots) | **100% free & zero login** (`ads_814_index.json` + `plays/*.md` + `reports/*.md` + MP4s) | **3 live read-only trial queries/day per IP** (`POST /mcp/trial/call`) | **100% free & zero login** (runs locally, read-only, no network) |
-| **Full unlock** | Included via `npx skills add` | Open on the web: preview each motion, then copy its SwiftUI or Expo source | Included via `npx skills add` + `search_flows` / `get_flow` MCP | Included via `npx skills add` (all 814 teardowns + 26 plays) | Full **15-tool remote MCP** (30s free sign-in, no card) | Scanner + PreToolUse submit hook + Review Notes / appeal workflow, all included |
-| **Install** | `npx skills add komako-workshop/stringers` | [Browse Mobile Motions](https://stringers.io/en/motion/) | [Browse Onboarding & Paywalls](https://stringers.io/en/flows/) | [Browse Promo Videos](https://stringers.io/en/ads/) | [Get your personal MCP URL](https://stringers.io/en/start.html) | [See App Store Preflight](https://stringers.io/en/preflight/) · [`cli/stringer-preflight`](cli/stringer-preflight) (one file) |
+[![GitHub stars](https://img.shields.io/github/stars/komako-workshop/stringers?style=for-the-badge&logo=github&label=Stars&color=111827)](https://github.com/komako-workshop/stringers/stargazers)
+[![6 Pillars · Zero Login](https://img.shields.io/badge/6_Pillars-Zero_Login-10b981?style=for-the-badge)](https://stringers.io/en/styles/)
+[![Glama MCP](https://img.shields.io/badge/MCP-15_Tools_%C2%B7_OAuth_2.1-2563eb?style=for-the-badge)](https://glama.ai/mcp/connectors/io.stringers/stringers)
+[![License: MIT](https://img.shields.io/badge/License-MIT-374151?style=for-the-badge)](LICENSE)
 
----
+[**English**](README.md) · [**中文文档**](README.zh-CN.md) · [UI Styles](https://stringers.io/en/styles/) · [60fps Motions](https://stringers.io/en/motion/) · [Paywalls](https://stringers.io/en/flows/) · [Promo Videos](https://stringers.io/en/ads/) · [Preflight](https://stringers.io/en/preflight/) · [520k-App MCP](https://stringers.io/en/start.html)
 
-## Free Online Tools & Guides (Zero Login)
+<br/>
 
-Nothing to install: these run in the browser, and the four tools are 100% client-side, so what you paste or drop never leaves your machine.
+<a href="https://stringers.io/en/styles/">
+  <img src="brand/png/readme-hero.png" alt="Stringers — 300+ iOS UI Styles, 100 60fps Motions, 166 Paywall Flows, 814 Winning Video Ads, App Store Preflight & 520k-App MCP" width="100%" />
+</a>
 
-| Free tool | What it does |
-|---|---|
-| [Info.plist / app.json Checker](https://stringers.io/en/guides/info-plist-app-store-checker/) | Paste an `Info.plist` or Expo `app.json`, get a Blocker / Warning / Passed report with Apple guideline numbers and copyable fixes |
-| [PrivacyInfo.xcprivacy Generator](https://stringers.io/en/guides/privacyinfo-xcprivacy-generator/) | Tick the Required Reason APIs you use, copy a valid privacy manifest as Xcode XML or Expo JSON (fixes `ITMS-91053`) |
-| [2026 App Store Screenshot Validator](https://stringers.io/en/guides/app-store-screenshot-sizes-calculator/) | Drop screenshots to verify exact pixel sizes and catch PNG transparency, with the full 2026 size table |
-| [iOS Subscription Proceeds Calculator](https://stringers.io/en/guides/ios-subscription-proceeds-calculator/) | Net proceeds per 1,000 installs after the 15% or 30% commission and refunds, 12-month LTV and break-even CPI |
-
-**Browse the libraries:** [UI Styles](https://stringers.io/en/styles/) (`DESIGN.md` per style) · [Onboarding & Paywall Flows](https://stringers.io/en/flows/) (`FLOW.md` per app) · [Promo Videos](https://stringers.io/en/ads/) (814 winning ads + 26 plays) · [Mobile Motion](https://stringers.io/en/motion/) (60fps, SwiftUI + Expo source) · [App Store Preflight](https://stringers.io/en/preflight/) (26 rejection rules)
-
-**Read the guides:** [stringers.io/en/guides](https://stringers.io/en/guides/) has 28 practical references: App Store rejection fixes by guideline number (2.1, 3.1.1, 3.1.2, 4.2, 4.3, 5.1.1), Expo EAS `ITMS-` error fixes, review notes and appeal templates, paywall benchmarks, and `CLAUDE.md` / Cursor rules starter packs.
+</div>
 
 ---
 
-## Why Stringers?
+## 30-Second Quickstart
 
-Coding agents like Claude Code, Cursor, and Codex already write code well — what they lack is **real-world mobile taste** and **commercial truth**:
-
-- Without real iOS references, AI-generated mobile screens default to generic web-style cards and purple gradients.
-- Without live App Store / Google Play revenue and ad data, AI guesses which niches make money and how top apps price their paywalls.
-- Without a deterministic check, AI "reviews" an app for App Store compliance by guessing, and the missing privacy manifest or Restore Purchases button surfaces as a rejection days later.
-
-Stringers packs all of it into **one unified Skill + MCP** that loads only the track you need.
-
----
-
-## Quickstart 1: Mobile UI Design (Zero Login)
+One install gives **Claude Code**, **Cursor**, **Codex**, **Windsurf**, and any Agent Skills client all **6 tracks — zero login required**:
 
 ```bash
 npx skills add komako-workshop/stringers
 ```
 
-Then, in **Claude Code**, **Cursor**, **Codex**, or any agent supporting Agent Skills:
+> Using **Claude Code Plugins**? Install Skill + MCP together: `/plugin marketplace add komako-workshop/stringers` → `/plugin install stringer@stringers`
 
-1. **Prompt:** *"redesign this screen with stringers"* (works for a greenfield app, an ugly prototype, or a screen that looks AI-generated).
-2. **Pick a look:** Your AI picks **3 contrasting styles** (light, dark, and one bold option) and sends a live `?pick=` link with 4 real iOS screens per style. Want more? Browse the full gallery at [stringers.io/en/styles](https://stringers.io/en/styles/) and reply with any style name or slug.
-3. **Ship real code:** It fetches that style's exact numerical `DESIGN.md` + 4-screen reference strip, applies the anti-AI-slop craft floor, and writes clean **SwiftUI / Expo / React Native** UI without deleting a single existing feature. On routine follow-up edits it stays silent and preserves your style.
+Then just talk to your agent:
 
-Example `?pick=` link: <https://stringers.io/en/styles/?pick=oat-margin,amber-roundel,citron-kite>
-
-> Already using the Claude Code plugin? Nothing extra to install — the plugin ships the exact same skill.
+| Stage | Copy-paste prompt |
+|---|---|
+| **01 · Discover** | *"Which mobile app niches still have newcomers earning $1K+/mo in the last 3 months? Which early-bird apps have zero copycats?"* |
+| **02 · UI Design** | *"Redesign this SwiftUI screen with stringers so it doesn't look AI-generated."* |
+| **03 · 60fps Motion** | *"Add a tactile 60fps spring balance counter / living AI orb to this screen using stringers motion."* |
+| **04 · Paywall** | *"Benchmark 3 real earning paywalls with low billing-backlash % for my habit app, then build the StoreKit 2 paywall."* |
+| **05 · Ship** | *"Preflight this Expo app for App Store review — run the scanner, show blockers, and fix only what I approve."* |
+| **06 · Promo Ads** | *"Pull 3 evergreen winning video ads (60+ days live) for my niche and write a 15-second launch script + hook variants."* |
 
 ---
 
-## Quickstart 2: 520k-App Market Intelligence (Zero-Login Trial + 30s MCP)
+## Full Indie App Lifecycle in One Skill
 
-Stringers indexes ~520,000 iOS & Android apps across five complementary data layers so your agent can validate ideas, benchmark paywall pricing, and study real growth playbooks:
-
-- **Profitable niches (`list_waves` / `get_wave`)**: 430+ active niches grouped from recent App Store & Google Play launches doing the same job — who broke out first, who followed in what order, and how many entrants from the last 3 months earn ≥ $1K/mo.
-- **Early-bird apps (`list_early_apps`)**: 300+ recently launched apps already generating revenue with zero look-alikes in the library yet.
-- **Full 520k-app database & deep research (`search_apps` / `list_apps` / `get_app` / `get_reviews` / `research_app` / `compare_apps` / `query_sql`)**: monthly revenue, downloads, 7-day growth & velocity, ratings, languages, IAP price ranges, developer portfolios, **12.41M real user reviews** (with 1–2★ pain points), multi-country chart history, release notes, and **4-platform ad creatives** (Meta / Google / TikTok / Apple).
-- **Daily market feed (`feed`)**: small apps that spiked unexpectedly each day, with an investigation of why.
-- **Growth playbooks (`plays`)**: reusable acquisition, cold-start, and monetization plays distilled from real cases, searchable by tactic.
-
-### Try immediately with zero login (3 calls/day per IP)
-
-Once you run `npx skills add komako-workshop/stringers`, your agent can immediately query live data via `POST https://stringers.io/mcp/trial/call` across **8 read-only discovery tools** (`list_waves`, `get_wave`, `list_early_apps`, `search_apps`, `list_apps`, `get_app`, `feed`, `plays`).
-
-### Connect the full 15-tool MCP in 30 seconds (free during beta)
-
-1. Open [stringers.io/en/start.html](https://stringers.io/en/start.html) and sign in (Google or phone number; no card required).
-2. Copy the setup prompt and paste it into your agent — or configure manually below.
-
-Your personal MCP URL looks like:
+Coding agents already write code fast — what they lack is **real-device mobile craft** and **live App Store commercial truth**. Stringers loads only the track you need:
 
 ```text
-https://stringers.io/mcp/wt_xxxxxxxxxxxxxxxxxxxxxxxx
+  01 DISCOVER          02 DESIGN            03 MOTION            04 CONVERT           05 SHIP              06 GROW
+┌──────────────┐    ┌──────────────┐    ┌──────────────┐    ┌──────────────┐    ┌──────────────┐    ┌──────────────┐
+│  520k Apps   │    │  300+ iOS    │    │  100 60fps   │    │ 166 iPhone   │    │   26-Rule    │    │ 814 Winning  │
+│  430+ Niches │───▶│  UI Styles   │───▶│  SwiftUI &   │───▶│  Paywalls ×  │───▶│   Offline    │───▶│  Video Ads   │
+│ 12.4M Reviews│    │  DESIGN.md   │    │ Expo Motions │    │  Backlash %  │    │  Preflight   │    │  + 26 Plays  │
+└──────────────┘    └──────────────┘    └──────────────┘    └──────────────┘    └──────────────┘    └──────────────┘
+       │                   │                   │                   │                   │                   │
+       └───────────────────┴───────────────────┴───────────────────┴───────────────────┴───────────────────┘
+                                  npx skills add komako-workshop/stringers
+                     All 6 tracks work zero-login · 30s free sign-in unlocks full 15-tool MCP
 ```
 
-Keep this URL private (it is your token). If it leaks, rotate it on the same page and the old token stops working immediately.
+### The 6 Pillars at a Glance
 
-**Prefer OAuth?** The token-less endpoint `https://stringers.io/mcp` also supports standard **OAuth 2.1** — add it as a remote MCP server / custom connector in Claude, Cursor, ChatGPT, or [Glama](https://glama.ai/mcp/connectors/io.stringers/stringers) and sign in with one click, no token in the URL.
+| Pillar | What Your AI Gets | Zero-Login | Explore |
+|---|---|---|---|
+| **Mobile UI Styles** | 300+ iOS Simulator-rendered design systems (`DESIGN.md` + 4-screen strips + `?pick=` board + anti-AI-slop craft floor) for SwiftUI, Expo, RN & Flutter | 100% free via Skill | [Browse 300+ Styles](https://stringers.io/en/styles/) |
+| **60fps Mobile Motions** | 100 on-device 60fps micro-interactions, spring physics, shaders & AI orbs (100 SwiftUI · 97 Expo · 66 interactive playable) | 100% free via Skill (`index.tsv` + source) | [Play 100 Motions](https://stringers.io/en/motion/) |
+| **Onboarding & Paywalls** | 166+ real iPhone-captured flows (1,757+ screens) paired with monthly revenue, ad activity, App Store **billing-backlash %** & objective `FLOW.md` | 100% free via Skill + MCP | [Inspect 166 Flows](https://stringers.io/en/flows/) |
+| **Winning Promo Videos** | 814 evergreen Meta video ads (60–865 days live, ≥ $10K/mo non-game apps) with frame-by-frame `.md` teardowns, raw `.mp4` & 26 creative plays | 100% free via Skill | [Study 814 Ads](https://stringers.io/en/ads/) |
+| **App Store Preflight** | Deterministic zero-dependency Python scanner (`stringer-preflight`): 26 rejection rules, `file:line` + Apple guideline + PreToolUse submit hook | 100% free & offline | [Preflight Docs](https://stringers.io/en/preflight/) |
+| **520k-App Market Intel** | Revenue, downloads, 7d velocity, 430+ niches, 300+ early birds, 12.4M reviews, 4-platform ads, DuckDB SQL & shareable boards | 3 live trial queries/day → 30s free MCP | [Connect 15-Tool MCP](https://stringers.io/en/start.html) |
 
-#### Claude Code Plugin (Skill + MCP together)
+---
 
-```bash
-/plugin marketplace add komako-workshop/stringers
-/plugin install stringer@stringers
-```
+## Visual Showcase
 
-#### Manual MCP Setup
+### 1 · 300+ Real iOS UI Styles (`DESIGN.md` + 4 Simulator Screens)
+
+No vague moodboards or web-style purple gradients. Your agent shortlists 10 contrasting light/dark candidates on a live `?pick=` board, locks the chosen numerical `DESIGN.md`, and ships clean SwiftUI / Expo / Flutter code without deleting existing features.
+
+<table>
+  <tr>
+    <td align="center" width="25%">
+      <a href="https://stringers.io/en/styles/?pick=midnight-flyer"><img src="https://stringers.io/styles/assets/midnight-flyer-cover.webp" alt="Midnight Flyer iOS UI Style" width="100%" /></a><br/>
+      <strong>Midnight Flyer</strong><br/><sub>Dark · Editorial Instrument</sub>
+    </td>
+    <td align="center" width="25%">
+      <a href="https://stringers.io/en/styles/?pick=ivory-tide"><img src="https://stringers.io/styles/assets/ivory-tide-cover.webp" alt="Ivory Tide iOS UI Style" width="100%" /></a><br/>
+      <strong>Ivory Tide</strong><br/><sub>Light · Warm Paper Minimal</sub>
+    </td>
+    <td align="center" width="25%">
+      <a href="https://stringers.io/en/styles/?pick=rust-letterbox"><img src="https://stringers.io/styles/assets/rust-letterbox-cover.webp" alt="Rust Letterbox iOS UI Style" width="100%" /></a><br/>
+      <strong>Rust Letterbox</strong><br/><sub>Dark · Signal Vermilion</sub>
+    </td>
+    <td align="center" width="25%">
+      <a href="https://stringers.io/en/styles/?pick=tide-lamp"><img src="https://stringers.io/styles/assets/tide-lamp-cover.webp" alt="Tide Lamp iOS UI Style" width="100%" /></a><br/>
+      <strong>Tide Lamp</strong><br/><sub>Light · Coastal Clarity</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="25%">
+      <a href="https://stringers.io/en/styles/?pick=onyx-chapters"><img src="https://stringers.io/styles/assets/onyx-chapters-cover.webp" alt="Onyx Chapters iOS UI Style" width="100%" /></a><br/>
+      <strong>Onyx Chapters</strong><br/><sub>Dark · Deep Crimson Serif</sub>
+    </td>
+    <td align="center" width="25%">
+      <a href="https://stringers.io/en/styles/?pick=butter-hatch"><img src="https://stringers.io/styles/assets/butter-hatch-cover.webp" alt="Butter Hatch iOS UI Style" width="100%" /></a><br/>
+      <strong>Butter Hatch</strong><br/><sub>Light · Tactile Print Craft</sub>
+    </td>
+    <td align="center" width="25%">
+      <a href="https://stringers.io/en/styles/?pick=brass-fretlight"><img src="https://stringers.io/styles/assets/brass-fretlight-cover.webp" alt="Brass Fretlight iOS UI Style" width="100%" /></a><br/>
+      <strong>Brass Fretlight</strong><br/><sub>Dark · Precision Hardware</sub>
+    </td>
+    <td align="center" width="25%">
+      <a href="https://stringers.io/en/styles/?pick=posy-laurel"><img src="https://stringers.io/styles/assets/posy-laurel-cover.webp" alt="Posy Laurel iOS UI Style" width="100%" /></a><br/>
+      <strong>Posy Laurel</strong><br/><sub>Light · Soft Botanical Calm</sub>
+    </td>
+  </tr>
+</table>
+
+<p align="center">
+  <a href="https://stringers.io/en/styles/?pick=midnight-flyer,ivory-tide,rust-letterbox,tide-lamp"><strong>Try a live <code>?pick=</code> comparison board →</strong></a>
+  &nbsp;·&nbsp;
+  <a href="https://stringers.io/en/styles/"><strong>Browse all 300+ iOS styles →</strong></a>
+</p>
+
+### 2 · 100 On-Device 60fps Motions (100 SwiftUI · 97 Expo)
+
+Single-file, brand-neutral motion components verified at 60fps on real devices — spanning 3D card physics, kinetic typography, Metal/Skia shaders, gesture drawers, celebratory bursts, and living AI orbs. Click any preview to interact live, or let your agent pull the exact source via `index.tsv`.
+
+<table>
+  <tr>
+    <td align="center" width="25%">
+      <a href="https://stringers.io/en/motion/?m=3d-drum-balance-pop-in"><img src="https://stringers.io/motion/posters/3d-drum-balance-pop-in.webp" alt="3D Drum Balance Pop-In" width="100%" /></a><br/>
+      <strong>3D Drum Balance Pop-In</strong><br/><sub>Tap · SwiftUI + Expo</sub>
+    </td>
+    <td align="center" width="25%">
+      <a href="https://stringers.io/en/motion/?m=liquid-glass-clock-morph"><img src="https://stringers.io/motion/posters/liquid-glass-clock-morph.webp" alt="Liquid Glass Clock Morph" width="100%" /></a><br/>
+      <strong>Liquid Glass Clock Morph</strong><br/><sub>Kinetic Type · SwiftUI + Expo</sub>
+    </td>
+    <td align="center" width="25%">
+      <a href="https://stringers.io/en/motion/?m=liquid-metal-shader"><img src="https://stringers.io/motion/posters/liquid-metal-shader.webp" alt="Liquid Metal Shader" width="100%" /></a><br/>
+      <strong>Liquid Metal Shader</strong><br/><sub>Shader · SwiftUI + Expo</sub>
+    </td>
+    <td align="center" width="25%">
+      <a href="https://stringers.io/en/motion/?m=nebula-liquid-orb"><img src="https://stringers.io/motion/posters/nebula-liquid-orb.webp" alt="Nebula Orb" width="100%" /></a><br/>
+      <strong>Nebula Orb</strong><br/><sub>AI Orb · SwiftUI + Expo</sub>
+    </td>
+  </tr>
+</table>
+
+<p align="center">
+  <a href="https://stringers.io/en/motion/"><strong>Play & copy all 100 60fps motions →</strong></a>
+</p>
+
+### 3 · 166 Real iPhone Paywalls × Billing-Backlash %
+
+Never copy a high-revenue paywall blindly. Stringers pairs real-device captured onboarding & paywall screens with **estimated monthly revenue** AND **App Store Billing-Backlash %** (the share of 1–2★ reviews complaining about paywalls or surprise charges) — so your AI studies what earns *without* triggering 1★ review bombs.
+
+<table>
+  <tr>
+    <td align="center" width="25%">
+      <a href="https://stringers.io/en/flows/cleartok/"><img src="https://stringers.io/flows/img/cleartok/05.jpg" alt="ClearTok Paywall" width="100%" /></a><br/>
+      <strong>ClearTok</strong><br/><sub>$290K/mo · <strong>2.4% backlash</strong></sub>
+    </td>
+    <td align="center" width="25%">
+      <a href="https://stringers.io/en/flows/stepsapppedometer/"><img src="https://stringers.io/flows/img/stepsapppedometer/07.jpg" alt="StepsApp Paywall" width="100%" /></a><br/>
+      <strong>StepsApp</strong><br/><sub>$788K/mo · <strong>9.8% backlash</strong></sub>
+    </td>
+    <td align="center" width="25%">
+      <a href="https://stringers.io/en/flows/bookly/"><img src="https://stringers.io/flows/img/bookly/13.jpg" alt="Bookly Paywall" width="100%" /></a><br/>
+      <strong>Bookly</strong><br/><sub>$259K/mo · <strong>20.6% backlash</strong></sub>
+    </td>
+    <td align="center" width="25%">
+      <a href="https://stringers.io/en/flows/bitepal/"><img src="https://stringers.io/flows/img/bitepal/15.jpg" alt="BitePal Paywall" width="100%" /></a><br/>
+      <strong>BitePal</strong><br/><sub>$987K/mo · <strong>41.1% backlash</strong></sub>
+    </td>
+  </tr>
+</table>
+
+<p align="center">
+  <a href="https://stringers.io/en/flows/"><strong>Browse all 166 real paywalls & FLOW.md sheets →</strong></a>
+  &nbsp;·&nbsp;
+  <a href="https://stringers.io/en/ads/"><strong>Study 814 evergreen promo video ads (60–865d live) →</strong></a>
+</p>
+
+---
+
+## Unlock Full 15-Tool MCP (30 Seconds · Free in Beta)
+
+With only `npx skills add komako-workshop/stringers`, your agent already gets **3 live read-only trial queries/day** against the 520k-app database (`POST /mcp/trial/call`). Unlock all **15 MCP tools** (batch review pain-point mining, 4-platform live ad checks, competitor comparison, DuckDB SQL, and shareable web boards) in 30 seconds:
+
+1. Sign in free at **[stringers.io/en/start.html](https://stringers.io/en/start.html)** (Google or phone, no card required).
+2. Paste the one-click setup prompt into your agent — or connect the **OAuth 2.1** endpoint `https://stringers.io/mcp` directly in Claude, Cursor, ChatGPT, or [Glama](https://glama.ai/mcp/connectors/io.stringers/stringers).
+
+### Free Browser Tools & Guides (100% Client-Side, Zero Login)
+
+Nothing to install — data you paste or drop never leaves your machine:
+
+| Free tool | What it does |
+|---|---|
+| [Info.plist / app.json Checker](https://stringers.io/en/guides/info-plist-app-store-checker/) | Paste `Info.plist` or Expo `app.json` → Blocker / Warning report with Apple guideline numbers & copyable fixes |
+| [PrivacyInfo.xcprivacy Generator](https://stringers.io/en/guides/privacyinfo-xcprivacy-generator/) | Tick Required Reason APIs → export valid Xcode XML or Expo JSON (fixes `ITMS-91053`) |
+| [2026 App Store Screenshot Validator](https://stringers.io/en/guides/app-store-screenshot-sizes-calculator/) | Drop screenshots to verify exact 2026 pixel sizes and catch PNG alpha transparency |
+| [iOS Subscription Proceeds Calculator](https://stringers.io/en/guides/ios-subscription-proceeds-calculator/) | Net proceeds per 1,000 installs after 15%/30% Apple cut & refunds, 12-month LTV & break-even CPI |
+
+> Plus **28 practical guides** at [stringers.io/en/guides](https://stringers.io/en/guides/): App Store rejection fixes (2.1, 3.1.1, 3.1.2, 4.2, 4.3, 5.1.1), Expo EAS `ITMS-` fixes, appeal templates, paywall benchmarks, and `CLAUDE.md` / Cursor starter packs.
+
+---
+
+## Reference & Manual Configuration
+
+<details>
+<summary><strong>Manual MCP Setup (Claude Code · Cursor · Codex · ChatGPT · stdio)</strong></summary>
+
+<br/>
+
+Your personal MCP URL from [stringers.io/en/start.html](https://stringers.io/en/start.html) looks like `https://stringers.io/mcp/wt_xxxxxxxxxxxxxxxxxxxxxxxx` (keep it private; rotate anytime on the same page). For token-less **OAuth 2.1**, use `https://stringers.io/mcp`.
 
 **Claude Code**
-
 ```bash
 claude mcp add --transport http --scope user stringer https://stringers.io/mcp/<token>
 ```
 
 **Cursor** (`~/.cursor/mcp.json`)
-
 ```json
 { "mcpServers": { "stringer": { "url": "https://stringers.io/mcp/<token>" } } }
 ```
 
 **Codex** (`~/.codex/config.toml`)
-
 ```toml
 [mcp_servers.stringer]
 url = "https://stringers.io/mcp/<token>"
 ```
 
-**ChatGPT Deep Research / connectors supporting `search` + `fetch` only:** use `https://stringers.io/mcp/oai/<token>`.
+**ChatGPT Deep Research (`search` + `fetch` only):** `https://stringers.io/mcp/oai/<token>`
 
-**stdio-only clients:** install the single-file Python CLI below and run `stringer mcp`.
+**stdio-only clients:** install the single-file CLI below and run `stringer mcp`.
 
----
+</details>
 
-## Quickstart 3: App Store Preflight (Zero Login, Runs Locally)
+<details>
+<summary><strong>All 15 MCP Tools (Trial vs. Full MCP)</strong></summary>
 
-`stringer-preflight` is one Python 3 file with no dependencies. It reads your project, never edits it, and never touches the network.
+<br/>
 
-```bash
-# Option A — installed the skill / plugin? The scanner is already bundled; nothing to download:
-#   python3 <skill-dir>/scripts/stringer-preflight .
-# Option B — clone the repository (review it, or check out a tagged release / pinned commit) and run it in place:
-git clone https://github.com/komako-workshop/stringers && alias stringer-preflight="python3 $PWD/stringers/cli/stringer-preflight"
-
-stringer-preflight .                                  # scan an iOS / Expo / React Native / Flutter app
-stringer-preflight . --json                           # machine-readable report
-stringer-preflight . --strict                         # exit 2 on HIGH as well as CRITICAL
-stringer-preflight . --metadata fastlane/metadata     # also audit name / subtitle / keywords / description / URLs
-```
-
-It reports each finding as `CRITICAL` / `HIGH` / `WARN` with the rule id, Apple guideline, `file:line`, and a fix, then prints `Verdict: BLOCKED | HIGH | WARN | CLEAR` (exit code `2` when blocked). The 26 rules cover:
-
-- **Privacy & permissions** — missing or incomplete `PrivacyInfo.xcprivacy` for Required Reason APIs, tracking SDKs without ATT, camera / photos / location / microphone used without a usage description, vague or placeholder usage strings.
-- **Accounts, AI & purchases** — social login without Sign in with Apple, sign-up without in-app account deletion, external AI providers without disclosure, purchases without Restore Purchases, paywalls without Terms / Privacy links.
-- **Build hygiene** — `localhost` / ngrok hosts, hardcoded live API secrets, `Lorem ipsum`, login or paywall bypass flags, private APIs, plain `http://` URLs, `UIWebView`, global ATS exceptions.
-- **Store metadata** — over-length name / subtitle / keywords, mentions of other platforms, placeholder or missing privacy and support URLs.
-
-Comments, `#if DEBUG` blocks, `#Preview`, `__DEV__` / `kDebugMode` branches, tests, and dependencies are excluded, so what it flags is what ships. A 2,000-file repo scans in about a second. Silence a confirmed false positive with `// preflight-ignore: IOS-BUILD-005` on the line, or project-wide in `.stringers-preflight.json`.
-
-With the skill installed, just ask your agent: *"preflight this app for App Store review"*. It runs the scanner first, fixes only the findings you approve with minimal diffs, then writes `REVIEW_NOTES.md` (or, after a rejection, drafts a factual Resolution Center reply).
-
-### Optional: block `eas submit` / `fastlane deliver` while CRITICAL findings remain
-
-The hook only scans on submission and archive commands (`eas submit`, `fastlane deliver` / `pilot` / `release`, `xcrun altool --upload-app`, `xcodebuild archive`, `flutter build ipa`); everything else passes straight through.
-
-**Claude Code** (`.claude/settings.json`)
-
-```json
-{
-  "hooks": {
-    "PreToolUse": [
-      { "matcher": "Bash", "hooks": [{ "type": "command", "command": "stringer-preflight --hook" }] }
-    ]
-  }
-}
-```
-
-**Cursor** (`.cursor/hooks.json`)
-
-```json
-{ "version": 1, "hooks": { "beforeShellExecution": [{ "command": "stringer-preflight --hook" }] } }
-```
-
-Override once with `STRINGER_PREFLIGHT_OK=1 eas submit ...`.
-
----
-
-## Example Prompts
-
-- *"Redesign this SwiftUI screen with stringers so it doesn't look AI-generated."*
-- *"Which mobile app niches still have newcomers earning $1K+/mo in the last 3 months? Which early-bird apps have zero copycats yet?"*
-- *"How many apps help users plan a week of budget dinners? What does each earn, who entered when, and who is buying ads?"*
-- *"Research this app (paste App Store / Google Play URL): revenue, 1–2 star review pain points, and active ads on Meta / Google / TikTok / Apple."*
-- *"I shipped a utility app nobody knows about — show me real cold-start growth plays and case studies I can copy."*
-- *"Preflight this Expo app for App Store review: run the scanner, show me what would get it rejected, and fix only what I approve."*
-- *"Apple rejected my build under 5.1.1(v) — here is the Resolution Center message. Find the cause and draft a reply."*
-
----
-
-## MCP Tools (15)
-
-Read-only tools are annotated with `readOnlyHint: true`, so clients like Codex don't prompt on every query.
+All read-only tools are annotated with `readOnlyHint: true`, so clients like Codex don't prompt on every query.
 
 | Tool | Trial | What it does |
 |---|:---:|---|
-| `search_flows` | Yes | Search 166+ real iPhone-captured Onboarding & Paywall flows by niche, revenue, exit-intent discount, trial timeline, or early rating prompt (includes App Store paywall-backlash %) |
-| `get_flow` | Yes | Objective `FLOW.md` fact sheet for one app (commercial truth header + App Store paywall-backlash % & sample 1★ quote + screen-by-screen copy table + full-res screenshot URLs) |
-| `list_waves` | Yes | Profitable niches ranked by recent earning entrants; supports `q`, `category`, `store`, `detail=true`, `offset` |
+| `search_flows` | Yes | Search 166+ real iPhone-captured Onboarding & Paywall flows by niche, revenue, exit offer, trial timeline, or early rating prompt (includes paywall-backlash %) |
+| `get_flow` | Yes | Objective `FLOW.md` fact sheet for one app (revenue + backlash % + sample 1★ quote + screen-by-screen copy table + full-res screenshot URLs) |
+| `list_waves` | Yes | Profitable niches (430+) ranked by recent earning entrants; supports `q`, `category`, `store`, `detail=true`, `offset` |
 | `get_wave` | Yes | Full niche dossier: positioning, month-by-month entry pace, every earning member; pass any app to find its niche & entry rank |
-| `list_early_apps` | Yes | Recently launched apps already earning with no look-alike yet; supports `q`, `category`, `store`, `min_rev`, sorting |
-| `search_apps` | Yes | Hybrid semantic + keyword search across ~520k apps with filters (`rev_min`, `downloads_min`, `delta_7d_min`, `wow_min`, `dev_apps_max`, `ads_max`, `small_team`, etc.) |
-| `list_apps` | Yes | Filter & sort apps by revenue, growth, velocity, or age; returns total counts, supports regex `pattern` and paging |
-| `get_app` | Yes | Single-app dossier; optional `sections` (`reviews`, `charts`, `release_notes`, `ads`, `research`, `description`, `developer`, `daily`, `wave`, `all`); live Apple + Meta ad check (`check_ads=true` with MCP) |
+| `list_early_apps` | Yes | Recently launched apps (300+) already earning with zero look-alikes yet; supports `q`, `category`, `store`, `min_rev`, sorting |
+| `search_apps` | Yes | Hybrid semantic + keyword search across ~520k apps (`rev_min`, `downloads_min`, `delta_7d_min`, `wow_min`, `dev_apps_max`, `ads_max`, `small_team`, etc.) |
+| `list_apps` | Yes | Filter & sort apps by revenue, growth, velocity, or age; returns total counts, regex `pattern`, and paging |
+| `get_app` | Yes | Single-app dossier with optional `sections` (`reviews`, `charts`, `release_notes`, `ads`, `research`, `description`, `developer`, `daily`, `wave`, `all`); live Apple + Meta ad check (`check_ads=true` with MCP) |
 | `feed` | Yes | Daily breakout apps with root-cause investigations (`day`, `q`, `slug`) |
 | `plays` | Yes | Distilled acquisition, cold-start, and monetization playbooks (`id`, `q`, `case_q`, `case_key`) |
-| `get_reviews` | MCP | Batch real user review text & star distribution for 1–10 apps (`keys`, `max_rating`, `days`, `per_app`) to surface shared 1–2★ pain points |
+| `get_reviews` | MCP | Batch real user reviews & star distribution for 1–10 apps (12.41M reviews indexed) to surface shared 1–2★ pain points |
 | `compare_apps` | MCP | 2–3 competitors side by side: revenue, downloads, top markets, ad activity, and real 1–2★ reviews |
-| `research_app` | MCP | Full single-app research bundle (revenue, reviews, charts, release notes, 4-platform ads, existing write-ups) + web verification checklist |
+| `research_app` | MCP | Full single-app research bundle (revenue, reviews, charts, release notes, 4-platform ads, write-ups) + web verification checklist |
 | `query_sql` | MCP | Read-only DuckDB SQL across the 520k-app database for distributions, percentiles, and custom cross-category analysis |
 | `publish_board` | MCP | Packs your selected niches, early birds, and apps into an interactive shareable web board (`https://stringers.io/appdb/#b/<id>`) |
 
----
+</details>
 
-## Optional Market Data CLI (Single Python File, Stdlib Only)
+<details>
+<summary><strong>Offline App Store Preflight CLI & Submit Hook (26 Rules · Zero Dependencies)</strong></summary>
+
+<br/>
+
+[`cli/stringer-preflight`](cli/stringer-preflight) is a single zero-dependency Python 3 file. It reads your project, never modifies it, never touches the network, and scans a 2,000-file repo in ~1 second.
+
+```bash
+# Already installed the skill/plugin? Run the bundled copy directly:
+#   python3 <skill-dir>/scripts/stringer-preflight .
+# Or clone and run locally:
+git clone https://github.com/komako-workshop/stringers && alias stringer-preflight="python3 $PWD/stringers/cli/stringer-preflight"
+
+stringer-preflight .                                  # scan iOS / Expo / React Native / Flutter
+stringer-preflight . --json                           # machine-readable report
+stringer-preflight . --strict                         # exit 2 on HIGH as well as CRITICAL
+stringer-preflight . --metadata fastlane/metadata     # audit name / subtitle / keywords / URLs
+```
+
+Covers **26 deterministic rules** across **Privacy & Permissions** (`PrivacyInfo.xcprivacy`, ATT, usage strings), **Accounts, AI & Purchases** (Sign in with Apple, in-app account deletion, AI data disclosure, Restore Purchases, Terms/Privacy links), **Build Hygiene** (`localhost`/ngrok, hardcoded secrets, `Lorem ipsum`, paywall bypass flags, private APIs, `UIWebView`, global ATS), and **Store Metadata**. Excludes comments, `#if DEBUG`, `#Preview`, `__DEV__`/`kDebugMode`, tests, and vendor deps. Silence confirmed false positives inline via `// preflight-ignore: <RULE-ID>` or `.stringers-preflight.json`.
+
+**Optional Submit Hook** (only runs on `eas submit`, `fastlane deliver`/`pilot`/`release`, `xcrun altool --upload-app`, `xcodebuild archive`, `flutter build ipa`; override once with `STRINGER_PREFLIGHT_OK=1`):
+
+- **Claude Code** (`.claude/settings.json`):
+  ```json
+  { "hooks": { "PreToolUse": [{ "matcher": "Bash", "hooks": [{ "type": "command", "command": "stringer-preflight --hook" }] }] } }
+  ```
+- **Cursor** (`.cursor/hooks.json`):
+  ```json
+  { "version": 1, "hooks": { "beforeShellExecution": [{ "command": "stringer-preflight --hook" }] } }
+  ```
+
+</details>
+
+<details>
+<summary><strong>Optional Market Data CLI (Single Python File, Stdlib Only)</strong></summary>
+
+<br/>
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/komako-workshop/stringers/main/cli/stringer -o ~/.local/bin/stringer && chmod +x ~/.local/bin/stringer
@@ -235,32 +321,37 @@ stringer feed
 stringer plays
 ```
 
+</details>
+
+<details>
+<summary><strong>Repository Structure</strong></summary>
+
+<br/>
+
+This repository is the public access layer (docs, Claude Code plugin, Agent Skill, and CLIs). Data pipelines and backend services live privately.
+
+- [`skills/stringers/SKILL.md`](skills/stringers/SKILL.md) — unified 6-track routing skill:
+  - [`references/design.md`](skills/stringers/references/design.md), [`craft-floor.md`](skills/stringers/references/craft-floor.md), [`mobile-stacks.md`](skills/stringers/references/mobile-stacks.md) — mobile UI design
+  - [`references/motion.md`](skills/stringers/references/motion.md) — 100 on-device 60fps SwiftUI & Expo motions
+  - [`references/flows.md`](skills/stringers/references/flows.md) — 166+ real onboarding & paywall teardowns
+  - [`references/ads.md`](skills/stringers/references/ads.md) — 814 evergreen winning promo video ads & 26 creative plays
+  - [`references/market.md`](skills/stringers/references/market.md) — 520k-app market intelligence & zero-login trial
+  - [`references/preflight.md`](skills/stringers/references/preflight.md) — App Store preflight, Review Notes & rejection appeals
+- [`cli/stringer-preflight`](cli/stringer-preflight) — offline App Store preflight scanner & hook; [`tests/test_preflight.py`](tests/test_preflight.py) regression suite (`python3 -m unittest discover -s tests -v`)
+- [`cli/stringer`](cli/stringer) — market data CLI & stdio MCP bridge
+
+</details>
+
 ---
 
-## Repository Structure
+## Star History & License
 
-This repository is the public access layer (docs, Claude Code plugin, Agent Skill, and CLI). Data collection and backend services live privately.
-
-- [`skills/stringers/SKILL.md`](skills/stringers/SKILL.md) — unified routing skill that loads only the track you need:
-  - [`references/design.md`](skills/stringers/references/design.md), [`craft-floor.md`](skills/stringers/references/craft-floor.md), [`mobile-stacks.md`](skills/stringers/references/mobile-stacks.md) for mobile UI work
-  - [`references/flows.md`](skills/stringers/references/flows.md) for onboarding & paywall teardowns
-  - [`references/market.md`](skills/stringers/references/market.md) for market intelligence & zero-login trial
-  - [`references/preflight.md`](skills/stringers/references/preflight.md) for App Store preflight, Review Notes & rejection appeals
-- [`cli/stringer-preflight`](cli/stringer-preflight) — the App Store preflight scanner and submit hook; [`tests/test_preflight.py`](tests/test_preflight.py) is its regression suite (`python3 -m unittest discover -s tests -v`)
-- [`cli/stringer`](cli/stringer) — market data CLI and stdio MCP bridge
-
-## License
-
-Code in this repository is MIT. Articles, judgments, and datasets on [stringers.io](https://stringers.io/en/) belong to Stringers; please credit and link when quoting.
-
----
-
-## Star History & Support
-
-If Stringers saved you design hours or caught an App Store rejection before submission, consider giving this repo a ★ Star — it helps other indie mobile builders find it.
+If Stringers saved you design hours, caught an App Store rejection, or helped you pick a winning niche, consider giving this repo a **★ Star** — it helps other indie mobile builders find it.
 
 <p align="center">
   <a href="https://star-history.com/#komako-workshop/stringers&Date">
-    <img src="https://api.star-history.com/svg?repos=komako-workshop/stringers&type=Date" alt="Star History of komako-workshop/stringers" width="640">
+    <img src="https://api.star-history.com/svg?repos=komako-workshop/stringers&type=Date" alt="Star History of komako-workshop/stringers" width="640" />
   </a>
 </p>
+
+Code in this repository is **MIT**. Articles, teardowns, and datasets on [stringers.io](https://stringers.io/en/) belong to Stringers; please credit and link when quoting.
