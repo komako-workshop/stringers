@@ -99,7 +99,7 @@ A `PreToolUse` hook runs the scan only when the agent is about to run a submissi
       {
         "matcher": "Bash",
         "hooks": [
-          { "type": "command", "command": "stringer-preflight --hook" }
+          { "type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/skills/stringers/scripts/stringer-preflight\" --hook" }
         ]
       }
     ]
@@ -120,7 +120,7 @@ A `PreToolUse` hook runs the scan only when the agent is about to run a submissi
 }
 ```
 
-If `stringer-preflight` is not on the hook's `PATH`, point the hook at the bundled copy by absolute path instead: `python3 /absolute/path/to/skills/stringers/scripts/stringer-preflight --hook`. Add `--strict` to block on `HIGH` findings too. To submit anyway once, prefix the command: `STRINGER_PREFLIGHT_OK=1 eas submit ...`.
+The Claude Code example assumes the skill is installed in the project (`.claude/skills/stringers`); if it lives elsewhere, or for Cursor when `stringer-preflight` is not on the hook's `PATH`, point the hook at the bundled copy by absolute path: `python3 /absolute/path/to/skills/stringers/scripts/stringer-preflight --hook`. Add `--strict` to block on `HIGH` findings too. To submit anyway once, prefix the command: `STRINGER_PREFLIGHT_OK=1 eas submit ...`.
 
 ---
 

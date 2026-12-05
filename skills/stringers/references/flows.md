@@ -15,7 +15,7 @@ All references in this library (166+ earning apps, 1,757+ real iPhone screens) p
    ```bash
    curl -s https://stringers.io/flows/cards/<slug>.md
    ```
-   (Or query via the 3/day zero-login trial: `POST https://stringers.io/mcp/trial/call` with `{"tool":"search_flows","args":{"q":"..."}}`.)
+   (Or query via the 8/day zero-login trial: `POST https://stringers.io/mcp/trial/call` with `{"tool":"search_flows","args":{"q":"..."}}`.)
 
 ### How to pick the right benchmarks (Revenue × Backlash Discipline)
 - Never pick benchmarks by revenue alone. Always check **`backlash_pct`** in `index.tsv` (and the 1★ review quote in `get_flow` when available):

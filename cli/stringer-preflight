@@ -44,7 +44,7 @@ SKIP_DIRS = {'node_modules', 'Pods', 'Carthage', 'DerivedData', 'build', 'dist',
 SKIP_DIR_SUFFIXES = ('.framework', '.xcframework', '.xcassets', '.xcarchive', '.app', '.bundle', '.dSYM')
 # Top-level folders that hold server-side or tooling code, not the shipped client.
 # (fastlane/metadata is still audited: the metadata rules read it directly, not through the walk.)
-NON_CLIENT_TOP_DIRS = {'server', 'backend', 'api', 'functions', 'supabase', 'scripts', 'docs', 'fastlane', 'tools',
+NON_CLIENT_TOP_DIRS = {'server', 'backend', 'functions', 'supabase', 'scripts', 'docs', 'fastlane', 'tools',
                        'ci', 'dev-env', 'examples', 'example', 'demo', 'demos', 'website'}
 # Tooling folders that are never shipped client code wherever they sit (frontend/scripts/pdf/render.mjs).
 NON_CLIENT_ANY_DEPTH_DIRS = {'scripts'}
@@ -202,7 +202,8 @@ SIGNALS = [
     ('signup', r'Auth\.auth\(\)\.createUser|\.auth\.signUp\s*\(|createUserWithEmailAndPassword|\bsignUp\b\s*\(|'
                r'registerAccount', 'c'),
     ('ai_provider', r'api\.openai\.com|api\.anthropic\.com|generativelanguage\.googleapis\.com|openrouter\.ai|'
-                    r'api\.x\.ai|api\.groq\.com|@anthropic-ai/sdk|@google/generative-ai', ''),
+                    r'api\.x\.ai|api\.groq\.com|@anthropic-ai/sdk|@google/generative-ai|'
+                    r'''from ['"]openai['"]|require\(['"]openai['"]\)|import OpenAI''', ''),
     ('ugc', r'\b(?:create|submit|publish|upload)Post\b|\b(?:post|add|submit|create)Comment\b|chat/completions|'
             r'/v1/messages|generateContent|chat\.completions|messages\.create\b', 'c'),
     ('iap_purchase', r'Product\.products\(|\.purchase\(|SKPaymentQueue|SKProductsRequest|\bSKPayment\b|'

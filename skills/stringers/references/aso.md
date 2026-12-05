@@ -2,7 +2,7 @@
 
 Use this track when the user wants to **write or optimize App Store ASO metadata** (30-char Title, 30-char Subtitle, 100-char Keyword field, Promotional Text), **design or generate App Store screenshots** (pixel-exact `1290×2796` 6.7"/6.9" RGB PNGs ready for App Store Connect), **audit an existing App Store listing**, or **benchmark how top-earning apps convert search impressions into installs**.
 
-All **1,000 earning iOS storefronts** in this library come from non-game US App Store apps across **24 categories** (median est. revenue ~$178K/mo), pairing **real Apple Storefront Titles & Subtitles** + **full 6.9-inch screenshot galleries** with **individual Markdown teardowns** and **22 unnumbered, parallel, cross-category conversion patterns** — **100% free, zero login.**
+All **1,000 earning iOS storefronts** in this library come from non-game US App Store apps across **24 categories** (median est. revenue ~$178K/mo), pairing **real Apple Storefront Titles & Subtitles** + **real App Store screenshot galleries (mixed 6.5"–6.9")** with **individual Markdown teardowns** and **22 unnumbered, parallel, cross-category conversion patterns** — **100% free, zero login.**
 
 ## Step 1 — Inspect the user's real app first (never fabricate UI or ratings)
 
@@ -10,6 +10,11 @@ Before touching any benchmark or template, inspect the current workspace (app co
 1. The **single clearest outcome** a searcher wants to confirm in the first 3 App Store search-result thumbnails (~110pt wide each).
 2. The app's authentic **visual identity** (palette, typography, real UI screens — never invent features, never fabricate star ratings or "Trusted by 1M+" claims the app doesn't have!).
 3. Existing ASO weaknesses (wasted Title/Subtitle chars, repeated words across Title & Subtitle, poetic slogans with zero search intent, spaces wasted in the 100-char keyword field).
+
+**Pre-launch / 0-rating apps:**
+- Skip the laurel, rating, and "Trusted by" patterns (`laurel-trust-stack`, `borrowed-authority` badges) — there is no proof to stack yet.
+- Lead with `outcome-first-hero`, `search-echo-headline`, or `number-over-adjective` using facts the app itself can back.
+- Prefer real simulator screenshots; if a screen is not built yet, label any mock UI clearly as a mock in your delivery.
 
 ## Step 2 — Pull 2–3 fitting Patterns & real App Storefront teardowns (zero login!)
 
@@ -25,16 +30,18 @@ Do **not** create download folders or scratch files inside the user's workspace 
    ```bash
    curl -s https://stringers.io/en/aso/reports/<app-id>.md
    ```
-3. **Only when you need strict filtering** (e.g., exact App Store category, `tone == "dark"`, `vid == true`, or `rev >= 100000`), download the index to `/tmp/stringers-aso/index.json` and filter with a one-liner:
+3. **Only when you need to look up or filter apps** (a vertical, a category, `rev >= 100000`), download the slim index (`aso_1000_slim.json`, ~220KB) to `/tmp/stringers-aso/` and search across `title`, `sub`, `one`, AND `cat` — vertical apps often sit in an adjacent category (e.g. Medical vs Health & Fitness), so never filter on `cat` alone:
    ```bash
-   mkdir -p /tmp/stringers-aso && curl -s https://stringers.io/en/aso/aso_1000_index.json -o /tmp/stringers-aso/index.json && python3 -c '
+   mkdir -p /tmp/stringers-aso && curl -sf https://stringers.io/en/aso/aso_1000_slim.json -o /tmp/stringers-aso/slim.json && python3 -c '
    import json
-   apps = json.load(open("/tmp/stringers-aso/index.json"))["apps"]
-   hits = [a for a in apps if a["cat"] == "Productivity" and a["rev"] >= 50000]
-   for a in hits[:15]:
-       print(a["id"], a["rev"], f"{a[\"tl\"]}/30", a["title"], "|", a["sub"], "->", a["plays"])
+   apps = json.load(open("/tmp/stringers-aso/slim.json"))["apps"]
+   q = "sleep"
+   hits = [a for a in apps if q in " ".join([a["title"], a["sub"], a["one"], a["cat"]]).lower()]
+   for a in sorted(hits, key=lambda a: -a["rev"])[:15]:
+       print(a["id"], a["rev"], a["cat"], "|", a["title"], "|", a["sub"])
    '
    ```
+   The full `aso_1000_index.json` is **~2.9MB** (adds screenshot URLs, `tone`, `vid`, `plays`): fetch it only when you need those fields, always with `-o` to a file under `/tmp/stringers-aso/`, and **never dump it to stdout**.
    *(If the `stringer` MCP is connected, you can also call `search_aso_patterns` and `get_aso_teardown` directly.)*
 
 ### The 22 Parallel Store Listing & ASO Patterns (combine freely — zero hierarchy)
@@ -62,7 +69,7 @@ Do **not** create download folders or scratch files inside the user's workspace 
 | `fear-then-fix` | **Fear Then Fix** / 先吓后救 | 52 apps · 16 cats · med $198K/mo | Make the threat personal in red, then hand over the cure on the very next screen. |
 | `dollar-tag-hook` | **Dollar-Tag Hook** / 价签勾贪念 | 32 apps · 11 cats · med $132K/mo | Stick a to-the-cent dollar figure on a real object and an identifier becomes a treasure hunt. |
 | `notification-as-proof` | **Notification as Proof** / 推送卡作证 | 27 apps · 14 cats · med $141K/mo | Write the payoff as a native-looking push notification so users read it as their own. |
-| `zero-dup-keyword-weave` | **Zero-Dup Keyword Weave** / 零重词拼长尾 | 13 apps · 8 cats · med $197K/mo | Title and subtitle index as one pool where repeats count once — weave 60 chars with zero duplicates. |
+| `zero-dup-keyword-weave` | **Zero-Dup Keyword Weave** / 零重词拼长尾 | 13 apps · 8 cats · med $197K/mo | Title and subtitle index as one pool where repeats count once — weave 60 chars with zero duplicates (a strong default, not a law). |
 
 ### 6 Golden Title + Subtitle 60-Char Formulas
 1. **Brand-Colon Category** (`[Brand ≤8 chars]: [Core Category Phrase]` | `[Non-dup Adjacent Intent A, B & C]`)
@@ -75,7 +82,7 @@ Do **not** create download folders or scratch files inside the user's workspace 
 ## Step 3 — Deliver Verified ASO Metadata (programmatically character-counted!)
 
 Always cite the 2–3 real benchmarks you fetched and verify exact character counts in Python before outputting:
-- **Title (`≤30 chars`)** + **Subtitle (`≤30 chars`)**: ZERO repeated words between Title and Subtitle (Apple indexes each word once across the pool); avoid empty filler (`App`, `Pro`, `Ultimate`, `Smart`, `Your`, `& More`) and poetic slogans with zero search volume.
+- **Title (`≤30 chars`)** + **Subtitle (`≤30 chars`)**: no repeated words between Title and Subtitle as a strong default (Apple indexes each word once across the pool, though ~29% of top apps deliberately repeat a brand or core word); avoid empty filler (`App`, `Pro`, `Ultimate`, `Smart`, `Your`, `& More`) and poetic slogans with zero search volume.
 - **Keywords (`≤100 chars`)**: comma-separated with **ZERO spaces after commas**, ZERO words already present in Title, Subtitle, or primary category name.
 - **Promotional Text (`≤170 chars`)** + **5-Slide Conversion Storyboard**: headline (≤2 lines, 1 colored keyword per slide), exact real UI screen mapped to each slide, and psychological job.
 - **Reject all 10 Anti-Patterns**: *Category-Name Subtitle*, *Slogan Subtitle*, *Keyword Stuffing Illusion*, *Brand-Only Title*, *Selling Without Indexing*, *Promising Without Showing*, *Hollow Self-Praise*, *Homoglyph/Lookalike Tricks*, *Raw-Screen Hero (bare naked simulator dump)*, and *Typos That Kill Trust*.
@@ -84,5 +91,5 @@ Always cite the 2–3 real benchmarks you fetched and verify exact character cou
 
 When the user asks to **generate actual App Store screenshots** (not just text copy):
 1. Build clean HTML/CSS templates at exact **`1290×2796`** (`--window-size=1290,2796 --force-device-scale-factor=1`, 6.7"/6.9" iPhone spec) using the user's **real app UI screenshots** framed cleanly (plus optional `single-point-breakout` callout cards lifted directly from real data in those screens — never fabricate numbers or ratings!).
-2. Render via headless Chrome / Chromium / Playwright and convert every PNG with Pillow to **24-bit RGB (strip alpha channel — App Store Connect rejects transparent PNGs!)** and assert exact `1290×2796` dimensions.
-3. Also stitch a **Search Result 3-Up Preview** (simulating ~110px–180px thumbnail width) and **visually inspect** every rendered screenshot and the 3-up thumbnail preview yourself. Fix any text clipping, orphan punctuation, duplicate rows behind floating cards, or unreadable small copy before delivering the final PNGs.
+2. Render with the bundled helper (headless Chrome / Chromium, auto-detected): `python3 <skill-dir>/scripts/render-aso.py slide1.html slide2.html slide3.html -o /tmp/stringers-aso/out`. It writes **24-bit RGB PNGs (alpha stripped — App Store Connect rejects transparent PNGs!)**, verifies exact `1290×2796` dimensions, and stitches `search_3up_preview.png` when given 3+ slides.
+3. **Visually inspect** every rendered screenshot and the 3-up thumbnail preview yourself. Fix any text clipping, orphan punctuation, duplicate rows behind floating cards, or unreadable small copy before delivering the final PNGs.

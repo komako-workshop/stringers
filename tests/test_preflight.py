@@ -2224,13 +2224,12 @@ class TestRealWorldFalsePositives(PreflightCase):
                                                 'export const H = () => <TextInput placeholder="http://110.1.2.3" />;\n'}))
         self.assertEqual([f['line'] for f in self.flagged(r, 'IOS-BUILD-005', 'src/Server.tsx')], [1, 2, 3])
 
-    # --- Bluesky / openGym: __e2e__, *.e2e.tsx, dev-env/, and top-level api/ are non-client or test harness
-    def test_e2e_dirs_and_files_and_api_server_are_ignored(self):
+    # --- Bluesky / openGym: __e2e__, *.e2e.tsx and dev-env/ are non-client or test harness
+    def test_e2e_dirs_and_files_are_ignored(self):
         r = self.scan(rn_app({
             '__e2e__/setupServer.js': "const u = 'http://localhost:3000';\n",
             'dev-env/test-pds.ts': "const u = 'http://localhost:2583';\n",
             'src/view/TestCtrls.e2e.tsx': "const u = 'http://localhost:8100';\n",
-            'api/server.js': "const u = 'http://127.0.0.1:4000';\n",
         }))
         self.clear(r)
 

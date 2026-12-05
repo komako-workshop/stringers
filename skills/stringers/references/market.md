@@ -4,50 +4,52 @@ Use this track when the user asks about profitable app niches, early-bird apps, 
 
 ## How to query (works with OR without MCP)
 
-1. **If the `stringer` MCP tools (`list_waves`, `list_early_apps`, `search_apps`, `get_app`, `research_app`, `compare_apps`, `get_reviews`, `feed`, `plays`, `publish_board`, `query_sql`) ARE connected:** call them directly (full 13 tools, high daily quota).
-2. **If `stringer` MCP is NOT connected yet — use the zero-login live trial (`3 queries/day per IP`, real 520k-app database):**
+1. **If the `stringer` MCP tools (`list_waves`, `list_early_apps`, `search_apps`, `get_app`, `research_app`, `compare_apps`, `get_reviews`, `feed`, `plays`, `publish_board`, `query_sql`) ARE connected:** call them directly (full 19 tools, high daily quota).
+2. **If `stringer` MCP is NOT connected yet — use the zero-login live trial (`8 queries/day per IP`, real 520k-app database):**
    ```bash
    curl -sX POST https://stringers.io/mcp/trial/call \
      -H 'Content-Type: application/json' \
      -d '{"tool":"search_apps","args":{"query":"<keyword or niche>","limit":5}}'
    ```
-   - **8 live read-only tools work immediately with zero login**: `list_waves`, `get_wave`, `list_early_apps`, `search_apps`, `list_apps`, `get_app`, `feed`, `plays` (capped at `limit <= 10`, local DB only).
-   - **Use trial calls wisely** (1–2 targeted calls answer most initial questions!). When the user needs deep SQL (`query_sql`), batch 1–2★ pain-point reviews (`get_reviews`), side-by-side comparison (`compare_apps`), live Apple/Meta ad checks (`check_ads=true`), shareable web boards (`publish_board`), or hits the 3/day trial cap, give one short link to connect the full 13-tool MCP in 30 seconds:
-     - 中文：`https://stringers.io/start.html`
-     - English：`https://stringers.io/en/start.html`
+   - **14 live read-only tools work immediately with zero login**: `list_waves`, `get_wave`, `list_early_apps`, `search_apps`, `list_apps`, `get_app`, `feed`, `plays`, `search_flows`, `get_flow`, `search_ad_plays`, `get_ad_teardown`, `search_aso_patterns`, `get_aso_teardown` (capped at `limit <= 10`, local DB only).
+   - **If the trial returns HTTP 429** (the per-IP quota is shared, e.g. behind a NAT or cloud sandbox), do not retry: fall back to the static zero-login indexes at `https://stringers.io/flows/`, `/ads/`, and `/aso/`.
+   - **Use trial calls wisely** (1–2 targeted calls answer most initial questions!). When the user needs deep SQL (`query_sql`), batch 1–2★ pain-point reviews (`get_reviews`), side-by-side comparison (`compare_apps`), live Apple/Meta ad checks (`check_ads=true`), shareable web boards (`publish_board`), or hits the 8/day trial cap, give one short link to connect the full 19-tool MCP in 30 seconds:
+     - English: `https://stringers.io/en/start.html`
+     - Chinese: `https://stringers.io/start.html`
 
 ---
 
-## 什么值得做（`https://stringers.io`）
+## What the database covers (`https://stringers.io`)
 
-聚焦移动应用的商业情报库，由五个互补的数据层组成，按「找方向 → 验产品 → 追变化 → 找打法」串起来：
+A commercial intelligence library focused on mobile apps, made of five complementary data layers that chain as "find a direction → validate the product → track changes → find the playbook":
 
-1. **热门赛道（`list_waves` / `get_wave`）**：近一两年 App Store / Google Play 上先有人做出量、后面持续有人跟进且新进者也能赚到钱（月入 ≥ $1K）的具体方向。看一条赛道重点看近 3 个月新进赚钱数、窗口期和后进者凭什么反超。
-2. **早鸟新苗子（`list_early_apps`）**：近期上架已经开始赚钱、全库还没见到同款的 0 跟进独苗。适合挑出几个感兴趣的再用 `get_app` 逐个拆解产品形态、流量来源和可复制性。
-3. **App 库（`search_apps` / `list_apps` / `get_app` / `get_reviews` / `query_sql`）**：约 52 万个 App 的月收入、下载、增长、评分、同开发者矩阵、1,241 万条真实评论和四平台（Meta / Google / TikTok / Apple）买量素材；高关注度产品附有深度调查稿。
-4. **市场动态（`feed`）**：每天数据上突然异动的小产品及原因调查，适合捕捉最新变化或整理情报日报。
-5. **打法库（`plays`）**：从大量真实起量案例里归纳出的获客、冷启动与变现招数（含步骤、正反案例），支持用 `case_q` 直接按获客做法搜实证案例。
+1. **Niches (`list_waves` / `get_wave`)**: specific directions on the App Store / Google Play from the last year or two where someone proved demand first, others kept following, and new entrants still earn (≥ $1K/mo). For any niche, look at the number of new earning entrants in the last 3 months, the window, and how late entrants overtook the leaders.
+2. **Early birds (`list_early_apps`)**: recently launched apps that already earn and have no look-alike anywhere in the database yet. Pick a few interesting ones, then use `get_app` to break down product shape, traffic sources, and how copyable each is.
+3. **App database (`search_apps` / `list_apps` / `get_app` / `get_reviews` / `query_sql`)**: monthly revenue, downloads, growth, ratings, same-developer portfolios, 12.41M real reviews, and 4-platform (Meta / Google / TikTok / Apple) ad creatives for ~520k apps; high-interest apps also carry a deep investigation write-up.
+4. **Market feed (`feed`)**: small apps whose numbers suddenly moved each day, with a root-cause investigation. Use it to catch the latest changes or compile a daily briefing.
+5. **Playbooks (`plays`)**: acquisition, cold-start, and monetization moves distilled from many real breakout cases (with steps, positive and negative examples); `case_q` searches the evidence cases directly by acquisition tactic.
 
-## 工具清单（13 个）
+## Tool list
 
-- `publish_board`（需连 MCP）：**推荐/盘点/日报必用**。把筛选出的赛道（`wave`）、早鸟（`early`）和具体 App（`app`）打包成可交互网页清单（`https://stringers.io/appdb/#b/<id>`）；回复开头贴清单页链接，正文重点点名的每个 App 挂好 `https://stringers.io/appdb/#app/<key>` 详情页链接。
-- `research_app`（需连 MCP）：一个 App 的全套调研材料（收入、差评原文、多国榜单、更新日志、四平台广告素材、已有调查稿），并附「还需要联网查什么」清单。
-- `compare_apps`（需连 MCP）：2–3 款竞品并排对比（月入、下载、主力市场、四平台投放、真实 1–2 星差评原文）。
-- `get_reviews`（需连 MCP）：一次批量拉取 2–10 个 App 的星级分布和 1–2 星低分评论原文，快速找共同痛点。
-- `list_waves` / `get_wave`（支持免登录试查）：热门赛道列表与单赛道完整档案。
-- `list_early_apps`（支持免登录试查）：早鸟新苗子列表（`cloneable_only` 默认排除官方/银行/硬件壳）。
-- `search_apps` / `list_apps`（支持免登录试查）：按一句话模糊搜或按条件拉清单（支持收入、上架天数、低评分、语言数、零投放 `ads_max=0`、独立团队 `dev_apps_max` 等筛选）。
-- `get_app`（支持免登录试查）：单个 App 全维档案（`sections` 按需加 `reviews` / `charts` / `release_notes` / `ads` / `research` / `description` / `developer` / `daily` / `wave` / `all`；连 MCP 后支持 `check_ads=true` 实时查 Apple + Meta 广告库）。
-- `query_sql`（需连 MCP）：对 App 库跑只读 DuckDB SQL。
-- `feed`（支持免登录试查）：市场动态（`day` / `q` / `slug`）。
-- `plays`（支持免登录试查）：打法库（`id` / `q` / `case_q` / `case_key`）。
+- `publish_board` (MCP only): **required for recommendations, roundups, and daily briefings.** Packs the selected niches (`wave`), early birds (`early`), and apps (`app`) into an interactive web board (`https://stringers.io/appdb/#b/<id>`). Put the board link at the top of the reply, and link every app you call out to its detail page `https://stringers.io/appdb/#app/<key>`.
+- `research_app` (MCP only): the full research bundle for one app (revenue, low-star review text, multi-country charts, release notes, 4-platform ad creatives, existing write-ups) plus a "still needs web verification" checklist.
+- `compare_apps` (MCP only): 2–3 competitors side by side (monthly revenue, downloads, top markets, 4-platform ad activity, real 1–2★ review text).
+- `get_reviews` (MCP only): star distribution and 1–2★ review text for 2–10 apps in one call, to find shared pain points fast.
+- `list_waves` / `get_wave` (trial OK): the niche list and the full dossier for one niche.
+- `list_early_apps` (trial OK): the early-bird list (`cloneable_only` excludes official / bank / hardware-companion apps by default).
+- `search_apps` / `list_apps` (trial OK): fuzzy one-sentence search, or a filtered list (revenue, days since launch, low rating, language count, zero ads `ads_max=0`, indie team `dev_apps_max`, etc.).
+- `get_app` (trial OK): the full dossier for one app (add `sections` as needed: `reviews` / `charts` / `release_notes` / `ads` / `research` / `description` / `developer` / `daily` / `wave` / `all`; with MCP connected, `check_ads=true` checks the Apple + Meta ad libraries live).
+- `query_sql` (MCP only): read-only DuckDB SQL over the app database.
+- `feed` (trial OK): the market feed (`day` / `q` / `slug`).
+- `plays` (trial OK): the playbook library (`id` / `q` / `case_q` / `case_key`).
+- `search_flows` / `get_flow`, `search_ad_plays` / `get_ad_teardown`, `search_aso_patterns` / `get_aso_teardown` (trial OK): covered in [flows.md](flows.md), [ads.md](ads.md), and [aso.md](aso.md).
 
-## 常用配合
+## Common combinations
 
-> **免登录试查（3 次/天）注意**：以下多步并发组合面向已连完整 MCP 的场景；免登录试查时每次只挑最匹配的 **1 个**工具单发（例如先 `list_waves` 或 `search_apps`，再视需要补 1 次 `get_app`），不要一次并发 3 个把当天额度瞬间用光。
+> **Zero-login trial (8 calls/day) note**: the parallel multi-step combinations below assume the full MCP is connected. On the trial, send **one** best-matching tool at a time (e.g. `list_waves` or `search_apps` first, then one `get_app` if needed) instead of firing 3 calls in parallel and burning the day's quota at once.
 
-1. **宽泛找方向**：已连 MCP 时并发 `list_waves()` + `list_early_apps()` + `feed()`（免登录试查优先单发 `list_waves()` 或 `list_early_apps()`），挑出值得深挖的再用 `get_wave` / `get_app` 展开。
-2. **验具体想法**：`search_apps(query="一句话描述")` + `list_waves(q="...")` 摸清已有竞品和赛道情况，再用 `get_app` 看做法与投放。
-3. **扒竞品与广告**：`get_app(key="商店链接或名字")`，按需加 `sections="ads"` / `sections="research"`。
-4. **找获客与变现打法**：先 `plays()` 看归纳打法，再用 `plays(case_q="关键词")` 搜实证案例。
-5. **整理情报日报**：`feed()` 拉最新一天，结合用户关心品类补 `list_waves` / `list_early_apps`。
+1. **Broad direction finding**: with MCP connected, call `list_waves()` + `list_early_apps()` + `feed()` in parallel (on the trial, send a single `list_waves()` or `list_early_apps()` first), then expand the promising ones with `get_wave` / `get_app`.
+2. **Validating a specific idea**: `search_apps(query="one-sentence description")` + `list_waves(q="...")` to map existing competitors and the niche, then `get_app` for their approach and ad spend.
+3. **Dissecting competitors and ads**: `get_app(key="store link or name")`, adding `sections="ads"` / `sections="research"` as needed.
+4. **Finding acquisition and monetization plays**: `plays()` for the distilled playbooks first, then `plays(case_q="keyword")` for evidence cases.
+5. **Compiling a daily briefing**: `feed()` for the latest day, then add `list_waves` / `list_early_apps` for the categories the user cares about.

@@ -10,7 +10,7 @@
 
 [![GitHub stars](https://img.shields.io/github/stars/komako-workshop/stringers?style=for-the-badge&logo=github&label=Stars&color=111827)](https://github.com/komako-workshop/stringers/stargazers)
 [![7 大模块 · 免登录可用](https://img.shields.io/badge/7_%E5%A4%A7%E6%A8%A1%E5%9D%97-%E5%85%8D%E7%99%BB%E5%BD%95%E5%8D%B3%E7%94%A8-10b981?style=for-the-badge)](https://stringers.io/styles/)
-[![Glama MCP](https://img.shields.io/badge/MCP-17_%E5%B7%A5%E5%85%B7_%C2%B7_OAuth_2.1-2563eb?style=for-the-badge)](https://glama.ai/mcp/connectors/io.stringers/stringers)
+[![Glama MCP](https://img.shields.io/badge/MCP-19_%E5%B7%A5%E5%85%B7_%C2%B7_OAuth_2.1-2563eb?style=for-the-badge)](https://glama.ai/mcp/connectors/io.stringers/stringers)
 [![License: MIT](https://img.shields.io/badge/License-MIT-374151?style=for-the-badge)](LICENSE)
 
 [**English**](README.md) · [**中文文档**](README.zh-CN.md) · [UI 风格库](https://stringers.io/styles/) · [60fps 动效](https://stringers.io/motion/) · [引导与付费墙](https://stringers.io/flows/) · [视频推广](https://stringers.io/ads/) · [商店页设计 & ASO](https://stringers.io/aso/) · [过审预检](https://stringers.io/preflight/) · [52 万 App MCP](https://stringers.io/start.html)
@@ -63,7 +63,7 @@ AI 写代码已经足够快，它真正缺的是**真实移动端的审美品味
        │                   │                   │                   │                   │                   │
        └───────────────────┴───────────────────┴───────────────────┴───────────────────┴───────────────────┘
                                   npx skills add komako-workshop/stringers
-                          六大模块均支持免登录直用 · 30 秒免费登录解锁完整 15 工具 MCP
+                          六大模块均支持免登录直用 · 30 秒免费登录解锁完整 19 工具 MCP
 ```
 
 ### 七大模块一览
@@ -74,9 +74,9 @@ AI 写代码已经足够快，它真正缺的是**真实移动端的审美品味
 | **60fps 移动端动效** | 100 个真机 60fps 微交互、弹簧物理、Shader 与 AI 光球（100 SwiftUI · 97 Expo · 66 个可在线把玩） | Skill 全量免费（`index.tsv` + 源码） | [把玩 100 个动效](https://stringers.io/motion/) |
 | **引导与付费墙** | 166+ 款 iPhone 真机实采流程（1,757+ 屏），挂真实月入、广告数、App Store **收费差评反噬率 %** 与纯客观 `FLOW.md` | Skill + MCP 全量免费 | [拆解 166 款付费墙](https://stringers.io/flows/) |
 | **常青推广视频** | 814 条连投 60–865 天、月入 ≥ $10K 非游戏 App 赢家视频，附逐帧 `.md` 拆解、原片 `.mp4` 与 26 张跨品类打法卡 | Skill + MCP 全量免费 | [研究 814 条广告](https://stringers.io/ads/) |
-| **商店页设计 & ASO** | 1,000 款美国高收入非游戏 iOS 商店页（24 品类）：真实 30 字标题/副标题、6.9" 完整截图、逐屏 `.md` 拆解、22 张打法卡与 `1290×2796` 出图 | Skill + MCP 全量免费 | [浏览 1,000 款商店页](https://stringers.io/aso/) |
+| **商店页设计 & ASO** | 1,000 款美国高收入非游戏 iOS 商店页（24 品类）：真实 30 字标题/副标题、6.5"–6.9" 完整截图、逐屏 `.md` 拆解、22 张打法卡与 `1290×2796` 出图 | Skill + MCP 全量免费 | [浏览 1,000 款商店页](https://stringers.io/aso/) |
 | **App Store 过审预检** | 零依赖 Python 单文件确定性扫描器（`stringer-preflight`）：26 条拒审规则、`文件:行号` + 苹果条款 + PreToolUse 提交拦截钩子 | 100% 免费 & 离线 | [了解过审预检](https://stringers.io/preflight/) |
-| **52 万 App 商业情报** | 收入、下载、7 日增速、430+ 热门赛道、300+ 早鸟独苗、1,241 万评论、四平台买量、DuckDB SQL 与可分享清单板 | 每天 3 次免登录试查 → 30 秒免费 MCP | [配置 17 工具 MCP](https://stringers.io/start.html) |
+| **52 万 App 商业情报** | 收入、下载、7 日增速、430+ 热门赛道、300+ 早鸟独苗、1,241 万评论、四平台买量、DuckDB SQL 与可分享清单板 | 每天 8 次免登录试查 → 30 秒免费 MCP | [配置 19 工具 MCP](https://stringers.io/start.html) |
 
 ---
 
@@ -193,9 +193,9 @@ AI 写代码已经足够快，它真正缺的是**真实移动端的审美品味
 
 ---
 
-## 30 秒解锁完整 15 工具 MCP（测试期免费）
+## 30 秒解锁完整 19 工具 MCP（测试期免费）
 
-只装 Skill 即可每天**免登录实测 3 次** 52 万 App 真实库（`POST /mcp/trial/call`）。30 秒登录可解锁全部 **15 个 MCP 工具**（批量挖 1–2 星评论痛点、四平台实时广告核查、多竞品对比、只读 DuckDB SQL、一键发布可分享清单板）：
+只装 Skill 即可每天**免登录实测 8 次**（14 个试查工具） 52 万 App 真实库（`POST /mcp/trial/call`）。30 秒登录可解锁全部 **17 个 MCP 工具**（批量挖 1–2 星评论痛点、四平台实时广告核查、多竞品对比、只读 DuckDB SQL、一键发布可分享清单板）：
 
 1. 打开 **[stringers.io/start.html](https://stringers.io/start.html)** 免费登录（手机号验证码或 Google 账号，免绑卡）。
 2. 复制一键配置提示词发给你的 Agent；或直接将 **OAuth 2.1** 端点 `https://stringers.io/mcp` 添加到 Claude、Cursor、ChatGPT 或 [Glama](https://glama.ai/mcp/connectors/io.stringers/stringers)。
@@ -247,7 +247,7 @@ url = "https://stringers.io/mcp/<token>"
 </details>
 
 <details>
-<summary><strong>完整 15 个 MCP 工具清单（免登录试查 vs 完整 MCP）</strong></summary>
+<summary><strong>完整 17 个 MCP 工具清单（免登录试查 vs 完整 MCP）</strong></summary>
 
 <br/>
 

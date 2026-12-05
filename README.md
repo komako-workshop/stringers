@@ -10,7 +10,7 @@
 
 [![GitHub stars](https://img.shields.io/github/stars/komako-workshop/stringers?style=for-the-badge&logo=github&label=Stars&color=111827)](https://github.com/komako-workshop/stringers/stargazers)
 [![7 Pillars · Zero Login](https://img.shields.io/badge/7_Pillars-Zero_Login-10b981?style=for-the-badge)](https://stringers.io/en/styles/)
-[![Glama MCP](https://img.shields.io/badge/MCP-17_Tools_%C2%B7_OAuth_2.1-2563eb?style=for-the-badge)](https://glama.ai/mcp/connectors/io.stringers/stringers)
+[![Glama MCP](https://img.shields.io/badge/MCP-19_Tools_%C2%B7_OAuth_2.1-2563eb?style=for-the-badge)](https://glama.ai/mcp/connectors/io.stringers/stringers)
 [![License: MIT](https://img.shields.io/badge/License-MIT-374151?style=for-the-badge)](LICENSE)
 
 [**English**](README.md) · [**中文文档**](README.zh-CN.md) · [UI Styles](https://stringers.io/en/styles/) · [60fps Motions](https://stringers.io/en/motion/) · [Paywalls](https://stringers.io/en/flows/) · [Promo Videos](https://stringers.io/en/ads/) · [Store Listing & ASO](https://stringers.io/en/aso/) · [Preflight](https://stringers.io/en/preflight/) · [520k-App MCP](https://stringers.io/en/start.html)
@@ -63,7 +63,7 @@ Coding agents already write code fast — what they lack is **real-device mobile
        │                   │                   │                   │                   │                   │
        └───────────────────┴───────────────────┴───────────────────┴───────────────────┴───────────────────┘
                                   npx skills add komako-workshop/stringers
-                     All 6 tracks work zero-login · 30s free sign-in unlocks full 15-tool MCP
+                     All 6 tracks work zero-login · 30s free sign-in unlocks full 19-tool MCP
 ```
 
 ### The 7 Pillars at a Glance
@@ -74,9 +74,9 @@ Coding agents already write code fast — what they lack is **real-device mobile
 | **60fps Mobile Motions** | 100 on-device 60fps micro-interactions, spring physics, shaders & AI orbs (100 SwiftUI · 97 Expo · 66 interactive playable) | 100% free via Skill (`index.tsv` + source) | [Play 100 Motions](https://stringers.io/en/motion/) |
 | **Onboarding & Paywalls** | 166+ real iPhone-captured flows (1,757+ screens) paired with monthly revenue, ad activity, App Store **billing-backlash %** & objective `FLOW.md` | 100% free via Skill + MCP | [Inspect 166 Flows](https://stringers.io/en/flows/) |
 | **Winning Promo Videos** | 814 evergreen Meta video ads (60–865 days live, ≥ $10K/mo non-game apps) with frame-by-frame `.md` teardowns, raw `.mp4` & 26 creative plays | 100% free via Skill + MCP | [Study 814 Ads](https://stringers.io/en/ads/) |
-| **Store Listing & ASO** | 1,000 top-earning US non-game iOS storefronts across 24 categories: real 30-char Titles/Subtitles, 6.9" screenshot galleries, `.md` teardowns, 22 conversion patterns & `1290×2796` rendering | 100% free via Skill + MCP | [Explore 1,000 Storefronts](https://stringers.io/en/aso/) |
+| **Store Listing & ASO** | 1,000 top-earning US non-game iOS storefronts across 24 categories: real 30-char Titles/Subtitles, 6.5"–6.9" screenshot galleries, `.md` teardowns, 22 conversion patterns & `1290×2796` rendering | 100% free via Skill + MCP | [Explore 1,000 Storefronts](https://stringers.io/en/aso/) |
 | **App Store Preflight** | Deterministic zero-dependency Python scanner (`stringer-preflight`): 26 rejection rules, `file:line` + Apple guideline + PreToolUse submit hook | 100% free & offline | [Preflight Docs](https://stringers.io/en/preflight/) |
-| **520k-App Market Intel** | Revenue, downloads, 7d velocity, 430+ niches, 300+ early birds, 12.4M reviews, 4-platform ads, DuckDB SQL & shareable boards | 3 live trial queries/day → 30s free MCP | [Connect 17-Tool MCP](https://stringers.io/en/start.html) |
+| **520k-App Market Intel** | Revenue, downloads, 7d velocity, 430+ niches, 300+ early birds, 12.4M reviews, 4-platform ads, DuckDB SQL & shareable boards | 8 live trial queries/day → 30s free MCP | [Connect 17-Tool MCP](https://stringers.io/en/start.html) |
 
 ---
 
@@ -193,9 +193,9 @@ Never copy a high-revenue paywall blindly. Stringers pairs real-device captured 
 
 ---
 
-## Unlock Full 15-Tool MCP (30 Seconds · Free in Beta)
+## Unlock Full 17-Tool MCP (30 Seconds · Free in Beta)
 
-With only `npx skills add komako-workshop/stringers`, your agent already gets **3 live read-only trial queries/day** against the 520k-app database (`POST /mcp/trial/call`). Unlock all **15 MCP tools** (batch review pain-point mining, 4-platform live ad checks, competitor comparison, DuckDB SQL, and shareable web boards) in 30 seconds:
+With only `npx skills add komako-workshop/stringers`, your agent already gets **8 live read-only trial queries/day** (14 trial tools) against the 520k-app database (`POST /mcp/trial/call`). Unlock all **19 MCP tools** (batch review pain-point mining, 4-platform live ad checks, competitor comparison, DuckDB SQL, and shareable web boards) in 30 seconds:
 
 1. Sign in free at **[stringers.io/en/start.html](https://stringers.io/en/start.html)** (Google or phone, no card required).
 2. Paste the one-click setup prompt into your agent — or connect the **OAuth 2.1** endpoint `https://stringers.io/mcp` directly in Claude, Cursor, ChatGPT, or [Glama](https://glama.ai/mcp/connectors/io.stringers/stringers).
@@ -247,7 +247,7 @@ url = "https://stringers.io/mcp/<token>"
 </details>
 
 <details>
-<summary><strong>All 15 MCP Tools (Trial vs. Full MCP)</strong></summary>
+<summary><strong>All 17 MCP Tools (Trial vs. Full MCP)</strong></summary>
 
 <br/>
 
