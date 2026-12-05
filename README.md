@@ -4,16 +4,22 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-black?style=flat-square)](LICENSE)
 [![Stringers MCP connector](https://glama.ai/mcp/connectors/io.stringers/stringers/badges/score.svg)](https://glama.ai/mcp/connectors/io.stringers/stringers)
 
-**200+ real iOS UI visual systems (`DESIGN.md`) + real-device Onboarding & Paywalls (`FLOW.md`) + 520k-app market intelligence MCP + App Store Preflight (`stringer-preflight`) — all four tracks work immediately with zero login.**
+<p align="center">
+  <a href="https://stringers.io/en/styles/">
+    <img src="brand/png/readme-hero.png" alt="Stringers — 300+ iOS UI Styles, 100 60fps Motions, 166 Paywall Flows, App Store Preflight & 520k-App MCP" width="100%">
+  </a>
+</p>
 
-[English](README.md) · [中文文档](README.zh-CN.md) · [UI Styles](https://stringers.io/en/styles/) · [Onboarding & Paywalls](https://stringers.io/en/flows/) · [App Store Preflight](https://stringers.io/en/preflight/) · [Configure MCP (30s)](https://stringers.io/en/start.html)
+**300+ curated iOS UI design systems (`DESIGN.md` + simulator demo screens) + 100 on-device 60fps SwiftUI & Expo motions + 166+ real iPhone-captured onboarding & paywall flows (`FLOW.md`) + a 26-rule offline App Store rejection scanner (`stringer-preflight`) + a 520k-app database & 15-tool OAuth 2.1 MCP — all five pillars work immediately with zero login.**
 
-| | Mobile UI Styles | Onboarding & Paywalls | 520k-App Market Intelligence | App Store Preflight |
-|---|---|---|---|---|
-| **What it gives your AI** | 200+ real iOS visual style specs (`DESIGN.md` + 4-screen strips + anti-AI-slop craft floor) for SwiftUI, Expo & RN | 166+ real iPhone-captured onboarding flows & paywalls backed by monthly revenue, ads, App Store billing-backlash rate, and objective `FLOW.md` sheets | 520k apps' revenue, downloads, 7d growth, 430+ niches, 300+ early birds, 12.4M reviews, 4-platform ads & playbooks | Deterministic Python stdlib scanner for iOS, Expo, RN & Flutter: 26 rejection rules with `file:line`, Apple guideline, and fix |
-| **Zero-login experience** | **100% free & zero login** | **100% free & zero login** (`index.tsv` + `cards/*.md` + full-res screenshots) | **3 live read-only trial queries/day per IP** (`POST /mcp/trial/call`) | **100% free & zero login** (runs locally, read-only, no network) |
-| **Full unlock** | Included via `npx skills add` | Included via `npx skills add` + `search_flows` / `get_flow` MCP | Full **15-tool remote MCP** (30s free sign-in, no card) | Scanner + PreToolUse submit hook + Review Notes / appeal workflow, all included |
-| **Install** | `npx skills add komako-workshop/stringers` | [Browse Onboarding & Paywalls](https://stringers.io/en/flows/) | [Get your personal MCP URL](https://stringers.io/en/start.html) | [See App Store Preflight](https://stringers.io/en/preflight/) · [`cli/stringer-preflight`](cli/stringer-preflight) (one file) |
+[English](README.md) · [中文文档](README.zh-CN.md) · [UI Styles](https://stringers.io/en/styles/) · [Mobile Motions](https://stringers.io/en/motion/) · [Onboarding & Paywalls](https://stringers.io/en/flows/) · [App Store Preflight](https://stringers.io/en/preflight/) · [Configure MCP (30s)](https://stringers.io/en/start.html)
+
+| | Mobile UI Styles | Mobile Motions | Onboarding & Paywalls | 520k-App Market Intelligence | App Store Preflight |
+|---|---|---|---|---|---|
+| **What it gives your AI** | 300+ curated iOS UI design systems (`DESIGN.md` + 4 simulator demo screens per style + anti-AI-slop craft floor) for SwiftUI, Expo & RN | 100 on-device 60fps motions with copy-paste source: SwiftUI for all 100, Expo for 97 | 166+ real iPhone-captured onboarding flows & paywalls backed by monthly revenue, ads, App Store billing-backlash rate, and objective `FLOW.md` sheets | 520k apps' revenue, downloads, 7d growth, 430+ niches, 300+ early birds, 12.4M reviews, 4-platform ads & playbooks | Deterministic Python stdlib scanner for iOS, Expo, RN & Flutter: 26 rejection rules with `file:line`, Apple guideline, and fix |
+| **Zero-login experience** | **100% free & zero login** | **100% free & zero login** (browse, preview, copy the source) | **100% free & zero login** (`index.tsv` + `cards/*.md` + full-res screenshots) | **3 live read-only trial queries/day per IP** (`POST /mcp/trial/call`) | **100% free & zero login** (runs locally, read-only, no network) |
+| **Full unlock** | Included via `npx skills add` | Open on the web: preview each motion, then copy its SwiftUI or Expo source | Included via `npx skills add` + `search_flows` / `get_flow` MCP | Full **15-tool remote MCP** (30s free sign-in, no card) | Scanner + PreToolUse submit hook + Review Notes / appeal workflow, all included |
+| **Install** | `npx skills add komako-workshop/stringers` | [Browse Mobile Motions](https://stringers.io/en/motion/) | [Browse Onboarding & Paywalls](https://stringers.io/en/flows/) | [Get your personal MCP URL](https://stringers.io/en/start.html) | [See App Store Preflight](https://stringers.io/en/preflight/) · [`cli/stringer-preflight`](cli/stringer-preflight) (one file) |
 
 ---
 
@@ -246,4 +252,12 @@ Code in this repository is MIT. Articles, judgments, and datasets on [stringers.
 
 ---
 
-If Stringers helps you ship a better-looking or more profitable app, please consider leaving a **★ Star** on this repo!
+## Star History & Support
+
+If Stringers saved you design hours or caught an App Store rejection before submission, consider giving this repo a ★ Star — it helps other indie mobile builders find it.
+
+<p align="center">
+  <a href="https://star-history.com/#komako-workshop/stringers&Date">
+    <img src="https://api.star-history.com/svg?repos=komako-workshop/stringers&type=Date" alt="Star History of komako-workshop/stringers" width="640">
+  </a>
+</p>
