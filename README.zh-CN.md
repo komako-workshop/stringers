@@ -9,11 +9,11 @@
 *别再让 AI 凭空乱画紫黑渐变、拍脑袋定订阅价、带着缺失的隐私清单直冲 App Store 拒审。*
 
 [![GitHub stars](https://img.shields.io/github/stars/komako-workshop/stringers?style=for-the-badge&logo=github&label=Stars&color=111827)](https://github.com/komako-workshop/stringers/stargazers)
-[![6 大模块 · 免登录可用](https://img.shields.io/badge/6_%E5%A4%A7%E6%A8%A1%E5%9D%97-%E5%85%8D%E7%99%BB%E5%BD%95%E5%8D%B3%E7%94%A8-10b981?style=for-the-badge)](https://stringers.io/styles/)
-[![Glama MCP](https://img.shields.io/badge/MCP-15_%E5%B7%A5%E5%85%B7_%C2%B7_OAuth_2.1-2563eb?style=for-the-badge)](https://glama.ai/mcp/connectors/io.stringers/stringers)
+[![7 大模块 · 免登录可用](https://img.shields.io/badge/7_%E5%A4%A7%E6%A8%A1%E5%9D%97-%E5%85%8D%E7%99%BB%E5%BD%95%E5%8D%B3%E7%94%A8-10b981?style=for-the-badge)](https://stringers.io/styles/)
+[![Glama MCP](https://img.shields.io/badge/MCP-17_%E5%B7%A5%E5%85%B7_%C2%B7_OAuth_2.1-2563eb?style=for-the-badge)](https://glama.ai/mcp/connectors/io.stringers/stringers)
 [![License: MIT](https://img.shields.io/badge/License-MIT-374151?style=for-the-badge)](LICENSE)
 
-[**English**](README.md) · [**中文文档**](README.zh-CN.md) · [UI 风格库](https://stringers.io/styles/) · [60fps 动效](https://stringers.io/motion/) · [引导与付费墙](https://stringers.io/flows/) · [视频推广](https://stringers.io/ads/) · [过审预检](https://stringers.io/preflight/) · [52 万 App MCP](https://stringers.io/start.html)
+[**English**](README.md) · [**中文文档**](README.zh-CN.md) · [UI 风格库](https://stringers.io/styles/) · [60fps 动效](https://stringers.io/motion/) · [引导与付费墙](https://stringers.io/flows/) · [视频推广](https://stringers.io/ads/) · [商店页设计 & ASO](https://stringers.io/aso/) · [过审预检](https://stringers.io/preflight/) · [52 万 App MCP](https://stringers.io/start.html)
 
 <br/>
 
@@ -27,7 +27,7 @@
 
 ## 30 秒快速开始
 
-一行命令，给 **Claude Code**、**Cursor**、**Codex**、**Windsurf** 等所有支持 Agent Skills 的客户端装齐 **6 大核心模块——免登录立即可用**：
+一行命令，给 **Claude Code**、**Cursor**、**Codex**、**Windsurf** 等所有支持 Agent Skills 的客户端装齐 **7 大核心模块——免登录立即可用**：
 
 ```bash
 npx skills add komako-workshop/stringers
@@ -45,6 +45,7 @@ npx skills add komako-workshop/stringers
 | **04 · 付费墙** | 「给我找 3 个高收入且收费差评反噬率低的习惯类 App 付费墙做参考，再按 StoreKit 2 写出来。」 |
 | **05 · 提审过检** | 「帮我给这个 Expo App 做一次提审预检：先跑扫描器，列出会被拒的地方，只修我同意的。」 |
 | **06 · 推广视频** | 「拉 3 条我这个品类里连投 60 天以上的常青买量视频拆解，帮我写 15 秒冷启动脚本和开头钩子。」 |
+| **07 · 商店页 & ASO** | 「对照我所在品类的头部高收入商店页打法，帮我定 30 字标题、副标题、100 字关键词，并直接出 5 张 1290×2796 商店截图。」 |
 
 ---
 
@@ -65,16 +66,17 @@ AI 写代码已经足够快，它真正缺的是**真实移动端的审美品味
                           六大模块均支持免登录直用 · 30 秒免费登录解锁完整 15 工具 MCP
 ```
 
-### 六大模块一览
+### 七大模块一览
 
 | 模块 | 给 AI 提供什么 | 免登录体验 | 在线浏览 |
 |---|---|---|---|
 | **移动端 UI 风格** | 300+ 套 iOS 模拟器实渲设计系统（`DESIGN.md` + 4 屏参考条 + `?pick=` 对比板 + 反 AI 味底线），覆盖 SwiftUI / Expo / RN / Flutter | Skill 全量免费 | [浏览 300+ 风格](https://stringers.io/styles/) |
 | **60fps 移动端动效** | 100 个真机 60fps 微交互、弹簧物理、Shader 与 AI 光球（100 SwiftUI · 97 Expo · 66 个可在线把玩） | Skill 全量免费（`index.tsv` + 源码） | [把玩 100 个动效](https://stringers.io/motion/) |
 | **引导与付费墙** | 166+ 款 iPhone 真机实采流程（1,757+ 屏），挂真实月入、广告数、App Store **收费差评反噬率 %** 与纯客观 `FLOW.md` | Skill + MCP 全量免费 | [拆解 166 款付费墙](https://stringers.io/flows/) |
-| **常青推广视频** | 814 条连投 60–865 天、月入 ≥ $10K 非游戏 App 赢家视频，附逐帧 `.md` 拆解、原片 `.mp4` 与 26 张跨品类打法卡 | Skill 全量免费 | [研究 814 条广告](https://stringers.io/ads/) |
+| **常青推广视频** | 814 条连投 60–865 天、月入 ≥ $10K 非游戏 App 赢家视频，附逐帧 `.md` 拆解、原片 `.mp4` 与 26 张跨品类打法卡 | Skill + MCP 全量免费 | [研究 814 条广告](https://stringers.io/ads/) |
+| **商店页设计 & ASO** | 1,000 款美国高收入非游戏 iOS 商店页（24 品类）：真实 30 字标题/副标题、6.9" 完整截图、逐屏 `.md` 拆解、22 张打法卡与 `1290×2796` 出图 | Skill + MCP 全量免费 | [浏览 1,000 款商店页](https://stringers.io/aso/) |
 | **App Store 过审预检** | 零依赖 Python 单文件确定性扫描器（`stringer-preflight`）：26 条拒审规则、`文件:行号` + 苹果条款 + PreToolUse 提交拦截钩子 | 100% 免费 & 离线 | [了解过审预检](https://stringers.io/preflight/) |
-| **52 万 App 商业情报** | 收入、下载、7 日增速、430+ 热门赛道、300+ 早鸟独苗、1,241 万评论、四平台买量、DuckDB SQL 与可分享清单板 | 每天 3 次免登录试查 → 30 秒免费 MCP | [配置 15 工具 MCP](https://stringers.io/start.html) |
+| **52 万 App 商业情报** | 收入、下载、7 日增速、430+ 热门赛道、300+ 早鸟独苗、1,241 万评论、四平台买量、DuckDB SQL 与可分享清单板 | 每天 3 次免登录试查 → 30 秒免费 MCP | [配置 17 工具 MCP](https://stringers.io/start.html) |
 
 ---
 
@@ -335,6 +337,7 @@ stringer plays
   - [`references/motion.md`](skills/stringers/references/motion.md) — 100 个真机 60fps SwiftUI / Expo 动效
   - [`references/flows.md`](skills/stringers/references/flows.md) — 166+ 款引导与付费墙拆解
   - [`references/ads.md`](skills/stringers/references/ads.md) — 814 条常青推广视频与 26 张打法卡
+  - [`references/aso.md`](skills/stringers/references/aso.md) — 1,000 款头部商店页拆解、22 张跨品类打法卡与 `1290×2796` 截图渲染
   - [`references/market.md`](skills/stringers/references/market.md) — 52 万 App 商业情报与免登录试查
   - [`references/preflight.md`](skills/stringers/references/preflight.md) — App Store 过审预检、Review Notes 与拒审申诉
 - [`cli/stringer-preflight`](cli/stringer-preflight) — 离线过审预检扫描器与拦截钩子；[`tests/test_preflight.py`](tests/test_preflight.py) 回归测试（`python3 -m unittest discover -s tests -v`）
