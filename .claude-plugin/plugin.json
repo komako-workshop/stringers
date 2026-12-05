@@ -1,13 +1,13 @@
 {
   "name": "stringer",
   "displayName": "Stringers",
-  "version": "0.14.0",
-  "description": "Free open-source AI Skill & MCP for indie mobile app builders: (1) 204 real iOS UI styles (DESIGN.md) for SwiftUI/Expo/RN/Flutter, (2) real-device onboarding & paywall flows (FLOW.md), (3) 520K+ App Store & Google Play revenue, 12.4M real reviews & live ad intelligence via remote MCP (3 free queries/day, no login), and (4) stringer-preflight, a zero-dependency offline App Store rejection scanner & PreToolUse hook.",
+  "version": "0.15.0",
+  "description": "Free open-source AI Skill & MCP for indie mobile app builders: (1) 300+ real iOS UI styles (DESIGN.md) for SwiftUI/Expo/RN/Flutter, (2) 166+ real-device onboarding & paywall flows (FLOW.md), (3) 814 winning evergreen app promo video ads (frame-by-frame teardowns + 26 creative plays), (4) 520K+ App Store & Google Play revenue, 12.4M real reviews & live ad intelligence via remote MCP (3 free queries/day, no login), and (5) stringer-preflight, a zero-dependency offline App Store rejection scanner & PreToolUse hook.",
   "author": { "name": "stringers.io" },
   "homepage": "https://stringers.io/en/styles/",
   "repository": "https://github.com/komako-workshop/stringers",
   "license": "MIT",
-  "keywords": ["indie", "mobile-ui", "ios-design", "design-md", "paywall", "onboarding", "swiftui", "react-native", "expo", "flutter", "app-store", "app-store-preflight", "market-intelligence", "mcp"],
+  "keywords": ["indie", "mobile-ui", "ios-design", "design-md", "paywall", "onboarding", "promo-videos", "ad-creatives", "swiftui", "react-native", "expo", "flutter", "app-store", "app-store-preflight", "market-intelligence", "mcp"],
   "userConfig": {
     "stringers_token": {
       "type": "string",
