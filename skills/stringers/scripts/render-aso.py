@@ -89,7 +89,7 @@ def compare_grid(dirs, out):
     draw = ImageDraw.Draw(sheet)
     for r, (label, pngs) in enumerate(rows):
         y0 = gap + r * (th + hdr + gap)
-        draw.text((gap, y0 + 10), f'Option {r + 1} — {label}', fill='#121211')
+        draw.text((gap, y0 + 10), f'Option {r + 1} - {label}', fill='#121211')
         for c, png in enumerate(pngs):
             with Image.open(png) as im:
                 sheet.paste(im.resize((tw, th), Image.LANCZOS), (gap + c * (tw + gap), y0 + hdr))
