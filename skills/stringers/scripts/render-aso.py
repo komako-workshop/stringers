@@ -2,6 +2,7 @@
 """Render HTML slides to App Store screenshots: exact 1290x2796 RGB PNGs.
 
     python3 render-aso.py slide1.html slide2.html slide3.html -o out/
+    python3 render-aso.py --compare out/option-1 out/option-2 out/option-3 -o out/compare_options.png
 
 Uses headless Chrome / Chromium (auto-detected, or pass --chrome). With Pillow installed the
 alpha channel is stripped and, given 3+ slides, a search_3up_preview.png is stitched.
@@ -18,9 +19,9 @@ import tempfile
 W, H = 1290, 2796
 
 try:
-    from PIL import Image
+    from PIL import Image, ImageDraw
 except ImportError:
-    Image = None
+    Image = ImageDraw = None
 
 
 def find_chrome():
@@ -69,12 +70,48 @@ def preview_3up(pngs, out):
     sheet.save(out)
 
 
+def compare_grid(dirs, out):
+    """Stitch multiple rendered option directories into one labeled comparison sheet."""
+    if not Image:
+        sys.exit('error: --compare requires Pillow (pip install pillow)')
+    rows = []
+    for d in dirs:
+        pngs = sorted(p for p in glob.glob(os.path.join(d, '*.png'))
+                      if os.path.basename(p) not in ('search_3up_preview.png', os.path.basename(out)))[:5]
+        if pngs:
+            rows.append((os.path.basename(os.path.normpath(d)), pngs))
+    if not rows:
+        sys.exit('error: no rendered PNGs found in --compare directories')
+    cols = max(len(p) for _, p in rows)
+    tw, gap, hdr = 260, 20, 38
+    th = tw * H // W
+    sheet = Image.new('RGB', (cols * tw + (cols + 1) * gap, len(rows) * (th + hdr + gap) + gap), '#f6f5f1')
+    draw = ImageDraw.Draw(sheet)
+    for r, (label, pngs) in enumerate(rows):
+        y0 = gap + r * (th + hdr + gap)
+        draw.text((gap, y0 + 10), f'Option {r + 1} — {label}', fill='#121211')
+        for c, png in enumerate(pngs):
+            with Image.open(png) as im:
+                sheet.paste(im.resize((tw, th), Image.LANCZOS), (gap + c * (tw + gap), y0 + hdr))
+    os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
+    sheet.save(out)
+    return os.path.abspath(out)
+
+
 def main():
     ap = argparse.ArgumentParser(description='Render HTML slides to 1290x2796 RGB App Store screenshots.')
-    ap.add_argument('slides', nargs='+', help='HTML slide file(s), in gallery order')
-    ap.add_argument('-o', '--out', default='.', help='output directory (default: current directory)')
+    ap.add_argument('slides', nargs='*', help='HTML slide file(s), in gallery order')
+    ap.add_argument('--compare', nargs='+', metavar='DIR', help='stitch rendered option dirs into one comparison PNG')
+    ap.add_argument('-o', '--out', default='.', help='output directory (or PNG path with --compare)')
     ap.add_argument('--chrome', help='path to a Chrome / Chromium binary (default: auto-detect)')
     args = ap.parse_args()
+
+    if args.compare:
+        out = args.out if args.out.lower().endswith('.png') else os.path.join(args.out, 'compare_options.png')
+        print(compare_grid(args.compare, out))
+        return
+    if not args.slides:
+        ap.error('slides are required unless --compare is given')
 
     chrome = args.chrome or find_chrome()
     if not chrome:
