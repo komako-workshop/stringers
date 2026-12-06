@@ -1,116 +1,54 @@
 # Store Listing & ASO Track (`stringers.io/en/aso/` · `stringers.io/aso/`)
 
-Use this track when the user wants to **write or optimize App Store ASO metadata** (30-char Title, 30-char Subtitle, 100-char Keyword field, Promotional Text), **design or generate App Store screenshots** (pixel-exact `1290×2796` 6.7"/6.9" RGB PNGs ready for App Store Connect), **audit an existing App Store listing**, or **benchmark how top-earning apps convert search impressions into installs**.
+Use this track when the user wants to **optimize App Store metadata** (Title, Subtitle, Keywords, Promotional Text), **design and render App Store screenshots** (pixel-exact `1290×2796` 24-bit RGB PNGs ready for App Store Connect), or **audit an existing listing**.
 
-All **1,000 earning iOS storefronts** in this library come from non-game US App Store apps across **24 categories** (median est. revenue ~$178K/mo), pairing **real Apple Storefront Titles & Subtitles** + **real App Store screenshot galleries (mixed 6.5"–6.9")** with **individual Markdown teardowns** and **22 unnumbered, parallel, cross-category conversion patterns** — **100% free, zero login.**
+The library contains **1,000 earning US iOS app storefronts** across 24 categories (median est. revenue ~$178K/mo) with real Titles/Subtitles, real screenshot galleries, and slide-by-slide Markdown teardowns — **free, zero login**. Use `/aso/` instead of `/en/aso/` when working in Chinese.
 
-## Step 1 — Inspect the user's real app first (never fabricate UI or ratings)
+## 1. Inspect the user's real app first
 
-Before touching any benchmark or template, inspect the current workspace (app code, existing metadata, brand colors/fonts, and real raw simulator/device UI screenshots) to establish:
-1. The **single clearest outcome** a searcher wants to confirm in the first 3 App Store search-result thumbnails (~110pt wide each).
-2. The app's authentic **visual identity** (palette, typography, real UI screens — never invent features, never fabricate star ratings or "Trusted by 1M+" claims the app doesn't have!).
-3. Existing ASO weaknesses (wasted Title/Subtitle chars, repeated words across Title & Subtitle, poetic slogans with zero search intent, spaces wasted in the 100-char keyword field).
+Read the workspace first (app code, palette/fonts, existing metadata, and real simulator/device UI screenshots). Never invent features, fake UI, or fabricate star ratings / download counts / awards the app does not have. Keep temporary downloads in `/tmp/stringers-aso/`, never inside the user's repo.
 
-**Pre-launch / 0-rating apps:**
-- Skip the laurel, rating, and "Trusted by" patterns (`laurel-trust-stack`, `borrowed-authority` badges) — there is no proof to stack yet.
-- Lead with `outcome-first-hero`, `search-echo-headline`, or `number-over-adjective` using facts the app itself can back.
-- Prefer real simulator screenshots; if a screen is not built yet, label any mock UI clearly as a mock in your delivery.
+## 2. Check live keywords & SERP competitors
 
-## Step 2 — Pull 2–3 fitting Patterns & real App Storefront teardowns (zero login!)
-
-Do **not** create download folders or scratch files inside the user's workspace (e.g. `.dl/`). Read `.md` files directly from `curl -s` stdout; if you need to save temporary files (such as the JSON index or reference images), write only to `/tmp/stringers-aso/`. Use `/aso/` instead of `/en/aso/` when working in Chinese.
-
-**Pattern-first fetch order (lightweight, ~3KB each — do NOT fetch the full JSON index unless you need strict category/revenue filtering):**
-
-1. Pick **2–3 fitting patterns** from the 22-pattern table below and read their full Markdown specs directly to stdout (each already links the top 10 highest-earning real apps' teardown `.md` & slide `#1` image URLs):
-   ```bash
-   curl -s https://stringers.io/en/aso/patterns/<pattern-id>.md
-   ```
-2. Fetch **2–3 actual app teardowns** linked inside those pattern files (1,200–1,800 words each with exact 60-char Title/Subtitle math, slide-by-slide conversion table, and 3 stealable micro-craft moves):
-   ```bash
-   curl -s https://stringers.io/en/aso/reports/<app-id>.md
-   ```
-3. **Only when you need to look up or filter apps** (a vertical, a category, `rev >= 100000`), download the slim index (`aso_1000_slim.json`, ~220KB) to `/tmp/stringers-aso/` and search across `title`, `sub`, `one`, AND `cat` — vertical apps often sit in an adjacent category (e.g. Medical vs Health & Fitness), so never filter on `cat` alone:
-   ```bash
-   mkdir -p /tmp/stringers-aso && curl -sf https://stringers.io/en/aso/aso_1000_slim.json -o /tmp/stringers-aso/slim.json && python3 -c '
-   import json
-   apps = json.load(open("/tmp/stringers-aso/slim.json"))["apps"]
-   q = "sleep"
-   hits = [a for a in apps if q in " ".join([a["title"], a["sub"], a["one"], a["cat"]]).lower()]
-   for a in sorted(hits, key=lambda a: -a["rev"])[:15]:
-       print(a["id"], a["rev"], a["cat"], "|", a["title"], "|", a["sub"])
-   '
-   ```
-   The full `aso_1000_index.json` is **~2.9MB** (adds screenshot URLs, `tone`, `vid`, `plays`): fetch it only when you need those fields, always with `-o` to a file under `/tmp/stringers-aso/`, and **never dump it to stdout**.
-   *(If the `stringer` MCP is connected, you can also call `search_aso_patterns` and `get_aso_teardown` directly.)*
-
-### The 22 Parallel Store Listing & ASO Patterns (combine freely — zero hierarchy)
-
-| Pattern ID | Pattern Name (EN / 中文) | Proof | Essence |
-|---|---|---|---|
-| `outcome-first-hero` | **Outcome-First Hero** / 成品先行 | 403 apps · 23 cats · med $167K/mo | Show the finished result first; desire comes before curiosity about how. |
-| `laurel-trust-stack` | **Laurel Trust Stack** / 麦穗信任叠 | 289 apps · 20 cats · med $183K/mo | Stack two or three different kinds of proof up front to answer "can I trust this?" before doubt forms. |
-| `number-over-adjective` | **Numbers Over Adjectives** / 数字代形容 | 219 apps · 21 cats · med $175K/mo | Replace "fast, accurate, smart" with one verifiable number or a before-and-after pair. |
-| `search-echo-headline` | **Search-Echo Headline** / 搜词回声首屏 | 173 apps · 20 cats · med $171K/mo | Echo the exact search phrase as your hero headline so users confirm "this is it" in one glance. |
-| `frameless-pattern-break` | **Frameless Pattern-Break** / 无框截停 | 171 apps · 20 cats · med $212K/mo | When every rival shows framed white UI, make slide #1 a frameless hero or opposite palette. |
-| `lived-in-specifics` | **Lived-In Specifics** / 颗粒感代入 | 149 apps · 23 cats · med $173K/mo | Swap placeholder data for real merchants, amounts, and lines until it reads like the user's last week. |
-| `audience-call-out` | **Audience Call-Out** / 人群点名 | 142 apps · 20 cats · med $180K/mo | Name your exact audience up front; the named convert harder and everyone else self-filters. |
-| `category-reframe` | **Category Reframe** / 品类换壳 | 140 apps · 20 cats · med $192K/mo | Rewrap a chore, a guilty habit, or a costly alternative in a familiar, fun frame. |
-| `borrowed-authority` | **Borrowed Authority** / 借名背书 | 139 apps · 21 cats · med $231K/mo | Unknown brand? Put the models, agencies, media, or standards users already trust on slide #1. |
-| `single-point-breakout` | **Single-Point Breakout** / 单点破框 | 137 apps · 19 cats · med $157K/mo | Let exactly one result card or data metric burst out of the device frame as the eye's pointer. |
-| `three-slide-sentence` | **Three-Slide Sentence** / 三屏一句话 | 122 apps · 20 cats · med $158K/mo | Make slides #1–#3 read as one continuous story so users experience the flow right inside search results. |
-| `abundance-wall` | **Abundance Wall** / 量感活人墙 | 118 apps · 18 cats · med $234K/mo | Fill the canvas with covers, templates, or real faces plus one big number to prove depth. |
-| `objection-killer-first` | **Objection Killer First** / 首屏拆雷 | 117 apps · 19 cats · med $174K/mo | Make the denial of your category's biggest fear the largest words on screen, before any feature. |
-| `keyword-visual-lockstep` | **Keyword-Visual Lockstep** / 图文对账 | 114 apps · 21 cats · med $166K/mo | Every metadata keyword gets a matching screen, and every headline selling point gets indexed. |
-| `prompt-to-output-proof` | **Prompt-to-Output Proof** / 一句出成品 | 90 apps · 18 cats · med $232K/mo | Put what you type and what you get on one screen, turning capability into simple arithmetic. |
-| `voice-of-user-hook` | **Voice-of-User Hook** / 说出心里话 | 87 apps · 17 cats · med $188K/mo | Headline the exact sentence in your user's head; once seen, they keep scrolling for the answer. |
-| `split-before-after` | **Split Before/After** / 同框劈屏 | 79 apps · 11 cats · med $212K/mo | Slice one subject into "bad" and "fixed" halves so the effect reads in half a second. |
-| `compatibility-shelf` | **Compatibility Shelf** / 兼容货架 | 77 apps · 16 cats · med $196K/mo | Line up brands/devices/platforms users already own so they spot theirs in one second. |
-| `fear-then-fix` | **Fear Then Fix** / 先吓后救 | 52 apps · 16 cats · med $198K/mo | Make the threat personal in red, then hand over the cure on the very next screen. |
-| `dollar-tag-hook` | **Dollar-Tag Hook** / 价签勾贪念 | 32 apps · 11 cats · med $132K/mo | Stick a to-the-cent dollar figure on a real object and an identifier becomes a treasure hunt. |
-| `notification-as-proof` | **Notification as Proof** / 推送卡作证 | 27 apps · 14 cats · med $141K/mo | Write the payoff as a native-looking push notification so users read it as their own. |
-| `zero-dup-keyword-weave` | **Zero-Dup Keyword Weave** / 零重词拼长尾 | 13 apps · 8 cats · med $197K/mo | Title and subtitle index as one pool where repeats count once — weave 60 chars with zero duplicates (a strong default, not a law). |
-
-### 6 Golden Title + Subtitle 60-Char Formulas
-1. **Brand-Colon Category** (`[Brand ≤8 chars]: [Core Category Phrase]` | `[Non-dup Adjacent Intent A, B & C]`)
-2. **Keyword First, Brand Last** (`[High-Intent Category Phrase] - [Short Brand]` | `[Synonym or Next-Step Intent]`)
-3. **Brand as Keyword** (`[Keyword-Rooted Brand]: [Core Phrase]` | `[Verbs/Objects missing from Title]`)
-4. **Category + Entity List** (`[Brand] - [Broad Category]` | `[Entity A] [Entity B] [Entity C] [Entity D]`)
-5. **Category + Niche Qualifier** (`[Brand]: [Category]` | `[Audience/Region/Scenario] + [Outcome]`)
-6. **Symptom & Trust Hook** (`[Category]: [Colloquial Pain / Year / Authority]` | `[Category Synonym]`)
-
-## Step 3 — Deliver Verified ASO Metadata (programmatically character-counted!)
-
-**Validate candidate keywords live before finalizing the 160 chars** (Title + Subtitle + Keyword field) with `check_aso_keywords(terms, country="us")` — max 5 terms per call — via the connected `stringer` MCP or the zero-login trial:
+Before finalizing metadata or screenshots, test candidate keywords with `check_aso_keywords(terms, country="us")` (max 5 comma-separated terms per call; supports `us`, `gb`, `jp`, `de`, `cn`, etc.) via the `stringer` MCP or zero-login trial:
 ```bash
 curl -sX POST https://stringers.io/mcp/trial/call -H 'Content-Type: application/json' \
   -d '{"tool":"check_aso_keywords","args":{"terms":"snore recorder,sleep tracker,stop snoring","country":"us"}}'
 ```
-Per term it returns: **Apple Ads official Top-500 popularity** (1–100 + genre rank), **live Apple Search autocomplete long-tails**, and the **Top-10 revenue ceiling & ratings difficulty** from the 520k-app DB. Put popular, winnable terms in the Title/Subtitle, mine the long-tails for the Keyword field, and drop terms with no popularity or a Top-10 you cannot out-rate.
+Each term returns: **Apple Ads official Top-500 popularity** (US/GB/JP/DE), **live Apple Search autocomplete long-tails**, **Top-10 revenue ceiling & ratings difficulty**, and the **Top-3 live ranking apps' Slide #1 screenshot URLs**. Download and inspect those SERP rival thumbnails visually so your screenshots stand out next to real search neighbors. If the trial limit is hit, state that honestly and do not invent popularity numbers.
 
-Always cite the 2–3 real benchmarks you fetched and verify exact character counts in Python before outputting:
-- **Title (`≤30 chars`)** + **Subtitle (`≤30 chars`)**: no repeated words between Title and Subtitle as a strong default (Apple indexes each word once across the pool, though ~29% of top apps deliberately repeat a brand or core word); avoid empty filler (`App`, `Pro`, `Ultimate`, `Smart`, `Your`, `& More`) and poetic slogans with zero search volume.
-- **Keywords (`≤100 chars`)**: comma-separated with **ZERO spaces after commas**, ZERO words already present in Title, Subtitle, or primary category name.
-- **Promotional Text (`≤170 chars`)** + **5-Slide Conversion Storyboard**: headline (≤2 lines, 1 colored keyword per slide), exact real UI screen mapped to each slide, and psychological job.
-- **Reject all 10 Anti-Patterns**: *Category-Name Subtitle*, *Slogan Subtitle*, *Keyword Stuffing Illusion*, *Brand-Only Title*, *Selling Without Indexing*, *Promising Without Showing*, *Hollow Self-Praise*, *Homoglyph/Lookalike Tricks*, *Raw-Screen Hero (bare naked simulator dump)*, and *Typos That Kill Trust*.
+Verify exact Apple character limits in Python before delivering metadata:
+- **Title (`≤30`)** + **Subtitle (`≤30`)** + **Keywords (`≤100`, comma-separated, zero spaces after commas)** + **Promotional Text (`≤170`)**.
+- Apple indexes each word once across Title, Subtitle, Keywords, and primary category — avoid wasting characters on repeated words or unsearchable filler.
 
-## Step 4 — Deliver 3 complete `1290×2796` screenshot options ready to pick
+## 3. Visually calibrate on 3 high-revenue storefronts from the library
 
-When the user wants **actual App Store screenshots** (not just metadata copy), do not stop to ask them to pre-pick a reference first — finish and deliver **3 distinct, ready-to-upload 5-slide options** (`option-1/`, `option-2/`, `option-3/`) in one pass so they can simply pick `1`, `2`, or `3` and upload immediately:
+Search the slim index (`aso_1000_slim.json`, ~220KB; full `aso_1000_index.json` is ~2.9MB — never dump either to stdout) across `title`, `sub`, `one`, `cat`, and `plays` tags so you pull both direct category peers and strong cross-category visual references:
+```bash
+mkdir -p /tmp/stringers-aso && curl -sf https://stringers.io/en/aso/aso_1000_slim.json -o /tmp/stringers-aso/slim.json && python3 -c '
+import json
+apps = json.load(open("/tmp/stringers-aso/slim.json"))["apps"]
+q = "sleep"
+hits = [a for a in apps if q in " ".join([a["title"], a["sub"], a["one"], a["cat"], " ".join(a.get("plays", []))]).lower()]
+for a in sorted(hits, key=lambda a: -a["rev"])[:15]:
+    print(a["id"], a["rev"], a["cat"], a.get("plays", [])[:3], "|", a["title"], "|", a["sub"])
+'
+```
+*(With `stringer` MCP connected, you can also call `search_aso_patterns` and `get_aso_teardown` directly.)*
 
-1. **Calibrate visually on 3 different high-revenue references** from the library. Fetch each `reports/<app-id>.md`, download its real Slide #1–#3 (from the `Slide 1-3 URLs` header), and **inspect the images visually** for framing, typography scale, negative space, and deck rhythm. Borrow layout craft only — the UI, brand palette, and copy are always the user's own; never copy competitor content.
-   ```bash
-   mkdir -p /tmp/stringers-aso/refs && curl -sf "<slide-url>" -o /tmp/stringers-aso/refs/<app-id>-1.jpg
-   ```
-2. **Build 3 genuinely distinct 5-slide sets** (`option-1/`, `option-2/`, `option-3/`) at exact **`1290×2796`** (`--window-size=1290,2796 --force-device-scale-factor=1`, 6.7"/6.9" iPhone spec) using the user's **real app UI screenshots** (never fabricate numbers, ratings, or UI). Make the 3 options clearly distinct visual directions, not minor recolors of the same layout.
-3. **Render all 3 sets and stitch one comparison sheet** with the bundled helper (headless Chrome / Chromium, auto-detected):
+For **3 visually distinct top-earning references**, read their teardowns (`curl -s https://stringers.io/en/aso/reports/<app-id>.md`), download their real Slide #1–#3 images from the `Slide 1-3 URLs` header to `/tmp/stringers-aso/refs/`, and **inspect the images visually** for framing, type scale, breakout details, and negative space. Borrow layout craft only — never copy competitor brand, UI, or text.
+
+## 4. Deliver 3 complete `1290×2796` screenshot options ready to pick
+
+When the user wants **App Store screenshots**, do not block on a pre-pick questionnaire — finish and deliver **3 genuinely distinct, ready-to-upload 5-slide options** (`option-1/`, `option-2/`, `option-3/`) in one pass so they can simply pick `1`, `2`, or `3` and upload immediately:
+
+1. Build HTML/CSS slides at exact **`1290×2796`** (`--window-size=1290,2796 --force-device-scale-factor=1`) using the user's **real app UI screenshots**. Make the 3 options clearly distinct visual directions (not minor recolors of one layout) and ensure headlines + key proof stay crisp at 110pt App Store search-result thumbnail scale.
+2. Render all 3 sets and stitch a side-by-side comparison sheet with the bundled helper (auto-detects Chrome/Chromium, strips alpha for App Store Connect, checks exact `1290×2796`, writes `search_3up_preview.png` and `compare_options.png`):
    ```bash
    python3 <skill-dir>/scripts/render-aso.py opt1/*.html -o /tmp/stringers-aso/out/option-1
    python3 <skill-dir>/scripts/render-aso.py opt2/*.html -o /tmp/stringers-aso/out/option-2
    python3 <skill-dir>/scripts/render-aso.py opt3/*.html -o /tmp/stringers-aso/out/option-3
    python3 <skill-dir>/scripts/render-aso.py --compare /tmp/stringers-aso/out/option-1 /tmp/stringers-aso/out/option-2 /tmp/stringers-aso/out/option-3 -o /tmp/stringers-aso/out/compare_options.png
    ```
-   It writes **24-bit RGB PNGs (alpha stripped — App Store Connect rejects transparent PNGs!)**, verifies exact `1290×2796` dimensions, generates each option's `search_3up_preview.png`, and stitches `compare_options.png`.
-4. **Visually inspect** `compare_options.png` (and any individual slide that needs a closer look) yourself. Fix any text clipping, orphan punctuation, overlapping floating cards, or unreadable small copy before delivering.
-5. **Hand over all 3 finished options** (path to `compare_options.png`, the 3 ready-to-upload folders, and the verified Step 3 metadata) so the user can reply `1`, `2`, or `3` — or grab a folder directly. Append an optional `?pick=` board link (`https://stringers.io/en/aso/?pick=<id1>,<id2>,...` or `/aso/?pick=...`) at the bottom in case they want to swap in another storefront reference from the library.
-6. *(Exceptions: only send the `?pick=` board up front if the user explicitly asks to browse/pick references before rendering; if they explicitly ask for a single set, render 1 set.)*
+3. **Visually inspect** `compare_options.png` (and any tight slide) yourself. Fix clipped headlines, overlapping cards, orphan characters, or unreadable small copy before delivering.
+4. Present the comparison sheet, the 3 ready-to-upload folders, and verified metadata (do not overwrite existing project metadata files until the user picks). Append an optional `?pick=` link (`https://stringers.io/en/aso/?pick=<id1>,<id2>,...` or `/aso/?pick=...`) at the end in case they want to swap in another storefront reference. *(Only send `?pick=` up front if the user explicitly asks to browse references first; only render 1 set if they explicitly ask for 1.)*
