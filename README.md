@@ -63,7 +63,7 @@ Coding agents already write code fast — what they lack is **real-device mobile
        │                   │                   │                   │                   │                   │
        └───────────────────┴───────────────────┴───────────────────┴───────────────────┴───────────────────┘
                                   npx skills add komako-workshop/stringers
-                     All 6 tracks work zero-login · 30s free sign-in unlocks full 19-tool MCP
+                     All 6 tracks work zero-login · 30s free sign-in unlocks full 20-tool MCP
 ```
 
 ### The 7 Pillars at a Glance
@@ -195,7 +195,7 @@ Never copy a high-revenue paywall blindly. Stringers pairs real-device captured 
 
 ## Unlock Full 17-Tool MCP (30 Seconds · Free in Beta)
 
-With only `npx skills add komako-workshop/stringers`, your agent already gets **8 live read-only trial queries/day** (14 trial tools) against the 520k-app database (`POST /mcp/trial/call`). Unlock all **19 MCP tools** (batch review pain-point mining, 4-platform live ad checks, competitor comparison, DuckDB SQL, and shareable web boards) in 30 seconds:
+With only `npx skills add komako-workshop/stringers`, your agent already gets **8 live read-only trial queries/day** (15 trial tools) against the 520k-app database (`POST /mcp/trial/call`). Unlock all **20 MCP tools** (batch review pain-point mining, 4-platform live ad checks, competitor comparison, DuckDB SQL, and shareable web boards) in 30 seconds:
 
 1. Sign in free at **[stringers.io/en/start.html](https://stringers.io/en/start.html)** (Google or phone, no card required).
 2. Paste the one-click setup prompt into your agent — or connect the **OAuth 2.1** endpoint `https://stringers.io/mcp` directly in Claude, Cursor, ChatGPT, or [Glama](https://glama.ai/mcp/connectors/io.stringers/stringers).
@@ -247,7 +247,7 @@ url = "https://stringers.io/mcp/<token>"
 </details>
 
 <details>
-<summary><strong>All 17 MCP Tools (Trial vs. Full MCP)</strong></summary>
+<summary><strong>All 20 MCP Tools (Trial vs. Full MCP)</strong></summary>
 
 <br/>
 
@@ -257,6 +257,11 @@ All read-only tools are annotated with `readOnlyHint: true`, so clients like Cod
 |---|:---:|---|
 | `search_flows` | Yes | Search 166+ real iPhone-captured Onboarding & Paywall flows by niche, revenue, exit offer, trial timeline, or early rating prompt (includes paywall-backlash %) |
 | `get_flow` | Yes | Objective `FLOW.md` fact sheet for one app (revenue + backlash % + sample 1★ quote + screen-by-screen copy table + full-res screenshot URLs) |
+| `search_ad_plays` | Yes | Search 814 winning promo video ads and 26 creative plays by niche, hook, or play |
+| `get_ad_teardown` | Yes | Frame-by-frame teardown of one winning video ad |
+| `search_aso_patterns` | Yes | Search 1,000 top-earning US iOS storefronts and 22 ASO conversion patterns |
+| `get_aso_teardown` | Yes | One storefront's ASO teardown: Title/Subtitle 60-char audit, slide-by-slide conversion table, screenshot URLs |
+| `check_aso_keywords` | Yes | Live check for up to 5 keywords: Apple Ads Top-500 popularity (1–100 + genre rank), Apple Search autocomplete long-tails, Top-10 revenue ceiling & ratings difficulty |
 | `list_waves` | Yes | Profitable niches (430+) ranked by recent earning entrants; supports `q`, `category`, `store`, `detail=true`, `offset` |
 | `get_wave` | Yes | Full niche dossier: positioning, month-by-month entry pace, every earning member; pass any app to find its niche & entry rank |
 | `list_early_apps` | Yes | Recently launched apps (300+) already earning with zero look-alikes yet; supports `q`, `category`, `store`, `min_rev`, sorting |

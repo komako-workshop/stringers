@@ -43,6 +43,10 @@ Do **not** create download folders or scratch files inside the user's workspace 
    ```
    The full `aso_1000_index.json` is **~2.9MB** (adds screenshot URLs, `tone`, `vid`, `plays`): fetch it only when you need those fields, always with `-o` to a file under `/tmp/stringers-aso/`, and **never dump it to stdout**.
    *(If the `stringer` MCP is connected, you can also call `search_aso_patterns` and `get_aso_teardown` directly.)*
+4. **Look at the comparables, don't just read about them.** For the 2–3 highest-revenue comparable storefronts, download Slide #1–#3 (the `Slide 1-3 URLs` header of each `reports/<app-id>.md`) and inspect the images visually — real framing, color surfaces, and category clichés you must stand out from:
+   ```bash
+   mkdir -p /tmp/stringers-aso/refs && curl -sf "<slide-url>" -o /tmp/stringers-aso/refs/<app-id>-1.jpg
+   ```
 
 ### The 22 Parallel Store Listing & ASO Patterns (combine freely — zero hierarchy)
 
@@ -81,6 +85,13 @@ Do **not** create download folders or scratch files inside the user's workspace 
 
 ## Step 3 — Deliver Verified ASO Metadata (programmatically character-counted!)
 
+**Validate candidate keywords live before finalizing the 160 chars** (Title + Subtitle + Keyword field) with `check_aso_keywords(terms, country="us")` — max 5 terms per call — via the connected `stringer` MCP or the zero-login trial:
+```bash
+curl -sX POST https://stringers.io/mcp/trial/call -H 'Content-Type: application/json' \
+  -d '{"tool":"check_aso_keywords","args":{"terms":"snore recorder,sleep tracker,stop snoring","country":"us"}}'
+```
+Per term it returns: **Apple Ads official Top-500 popularity** (1–100 + genre rank), **live Apple Search autocomplete long-tails**, and the **Top-10 revenue ceiling & ratings difficulty** from the 520k-app DB. Put popular, winnable terms in the Title/Subtitle, mine the long-tails for the Keyword field, and drop terms with no popularity or a Top-10 you cannot out-rate.
+
 Always cite the 2–3 real benchmarks you fetched and verify exact character counts in Python before outputting:
 - **Title (`≤30 chars`)** + **Subtitle (`≤30 chars`)**: no repeated words between Title and Subtitle as a strong default (Apple indexes each word once across the pool, though ~29% of top apps deliberately repeat a brand or core word); avoid empty filler (`App`, `Pro`, `Ultimate`, `Smart`, `Your`, `& More`) and poetic slogans with zero search volume.
 - **Keywords (`≤100 chars`)**: comma-separated with **ZERO spaces after commas**, ZERO words already present in Title, Subtitle, or primary category name.
@@ -90,6 +101,7 @@ Always cite the 2–3 real benchmarks you fetched and verify exact character cou
 ## Step 4 — Render Pixel-Exact `1290×2796` App Store Screenshots + Visual Self-QA (when asked to produce images)
 
 When the user asks to **generate actual App Store screenshots** (not just text copy):
-1. Build clean HTML/CSS templates at exact **`1290×2796`** (`--window-size=1290,2796 --force-device-scale-factor=1`, 6.7"/6.9" iPhone spec) using the user's **real app UI screenshots** framed cleanly (plus optional `single-point-breakout` callout cards lifted directly from real data in those screens — never fabricate numbers or ratings!).
-2. Render with the bundled helper (headless Chrome / Chromium, auto-detected): `python3 <skill-dir>/scripts/render-aso.py slide1.html slide2.html slide3.html -o /tmp/stringers-aso/out`. It writes **24-bit RGB PNGs (alpha stripped — App Store Connect rejects transparent PNGs!)**, verifies exact `1290×2796` dimensions, and stitches `search_3up_preview.png` when given 3+ slides.
-3. **Visually inspect** every rendered screenshot and the 3-up thumbnail preview yourself. Fix any text clipping, orphan punctuation, duplicate rows behind floating cards, or unreadable small copy before delivering the final PNGs.
+1. **Slide #1 directions first.** Design and render **2–3 genuinely distinct Slide #1 hero concepts** — different visual framing, surface/palette treatment, and conversion hook — each with a one-line rationale for how it stands out from the comparables you inspected in Step 2. Ask the user to pick one, then render the full 5-slide deck consistently in that direction. *(Skip this and render all 5 directly only if the user explicitly asked for the full set in one shot.)*
+2. Build clean HTML/CSS templates at exact **`1290×2796`** (`--window-size=1290,2796 --force-device-scale-factor=1`, 6.7"/6.9" iPhone spec) using the user's **real app UI screenshots** framed cleanly (plus optional `single-point-breakout` callout cards lifted directly from real data in those screens — never fabricate numbers or ratings!).
+3. Render with the bundled helper (headless Chrome / Chromium, auto-detected): `python3 <skill-dir>/scripts/render-aso.py slide1.html slide2.html slide3.html -o /tmp/stringers-aso/out`. It writes **24-bit RGB PNGs (alpha stripped — App Store Connect rejects transparent PNGs!)**, verifies exact `1290×2796` dimensions, and stitches `search_3up_preview.png` when given 3+ slides.
+4. **Visually inspect** every rendered screenshot and the 3-up thumbnail preview yourself. Fix any text clipping, orphan punctuation, duplicate rows behind floating cards, or unreadable small copy before delivering the final PNGs.

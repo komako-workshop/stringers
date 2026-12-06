@@ -4,16 +4,16 @@ Use this track when the user asks about profitable app niches, early-bird apps, 
 
 ## How to query (works with OR without MCP)
 
-1. **If the `stringer` MCP tools (`list_waves`, `list_early_apps`, `search_apps`, `get_app`, `research_app`, `compare_apps`, `get_reviews`, `feed`, `plays`, `publish_board`, `query_sql`) ARE connected:** call them directly (full 19 tools, high daily quota).
+1. **If the `stringer` MCP tools (`list_waves`, `list_early_apps`, `search_apps`, `get_app`, `research_app`, `compare_apps`, `get_reviews`, `feed`, `plays`, `publish_board`, `query_sql`) ARE connected:** call them directly (full 20 tools, high daily quota).
 2. **If `stringer` MCP is NOT connected yet — use the zero-login live trial (`8 queries/day per IP`, real 520k-app database):**
    ```bash
    curl -sX POST https://stringers.io/mcp/trial/call \
      -H 'Content-Type: application/json' \
      -d '{"tool":"search_apps","args":{"query":"<keyword or niche>","limit":5}}'
    ```
-   - **14 live read-only tools work immediately with zero login**: `list_waves`, `get_wave`, `list_early_apps`, `search_apps`, `list_apps`, `get_app`, `feed`, `plays`, `search_flows`, `get_flow`, `search_ad_plays`, `get_ad_teardown`, `search_aso_patterns`, `get_aso_teardown` (capped at `limit <= 10`, local DB only).
+   - **15 live read-only tools work immediately with zero login**: `list_waves`, `get_wave`, `list_early_apps`, `search_apps`, `list_apps`, `get_app`, `feed`, `plays`, `search_flows`, `get_flow`, `search_ad_plays`, `get_ad_teardown`, `search_aso_patterns`, `get_aso_teardown`, `check_aso_keywords` (capped at `limit <= 10`, local DB only).
    - **If the trial returns HTTP 429** (the per-IP quota is shared, e.g. behind a NAT or cloud sandbox), do not retry: fall back to the static zero-login indexes at `https://stringers.io/flows/`, `/ads/`, and `/aso/`.
-   - **Use trial calls wisely** (1–2 targeted calls answer most initial questions!). When the user needs deep SQL (`query_sql`), batch 1–2★ pain-point reviews (`get_reviews`), side-by-side comparison (`compare_apps`), live Apple/Meta ad checks (`check_ads=true`), shareable web boards (`publish_board`), or hits the 8/day trial cap, give one short link to connect the full 19-tool MCP in 30 seconds:
+   - **Use trial calls wisely** (1–2 targeted calls answer most initial questions!). When the user needs deep SQL (`query_sql`), batch 1–2★ pain-point reviews (`get_reviews`), side-by-side comparison (`compare_apps`), live Apple/Meta ad checks (`check_ads=true`), shareable web boards (`publish_board`), or hits the 8/day trial cap, give one short link to connect the full 20-tool MCP in 30 seconds:
      - English: `https://stringers.io/en/start.html`
      - Chinese: `https://stringers.io/start.html`
 
@@ -42,7 +42,7 @@ A commercial intelligence library focused on mobile apps, made of five complemen
 - `query_sql` (MCP only): read-only DuckDB SQL over the app database.
 - `feed` (trial OK): the market feed (`day` / `q` / `slug`).
 - `plays` (trial OK): the playbook library (`id` / `q` / `case_q` / `case_key`).
-- `search_flows` / `get_flow`, `search_ad_plays` / `get_ad_teardown`, `search_aso_patterns` / `get_aso_teardown` (trial OK): covered in [flows.md](flows.md), [ads.md](ads.md), and [aso.md](aso.md).
+- `search_flows` / `get_flow`, `search_ad_plays` / `get_ad_teardown`, `search_aso_patterns` / `get_aso_teardown` / `check_aso_keywords` (trial OK): covered in [flows.md](flows.md), [ads.md](ads.md), and [aso.md](aso.md).
 
 ## Common combinations
 
