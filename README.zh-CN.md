@@ -74,7 +74,7 @@ AI 写代码已经足够快，它真正缺的是**真实移动端的审美品味
 | **60fps 移动端动效** | 100 个真机 60fps 微交互、弹簧物理、Shader 与 AI 光球（100 SwiftUI · 97 Expo · 66 个可在线把玩） | Skill 全量免费（`index.tsv` + 源码） | [把玩 100 个动效](https://stringers.io/motion/) |
 | **引导与付费墙** | 166+ 款 iPhone 真机实采流程（1,757+ 屏），挂真实月入、广告数、App Store **收费差评反噬率 %** 与纯客观 `FLOW.md` | Skill + MCP 全量免费 | [拆解 166 款付费墙](https://stringers.io/flows/) |
 | **常青推广视频** | 814 条连投 60–865 天、月入 ≥ $10K 非游戏 App 赢家视频，附逐帧 `.md` 拆解、原片 `.mp4` 与 26 张跨品类打法卡 | Skill + MCP 全量免费 | [研究 814 条广告](https://stringers.io/ads/) |
-| **商店页设计 & ASO** | 1,000 款美国高收入非游戏 iOS 商店页（24 品类）：真实 30 字标题/副标题、6.5"–6.9" 完整截图、逐屏 `.md` 拆解、22 张打法卡与 `1290×2796` 出图 | Skill + MCP 全量免费 | [浏览 1,000 款商店页](https://stringers.io/aso/) |
+| **商店页设计 & ASO** | 1,000 款美国高收入非游戏 iOS 商店页（24 品类）：真实 30 字标题/副标题、6.5"–6.9" 完整截图、逐屏 `.md` 拆解、22 张打法卡、`?pick=` 截图方向对比板与 `1290×2796` 出图 | Skill + MCP 全量免费 | [浏览 1,000 款商店页](https://stringers.io/aso/) |
 | **App Store 过审预检** | 零依赖 Python 单文件确定性扫描器（`stringer-preflight`）：26 条拒审规则、`文件:行号` + 苹果条款 + PreToolUse 提交拦截钩子 | 100% 免费 & 离线 | [了解过审预检](https://stringers.io/preflight/) |
 | **52 万 App 商业情报** | 收入、下载、7 日增速、430+ 热门赛道、300+ 早鸟独苗、1,241 万评论、四平台买量、DuckDB SQL 与可分享清单板 | 每天 8 次免登录试查 → 30 秒免费 MCP | [配置 20 工具 MCP](https://stringers.io/start.html) |
 

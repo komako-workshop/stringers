@@ -43,10 +43,7 @@ Do **not** create download folders or scratch files inside the user's workspace 
    ```
    The full `aso_1000_index.json` is **~2.9MB** (adds screenshot URLs, `tone`, `vid`, `plays`): fetch it only when you need those fields, always with `-o` to a file under `/tmp/stringers-aso/`, and **never dump it to stdout**.
    *(If the `stringer` MCP is connected, you can also call `search_aso_patterns` and `get_aso_teardown` directly.)*
-4. **Look at the comparables, don't just read about them.** For the 2–3 highest-revenue comparable storefronts, download Slide #1–#3 (the `Slide 1-3 URLs` header of each `reports/<app-id>.md`) and inspect the images visually — real framing, color surfaces, and category clichés you must stand out from:
-   ```bash
-   mkdir -p /tmp/stringers-aso/refs && curl -sf "<slide-url>" -o /tmp/stringers-aso/refs/<app-id>-1.jpg
-   ```
+4. **When screenshots are wanted, shortlist 6–8 visually distinct high-revenue storefronts** (ids from the slim index) for the Step 4 `?pick=` board: **2 direct vertical comparables + 4–6 cross-category layout standouts** spanning light/dark, frameless, bold-type, and breakout/split, so the user sees genuine structural variety — never near-clones. Order your top 3 first: `#1` best natural fit, `#2` opposite palette/framing, `#3` bold pattern-break.
 
 ### The 22 Parallel Store Listing & ASO Patterns (combine freely — zero hierarchy)
 
@@ -98,10 +95,33 @@ Always cite the 2–3 real benchmarks you fetched and verify exact character cou
 - **Promotional Text (`≤170 chars`)** + **5-Slide Conversion Storyboard**: headline (≤2 lines, 1 colored keyword per slide), exact real UI screen mapped to each slide, and psychological job.
 - **Reject all 10 Anti-Patterns**: *Category-Name Subtitle*, *Slogan Subtitle*, *Keyword Stuffing Illusion*, *Brand-Only Title*, *Selling Without Indexing*, *Promising Without Showing*, *Hollow Self-Praise*, *Homoglyph/Lookalike Tricks*, *Raw-Screen Hero (bare naked simulator dump)*, and *Typos That Kill Trust*.
 
-## Step 4 — Render Pixel-Exact `1290×2796` App Store Screenshots + Visual Self-QA (when asked to produce images)
+## Step 4 — Pick a direction on the `?pick=` board, then render pixel-exact `1290×2796` screenshots
 
-When the user asks to **generate actual App Store screenshots** (not just text copy):
-1. **Slide #1 directions first.** Design and render **2–3 genuinely distinct Slide #1 hero concepts** — different visual framing, surface/palette treatment, and conversion hook — each with a one-line rationale for how it stands out from the comparables you inspected in Step 2. Ask the user to pick one, then render the full 5-slide deck consistently in that direction. *(Skip this and render all 5 directly only if the user explicitly asked for the full set in one shot.)*
-2. Build clean HTML/CSS templates at exact **`1290×2796`** (`--window-size=1290,2796 --force-device-scale-factor=1`, 6.7"/6.9" iPhone spec) using the user's **real app UI screenshots** framed cleanly (plus optional `single-point-breakout` callout cards lifted directly from real data in those screens — never fabricate numbers or ratings!).
-3. Render with the bundled helper (headless Chrome / Chromium, auto-detected): `python3 <skill-dir>/scripts/render-aso.py slide1.html slide2.html slide3.html -o /tmp/stringers-aso/out`. It writes **24-bit RGB PNGs (alpha stripped — App Store Connect rejects transparent PNGs!)**, verifies exact `1290×2796` dimensions, and stitches `search_3up_preview.png` when given 3+ slides.
-4. **Visually inspect** every rendered screenshot and the 3-up thumbnail preview yourself. Fix any text clipping, orphan punctuation, duplicate rows behind floating cards, or unreadable small copy before delivering the final PNGs.
+When the user wants **actual App Store screenshots** (not just metadata copy), do not spend a turn on an empty question and do not render local PNGs before a direction is chosen:
+
+1. **Board first.** Send ONE concise message, in the user's language, with the live board of your Step 2 shortlist at the top, then the top 3 and the verified Step 3 metadata:
+   - EN: `https://stringers.io/en/aso/?pick=<id1>,<id2>,<id3>,<id4>,<id5>,<id6>`
+   - ZH: `https://stringers.io/aso/?pick=<id1>,<id2>,<id3>,<id4>,<id5>,<id6>`
+   ```
+   I shortlisted <N> top-earning storefronts as screenshot directions (click one to copy, or tick 2–3 to compare):
+   https://stringers.io/en/aso/?pick=<id1>,<id2>,<id3>,<id4>,<id5>,<id6>
+
+   Top 3 standouts:
+   1. <App> — <framing, and why it fits this app>
+   2. <App> (opposite palette/framing) — <…>
+   3. <App> (bold pattern-break) — <…>
+
+   Reply 1 / 2 / 3, paste the prompt from the board (1 storefront → full 5-slide deck in its framing; 2–3 → one Slide #1 concept each to compare first), or `direct` to go straight to all 5 slides.
+   ```
+   `direct` locks `#1`.
+2. **Unattended / explicit one-shot runs** (no human can reply, or the user said "generate all 5 directly"): state the `?pick=` URL + top 3, auto-lock `#1`, and render all 5 slides directly.
+3. **Calibrate on each locked reference.** Fetch its `reports/<app-id>.md`, download its real Slide #1–#3 (the `Slide 1-3 URLs` header), and **inspect the images visually** for layout framing, typography scale, negative space, and deck rhythm. Borrow the structure only — the UI, brand palette, and copy are always the user's own; never copy competitor content.
+   ```bash
+   mkdir -p /tmp/stringers-aso/refs && curl -sf "<slide-url>" -o /tmp/stringers-aso/refs/<app-id>-1.jpg
+   ```
+4. **Render by how many refs are locked:**
+   - **1 ref** → the full 5-slide deck in its framing.
+   - **2–3 refs** → one bespoke Slide #1 per ref; once the user picks, render slides #2–#5 consistently in that direction.
+5. Build clean HTML/CSS templates at exact **`1290×2796`** (`--window-size=1290,2796 --force-device-scale-factor=1`, 6.7"/6.9" iPhone spec) using the user's **real app UI screenshots** framed cleanly (plus optional `single-point-breakout` callout cards lifted directly from real data in those screens — never fabricate numbers or ratings!).
+6. Render with the bundled helper (headless Chrome / Chromium, auto-detected): `python3 <skill-dir>/scripts/render-aso.py slide1.html slide2.html slide3.html -o /tmp/stringers-aso/out`. It writes **24-bit RGB PNGs (alpha stripped — App Store Connect rejects transparent PNGs!)**, verifies exact `1290×2796` dimensions, and stitches `search_3up_preview.png` when given 3+ slides.
+7. **Visually inspect** every rendered screenshot and the 3-up thumbnail preview yourself. Fix any text clipping, orphan punctuation, duplicate rows behind floating cards, or unreadable small copy before delivering the final PNGs.
