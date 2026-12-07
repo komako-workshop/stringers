@@ -10,7 +10,7 @@
 
 [![GitHub stars](https://img.shields.io/github/stars/komako-workshop/stringers?style=for-the-badge&logo=github&label=Stars&color=111827)](https://github.com/komako-workshop/stringers/stargazers)
 [![7 Pillars · Zero Login](https://img.shields.io/badge/7_Pillars-Zero_Login-10b981?style=for-the-badge)](https://stringers.io/en/styles/)
-[![Glama MCP](https://img.shields.io/badge/MCP-19_Tools_%C2%B7_OAuth_2.1-2563eb?style=for-the-badge)](https://glama.ai/mcp/connectors/io.stringers/stringers)
+[![Glama MCP](https://img.shields.io/badge/MCP-20_Tools_%C2%B7_OAuth_2.1-2563eb?style=for-the-badge)](https://glama.ai/mcp/connectors/io.stringers/stringers)
 [![License: MIT](https://img.shields.io/badge/License-MIT-374151?style=for-the-badge)](LICENSE)
 
 [**English**](README.md) · [**中文文档**](README.zh-CN.md) · [UI Styles](https://stringers.io/en/styles/) · [60fps Motions](https://stringers.io/en/motion/) · [Paywalls](https://stringers.io/en/flows/) · [Promo Videos](https://stringers.io/en/ads/) · [Store Listing & ASO](https://stringers.io/en/aso/) · [Preflight](https://stringers.io/en/preflight/) · [520k-App MCP](https://stringers.io/en/start.html)
@@ -43,9 +43,9 @@ Then just talk to your agent:
 | **02 · UI Design** | *"Redesign this SwiftUI screen with stringers so it doesn't look AI-generated."* |
 | **03 · 60fps Motion** | *"Add a tactile 60fps spring balance counter / living AI orb to this screen using stringers motion."* |
 | **04 · Paywall** | *"Benchmark 3 real earning paywalls with low billing-backlash % for my habit app, then build the StoreKit 2 paywall."* |
-| **05 · Ship** | *"Preflight this Expo app for App Store review — run the scanner, show blockers, and fix only what I approve."* |
-| **06 · Promo Ads** | *"Pull 3 evergreen winning video ads (60+ days live) for my niche and write a 15-second launch script + hook variants."* |
-| **07 · Store & ASO** | *"Design my App Store Title, Subtitle, 100-char keywords, and 5 pixel-exact 1290×2796 screenshots from top-earning patterns in my category."* |
+| **05 · Store & ASO** | *"Design my App Store Title, Subtitle, 100-char keywords, and 5 pixel-exact 1290×2796 screenshots from top-earning patterns in my category."* |
+| **06 · Ship** | *"Preflight this Expo app for App Store review — run the scanner, show blockers, and fix only what I approve."* |
+| **07 · Promo Ads** | *"Pull 3 evergreen winning video ads (60+ days live) for my niche and write a 15-second launch script + hook variants."* |
 
 ---
 
@@ -54,16 +54,24 @@ Then just talk to your agent:
 Coding agents already write code fast — what they lack is **real-device mobile craft** and **live App Store commercial truth**. Stringers loads only the track you need:
 
 ```text
-  01 DISCOVER          02 DESIGN            03 MOTION            04 CONVERT           05 SHIP              06 GROW
-┌──────────────┐    ┌──────────────┐    ┌──────────────┐    ┌──────────────┐    ┌──────────────┐    ┌──────────────┐
-│  520k Apps   │    │  300+ iOS    │    │  100 60fps   │    │ 166 iPhone   │    │   26-Rule    │    │ 814 Winning  │
-│  430+ Niches │───▶│  UI Styles   │───▶│  SwiftUI &   │───▶│  Paywalls ×  │───▶│   Offline    │───▶│  Video Ads   │
-│ 12.4M Reviews│    │  DESIGN.md   │    │ Expo Motions │    │  Backlash %  │    │  Preflight   │    │  + 26 Plays  │
-└──────────────┘    └──────────────┘    └──────────────┘    └──────────────┘    └──────────────┘    └──────────────┘
-       │                   │                   │                   │                   │                   │
-       └───────────────────┴───────────────────┴───────────────────┴───────────────────┴───────────────────┘
-                                  npx skills add komako-workshop/stringers
-                     All 6 tracks work zero-login · 30s free sign-in unlocks full 20-tool MCP
+  01 DISCOVER          02 DESIGN            03 MOTION            04 CONVERT
+┌──────────────┐    ┌──────────────┐    ┌──────────────┐    ┌──────────────┐
+│  520k Apps   │    │  300+ iOS    │    │  100 60fps   │    │ 166 iPhone   │
+│  430+ Niches │───▶│  UI Styles   │───▶│  SwiftUI &   │───▶│  Paywalls ×  │
+│ 12.4M Reviews│    │  DESIGN.md   │    │ Expo Motions │    │  Backlash %  │
+└──────────────┘    └──────────────┘    └──────────────┘    └──────┬───────┘
+                                                                   │
+       ┌───────────────────────────────────────────────────────────┘
+       ▼
+  05 STORE & ASO       06 SHIP              07 GROW
+┌──────────────┐    ┌──────────────┐    ┌──────────────┐
+│ 1,000 US iOS │    │   26-Rule    │    │ 814 Winning  │
+│ Storefronts  │───▶│   Offline    │───▶│  Video Ads   │
+│ 1290×2796 UI │    │  Preflight   │    │  + 26 Plays  │
+└──────────────┘    └──────────────┘    └──────────────┘
+
+              npx skills add komako-workshop/stringers
+    All 7 tracks work zero-login · 30s free sign-in unlocks 20-tool MCP
 ```
 
 ### The 7 Pillars at a Glance
@@ -76,7 +84,7 @@ Coding agents already write code fast — what they lack is **real-device mobile
 | **Winning Promo Videos** | 814 evergreen Meta video ads (60–865 days live, ≥ $10K/mo non-game apps) with frame-by-frame `.md` teardowns, raw `.mp4` & 26 creative plays | 100% free via Skill + MCP | [Study 814 Ads](https://stringers.io/en/ads/) |
 | **Store Listing & ASO** | 1,000 top-earning US non-game iOS storefronts across 24 categories: real 30-char Titles/Subtitles, 6.5"–6.9" screenshot galleries, `.md` teardowns, 22 conversion patterns, `?pick=` direction board & `1290×2796` rendering | 100% free via Skill + MCP | [Explore 1,000 Storefronts](https://stringers.io/en/aso/) |
 | **App Store Preflight** | Deterministic zero-dependency Python scanner (`stringer-preflight`): 26 rejection rules, `file:line` + Apple guideline + PreToolUse submit hook | 100% free & offline | [Preflight Docs](https://stringers.io/en/preflight/) |
-| **520k-App Market Intel** | Revenue, downloads, 7d velocity, 430+ niches, 300+ early birds, 12.4M reviews, 4-platform ads, DuckDB SQL & shareable boards | 8 live trial queries/day → 30s free MCP | [Connect 17-Tool MCP](https://stringers.io/en/start.html) |
+| **520k-App Market Intel** | Revenue, downloads, 7d velocity, 430+ niches, 300+ early birds, 12.4M reviews, 4-platform ads, DuckDB SQL & shareable boards | 8 live trial queries/day → 30s free MCP | [Connect 20-Tool MCP](https://stringers.io/en/start.html) |
 
 ---
 
@@ -193,7 +201,7 @@ Never copy a high-revenue paywall blindly. Stringers pairs real-device captured 
 
 ---
 
-## Unlock Full 17-Tool MCP (30 Seconds · Free in Beta)
+## Unlock Full 20-Tool MCP (30 Seconds · Free in Beta)
 
 With only `npx skills add komako-workshop/stringers`, your agent already gets **8 live read-only trial queries/day** (15 trial tools) against the 520k-app database (`POST /mcp/trial/call`). Unlock all **20 MCP tools** (batch review pain-point mining, 4-platform live ad checks, competitor comparison, DuckDB SQL, and shareable web boards) in 30 seconds:
 

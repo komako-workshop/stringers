@@ -10,7 +10,7 @@
 
 [![GitHub stars](https://img.shields.io/github/stars/komako-workshop/stringers?style=for-the-badge&logo=github&label=Stars&color=111827)](https://github.com/komako-workshop/stringers/stargazers)
 [![7 大模块 · 免登录可用](https://img.shields.io/badge/7_%E5%A4%A7%E6%A8%A1%E5%9D%97-%E5%85%8D%E7%99%BB%E5%BD%95%E5%8D%B3%E7%94%A8-10b981?style=for-the-badge)](https://stringers.io/styles/)
-[![Glama MCP](https://img.shields.io/badge/MCP-19_%E5%B7%A5%E5%85%B7_%C2%B7_OAuth_2.1-2563eb?style=for-the-badge)](https://glama.ai/mcp/connectors/io.stringers/stringers)
+[![Glama MCP](https://img.shields.io/badge/MCP-20_%E5%B7%A5%E5%85%B7_%C2%B7_OAuth_2.1-2563eb?style=for-the-badge)](https://glama.ai/mcp/connectors/io.stringers/stringers)
 [![License: MIT](https://img.shields.io/badge/License-MIT-374151?style=for-the-badge)](LICENSE)
 
 [**English**](README.md) · [**中文文档**](README.zh-CN.md) · [UI 风格库](https://stringers.io/styles/) · [60fps 动效](https://stringers.io/motion/) · [引导与付费墙](https://stringers.io/flows/) · [视频推广](https://stringers.io/ads/) · [商店页设计 & ASO](https://stringers.io/aso/) · [过审预检](https://stringers.io/preflight/) · [52 万 App MCP](https://stringers.io/start.html)
@@ -43,9 +43,9 @@ npx skills add komako-workshop/stringers
 | **02 · UI 设计** | 「用 stringers 帮我重做这个 SwiftUI 界面，彻底去掉 AI 味。」 |
 | **03 · 60fps 动效** | 「从 stringers 动效库挑一个真机 60fps 的 3D 滚动数字 / AI 光球接到这个页面里。」 |
 | **04 · 付费墙** | 「给我找 3 个高收入且收费差评反噬率低的习惯类 App 付费墙做参考，再按 StoreKit 2 写出来。」 |
-| **05 · 提审过检** | 「帮我给这个 Expo App 做一次提审预检：先跑扫描器，列出会被拒的地方，只修我同意的。」 |
-| **06 · 推广视频** | 「拉 3 条我这个品类里连投 60 天以上的常青买量视频拆解，帮我写 15 秒冷启动脚本和开头钩子。」 |
-| **07 · 商店页 & ASO** | 「对照我所在品类的头部高收入商店页打法，帮我定 30 字标题、副标题、100 字关键词，并直接出 5 张 1290×2796 商店截图。」 |
+| **05 · 商店页 & ASO** | 「对照我所在品类的头部高收入商店页打法，帮我定 30 字标题、副标题、100 字关键词，并直接出 5 张 1290×2796 商店截图。」 |
+| **06 · 提审过检** | 「帮我给这个 Expo App 做一次提审预检：先跑扫描器，列出会被拒的地方，只修我同意的。」 |
+| **07 · 推广视频** | 「拉 3 条我这个品类里连投 60 天以上的常青买量视频拆解，帮我写 15 秒冷启动脚本和开头钩子。」 |
 
 ---
 
@@ -54,16 +54,24 @@ npx skills add komako-workshop/stringers
 AI 写代码已经足够快，它真正缺的是**真实移动端的审美品味**和**线上商店的商业真值**。Stringers 按需加载对应轨道，不污染日常对话：
 
 ```text
-  01 找方向            02 UI 视觉          03 60fps 动效        04 引导与付费墙       05 过审提审          06 视频起量
-┌──────────────┐    ┌──────────────┐    ┌──────────────┐    ┌──────────────┐    ┌──────────────┐    ┌──────────────┐
-│  52 万 App   │    │  300+ 套 iOS │    │  100 个真机  │    │  166 款实采  │    │   26 条规则  │    │  814 条常青  │
-│ 430+ 热门赛道│───▶│  模拟器风格  │───▶│ SwiftUI/Expo │───▶│ 付费墙 × 反  │───▶│  离线扫描器  │───▶│  推广视频 +  │
-│ 1,241 万评论 │    │  DESIGN.md   │    │  60fps 动效  │    │  噬差评率 %  │    │ + 提交拦截钩 │    │  26 张打法卡 │
-└──────────────┘    └──────────────┘    └──────────────┘    └──────────────┘    └──────────────┘    └──────────────┘
-       │                   │                   │                   │                   │                   │
-       └───────────────────┴───────────────────┴───────────────────┴───────────────────┴───────────────────┘
-                                  npx skills add komako-workshop/stringers
-                          六大模块均支持免登录直用 · 30 秒免费登录解锁完整 20 工具 MCP
+  01 找方向            02 UI 视觉          03 60fps 动效      04 引导与付费墙
+┌──────────────┐    ┌──────────────┐    ┌──────────────┐    ┌──────────────┐
+│  52 万 App   │    │  300+ 套 iOS │    │  100 个真机  │    │  166 款实采  │
+│ 430+ 热门赛道│───▶│  模拟器风格  │───▶│ SwiftUI/Expo │───▶│ 付费墙 × 反  │
+│ 1,241 万评论 │    │  DESIGN.md   │    │  60fps 动效  │    │  噬差评率 %  │
+└──────────────┘    └──────────────┘    └──────────────┘    └──────┬───────┘
+                                                                   │
+       ┌───────────────────────────────────────────────────────────┘
+       ▼
+  05 商店页 & ASO      06 过审提审          07 视频起量
+┌──────────────┐    ┌──────────────┐    ┌──────────────┐
+│ 1,000 款美区 │    │   26 条规则  │    │  814 条常青  │
+│  商店页 ASO  │───▶│  离线扫描器  │───▶│  推广视频 +  │
+│ 1290×2796 图 │    │ + 提交拦截钩 │    │  26 张打法卡 │
+└──────────────┘    └──────────────┘    └──────────────┘
+
+              npx skills add komako-workshop/stringers
+       七大模块均支持免登录直用 · 30 秒免费登录解锁完整 20 工具 MCP
 ```
 
 ### 七大模块一览
