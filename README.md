@@ -13,7 +13,7 @@
 [![Glama MCP](https://img.shields.io/badge/MCP-20_Tools_%C2%B7_OAuth_2.1-2563eb?style=for-the-badge)](https://glama.ai/mcp/connectors/io.stringers/stringers)
 [![License: MIT](https://img.shields.io/badge/License-MIT-374151?style=for-the-badge)](LICENSE)
 
-[**English**](README.md) · [**中文文档**](README.zh-CN.md) · [UI Styles](https://stringers.io/en/styles/) · [300 Brand DESIGN.md](design-md/README.md) · [60fps Motions](https://stringers.io/en/motion/) · [Paywalls](https://stringers.io/en/flows/) · [Promo Videos](https://stringers.io/en/ads/) · [Store Listing & ASO](https://stringers.io/en/aso/) · [Preflight](https://stringers.io/en/preflight/) · [520k-App MCP](https://stringers.io/en/start.html)
+[**English**](README.md) · [**中文文档**](README.zh-CN.md) · [UI Styles](https://stringers.io/en/styles/) · [Brand Design (300)](https://stringers.io/brands/) · [60fps Motions](https://stringers.io/en/motion/) · [Paywalls](https://stringers.io/en/flows/) · [Promo Videos](https://stringers.io/en/ads/) · [Store Listing & ASO](https://stringers.io/en/aso/) · [Preflight](https://stringers.io/en/preflight/) · [520k-App MCP](https://stringers.io/en/start.html)
 
 <br/>
 

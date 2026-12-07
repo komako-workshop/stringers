@@ -13,7 +13,7 @@
 [![Glama MCP](https://img.shields.io/badge/MCP-20_%E5%B7%A5%E5%85%B7_%C2%B7_OAuth_2.1-2563eb?style=for-the-badge)](https://glama.ai/mcp/connectors/io.stringers/stringers)
 [![License: MIT](https://img.shields.io/badge/License-MIT-374151?style=for-the-badge)](LICENSE)
 
-[**English**](README.md) · [**中文文档**](README.zh-CN.md) · [UI 风格库](https://stringers.io/styles/) · [300 品牌 DESIGN.md](design-md/README.md) · [60fps 动效](https://stringers.io/motion/) · [引导与付费墙](https://stringers.io/flows/) · [视频推广](https://stringers.io/ads/) · [商店页设计 & ASO](https://stringers.io/aso/) · [过审预检](https://stringers.io/preflight/) · [52 万 App MCP](https://stringers.io/start.html)
+[**English**](README.md) · [**中文文档**](README.zh-CN.md) · [UI 风格库](https://stringers.io/styles/) · [品牌设计 (300)](https://stringers.io/brands/) · [60fps 动效](https://stringers.io/motion/) · [引导与付费墙](https://stringers.io/flows/) · [视频推广](https://stringers.io/ads/) · [商店页设计 & ASO](https://stringers.io/aso/) · [过审预检](https://stringers.io/preflight/) · [52 万 App MCP](https://stringers.io/start.html)
 
 <br/>
 
