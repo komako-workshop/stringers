@@ -1,83 +1,83 @@
-# Knoll · 移动端设计语言（v3）
+# Knoll · Mobile Design Language (v3)
 
-> 独立设计语言研究，inspired by Knoll（1938– ，Hans & Florence Knoll；Herbert Matter 1940s 平面、Massimo Vignelli 1967 识别体系）。
-> 不使用 Knoll 标志、官方摄影、商业字体文件；只给字体族和系统/开源替代。
-> 在「什么值得做」真机上做过 3 轮验证，演化记录见 `brands/stringers-test/knoll-v2/evolution.md`。
+> An independent design-language study inspired by Knoll (1938–, Hans & Florence Knoll; Herbert Matter's graphic work of the 1940s; Massimo Vignelli's 1967 identity system).
+> It uses no Knoll logos, official photography, or commercial font files; it specifies font families only, with system and open-source alternatives.
+> Validated on a physical device across three rounds of iteration.
 
-## 0. 灵魂
+## 0. Soul
 
-**把一条数据当一件家具来摆：白墙、黑钢、一抹朱红，其余全部让给比例。**
+**Place a piece of data the way you would place a piece of furniture: white wall, black steel, one stroke of vermilion. Everything else is given over to proportion.**
 
-遮掉 Logo 认出 Knoll 的，不是"红黑配色"，而是三件事：
-1. **Vignelli 的版面纪律**——Helvetica 粗体紧排、齐左不齐右、严格模数网格、大片留白，一页只有一个"响声"。
-2. **Florence Knoll 的 paste-up 板**——Knoll Planning Unit 把面料、木样按网格贴在板上：方的、平的、互相咬合。这是 Knoll 最私有的视觉资产。
-3. **展厅的克制**——家具单独立在地板上，四周什么都没有。在这个 App 里，数据就是那把椅子，**1pt 钢黑基线就是展厅的地板**。
+Cover the logo, and what still reads as Knoll is not "a red-and-black palette." It is three things:
+1. **Vignelli's layout discipline.** Tightly set Helvetica Bold, flush left and ragged right, a strict modular grid, generous white space, and only one "loud note" per page.
+2. **Florence Knoll's paste-up boards.** The Knoll Planning Unit mounted fabric swatches and wood samples on boards according to a grid: square, flat, interlocking. This is Knoll's most proprietary visual asset.
+3. **The restraint of the showroom.** A piece of furniture stands alone on the floor with nothing around it. In this app, the data is the chair, and **the 1pt Steel Black baseline is the showroom floor**.
 
-没有宣传图、只有中文和数字的 App，不靠"贴红色"像 Knoll，要靠：巨型 Helvetica 数字当雕塑、钢丝般的细杆图、方块布样、规格表式的信息组织。
+An app with no promotional imagery, only text and numbers, does not become Knoll by "applying red." It gets there through giant Helvetica numerals treated as sculpture, rod charts as fine as steel wire, square swatches, and information organized like a spec sheet.
 
-## 1. 色彩
+## 1. Color
 
-| 角色 | Hex | 用法 |
+| Role | Hex | Usage |
 |---|---|---|
-| 底 · 石膏白 | `#F4F2EE` | 全局背景，展厅的墙（比纯白暖一度，避免"网页白"） |
-| 面 · 纸白 | `#FFFFFF` | 只用于需要"贴上去"的面：输入框、布样卡、白色布样 |
-| 字 · 钢黑 | `#141414` | 正文、巨型数字、结构线、黑色实块 |
-| 次级 · 石墨 | `#6E6A63` | 标签、注释、编号（对底色 ≥ 5:1） |
-| 强调 · 朱红 | `#D62E1F` | 每屏唯一的"此刻" |
+| Ground · Plaster White | `#F4F2EE` | Global background, the showroom wall (one degree warmer than pure white, to avoid "web-page white") |
+| Surface · Paper White | `#FFFFFF` | Only for surfaces that need to look "pasted on": input fields, the swatch card, white swatches |
+| Text · Steel Black | `#141414` | Body text, giant numerals, structural rules, solid black blocks |
+| Secondary · Graphite | `#6E6A63` | Labels, annotations, index numbers (contrast against the ground ≥ 5:1) |
+| Accent · Vermilion | `#D62E1F` | The single "now" on each screen |
 
-材质色（只进布样，不进文字）：橡木 `#C8A97E`、羊毛灰 `#B9B5AD`。
+Material colors (swatches only, never text): Oak `#C8A97E`, Wool Gray `#B9B5AD`.
 
-### 红 = 此刻（最重要的一条）
-每屏只给**一个**元素上红，而且必须是"现在"的那一个：
-- 榜单 / 详情：钢杆图最右的**今天柱**——16pt 宽的朱红方柱，像 Vignelli 海报上的红块（详情页"今天"二字可同色，算同一个元素）；
-- 问一问：发送键（现在就问）；
-- 我的：布样卡上的那块红布样。
+### Red = now (the most important rule)
+Only **one** element per screen gets red, and it must be the one that represents "now":
+- Boards / Detail: the **today bar** at the far right of the rod chart, a 16pt-wide square vermilion bar, like the red block on a Vignelli poster. On the detail screen, the word "Today" may share the color; it counts as the same element.
+- Ask: the send button (ask now).
+- Me: the red swatch on the swatch card.
 
-编号方块、主按钮、选中态一律钢黑。iter1 实测：红编号和红杆同屏时，两个红互相抵消，哪个都不响。
+Index squares, primary buttons, and selected states are always Steel Black. Device testing showed that when a red index number and a red bar share a screen, the two reds cancel each other out and neither one sounds.
 
-## 2. 字体
+## 2. Typography
 
-- 拉丁与数字：**Helvetica Neue**（iOS 自带 Bold / Medium / Regular）。开源替代：Inter Tight；印刷替代：Neue Haas Grotesk。
-- 中文：**PingFang SC**（系统）。标题 Bold/Semibold，正文 Regular。中文和数字分开设字体：数字一律走 Helvetica，不要让 PingFang 渲染大数字。
-- 巨型数字：Helvetica Neue Bold 112pt，字距 −6，左侧负缩进 4pt 视觉对齐。112pt 的字形上方自带约 20pt 空白，排版时要用负间距吃掉，不然标题和数字之间会出现"意外留白"。
-- 字号阶梯：11 / 12 / 13 / 15 / 17 / 22 / 34 / 48 / 112。
-- 同一区块最多两种字重。
+- Latin and numerals: **Helvetica Neue** (Bold / Medium / Regular, built into iOS). Open-source alternative: Inter Tight. Print alternative: Neue Haas Grotesk.
+- CJK text: **PingFang SC** (system). Headings in Bold/Semibold, body in Regular. Set CJK text and numerals in separate fonts: numerals always use Helvetica; never let PingFang render large numerals.
+- Giant numerals: Helvetica Neue Bold 112pt, tracking −6, with a 4pt negative left indent for optical alignment. Glyphs at 112pt carry roughly 20pt of built-in space above them. Absorb it with negative spacing in layout, or an "accidental gap" will open between the heading and the numeral.
+- Type scale: 11 / 12 / 13 / 15 / 17 / 22 / 34 / 48 / 112.
+- No more than two font weights within a single section.
 
-## 3. 网格与形
+## 3. Grid and Form
 
-- 6 栏，左右边距 20pt，栏间 12pt。一切齐左，数字齐右。
-- **圆角 = 0**，图标也切直角。白底图标加 0.5pt 钢黑细框，否则会融进石膏白里。
-- 无阴影、无渐变、无毛玻璃、无卡片浮起。层级只靠：2pt 结构线、0.5pt 分隔线、黑色实块、留白。
-- 页面骨架统一：`小标签行 → 2pt 结构线 → 标题/展品`，像型录每页的页眉。
-- 留白要有意图：区块间距 28–40pt；除了"输入框前的呼吸"，不允许超过 80pt 的空洞。
+- 6 columns, 20pt left and right margins, 12pt gutters. Everything is flush left; numerals are flush right.
+- **Corner radius = 0.** Icons are cropped square as well. Give white-background icons a 0.5pt Steel Black hairline border, or they will dissolve into the Plaster White.
+- No shadows, no gradients, no frosted glass, no elevated cards. Hierarchy comes only from 2pt structural rules, 0.5pt dividers, solid black blocks, and white space.
+- One page skeleton throughout: `small label row → 2pt structural rule → title/exhibit`, like the running head on every page of a catalog.
+- White space must be intentional: 28–40pt between sections. Apart from the "breath before the input field," no void larger than 80pt is allowed.
 
-## 4. 标志性组件
+## 4. Signature Components
 
-1. **钢杆图 Rod Chart**：历史值是 1.5pt 钢黑细杆（Bertoia 钢丝），最低也画 6pt 高（数据平时会读成一把刻度尺，这正是建筑感）；底部 1pt 钢黑基线是地板；今天是 16pt 宽的朱红方柱。没有坐标轴和网格线。
-2. **展品组 Exhibit**：巨型倍数 + 规格小栏 + 钢杆图。
-   - 倍数字符多（如 ×489）时**上下叠放**：数字在上，右下贴底放"前一日 / 今日"小栏，钢杆图在下；
-   - 倍数字符少（如 ×10）时**左右并排**：数字和钢杆图**站在同一条地板线上**，数字左、杆图填满剩余宽度。
-   - 整组高度不超过首屏 55%，下面至少露出两条型录行。
-3. **规格条 Spec Strip**：三栏等宽，0.5pt 竖线隔开；上排 11pt 标签、下排 22pt Helvetica：`前一日 / 今日 / 倍数`。
-4. **规格表 Spec Sheet**：左列 92pt 宽石墨标签，右列钢黑正文，0.5pt 横线分行。产品规格页的气质。
-5. **型录行 Catalog Row**：`编号 02 | 方图标 40 | 名称 + 一句话 | 微型钢杆 34×22（全黑不上红，1pt 杆最低 5pt 高，否则会退化成点线）| 倍数 24pt 右对齐`。
-6. **Paste-up 布样**：方色块按网格咬合、间隙 4pt。**必须承载内容**，不许当装饰性 Mondrian：问一问的三条建议就是三块布样（钢黑通栏 / 纸白细框 / 羊毛灰）；我的页是一张布样卡。
-7. **方印 Square**：实心正方形，内放白色 Helvetica 编号或箭头；默认钢黑，只有代表"此刻"时才是朱红。
-8. **Tab 栏**：顶部 1pt 钢黑通栏线；`01 榜单 / 02 问一问 / 03 我的`；选中 = 编号前 6pt 黑方块 + 加粗。不要系统 Liquid Glass 浮动 Tab。
+1. **Rod Chart**: Historical values are 1.5pt Steel Black rods (Bertoia steel wire), drawn at least 6pt tall even at the minimum. In ordinary conditions the data reads as a ruler's scale, which is exactly the architectural quality intended. The 1pt Steel Black baseline at the bottom is the floor; today is a 16pt-wide square vermilion bar. No axes, no gridlines.
+2. **Exhibit**: Giant multiple + small spec column + rod chart.
+   - When the multiple has many characters (e.g. ×489), **stack vertically**: the numeral on top, a small "Previous day / Today" column anchored to its bottom right, and the rod chart below.
+   - When the multiple has few characters (e.g. ×10), **set side by side**: the numeral and the rod chart **stand on the same floor line**, numeral on the left, chart filling the remaining width.
+   - The whole group takes no more than 55% of the first screen, with at least two catalog rows visible beneath it.
+3. **Spec Strip**: Three equal-width columns separated by 0.5pt vertical rules; 11pt labels on the top row, 22pt Helvetica on the bottom row: `Previous day / Today / Multiple`.
+4. **Spec Sheet**: A 92pt-wide left column of Graphite labels, a right column of Steel Black body text, and 0.5pt horizontal rules between rows. It has the character of a product specification page.
+5. **Catalog Row**: `Index 02 | square icon 40 | name + one-line description | micro rod chart 34×22 (all black, no red; 1pt rods at least 5pt tall, or they degrade into a dotted line) | multiple at 24pt, right-aligned`.
+6. **Paste-up Swatches**: Square color blocks interlocking on the grid, with 4pt gaps. They **must carry content** and are never a decorative Mondrian. The three suggestions on the Ask screen are three swatches (full-width Steel Black / Paper White with a hairline border / Wool Gray); the Me screen is a single swatch card.
+7. **Square**: A solid square containing a white Helvetica index number or arrow. Steel Black by default; vermilion only when it represents "now."
+8. **Tab Bar**: A full-width 1pt Steel Black rule along the top; `01 Boards / 02 Ask / 03 Me`; selected = a 6pt black square before the index number + bold weight. Do not use the system's floating Liquid Glass tab bar.
 
-## 5. 四页
+## 5. The Four Screens
 
-- **boards**：页眉（日期 · "24 条"）→ 34pt"什么值得做"→ 2pt 线 → 文字分段（选中 = 2pt 下划线）→ 展品组（黑方印 01 + 上下叠放的 ×489 + 红今天柱）→ 名称行 + 一句"为什么" → 2pt 线 → "型录"清单 02–06。
-- **detail**：返回行 + 2pt 线 → 图标与标题（名称 28pt Bold，冒号后的描述另起一行 15pt）→ 左右并排的展品组 → 规格条 → 规格表（为什么现在 / 这是什么 / 上架 / 来源）→ 底部通栏钢黑动作条"问一问：我也能做类似的吗？"（箭头格也是黑，红已经给了今天柱）。
-- **ask**：页眉 → 48pt 三行标题 → 一句说明 → 三块布样建议 → 2pt 钢黑直角输入盒 + 朱红发送方块。
-- **me**：页眉（"账户 / 访客"，不重复"我的"）→ 34pt"我的"→ 通栏布样卡（左：红/黑/橡木/羊毛灰 2×2；右：访客 · 未登录 · 日期）→ 紧贴的黑色登录实块 → 规格表式设置行 → 页脚。
+- **boards**: Running head (date · "24 items") → the app title at 34pt → 2pt rule → text segmented control (selected = 2pt underline) → exhibit (black Square 01 + vertically stacked ×489 + red today bar) → name row + a one-line "why" → 2pt rule → "Catalog" list 02–06.
+- **detail**: Back row + 2pt rule → icon and title (name at 28pt Bold; the description after the colon breaks to its own line at 15pt) → side-by-side exhibit → spec strip → spec sheet (Why now / What it is / Launched / Source) → full-width Steel Black action bar at the bottom, "Ask: could I build something like this?" (the arrow cell is black too; the red has already gone to the today bar).
+- **ask**: Running head → three-line title at 48pt → one line of explanation → three swatch suggestions → 2pt Steel Black square-cornered input box + vermilion send square.
+- **me**: Running head ("Account / Guest", without repeating "Me") → "Me" at 34pt → full-width swatch card (left: red / black / oak / wool gray in a 2×2; right: Guest · Not signed in · date) → a solid black sign-in block set flush against it → settings rows in spec-sheet style → footer.
 
-## 6. 已知取舍（iter3 验收后留下的）
+## 6. Known Trade-offs
 
-- 型录行加了微型钢杆以后，一句话描述会截断成一行。我们选了"每行都有数据形状"，没选"描述完整"；描述完整版在详情页。
-- 问一问页的标题与布样之间留了约 60pt 空白，是"输入区前的呼吸"，有意保留。
-- 中文标题只能用 PingFang Bold，紧排感比 Helvetica 弱。用 −0.8～−1.8 的负字距补一部分，不要换衬线或圆体。
+- With the micro rod chart added to catalog rows, the one-line description truncates to a single line. We chose "every row carries a data shape" over "the full description"; the full description lives on the detail screen.
+- On the Ask screen, roughly 60pt of white space sits between the title and the swatches. It is the "breath before the input area" and is kept deliberately.
+- CJK headings can only use PingFang Bold, which sets less tightly than Helvetica. Recover part of the effect with negative tracking of −0.8 to −1.8; do not switch to a serif or rounded typeface.
 
-## 7. 禁忌
+## 7. Don'ts
 
-圆角、彩色图标底、渐变、emoji、阴影卡片、系统浮动 Tab、红色铺满或一屏两处红、居中排版、编造数据（期号、会员号之类）、同一个标题在页眉和正文重复出现。
+Rounded corners, colored icon backgrounds, gradients, emoji, shadowed cards, the system floating tab bar, red flooding the screen or appearing in two places on one screen, centered layouts, fabricated data (issue numbers, membership numbers, and the like), and the same title appearing in both the running head and the body.

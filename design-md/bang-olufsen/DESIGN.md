@@ -1,128 +1,120 @@
 ---
 name: bang-olufsen-v2
-version: iter3
-inspired_by: Bang & Olufsen(独立设计语言研究,非官方)
+version: 3
+inspired_by: Bang & Olufsen (independent design-language study, unofficial)
 appearance: light-only
 colors:
-  canvas: "#F7F6F3"      # 暖纸白:bang-olufsen.com 的 #FAFAFA 往奶油方向挪一点
-  pedestal: "#ECE9E3"    # 产品摄影台:B&O 产品图背后那块暖灰
-  cream: "#F4F1E7"       # 官网信息面板奶油色(实取)
-  ink: "#191817"         # 官网主墨(实取,暖近黑,不是 #000)
-  ink-2: "#555555"       # 官网次墨(实取)
-  ink-3: "#8E8A84"       # 介于 #555 与 #ACA69F 之间的说明色
-  hairline: "#E2DFD9"    # 官网 #E5E5E5 的暖化
-  alu: ["#F4F4F2", "#D9D9D6", "#B9B9B5", "#9C9C98"]   # Natural Aluminium 渐变四档
+  canvas: "#F7F6F3"      # Warm paper white: bang-olufsen.com's #FAFAFA nudged toward cream
+  pedestal: "#ECE9E3"    # Product photography pedestal: the warm grey behind B&O product shots
+  cream: "#F4F1E7"       # Info-panel cream (sampled from the official site)
+  ink: "#191817"         # Primary ink (sampled; a warm near-black, not #000)
+  ink-2: "#555555"       # Secondary ink (sampled)
+  ink-3: "#8E8A84"       # Caption color, between #555 and #ACA69F
+  hairline: "#E2DFD9"    # A warmed version of the site's #E5E5E5
+  alu: ["#F4F4F2", "#D9D9D6", "#B9B9B5", "#9C9C98"]   # Natural Aluminium gradient, four stops
   anthracite: "#1E1E1D"  # Black Anthracite
-  gold-tone: "#B39A6B"   # Gold Tone 阳极氧化铝,全 App 只给「今天」
+  gold-tone: "#B39A6B"   # Gold Tone anodized aluminium; reserved app-wide for "today"
 type:
-  wordmark: "SF Pro 11 · medium · 全大写 · tracking 5 · 居中"
+  wordmark: "SF Pro 11 · medium · all caps · tracking 5 · centered"
   display: "PingFang SC / SF Pro 34 · light · tracking -0.5"
-  figure: "SF Pro 48–64 · light · 等宽数字"
-  eyebrow: "11 · medium;拉丁全大写 tracking 2,含中文/数字时 tracking 0.6(中文不拆字)"
-  body: "15 · regular · 行距 +6 · ink-2"
-  accent: "New York italic · light(替代 BeoLogue Light Italic)"
+  figure: "SF Pro 48–64 · light · monospaced digits"
+  eyebrow: "11 · medium; Latin all caps at tracking 2, tracking 0.6 when the label contains CJK characters or digits (never letterspace CJK glyphs apart)"
+  body: "15 · regular · line spacing +6 · ink-2"
+  accent: "New York italic · light (stands in for BeoLogue Light Italic)"
 radius: { tile: 2, pill: 999, circle: 999 }
 spacing: { gutter: 24, block: 40 }
 ---
 
-# Bang & Olufsen · 移动端设计语言(iter3)
+# Bang & Olufsen · Mobile Design Language
 
-## 1. 灵魂:物件,不是界面
+## 1. Soul: Objects, Not Interfaces
 
-B&O 遮掉字标也认得出,靠的是**机加工铝**:同心车纹在光下转出一道明暗、
-扬声器面板上上千个整齐的微孔、木与铝的接缝、一个会转的旋钮。官网本身极其安静——暖白底、暖黑字、
-大片留白、产品放在暖灰的摄影台上居中、名字写在下面,一行短句,一个胶囊按钮。
+Cover the wordmark and B&O is still unmistakable. What carries it is **machined aluminium**: concentric turning marks that sweep a band of light and shadow as the surface catches the light, thousands of precisely drilled micro-perforations across a speaker grille, the seam where wood meets aluminium, a dial that actually turns. The official site itself is extremely quiet: warm white ground, warm black type, generous whitespace, the product centered on a warm grey photography pedestal, its name set beneath, one short line of copy, one pill button.
 
-转译到一个没有产品照片的中文数据 App:
+Translated to a data app that has no product photography:
 
-1. **数据做成物件。** 每屏一件「铝制物件」当主角:首页是一只车纹铝旋钮(读数 = 增幅),
-   详情页是一块穿孔铝面板(孔 = 14 天安装曲线)。物件放在暖灰摄影台上,下面有一道柔和的落地阴影。
-2. **安静的排印。** 标题用 light,不加粗;小标签全大写 + 2pt 字距;字标极宽字距居中。
-3. **几乎无彩。** 暖白、暖黑、铝灰三种材料色;唯一的颜色是 Gold Tone,只表示「今天」。
+1. **Turn data into objects.** Every screen has one "aluminium object" as its protagonist. The home screen has a turned-aluminium dial (reading = growth multiple). The detail screen has a perforated aluminium panel (holes = the 14-day install curve). The object sits on a warm grey pedestal with a soft contact shadow beneath it.
+2. **Quiet typography.** Headings are set in light, never bold. Small labels are all caps with 2pt tracking. The wordmark is centered with very wide tracking.
+3. **Almost no color.** Three material tones: warm white, warm black, aluminium grey. The only color is Gold Tone, and it only ever means "today".
 
-## 2. 实取依据(2026-12-06 bang-olufsen.com 源码)
+## 2. Sampled Evidence (bang-olufsen.com source, 2026-12-06)
 
-- 字体族 `BeoSupreme`(300/400/500)正文与标题,`BeoLogue` Light Italic 作装饰,回退 `Lexend Deca, Arial`。
-  → 我们用系统字:SF Pro / 苹方 light 替 BeoSupreme Light,New York italic 替 BeoLogue。不附任何商业字体文件。
-- 颜色:主墨 `#191817`、次墨 `#555555`、深底上的字 `#FCFAEE`、面板 `#F4F1E7`、禁用 `#ACA69F`、分隔 `#E5E5E5`。
-- 小字大写字距 2px / 1px,hero 说明 10px 字号 16px 字距;按钮 24px 圆角胶囊,1.5px 描边,黑底或描边两种。
-- 产品色名:Natural Aluminium、Gold Tone、Black Anthracite、Sienna Brown、Century Blue。
+- Font family `BeoSupreme` (300/400/500) for body and headings, `BeoLogue` Light Italic for decorative accents, falling back to `Lexend Deca, Arial`.
+  → We use system fonts: SF Pro / PingFang light in place of BeoSupreme Light, New York italic in place of BeoLogue. No commercial font files are bundled.
+- Colors: primary ink `#191817`, secondary ink `#555555`, text on dark `#FCFAEE`, panel `#F4F1E7`, disabled `#ACA69F`, divider `#E5E5E5`.
+- Small uppercase labels are tracked at 2px / 1px. Hero captions are 10px type with 16px tracking. Buttons are pills with a 24px radius and a 1.5px stroke, in two variants: solid black or outlined.
+- Product color names: Natural Aluminium, Gold Tone, Black Anthracite, Sienna Brown, Century Blue.
 
-## 3. 结构规则
+## 3. Structural Rules
 
-- 左右 gutter 24。分区靠留白 + 0.5pt hairline,不用阴影卡片。
-- 「摄影台」= pedestal 色的满宽方块(圆角 2),物件居中,下方椭圆落地影。一屏最多一个摄影台,**高度 ≤ 屏高 25%(≈220pt)**:
-  榜单首屏必须看到第一名 + 至少 3 行列表。只有「物件」才能上摄影台——App 图标不是物件(质量参差、像占位图),不许单独上台。
-- 筛选/分段:不用描边 chip。照官网主导航写法:纯文字一行,选中项 ink + 下方 1pt 短线,未选 ink-3。
-- 产品写法照官网:名字(light 大字)→ 一行副题 → 规格行。规格行三格:大号 light 数字 + 下方 eyebrow 说明,格间 hairline 竖线。
-- 编号 01–06 用 light 等宽数字,ink-3。
-- tab bar:纯文字三项,选中项 ink + 上方 4pt 圆点,未选 ink-3;顶部一根 hairline。
+- Left and right gutter: 24. Sections are separated by whitespace plus a 0.5pt hairline, never by shadowed cards.
+- The "pedestal" is a full-width block in the pedestal color (radius 2), with the object centered and an elliptical contact shadow beneath it. One pedestal per screen at most, with **height ≤ 25% of screen height (≈220pt)**: the first viewport of a ranking screen must show the #1 entry plus at least 3 list rows. Only "objects" may sit on a pedestal. An app icon is not an object (quality varies, and it reads as a placeholder image), so it never goes on a pedestal alone.
+- Filters and segmented controls: no outlined chips. Follow the official site's primary navigation: a single row of plain text, the selected item in ink with a short 1pt rule beneath it, unselected items in ink-3.
+- Write products the way the official site does: name (large, light) → one-line subtitle → spec row. The spec row has three cells, each a large light numeral with an eyebrow caption beneath it, separated by vertical hairlines.
+- Index numbers 01–06 use light monospaced digits in ink-3.
+- Tab bar: three text-only items, the selected item in ink with a 4pt dot above it, unselected items in ink-3, and a single hairline along the top.
 
-## 4. 标志性组件
+## 4. Signature Components
 
-- **车纹铝旋钮 Dial**:AngularGradient 做两道对称高光的铝盘 + 40 圈同心细纹 + 外缘 1pt 倒角高光;
-  外圈 300° 刻度环,已到达刻度 ink,未到达 hairline;旋钮上一枚小黑点指向当前值。数字写在旋钮下方,不印在铝上。
-- **铝片 Lamellae**(列表行用):14 根 1.5pt 宽竖片、间距 1.5,对数高度,今天一根 Gold Tone——借 Beosound Balance / Beolab 的立式铝片。
-  **放在倍数正下方、右对齐成一栏**(宽 ≈ 40pt),不和名字抢横向空间:副题必须完整显示(iter2 横排铝片把副题截成「帮 DIY 装修者备…」)。
-  2.5pt 小孔在列表行里看不清(iter1 实测),所以小尺寸一律用铝片,孔阵只在 ≥ 6pt 孔径时出现。
-- **穿孔面板 Grille**:每天一列、6 行孔;值用对数刻度换算成孔数,从下往上打孔;打穿的孔 = anthracite,
-  没打的位置只留一个极浅的凹点;今天那一列用 Gold Tone。详情页里它就是主角:满宽拉丝铝板(水平细拉丝纹 + 上沿 1pt 倒角高光 + 落地影),孔阵铺满板宽,
-  板下一行刻度「14 天前 ……… 今天」,两端文字的中心要对齐首列与末列的孔心(和孔阵用同一内边距)。板面渐变只许很浅的左右明暗,不许出现深色带(iter1 右侧暗带像脏)。
-- **胶囊按钮**:主 = anthracite 底 + #FCFAEE 字;次 = 1.5pt ink 描边。高 48,字 15 medium。
+- **Turned-aluminium Dial**: an aluminium disc built from an AngularGradient with two symmetrical highlights + 40 fine concentric rings + a 1pt chamfer highlight on the outer edge. Around it, a 300° tick ring: reached ticks in ink, unreached ticks in hairline. A small black dot on the dial points to the current value. The number is set below the dial, never printed on the aluminium.
+- **Lamellae** (for list rows): 14 vertical slats, 1.5pt wide with 1.5 spacing, heights on a log scale, with today's slat in Gold Tone. They borrow from the upright aluminium fins of Beosound Balance / Beolab.
+  **Place them directly beneath the multiple, right-aligned in a single column** (width ≈ 40pt), so they never compete with the name for horizontal space. The subtitle must display in full: laying the lamellae out inline with the text truncates the subtitle mid-phrase.
+  2.5pt holes are illegible in a list row (verified in testing), so small sizes always use lamellae. The perforation grid appears only at hole diameters ≥ 6pt.
+- **Perforated Grille**: one column per day, 6 rows of holes. The value is converted to a hole count on a log scale, and holes are punched from the bottom up. A punched hole is anthracite; an unpunched position keeps only a very faint dimple. Today's column uses Gold Tone. On the detail screen it is the protagonist: a full-width brushed aluminium plate (fine horizontal brushing + a 1pt chamfer highlight along the top edge + a contact shadow), with the perforation grid spanning the plate's width. Beneath the plate sits a single scale line, "14 days ago ……… Today"; the centers of the two end labels must align with the hole centers of the first and last columns (use the same inset as the grid). The plate's gradient may carry only a very subtle left-to-right shift in tone. No dark bands: a dark band on the right edge reads as dirt.
+- **Pill buttons**: primary = anthracite fill + #FCFAEE text; secondary = 1.5pt ink stroke. Height 48, type 15 medium.
 
-## 4.1 每屏的物件分配(iter2)
+## 4.1 Object Assignment per Screen
 
-| 屏 | 主物件 | 说明 |
+| Screen | Primary object | Notes |
 |---|---|---|
-| 榜单 | 车纹铝旋钮(摄影台 ≤220) | 第一名;下方一行名字 + 斜体倍数 |
-| 详情 | 穿孔铝板(置顶,紧跟名字) | 图标缩成 64 放在名字左侧,不上台 |
-| 问一问 | 「规格数字」+ 黑色输入条里的铝发送钮 | 副题里的「3000 多个」升格为 light 72 号规格数字,填掉中段空洞;建议列表用 01/02/03 |
-| 我的 | 底部签名摄影台:高 128,铝盘 56 + 落地影 + 字标 | 登录写成官网订阅表单:下划线输入框;签名台吃掉列表下方的空白 |
+| Ranking | Turned-aluminium dial (pedestal ≤220) | The #1 entry; beneath it, one line with the name + the multiple in italic |
+| Detail | Perforated aluminium plate (pinned to the top, directly after the name) | The icon shrinks to 64 and sits to the left of the name, off the pedestal |
+| Ask | "Spec figure" + an aluminium send button inside a black input bar | The key number in the subtitle is promoted to a light 72 spec figure, filling the empty middle of the screen; the suggestion list uses 01/02/03 |
+| Account | Signature pedestal at the bottom: height 128, aluminium disc 56 + contact shadow + wordmark | Sign-in is written like the official site's newsletter form, with underlined input fields; the signature pedestal absorbs the empty space beneath the list |
 
-## 4.2 构图:空白要有方向
+## 4.2 Composition: Whitespace Needs Direction
 
-- 标题在上、控件在下的页面(问一问),**控件组整体压到底部**贴着输入条,中间的留白成为「陈述与操作之间的气口」,而不是半截空屏。
-- 表单页(我的)用下划线输入框(+86 手机号 / 验证码 + 「获取验证码」描边胶囊),不要一个孤零零的大黑按钮。
+- On screens with a heading at the top and controls at the bottom (Ask), **push the whole control group to the bottom** so it sits against the input bar. The whitespace in between becomes a pause between statement and action, not half an empty screen.
+- Form screens (Account) use underlined input fields (country code + phone number / verification code + an outlined "Get code" pill), not one large, lonely black button.
 
-## 4.3 规格数字(iter3 新增)
+## 4.3 Spec Figures
 
-官网写产品靠一句短规格(「Seven drivers bring the power.」)。我们把文案里的关键数字抽出来写成规格:
-light 72 号等宽数字 + 15 号 light 单位 + 一行 eyebrow 说明。一屏最多一个,只用文案里真实出现的数字。
-说明行不许把数字再写一遍(iter3 首拍「3000 多个」+「翻过 3000 多个…」重复),只写数字后面的意思:「研究过的产品 · 带出处回答」。
+The official site describes a product with one short spec line ("Seven drivers bring the power."). We lift the key number out of the copy and set it as a spec: a light 72 monospaced numeral + a light 15 unit + one eyebrow caption line. One per screen at most, and only numbers that genuinely appear in the copy.
+The caption must not repeat the number. A figure reading "3,000+" followed by a caption that begins "Over 3,000…" is redundant. Write only what the number means, for example "Products researched · Answers with sources".
 
-## 4.4 iter2 → iter3 的验收线
+## 4.4 Acceptance Criteria
 
-- 任一屏都不允许出现 > 160pt 的无内容空洞(问一问、我的都在 iter2 超标)。
-- 列表行的副题不截断到 6 个字以下。
-- 不滚动的页面(问一问、我的)所有块高度之和必须 ≤ 安全区高度(iPhone 17 Pro ≈ 874 − 62 − 34 − tab 58 ≈ 720pt)。
-  iter3 首拍签名台 190pt 把「我的」撑爆:字标顶进灵动岛、tab bar 压到 home 条上。摄影台在固定页里一律 ≤ 130pt。
+- No screen may contain an empty gap > 160pt (the Ask and Account screens are the usual offenders).
+- List-row subtitles are never truncated to fewer than 6 characters.
+- On non-scrolling screens (Ask, Account), the summed height of all blocks must be ≤ the safe-area height (iPhone 17 Pro ≈ 874 − 62 − 34 − tab 58 ≈ 720pt).
+  A 190pt signature pedestal overflows the Account screen: the wordmark is pushed into the Dynamic Island and the tab bar lands on the home indicator. On fixed screens, a pedestal is always ≤ 130pt.
 
-## 5. 色彩
+## 5. Color
 
-- canvas 打底;pedestal 只给摄影台;cream 给输入区与信息面板。
-- 文字只用 ink / ink-2 / ink-3 三级。
-- Gold Tone 一屏最多一处,永远表示「今天 / 当前」。不用红、不用涨跌绿。
+- canvas is the base. pedestal is used only for the photography pedestal. cream is for input areas and info panels.
+- Text uses only three levels: ink / ink-2 / ink-3.
+- Gold Tone appears at most once per screen and always means "today / current". No red, and no green for gains or losses.
 
-## 6. 禁止
+## 6. Don't
 
-- 不放任何 B&O 字标、产品照片或官方摄影;不用商业字体文件。
-- 不用粗体大标题、不用彩色渐变、不用玻璃拟态、不用 emoji 与 SF Symbols 填充图标。
-- 不把数字印在铝面上;不用卡片投影堆层次。
-- 不重复同一铝件当装饰(iter1 三颗铝盘当项目符号 = 把材料用廉价了)。
-- 中文与数字不加大字距(「1 1 月 2 5 日」)。
+- Don't use any B&O wordmark, product photos, or official photography. Don't use commercial font files.
+- Don't use bold display headings, colored gradients, glassmorphism, emoji, or filled SF Symbols icons.
+- Don't print numbers on aluminium surfaces. Don't stack card shadows to build hierarchy.
+- Don't repeat the same aluminium part as decoration. Three aluminium discs used as bullet points cheapen the material.
+- Don't add wide tracking to CJK text or numerals (a date must never be spaced out digit by digit).
 
-## 7. 页面配方(iter3 定稿,iPhone 17 Pro 402×874 实测)
+## 7. Screen Recipes (final, measured on iPhone 17 Pro 402×874)
 
-- **榜单**:字标 → 「今日上升」light 32 + 右上日期/期号两行 eyebrow → 文字分段(下划线)→ 摄影台 216(旋钮 168,读数 = log(倍数)/log(1000))
-  → 图标 40 + 名字 light 24 + 「单日安装 6 → 2,935」+ 右侧 New York 斜体倍数 40 → 02–06 行(编号、图标 36、名字/完整副题、右栏倍数 + 铝片)。
-- **详情**:返回 + 居中来源 eyebrow → 图标 64 + 名字 light 32 + 副题 → 穿孔铝板 196(7 行孔,今天金色)+ 对齐刻度
-  → 三格规格(31 / ×10 / 7 月)→ 为什么现在 / 是什么 → 黑色胶囊「问一问」+ 描边胶囊「打开商店」。
-- **问一问**:字标 → 标题 light 38 三行 → 规格数字「3000 多个」light 72 → 「可以这样开头」01/02/03 → 黑色输入条 + 铝发送钮。
-- **我的**:字标 → 「登录」light 34 → 下划线表单(+86 手机号 / 验证码 + 描边「获取验证码」)→ 黑色胶囊登录 → 三行设置 → 签名摄影台 128。
+- **Ranking**: wordmark → screen title in light 32 + a two-line eyebrow at top right (date / issue number) → text segmented control (underlined) → pedestal 216 (dial 168, reading = log(multiple)/log(1000))
+  → icon 40 + name in light 24 + "Daily installs 6 → 2,935" + the multiple at right in New York italic 40 → rows 02–06 (index, icon 36, name / full subtitle, right column with multiple + lamellae).
+- **Detail**: back + centered source eyebrow → icon 64 + name in light 32 + subtitle → perforated aluminium plate 196 (7 rows of holes, today in gold) + aligned scale
+  → three-cell spec row (31 / ×10 / 7 mo) → "Why now" / "What it is" → black pill "Ask" + outlined pill "Open in store".
+- **Ask**: wordmark → heading in light 38 over three lines → spec figure (e.g. "3,000+") in light 72 → "Ways to start" 01/02/03 → black input bar + aluminium send button.
+- **Account**: wordmark → "Sign in" in light 34 → underlined form (country code + phone number / verification code + outlined "Get code") → black sign-in pill → three settings rows → signature pedestal 128.
 
-## 8. 仍未解决
+## 8. Open Issues
 
-- 只做了浅色。B&O App 本身是深色,深色版应该是 Black Anthracite 底 + 铝件变暗一档,还没验证。
-- 旋钮读数用对数刻度(上限 ×1000),倍数小于 ×3 时指针几乎不动,需要为「平稳期」设计另一种表达。
-- Gold Tone 在暖白底上对比偏低(约 2.5:1),所以它只做「今天」的辅助标记,不能单独承载信息;用作文字时只限 eyebrow 小字「今天」,旁边总有孔阵/铝片给出同样的意思。
-- New York 斜体只是 BeoLogue Light Italic 的近似;SF Pro Light 近似 BeoSupreme Light,字怀略窄。
+- Light appearance only. The B&O app itself is dark; a dark version should be a Black Anthracite ground with the aluminium parts one step darker, and this has not been validated.
+- The dial reading uses a log scale (capped at ×1000). Below ×3 the pointer barely moves, so "steady periods" need a different expression.
+- Gold Tone has low contrast on the warm white ground (about 2.5:1). It therefore serves only as a supporting marker for "today" and cannot carry information alone. As text it is limited to the small eyebrow label "Today", always next to a perforation grid or lamellae that convey the same meaning.
+- New York italic only approximates BeoLogue Light Italic. SF Pro Light approximates BeoSupreme Light, with slightly narrower counters.

@@ -1,107 +1,107 @@
-# Vitra v2 · 展柜(Vitrine)
+# Vitra v2 · The Vitrine
 
-> 独立设计语言研究,inspired by Vitra(瑞士家具公司及其设计博物馆、园区、产品目录)。不含商标、官方摄影或商业字体文件;字体只写族名与开源/系统替代。
-> 版本:v3(iter2 评审后修订)
+> An independent design-language study inspired by Vitra (the Swiss furniture company and its design museum, campus, and product catalogues). It contains no trademarks, official photography, or commercial font files; typefaces are referenced by family name only, with open-source or system alternatives.
+> Version: v3
 
-## 0. 一句话灵魂
+## 0. The Soul, in One Sentence
 
-**品牌本身只有黑白,颜色全部属于「物件」。** Vitra 的名字来自 Vitrine(展柜):它把椅子当作展品放进白墙与浅灰台面,配一枚小号博物馆展签。
-转译到「什么值得做」:每个上榜 App 是一件**展品**——它的图标是唯一的「实物」,站在浅灰展台上;它分到一种家具材料色(像一把椅子的壳色);
-界面骨架(字、线、按钮)永远是黑、白、暖灰。
+**The brand itself is only black and white. All colour belongs to the objects.** Vitra takes its name from the vitrine, the display case: it treats a chair as an exhibit, set against a white wall on a pale grey plinth, with a small museum label beside it.
+Translated to an app: every featured item is an **exhibit**. Its icon is the only "real thing" on screen, standing on a pale grey stage, and it is assigned one furniture material colour, like the shell colour of a chair.
+The interface skeleton (type, rules, buttons) is always black, white, and warm grey.
 
-遮掉 Logo 也认得出的三件事:
-1. 浅灰展台 + 物件 + 接地影(Vitrine)。
-2. 小号、全小写拉丁、带句点的博物馆展签。
-3. 细钢丝 + 彩色木球的数据图(来自 Hang-It-All 挂钩 / Ball Clock 的球与杆)。
+Three things you would recognise with the logo covered:
+1. A pale grey stage, an object, and a grounding shadow (the Vitrine).
+2. A small, all-lowercase Latin museum label, ending in a full stop.
+3. Data drawn as thin steel wire and coloured wooden balls (after the balls and rods of the Hang-It-All coat rack and the Ball Clock).
 
-## 1. 色彩
+## 1. Colour
 
-骨架(只有这些可以出现在文字、线、按钮上):
+Skeleton (the only colours allowed on text, rules, and buttons):
 
-| token | hex | 用途 |
+| token | hex | usage |
 |---|---|---|
-| paper | `#FBFAF7` | 页面底,白墙(略暖,不是纯白) |
-| stage | `#EDEBE6` | 展台,浅灰暖调 |
-| stageDeep | `#E2DFD8` | 展台地面/接地影区 |
-| hairline | `#D8D5CE` | 发丝线 |
-| ink | `#1C1B19` | 字、主按钮、钢丝 |
-| graphite | `#5D5B56` | 次要字 |
-| mute | `#9A978F` | 注释 |
+| paper | `#FBFAF7` | Page background; the white wall (slightly warm, not pure white) |
+| stage | `#EDEBE6` | The stage; pale warm grey |
+| stageDeep | `#E2DFD8` | Stage floor / grounding-shadow zone |
+| hairline | `#D8D5CE` | Hairline rules |
+| ink | `#1C1B19` | Text, primary button, steel wire |
+| graphite | `#5D5B56` | Secondary text |
+| mute | `#9A978F` | Annotations |
 
-物件色(Material Library,只做「物件」的实心填色,绝不做文字色、绝不渐变):
+Object colours (the Material Library; solid fills for "objects" only, never a text colour, never a gradient):
 
-| token | hex | 联想 |
+| token | hex | association |
 |---|---|---|
-| japaneseRed | `#C3392B` | 钢木椅的日本红 |
-| mustard | `#D5A02A` | 玻璃钢壳椅的芥末黄 |
-| seaBlue | `#2E5A78` | 海蓝 |
-| sage | `#93AE98` | 鼠尾草绿 |
-| rose | `#E3B3A6` | 浅玫瑰 |
-| oak | `#C49A6C` | 天然橡木 |
+| japaneseRed | `#C3392B` | The Japanese red of a steel-and-wood chair |
+| mustard | `#D5A02A` | The mustard yellow of a fibreglass shell chair |
+| seaBlue | `#2E5A78` | Sea blue |
+| sage | `#93AE98` | Sage green |
+| rose | `#E3B3A6` | Pale rose |
+| oak | `#C49A6C` | Natural oak |
 
-规则:
-- 每个 feed 项按顺序分到一种物件色(0 红、1 芥末、2 海蓝、3 鼠尾草、4 玫瑰、5 橡木),全 App 内这一对应关系不变——它就是这件展品的「壳色」。
-- **物件色只能长成「球」**:球杆图最新一颗球、展签前的小球。不做色块地台、不做色条、不做方块(iter1:红色地台像廉价横幅,彩色方块像待办 App 的分类标签)。
-- **不是物件的东西没有颜色**。问一问的建议、我的页、导航都只有黑白灰(iter1 把三种物件色塞给问一问建议,颜色立刻失去含义)。
-- 品牌句点(见 §3)用 japaneseRed;每屏只此一处。导航选中态、分段选中态一律用 ink,不用红(iter1 一屏 5 处红,句点不再是句点)。
+Rules:
+- Each feed item is assigned an object colour in sequence (0 red, 1 mustard, 2 sea blue, 3 sage, 4 rose, 5 oak). This mapping never changes anywhere in the app; it is the exhibit's "shell colour".
+- **Object colour may only take the form of a ball**: the latest ball in a ball-and-rod chart, and the small ball in front of a label. No coloured plinths, no colour bars, no squares. A red plinth reads as a cheap banner, and coloured squares read as category tags in a to-do app.
+- **Anything that is not an object has no colour.** Suggestions on the ask screen, the me screen, and navigation are black, white, and grey only. Once object colours are handed to non-objects, colour loses its meaning.
+- The brand full stop (see §3) uses japaneseRed, and it appears exactly once per screen. Selected states in navigation and segmented controls always use ink, never red. With five reds on one screen, the full stop stops being a full stop.
 
-## 2. 字体
+## 2. Typography
 
-- 拉丁与数字:系统 SF Pro(替代思路:中性 Grotesk——开源可选 Inter / Work Sans;品牌原型为定制 Grotesk,不附带)。
-- 中文:PingFang SC(开源替代 Noto Sans SC / 思源黑体)。
-- **拉丁一律小写**展示(`google play`、`app`、`github`),这是 Vitra 标题与导航的习惯;数据中的大写不改数据,只在显示层 `.lowercased()`。
-- 层级:
-  - display 大数字:44–64,Medium,等宽数字,字距 -1.5%
-  - 页面标题:28,Semibold,中文
-  - 展品名:17 Semibold
-  - 正文:15 Regular,行距 +6
-  - 展签:11–12 Regular,mute/graphite,拉丁小写
-- 不用粗黑(Heavy/Black),不用 Thin。
+- Latin and numerals: system SF Pro. The alternative direction is a neutral grotesque, with Inter or Work Sans as open-source options. The brand's archetype is a custom grotesque, which is not included.
+- Chinese: PingFang SC (open-source alternatives: Noto Sans SC / Source Han Sans).
+- **Latin text is always displayed in lowercase** (`google play`, `app`, `github`), following Vitra's convention for titles and navigation. Uppercase in the underlying data is left untouched; apply `.lowercased()` at the display layer only.
+- Hierarchy:
+  - Display numerals: 44–64, Medium, tabular figures, tracking -1.5%
+  - Page title: 28, Semibold, Chinese
+  - Exhibit name: 17 Semibold
+  - Body: 15 Regular, line spacing +6
+  - Label: 11–12 Regular, mute/graphite, lowercase Latin
+- No Heavy or Black weights. No Thin.
 
-## 3. 标志组件
+## 3. Signature Components
 
-1. **Vitrine 展台**:stage 色圆角 4 的矩形,**无缝背景(cyclorama)**:墙到地是一条从 stage 到 stageDeep 的极缓纵向过渡,不画硬地平线(iter1 的两段色像一个两色盒子)。这是全系统唯一允许的渐变。
-   物件(App 图标,圆角 22%)放在展台下 1/3 处,下方椭圆接地影(ink 20%,模糊 5)。
-   图标一律加 0.5pt ink 8% 描边:白底图标(희담필터)放在浅灰展台上会失去轮廓(iter2 发现)。
-   **物件要小、空间要大**:图标源图只有 132px,超过 72pt 就糊(iter1 120pt 明显发虚);博物馆摄影本来就是小物件 + 大空墙。图标尺寸:大展台 72、网格 52、行内 40。
-2. **展签 Label**:展台下方,左对齐三行:`no. 01` / 展品名 / `google play · 2026 年 7 月上架`。不加框。
-3. **品牌句点**:页面标题以 japaneseRed 实心圆点收尾(直径 = 字号 × 0.22),取代中文句号。全屏仅一处。
-4. **Hang-It-All 球杆图**:时间序列画成等距竖杆(1pt ink),顶端木球(直径 7–10);最新一格的球放大并用物件色,其余球为 ink。不画折线、不画面积。
-5. **物件球 Object Ball**:物件色实心圆(8pt),放在展签 `no. 0x` 前,告诉你这件展品的壳色;与球杆图最新一颗球同色,形成呼应。
-6. **黑色直角按钮**:ink 填充、圆角 2、白色小写文字,高 48。整屏只有一个。
-7. **文字分段**:分段为纯文字,选中者 ink semibold + 下方 1.5pt ink 短线;未选中 mute。不用胶囊/底色。
-8. **底栏**:paper 实底 + 顶部发丝线,三个纯文字标签,选中者 ink semibold + 上方 ink 小点。
-9. **入场券 Ticket**:登录做成博物馆门票——stage 底、撕口处上下半圆缺口 + 虚线,左联写「入场券」小字 + 登录 + 手机号 + 验证码,右联是黑色方键 →。只用于登录。左联小字不要重复页脚的品牌名(iter2 重复了)。
-10. **底部动作栏**:固定在底部的主按钮必须有 paper 实底 + 顶部发丝线,正文不能透出来(iter1 半透明底,正文在按钮后面打架)。
-11. **色号球列 Colour Variants**:家具目录里产品下方那排「可选颜色」小球。在这里它就是**展品索引**:6 颗物件色球横排(8pt,间距 8),当前展品的球外套 1pt ink 圆环(直径 14)。放在大展台底部居中,同时充当翻页指示。也作为「我的」页页脚的品牌落款(全部 6 色,无圆环)。全 App 只用于这两处。
-12. **空展台输入 Empty Vitrine**:问一问的输入框不是一根细条,而是一座**空展台**(stage 无缝背景,高 ~168):左上是占位「问点什么…」(20 Regular mute),右下黑色方键 ↑。问题就是待放上去的展品。它放在建议列表之前,紧跟副标题——消掉 iter2 列表与底部输入条之间 400pt 的死空带。
+1. **Vitrine stage**: a rectangle in stage with corner radius 4 and a **seamless backdrop (cyclorama)**. Wall meets floor through an extremely gentle vertical transition from stage to stageDeep, with no hard horizon line; two flat bands read as a two-tone box. This is the only gradient permitted in the entire system.
+   The object (an app icon, corner radius 22%) sits in the lower third of the stage, with an elliptical grounding shadow beneath it (ink 20%, blur 5).
+   Every icon gets a 0.5pt ink 8% stroke, because a white-background app icon loses its outline on the pale grey stage.
+   **Small object, generous space**: icon source art is only 132px, so anything above 72pt turns soft (120pt is visibly blurry). Museum photography is, in any case, a small object against a large empty wall. Icon sizes: large stage 72, grid 52, inline 40.
+2. **Label**: below the stage, three left-aligned lines: `no. 01` / exhibit name / `google play · listed july 2026`. No frame.
+3. **Brand full stop**: the page title ends with a solid japaneseRed dot (diameter = font size × 0.22) in place of the sentence's closing punctuation. Once per screen only.
+4. **Hang-It-All ball-and-rod chart**: a time series drawn as evenly spaced vertical rods (1pt ink), each topped with a wooden ball (diameter 7–10). The latest ball is enlarged and takes the object colour; all other balls are ink. No line charts, no area fills.
+5. **Object ball**: a solid circle in the object colour (8pt), placed before the label's `no. 0x` to identify the exhibit's shell colour. It matches the latest ball in the ball-and-rod chart, so the two echo each other.
+6. **Black square-cornered button**: ink fill, corner radius 2, white lowercase text, height 48. One per screen.
+7. **Text segments**: segmented controls are pure text. The selected segment is ink semibold with a short 1.5pt ink rule beneath it; unselected segments are mute. No pills, no background fills.
+8. **Tab bar**: solid paper background with a hairline along the top and three text-only tabs. The selected tab is ink semibold with a small ink dot above it.
+9. **Ticket**: sign-in is styled as a museum admission ticket. It has a stage background, with semicircular notches top and bottom at the tear line and a dashed rule between them. The left stub carries a small "admission" caption, the sign-in heading, phone number, and verification code; the right stub is a black square key with →. Used for sign-in only. The small caption on the left stub must not repeat the brand name already shown in the footer.
+10. **Bottom action bar**: a primary button pinned to the bottom must sit on a solid paper background with a hairline along the top. Body content must never show through; over a translucent bar, the text fights with the button.
+11. **Colour variants**: the row of small "available colours" balls beneath a product in a furniture catalogue. Here it serves as the **exhibit index**: 6 object-colour balls in a horizontal row (8pt, spacing 8), with a 1pt ink ring (diameter 14) around the current exhibit's ball. It sits centred at the bottom of the large stage and doubles as the page indicator. It also appears as the brand sign-off in the footer of the me screen (all 6 colours, no ring). These are its only two uses in the app.
+12. **Empty Vitrine input**: the input on the ask screen is not a thin bar but an **empty stage** (stage seamless backdrop, height ~168). The placeholder "ask something…" (20 Regular mute) sits at top left, and a black square key with ↑ at bottom right. The question is the exhibit waiting to be placed. It sits before the suggestion list, directly after the subtitle, which eliminates the 400pt dead band that otherwise opens between the list and a bottom-pinned input bar.
 
-## 4. 版式
+## 4. Layout
 
-- 8pt 网格,左右边距 24。
-- 大量留白;区块之间用发丝线,不用卡片阴影。
-- 图标是唯一的图像;不放插画、不放 emoji、不用 SF Symbols 装饰(功能性箭头可以)。
-- 圆角极小(2–4),只有物件(图标、球)是圆的——像家具与建筑:建筑方正,物件有机。
-- **辨识度底线**:每屏至少出现三个 Vitra 专属信号(展台 / 展签号 / 红句点 / 球杆图 / 色号球列 / 入场券 / 全小写拉丁)。iter2 的问一问只有一个红句点,立刻退化成通用极简模板。
-- 有效的东西(iter1 验证过,保留):球杆图、带红句点的标题、全小写拉丁分段、两列展品网格、黑色直角按钮、`no. 01` 展签。
+- 8pt grid, 24 horizontal margins.
+- Generous whitespace. Sections are separated by hairlines, not card shadows.
+- The icon is the only imagery. No illustrations, no emoji, no decorative SF Symbols (functional arrows are fine).
+- Corner radii are minimal (2–4). Only objects (icons and balls) are round, as in furniture and architecture: the building is rectilinear, the object organic.
+- **Recognition floor**: every screen must show at least three Vitra-specific signals (stage / label number / red full stop / ball-and-rod chart / colour variants / ticket / all-lowercase Latin). An ask screen with only a red full stop degrades at once into a generic minimalist template.
+- What works (validated and retained): the ball-and-rod chart, titles with the red full stop, all-lowercase Latin segments, the two-column exhibit grid, the black square-cornered button, and the `no. 01` label.
 
-## 5. 四个页面
+## 5. The Four Screens
 
-- **boards**:顶部小号字标「什么值得做」;大标题是**日期**「11 月 25 日」+ 红句点(不要「今日值得做」——和字标重复);一行「星期三 · 24 条」;文字分段;第一项进大展台(展台高 ~184:左上展签号、右上倍数、底部色号球列;下方展签 + 球杆图);其余项为**两列展品网格**(Vitra 产品目录的本质:灰台 + 物件 + 小展签)。
-- **detail**:全宽展台(高 ~210,物件 72pt 在空墙中,第一屏要露出「为什么起量」的正文),展签,数据区(from → to,倍数大字,球杆图全宽),「为什么起量」「它是什么」两段正文,参数表(来源/上架/指标),底部实底动作栏。
-- **ask**:大标题三行 + 红句点;副标题;空展台输入;三条建议是编号目录行(`01` 小号 · 标题 · 说明 · →),**无颜色**。
-- **me**:标题 + 入场券(登录)+ 行列表 + 落款(6 色球列 + 品牌名 + 版本),落款贴底栏之上。
+- **boards**: a small wordmark with the app title at the top. The large title is the **date**, "november 25", followed by the red full stop; do not use a slogan such as "today's picks", which duplicates the wordmark. Below it, one line: "wednesday · 24 items", then the text segments. The first item gets the large stage (stage height ~184: label number at top left, multiplier at top right, colour variants at the bottom; label and ball-and-rod chart below). The remaining items form a **two-column exhibit grid**, the essence of a Vitra product catalogue: grey plinth, object, small label.
+- **detail**: a full-width stage (height ~210, a 72pt object against an empty wall; the first screenful must reveal the body text of "why it's taking off"), then the label, a data block (from → to, the multiplier in display numerals, a full-width ball-and-rod chart), two body sections ("why it's taking off" and "what it is"), a spec table (source / listed / metrics), and a solid bottom action bar.
+- **ask**: a three-line large title with the red full stop; a subtitle; the Empty Vitrine input; three suggestions as numbered catalogue rows (small `01` · title · description · →), with **no colour**.
+- **me**: title, ticket (sign-in), row list, and sign-off (6-colour ball row, brand name, version). The sign-off sits directly above the tab bar.
 
-## 6. 禁止
+## 6. Don'ts
 
-物件色色块/地台 · 红色当导航指示 · 图标放大超过 72pt · 硬地平线展台 · 半透明底部按钮栏 · 虚线头像占位 · 渐变(展台无缝背景除外)· 毛玻璃 · 大投影 · 胶囊标签云 · emoji · 粗黑中文 · 拉丁大写标题 · 物件色当文字色 · 一屏两块大色面 · 折线/面积图 · 通用 iOS 设置分组样式 · 装饰插画 · 官方摄影或产品图。
+Object-colour blocks or plinths · red as a navigation indicator · icons larger than 72pt · a hard horizon line on the stage · a translucent bottom button bar · dashed avatar placeholders · gradients (the stage's seamless backdrop excepted) · frosted glass · large drop shadows · pill tag clouds · emoji · heavy-weight Chinese type · uppercase Latin titles · object colour as text colour · two large colour fields on one screen · line or area charts · generic iOS grouped-settings styling · decorative illustration · official photography or product imagery.
 
-## 7. 演化记录(DESIGN.md 本身的修订)
+## 7. Revision History (of this DESIGN.md)
 
-- **v1 → iter1**:概念成立(展台 + 展签 + 球杆图 + 红句点)。
-- **v2(iter1 评审)**:红色从 5 处收回到 1 处(只剩句点);物件色只准长成「球」;展台改无缝背景;图标 ≤72pt;建议行去色改编号;登录改入场券;底部动作栏实底。
-- **v3(iter2 评审)**:加「辨识度底线」(每屏 ≥3 个专属信号);新增色号球列(展品索引 + 页脚落款)、空展台输入;图标 0.5pt 描边;展台高度收紧,让详情第一屏露出正文。
-- **iter3 评审(留给下一版)**:
-  - 「我的」中段仍有约 300pt 空白——下一版可以把「对话记录」做成最近 3 条的展签列表,或者把落款上移紧跟列表。
-  - 空展台输入里的 `no. —` 有点硬凑,可以换成「带出处回答」这类真实信息,或者干脆去掉。
-  - 网格里的展台在一屏中重复 4 次,长列表会单调——第 7 项起可以退化成单行目录(物件球 · no. · 名称 · 倍数)。
+- **v1**: the concept holds (stage, label, ball-and-rod chart, red full stop).
+- **v2**: red pulled back from 5 instances to 1 (the full stop only); object colour may only take the form of a ball; the stage moves to a seamless backdrop; icons ≤72pt; suggestion rows lose their colour and gain numbers; sign-in becomes the ticket; the bottom action bar gets a solid background.
+- **v3**: added the recognition floor (≥3 specific signals per screen); added colour variants (exhibit index and footer sign-off) and the Empty Vitrine input; 0.5pt stroke on icons; stage heights tightened so the detail screen's first screenful reveals body text.
+- **Open questions (for the next revision)**:
+  - The middle of the me screen still has roughly 300pt of empty space. The next revision could turn conversation history into a label list of the 3 most recent entries, or move the sign-off up to follow the list directly.
+  - The `no. —` inside the Empty Vitrine input feels forced. Replace it with real information, such as "answers with sources", or remove it.
+  - The grid repeats the stage 4 times per screen, which grows monotonous in long lists. From the 7th item onward, rows could reduce to a single-line catalogue entry (object ball · no. · name · multiplier).

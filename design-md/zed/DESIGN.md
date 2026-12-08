@@ -3,186 +3,186 @@ brand: Zed
 slug: zed
 mode: dark
 version: v2
-source: "Zed 编辑器本体(One Dark 默认主题、GPUI 自绘界面、Zed Plex 字体)与 zed.dev 的钴蓝蓝图线稿;取产品,不取营销页"
+source: "The Zed editor itself (the default One Dark theme, the GPUI custom-rendered interface, the Zed Plex typefaces) and the cobalt blueprint line art of zed.dev; drawn from the product, not the marketing pages"
 colors:
-  canvas: "#282C33"        # 编辑区石板底:全屏主底色,带一点蓝的冷灰,不是纯黑
-  chrome: "#2F343E"        # 面板 / 标签条 / 列表分组头:比 canvas 亮一档
-  bar: "#3B414D"           # 标题栏、状态栏、按下态:最亮的一档结构面
-  border: "#464B57"        # 结构分隔线(面与面之间)
-  hairline: "#363C46"      # 行内分隔线(同一面之内)
-  ink: "#DCE0E5"           # 主文字
-  ink-2: "#A9AFBC"         # 次级文字、未选中标签
-  ink-3: "#878A98"         # 占位符、单位、时间
-  ghost: "#5D636F"         # 行号、注释、未激活图标(只做辅助,不承载必读信息)
-  cursor: "#74ADE8"        # 光标蓝:当前位置、选中、链接、焦点环
-  cobalt: "#084CCF"        # 品牌钴蓝:只做实心填充(主按钮、Logo 章),上放白字
-  selection: "#74ADE83D"   # 光标蓝 24%:选区、当前项底
-  active-line: "#2F343EBF" # 当前行底
-  created: "#A1C181"       # 新增 / 成功 / 字符串
-  modified: "#DEC184"      # 修改 / 警告
-  deleted: "#D07277"       # 删除 / 错误
-  keyword: "#B477CF"       # 关键字紫(也是第二位协作者的光标色)
-  type: "#6EB4BF"          # 类型青
-  number: "#BF956A"        # 数字橙
+  canvas: "#282C33"        # Editor slate: the full-screen base color, a cool gray with a hint of blue, not pure black
+  chrome: "#2F343E"        # Panels / tab strip / list group headers: one step lighter than canvas
+  bar: "#3B414D"           # Title bar, status bar, pressed state: the lightest structural surface
+  border: "#464B57"        # Structural dividers (between surfaces)
+  hairline: "#363C46"      # Row dividers (within a single surface)
+  ink: "#DCE0E5"           # Primary text
+  ink-2: "#A9AFBC"         # Secondary text, unselected tabs
+  ink-3: "#878A98"         # Placeholders, units, timestamps
+  ghost: "#5D636F"         # Line numbers, comments, inactive icons (supporting only; never carries must-read information)
+  cursor: "#74ADE8"        # Cursor blue: current position, selection, links, focus ring
+  cobalt: "#084CCF"        # Brand cobalt: solid fills only (primary button, logo badge), with white text on top
+  selection: "#74ADE83D"   # Cursor blue at 24%: selections, current-item background
+  active-line: "#2F343EBF" # Current-line background
+  created: "#A1C181"       # Added / success / strings
+  modified: "#DEC184"      # Modified / warning
+  deleted: "#D07277"       # Deleted / error
+  keyword: "#B477CF"       # Keyword purple (also the second collaborator's cursor color)
+  type: "#6EB4BF"          # Type cyan
+  number: "#BF956A"        # Number orange
 typography:
-  sans: "Zed Plex Sans → IBM Plex Sans;中文 PingFang SC / Noto Sans SC"
-  mono: "Zed Plex Mono → IBM Plex Mono(只排 ASCII)"
+  sans: "Zed Plex Sans → IBM Plex Sans; CJK fallback PingFang SC / Noto Sans SC"
+  mono: "Zed Plex Mono → IBM Plex Mono (ASCII only)"
   title: "20 / 26 · sans 600 · tracking -0.2"
   heading: "15 / 20 · sans 600"
   body: "14 / 20 · sans 400"
   label: "12 / 16 · sans 500"
   buffer: "13 / 20 · mono 400 · tabular"
-  gutter: "11 / 20 · mono 400 · ghost · 右对齐"
+  gutter: "11 / 20 · mono 400 · ghost · right-aligned"
   status: "11 / 14 · mono 500"
-  stat: "28 / 32 · mono 500 · 一屏至多一个"
+  stat: "28 / 32 · mono 500 · at most one per screen"
 radii: { keycap: 3, chip: 4, control: 6, panel: 8, sheet: 10, avatar: 999 }
 spacing: { unit: 4, gutter: 16, row-h: 44, dense-row-h: 32, line-h: 20, gutter-col: 36, status-h: 24, group-gap: 20 }
 ---
 
-# Zed · 移动端设计规范(v2)
+# Zed · Mobile Design Specification (v2)
 
-> 独立设计语言研究,取材于 Zed 编辑器本体与其默认主题 One Dark。不含商业字体文件,不使用 Zed 商标;文中色值均出自公开主题文件。
+> An independent design-language study based on the Zed editor and its default theme, One Dark. It includes no commercial font files and does not use the Zed trademark; every color value here comes from publicly available theme files.
 
-**适合**:以文本行、列表、记录、数值为主,用户每天打开很多次的工具型 App——日志、棋谱、台账、笔记、仪表读数。**不适合**:靠大图和情绪驱动的内容社区、需要强促销感的电商。
+**A good fit for**: utility apps built around lines of text, lists, records, and numeric values, opened many times a day — logs, game records, ledgers, notes, instrument readings. **A poor fit for**: content communities driven by large imagery and mood, or e-commerce that needs a strong promotional feel.
 
-## 0. 一句话灵魂
+## 0. The Soul in One Sentence
 
-**界面是一块石板,内容是刻在上面的一行行字,唯一会动的东西是那根钴蓝光标。**
+**The interface is a slab of slate, the content is line after line of text carved into it, and the only thing that moves is the cobalt-blue cursor.**
 
-Zed 的高级感不是「暗色 + 蓝色」,而是三件事叠在一起:
+Zed's sense of quality is not "dark plus blue." It comes from three things layered together:
 
-1. **快到不需要动效。** 整个界面由 GPU 逐帧自绘,120 fps。它用不着靠转场来掩饰加载,所以几乎没有转场——东西是「已经在那儿了」,不是「飞进来的」。
-2. **结构靠三档灰的面和 1px 线,不靠阴影。** 标题栏、面板、编辑区是同一块石板上切出来的三个深浅,拼得严丝合缝,没有任何一块在「浮」。
-3. **颜色都是语义,没有装饰。** 蓝 = 你在这里;绿 / 黄 / 红 = 新增 / 改过 / 删除;紫、青、橙 = 语法角色。遮掉文字,只看颜色也能读出这一屏的状态。
+1. **Fast enough to need no motion.** The entire interface is drawn by the GPU frame by frame, at 120 fps. It has no loading to hide behind transitions, so it has almost no transitions — things are "already there," not "flown in."
+2. **Structure comes from three grays and 1px lines, not shadows.** The title bar, panels, and editor are three tones cut from the same slab, fitted together seamlessly. Nothing floats.
+3. **Every color is semantic; none is decorative.** Blue = you are here; green / yellow / red = added / modified / deleted; purple, cyan, orange = syntactic roles. Cover the text and the colors alone still tell you the state of the screen.
 
-遮掉 Logo 也认得出 Zed 的四个零件:**行号槽**(左侧一列右对齐的暗灰数字,数字旁一条 2pt 的差异色条)、**当前行**(整行比周围亮半档,行号变亮)、**光标与名签**(2pt 竖线,协作者的光标顶着一枚小名牌)、**状态栏**(屏幕最底一条等宽小字,左边说状态,右边说位置)。
+Four parts identify Zed even with the logo covered: the **gutter** (a column of right-aligned dim gray numbers on the left, with a 2pt diff bar beside them), the **current line** (the whole row half a step lighter than its neighbors, its line number brightened), the **cursor and name tag** (a 2pt vertical line; a collaborator's cursor carries a small name tag on top), and the **status bar** (a strip of small monospaced text at the very bottom of the screen — state on the left, position on the right).
 
-## 1. 三条原则
+## 1. Three Principles
 
-1. **一切先是一行。** 任何内容都优先排成「行号 · 标记 · 正文 · 右侧数值」的一行,行高严格落在 4pt 网格上(20 / 32 / 44)。卡片是例外,不是默认。
-2. **面与面相接,不留缝、不投影。** 相邻区域之间只有一条 1px `border`;同一区域里的行之间只有 `hairline` 或干脆没有线。
-3. **蓝色是位置,不是品牌露出。** 一屏之内「你在这里」只能有一个答案:一根光标、一个选中行、一个当前标签——它们是同一件事的三种写法,必须指向同一个对象。
+1. **Everything is a row first.** Lay out any content as a row of "line number · marker · body · right-hand value" before considering anything else, with row heights strictly on the 4pt grid (20 / 32 / 44). Cards are the exception, not the default.
+2. **Surfaces meet edge to edge, with no gaps and no shadows.** Adjacent regions are separated by a single 1px `border`; rows within a region are separated by a `hairline` or by nothing at all.
+3. **Blue is position, not brand exposure.** On any one screen, "you are here" can have only one answer: one cursor, one selected row, one current tab — three ways of writing the same thing, and all three must point at the same object.
 
-## 2. 色彩
+## 2. Color
 
-### 2.1 角色表
+### 2.1 Role Table
 
-| token | 值 | 角色 | 占比参考 |
+| token | Value | Role | Approx. share |
 |---|---|---|---|
-| `canvas` | `#282C33` | 内容区底色,全屏铺满 | ≈ 60% |
-| `chrome` | `#2F343E` | 导航条、标签条、分组头、底部 Tab Bar | ≈ 20% |
-| `bar` | `#3B414D` | 状态栏、按下态、输入框底、键帽 | ≈ 6% |
-| `border` / `hairline` | `#464B57` / `#363C46` | 面间线 / 行间线,一律 1px(@2x 下 0.5pt 也可) | — |
-| `ink` / `ink-2` / `ink-3` | `#DCE0E5` / `#A9AFBC` / `#878A98` | 主 / 次 / 辅助文字 | ≈ 10% |
-| `ghost` | `#5D636F` | 行号、注释、未激活图标 | — |
-| `cursor` | `#74ADE8` | 光标、当前项、链接、焦点环、图表里「现在」那一点 | ≤ 3% |
-| `cobalt` | `#084CCF` | 品牌钴蓝实心:主按钮、身份章 | 每屏 ≤ 1 处 |
-| `created` / `modified` / `deleted` | `#A1C181` / `#DEC184` / `#D07277` | 新增·成功 / 修改·警告 / 删除·错误 | 点、条、小字 |
-| `keyword` / `type` / `number` | `#B477CF` / `#6EB4BF` / `#BF956A` | 分类标签的第二梯队色 | 仅文字与 ≤ 8pt 标记 |
+| `canvas` | `#282C33` | Content-area background, filling the full screen | ≈ 60% |
+| `chrome` | `#2F343E` | Navigation bar, tab strip, group headers, bottom Tab Bar | ≈ 20% |
+| `bar` | `#3B414D` | Status bar, pressed state, input field background, keycaps | ≈ 6% |
+| `border` / `hairline` | `#464B57` / `#363C46` | Lines between surfaces / lines between rows, always 1px (0.5pt at @2x is also acceptable) | — |
+| `ink` / `ink-2` / `ink-3` | `#DCE0E5` / `#A9AFBC` / `#878A98` | Primary / secondary / tertiary text | ≈ 10% |
+| `ghost` | `#5D636F` | Line numbers, comments, inactive icons | — |
+| `cursor` | `#74ADE8` | Cursor, current item, links, focus ring, the "now" point in a chart | ≤ 3% |
+| `cobalt` | `#084CCF` | Solid brand cobalt: primary button, identity badge | ≤ 1 per screen |
+| `created` / `modified` / `deleted` | `#A1C181` / `#DEC184` / `#D07277` | Added · success / modified · warning / deleted · error | Dots, bars, small text |
+| `keyword` / `type` / `number` | `#B477CF` / `#6EB4BF` / `#BF956A` | Second-tier colors for category labels | Text and markers ≤ 8pt only |
 
-### 2.2 使用规则
+### 2.2 Usage Rules
 
-- **层级只有三档灰**:`canvas` → `chrome` → `bar`,越靠屏幕边缘越亮(标题栏和状态栏最亮,正文区最暗)。这和多数暗色系统「卡片比底亮」的直觉相反,是 Zed 最容易被做错的地方:**内容住在最深的那一层**。
-- **`cursor` 与 `cobalt` 分工**:`cursor #74ADE8` 是亮的,负责线、字、点;`cobalt #084CCF` 是深的,在石板底上对比只有 1.9:1,**只能做实心填充并配白字**,绝不做文字色、描边色或细线。
-- **选区 = `cursor` 24% 透明**叠在 canvas 上,不另造一个蓝。当前行 = `chrome` 75% 透明,比选区弱一档。
-- **差异三色只做「槽里的色条」和 ≤ 12pt 的小字**。色条宽 2pt、贴行号右侧、与行等高;删除用一枚朝下的小三角代替色条。整行铺绿 / 铺红只允许出现在明确的对比视图里,且透明度 ≤ 14%。
-- **语法三色是分类色,不是强调色**。给不同类型的条目上色时按固定映射取用(例如类别 A 永远是青、类别 B 永远是橙),一屏内同时出现的语法色 ≤ 4 种。
-- 纯黑 `#000` 与纯白 `#FFF` 都不出现在界面里;唯一的白是 `cobalt` 按钮上的字。
+- **Hierarchy has only three grays**: `canvas` → `chrome` → `bar`, getting lighter toward the edges of the screen (the title bar and status bar are lightest; the body area is darkest). This runs against the instinct of most dark systems, where cards are lighter than the background, and it is the thing most often done wrong with Zed: **content lives on the deepest layer**.
+- **`cursor` and `cobalt` have separate jobs**: `cursor #74ADE8` is the light one, used for lines, text, and dots; `cobalt #084CCF` is the dark one, with only 1.9:1 contrast against the slate background, so it **may only be used as a solid fill with white text** — never as a text color, stroke color, or thin line.
+- **Selection = `cursor` at 24% opacity** layered over canvas; do not invent a second blue. Current line = `chrome` at 75% opacity, one step weaker than a selection.
+- **The three diff colors appear only as bars in the gutter and as small text ≤ 12pt**. The bar is 2pt wide, sits against the right side of the line number, and matches the row height; a deletion uses a small downward-pointing triangle in place of the bar. Full-row green or red fills are allowed only in an explicit comparison view, at ≤ 14% opacity.
+- **The three syntax colors are category colors, not emphasis colors**. When coloring different types of items, use a fixed mapping (for example, category A is always cyan, category B is always orange), with ≤ 4 syntax colors on one screen at a time.
+- Neither pure black `#000` nor pure white `#FFF` appears in the interface; the only white is the text on a `cobalt` button.
 
-### 2.3 禁区
+### 2.3 Off Limits
 
-- 不许把内容卡片做得比背景亮再加阴影(那是 Material 暗色,不是 Zed)。
-- 不许出现渐变底、辉光、玻璃模糊。唯一允许的「光」是光标本身。
-- 不许用蓝色做大面积色块或整屏氛围光;蓝一旦成面,就不再是位置信号。
+- Do not make content cards lighter than the background and then add a shadow (that is Material dark, not Zed).
+- No gradient backgrounds, glows, or glass blur. The only "light" allowed is the cursor itself.
+- Do not use blue for large color blocks or full-screen ambient light; once blue becomes a surface, it stops being a position signal.
 
-## 3. 字体与数字
+## 3. Typography and Numerals
 
-- **两套字体各管一摊**:`sans`(Zed Plex Sans,即 IBM Plex Sans 的衍生)排所有界面文字与中文;`mono`(Zed Plex Mono)排「缓冲区里的东西」——编号、坐标、时间戳、数值、状态栏。
-- **等宽字体只排 ASCII。** 中文落进 mono 会回退成比例字体并撑乱列宽;中英混排的一行里,中文用 sans、数字与编号用 mono,基线对齐,字号相差 ≤ 1pt。
-- **数字一律等宽对齐**:右侧数值列用 mono 400 / 500 并右对齐,小数位数整列一致;正负号占位(`+1.2` / `−6.8`),负号用真正的 U+2212。
-- **字重封顶 600。** 标题 600、标签 500、正文 400。Plex 的 700 在暗底上会糊成一团;中文标题同样不超过 600。
-- **字号梯度很窄**:20 / 15 / 14 / 13 / 12 / 11。全屏最大的字是页面标题 20pt;唯一例外是 `stat`(28pt mono),一屏至多一个,且必须是这一屏的答案。
-- **行号**:11pt mono、`ghost` 色、右对齐、列宽 36pt;当前行的行号升为 `ink`。行号永远连续、永远升序——排序后会乱的编号不许放进行号槽。
-- 全大写只用于 ≤ 11pt 的区块标签(`OUTLINE`、`PROBLEMS`),字距 +0.6;中文区块标签不加字距、不加粗到 600 以上。
+- **Two typefaces, each with its own territory**: `sans` (Zed Plex Sans, a derivative of IBM Plex Sans) sets all interface text and all CJK text; `mono` (Zed Plex Mono) sets "what lives in the buffer" — identifiers, coordinates, timestamps, numeric values, the status bar.
+- **Monospace sets ASCII only.** CJK text placed in mono falls back to a proportional font and breaks the column widths; in a row that mixes scripts, set CJK text in sans and numbers and identifiers in mono, baseline-aligned, with font sizes differing by ≤ 1pt.
+- **Numbers always align in fixed-width columns**: set right-hand value columns in mono 400 / 500, right-aligned, with a consistent number of decimal places down the column; signs hold their place (`+1.2` / `−6.8`), and the minus sign is a true U+2212.
+- **Weight is capped at 600.** Titles 600, labels 500, body 400. Plex at 700 smears into a blob on a dark background; CJK titles likewise never exceed 600.
+- **The type scale is narrow**: 20 / 15 / 14 / 13 / 12 / 11. The largest text on screen is the 20pt page title; the sole exception is `stat` (28pt mono), at most one per screen, and it must be the answer that screen exists to give.
+- **Line numbers**: 11pt mono, `ghost`, right-aligned, in a 36pt column; the current line's number is promoted to `ink`. Line numbers are always continuous and always ascending — identifiers that fall out of order when sorted do not belong in the gutter.
+- All caps is used only for section labels ≤ 11pt (`OUTLINE`, `PROBLEMS`), with tracking +0.6; CJK section labels get no added tracking and no weight above 600.
 
-## 4. 圆角、边框、材质
+## 4. Radii, Borders, Materials
 
-- **圆角小而一致**:键帽 3、标签 chip 4、按钮与输入框 6、面板 8、底部 sheet 顶角 10。除头像外不出现全圆胶囊。
-- **边框即结构**:所有分隔一律 1px 实线。面板不描全框,只描它与邻居相接的那一条边;只有悬浮物(命令面板、补全菜单、名签)才有完整描边。
-- **阴影只给真正悬浮的三样**:命令面板、补全 / 上下文菜单、toast。配方固定:`0 8px 24px rgba(0,0,0,0.36)` + 1px `border`。其余元素一律无影。
-- **没有材质**:不用毛玻璃、不用噪点、不用内发光。Zed 的质感来自像素对齐——所有线落在整像素,所有文字基线落在 4pt 网格。
-- 图标 16pt 线性、1.2–1.5pt 描边、默认 `ink-3`,激活 `ink`;不用实心彩色图标。
+- **Radii are small and consistent**: keycap 3, chip 4, buttons and input fields 6, panel 8, top corners of a bottom sheet 10. No fully rounded pills except avatars.
+- **Borders are structure**: every divider is a 1px solid line. A panel is not outlined on all sides; only the edge where it meets a neighbor is drawn. Only floating elements (command palette, completion menu, name tag) get a complete outline.
+- **Shadows belong only to the three things that truly float**: the command palette, completion / context menus, and toasts. The recipe is fixed: `0 8px 24px rgba(0,0,0,0.36)` + 1px `border`. Everything else is shadowless.
+- **No materials**: no frosted glass, no noise, no inner glow. Zed's texture comes from pixel alignment — every line lands on a whole pixel, every text baseline on the 4pt grid.
+- Icons are 16pt line icons with a 1.2–1.5pt stroke, `ink-3` by default and `ink` when active; no solid colored icons.
 
-## 5. 关键组件
+## 5. Key Components
 
-### 5.1 缓冲行(Buffer Row)——最基础的行
-`[行号 36 右对齐 mono 11 ghost][差异条 2][8][标记 16][正文 sans 14 / mono 13 ink][弹性][右值 mono 12 ink-2]`
-行高 32(密)或 44(可点);无分隔线,靠行高节奏。当前行整行铺 `active-line`,行号变 `ink`,最左贴一根 2pt × 行高的 `cursor` 竖线。
+### 5.1 Buffer Row — the most basic row
+`[line number 36 right-aligned mono 11 ghost][diff bar 2][8][marker 16][body sans 14 / mono 13 ink][flex][right value mono 12 ink-2]`
+Row height 32 (dense) or 44 (tappable); no dividers — rhythm comes from the row height. The current line fills the whole row with `active-line`, its line number turns `ink`, and a `cursor` vertical line, 2pt × row height, sits against the far left edge.
 
-### 5.2 标签条(Tab Strip)
-高 36,底 `chrome`,下沿 1px `border`。标签之间 1px `hairline` 竖线;当前标签底色换成 `canvas`、下沿那条线被「咬掉」,让标签与内容区连成一体;文字 `ink`,其余 `ink-2`。有未读 / 未存的标签在文字右侧放一枚 6pt 圆点(`cursor` 或 `modified`)。**不画下划线指示条,不做胶囊。**
+### 5.2 Tab Strip
+Height 36, `chrome` background, 1px `border` along the bottom edge. Tabs are separated by 1px `hairline` vertical lines; the current tab switches its background to `canvas` and "bites out" the line along its bottom edge, so the tab and the content area read as one piece; its text is `ink`, the others `ink-2`. A tab with unread or unsaved content carries a 6pt dot to the right of its text (`cursor` or `modified`). **No underline indicator, no pills.**
 
-### 5.3 面包屑(Breadcrumb)
-标签条下方一行 12pt:`段 › 段 › 当前`,前段 `ink-3`、当前段 `ink-2`,分隔符是 `ghost` 的 `›`。它回答「我在哪」,所以页面里不再另放大标题重复同一句话。
+### 5.3 Breadcrumb
+A single 12pt line below the tab strip: `segment › segment › current`, with earlier segments in `ink-3`, the current segment in `ink-2`, and a `ghost` `›` as the separator. It answers "where am I," so the page does not add a large title repeating the same thing.
 
-### 5.4 光标与名签
-光标 2pt 宽、与行等高、`cursor` 色、直角。他人的光标取 `keyword` / `created` / `number` 之一,顶端贴一枚名签:高 14、圆角 3 且左下角为直角、底色同光标、字 10pt sans 600、深色字。名签是全系统唯一允许「实心彩色小块」的地方。
+### 5.4 Cursor and Name Tag
+The cursor is 2pt wide, matches the row height, uses `cursor`, and has square corners. Other people's cursors take one of `keyword` / `created` / `number` and carry a name tag on top: height 14, radius 3 with a square bottom-left corner, background matching the cursor, text 10pt sans 600 in a dark color. The name tag is the only place in the entire system where a small solid block of color is allowed.
 
-### 5.5 状态栏(Status Bar)
-内容区最底一条,高 24,底 `bar`,上沿 1px `border`,字 11pt mono `ink-2`。左侧放状态(同步点、分支 / 来源、诊断计数 `0 ✕ 2 ⚠`),右侧放位置(`127:10`、编码 / 模式)。在手机上它贴在 Tab Bar 之上,是 Zed 感最强的一笔——别省。
+### 5.5 Status Bar
+A strip at the very bottom of the content area: height 24, `bar` background, 1px `border` along the top edge, text 11pt mono `ink-2`. State goes on the left (sync dot, branch / source, diagnostic counts `0 ✕ 2 ⚠`), position on the right (`127:10`, encoding / mode). On a phone it sits directly above the Tab Bar and is the single most Zed-like stroke in the design — don't cut it.
 
-### 5.6 命令面板(Command Palette)
-自顶部落下的悬浮面板:宽 = 屏宽 − 32,圆角 8,底 `chrome`,完整描边 + 标准阴影。第一行是输入(光标蓝闪烁竖线 + 占位符 `ink-3`),下面每行 32 高:左文字、右键帽组。选中行铺 `selection`。匹配到的字符用 `cursor` 色加 600 字重,不加底色。
+### 5.6 Command Palette
+A floating panel that drops from the top: width = screen width − 32, radius 8, `chrome` background, complete outline + the standard shadow. The first row is the input (a blinking cursor-blue vertical line + an `ink-3` placeholder); every row below is 32 high, with text on the left and a keycap group on the right. The selected row is filled with `selection`. Matched characters are set in `cursor` at weight 600, with no background.
 
-### 5.7 键帽(Keycap)
-高 18、最小宽 18、圆角 3、底 `bar`、1px `border`、字 10.5pt mono 500 `ink-2`。只在「这个动作真的有快捷方式 / 手势」时出现。
+### 5.7 Keycap
+Height 18, minimum width 18, radius 3, `bar` background, 1px `border`, text 10.5pt mono 500 `ink-2`. Appears only when the action genuinely has a shortcut or gesture.
 
-### 5.8 按钮
-- 主按钮:高 36、圆角 6、底 `cobalt`、白字 14pt 500。每屏至多一个。
-- 次按钮:高 32、圆角 6、底 `bar`、1px `border`、字 `ink`。
-- 幽灵按钮:无底无边,只有图标或文字,按下时铺 `bar`。工具栏里的图标按钮都是这一种。
+### 5.8 Buttons
+- Primary: height 36, radius 6, `cobalt` background, white text 14pt 500. At most one per screen.
+- Secondary: height 32, radius 6, `bar` background, 1px `border`, `ink` text.
+- Ghost: no background and no border, icon or text only, filled with `bar` when pressed. Every icon button in a toolbar is this kind.
 
-### 5.9 诊断行与差异块
-诊断 = `[图标 14 deleted/modified][正文 13][位置 mono 11 ink-3]`,同类聚在一个可折叠的分组头下(分组头底 `chrome`,右侧计数)。差异块 = 连续的 `+` / `−` 行:行首符号 mono、整行铺对应色 12%,块上下各 1px 同色 30% 的线。
+### 5.9 Diagnostic Rows and Diff Blocks
+Diagnostic = `[icon 14 deleted/modified][body 13][location mono 11 ink-3]`, with like items gathered under a collapsible group header (`chrome` background, count on the right). Diff block = consecutive `+` / `−` rows: the leading symbol in mono, the whole row filled with the corresponding color at 12%, and a 1px line of the same color at 30% above and below the block.
 
-### 5.10 底部 Tab Bar
-底 `chrome`、上沿 1px `border`、不悬浮、不玻璃、撑满宽度。4 个标签:16–20pt 线性图标 + 10.5pt 标签。当前项:图标与文字 `ink`,顶部压一条 2pt 的 `cursor` 线(对应编辑器里当前标签的写法);其余 `ink-3`。
+### 5.10 Bottom Tab Bar
+`chrome` background, 1px `border` along the top edge, not floating, no glass, full width. 4 tabs: a 16–20pt line icon + a 10.5pt label. Current item: icon and text in `ink`, with a 2pt `cursor` line pressed along the top (matching how the editor marks its current tab); the rest in `ink-3`.
 
-### 5.11 小图表
-只画三种:**迷你走势**(1.5pt 折线,`ink-3`,「现在」处一根 `cursor` 竖线 + 6pt 实心点)、**活跃方格**(10pt 方格、圆角 2、间距 3,用 `cursor` 的 12 / 30 / 55 / 100% 四档)、**比例条**(高 4、直角或圆角 2)。不画饼图,不画渐变面积。
+### 5.11 Small Charts
+Only three kinds are drawn: the **sparkline** (a 1.5pt polyline in `ink-3`, with a `cursor` vertical line + a 6pt solid dot at "now"), the **activity grid** (10pt squares, radius 2, spacing 3, using `cursor` at four levels: 12 / 30 / 55 / 100%), and the **proportion bar** (height 4, square corners or radius 2). No pie charts, no gradient area fills.
 
-## 6. 版式
+## 6. Layout
 
-- 屏幕左右留白 16;行号槽占左侧 36,因此正文的真实起点在 x = 16 + 36 + 2 + 8 = 62 —— 标题、面包屑、状态栏的文字都对齐到 16,行内正文对齐到 62,全屏只有这两条左对齐线。
-- 分组之间留 20,组头高 28;不用整宽色带以外的任何装饰来分组。
-- 信息密度偏高:一屏列表目标 10–14 行。宁可行多而整齐,不要卡片大而稀疏。
-- 顶部结构自上而下固定为:系统状态栏 → 标题行(44)→ 标签条(36,可选)→ 面包屑(28,可选)→ 内容;底部固定为:状态栏(24)→ Tab Bar。
+- Screen margins are 16 on the left and right; the gutter takes 36 on the left, so body text actually begins at x = 16 + 36 + 2 + 8 = 62 — text in the title, breadcrumb, and status bar aligns to 16, in-row body text aligns to 62, and these are the only two left alignment lines on the screen.
+- Leave 20 between groups, with group headers 28 high; use nothing but a full-width color band to mark a group.
+- Information density runs high: aim for 10–14 rows in a one-screen list. Many tidy rows are better than large, sparse cards.
+- The top structure is fixed, from top to bottom: system status bar → title row (44) → tab strip (36, optional) → breadcrumb (28, optional) → content; the bottom is fixed as: status bar (24) → Tab Bar.
 
-## 7. 动效
+## 7. Motion
 
-- **默认没有动效。** 页面切换、标签切换、列表展开都是瞬时换帧;如果一定要有,时长 ≤ 100ms、线性或 ease-out,只动透明度,不动位置。
-- **唯一持续运动的是光标**:1 秒一个周期的硬闪(亮 500ms / 灭 500ms,无渐隐);输入时常亮。
-- 滚动要跟手到底:不加弹性过冲的自定义曲线,不做视差,不做吸顶变形。
-- 悬浮面板出现 = 直接出现;消失 = 直接消失。加载态用状态栏里的一行字(`indexing… 62%`),不用骨架屏和全屏菊花。
-- 触感反馈只给两处:提交主操作、拖动吸附到行。
+- **No motion by default.** Page changes, tab changes, and list expansion are instant frame swaps; if motion is unavoidable, keep it ≤ 100ms, linear or ease-out, animating opacity only, never position.
+- **The cursor is the only thing in continuous motion**: a hard blink on a 1-second cycle (on for 500ms / off for 500ms, no fade); solid while typing.
+- Scrolling tracks the finger all the way: no custom curves with elastic overshoot, no parallax, no morphing sticky headers.
+- A floating panel appears = it simply appears; it dismisses = it simply disappears. Loading is shown as a line of text in the status bar (`indexing… 62%`), not with skeleton screens or a full-screen spinner.
+- Haptic feedback is given in only two places: committing the primary action, and a drag snapping to a row.
 
 ## 8. Never
 
-- **Never** 让卡片比背景亮并投影;内容区永远是最深的 `canvas`。
-- **Never** 用 `cobalt #084CCF` 排字或画细线;它只做实心填充。
-- **Never** 让一屏里出现两个互相竞争的蓝色焦点(两个选中行、两个主按钮、一个选中行加一个不相干的蓝色大数字)。
-- **Never** 用等宽字体排中文;**Never** 让数值列左对齐或小数位不齐。
-- **Never** 用胶囊标签、胶囊 Tab Bar、大圆角(> 10)卡片;这套语言里圆角是「倒角」,不是「造型」。
-- **Never** 加渐变、辉光、毛玻璃、噪点、插画、emoji。
-- **Never** 做超过 100ms 的转场、弹性动画、数字滚动计数。
-- **Never** 把行号当装饰:乱序、跳号、或与内容无关的编号都不许进行号槽。
-- **Never** 省掉状态栏去换一条营销横幅;也 **Never** 在状态栏里放可点的大按钮。
-- **Never** 用纯黑底配纯白字;石板底是 `#282C33`,字是 `#DCE0E5`。
+- **Never** make a card lighter than the background and give it a shadow; the content area is always the deepest `canvas`.
+- **Never** set text or draw thin lines in `cobalt #084CCF`; it is for solid fills only.
+- **Never** let two competing blue focal points appear on one screen (two selected rows, two primary buttons, a selected row plus an unrelated large blue number).
+- **Never** set CJK text in a monospaced font; **Never** left-align a value column or leave its decimal places uneven.
+- **Never** use pill tags, a pill Tab Bar, or cards with large radii (> 10); in this language a radius is a chamfer, not a shape.
+- **Never** add gradients, glows, frosted glass, noise, illustrations, or emoji.
+- **Never** build transitions longer than 100ms, spring animations, or rolling number counters.
+- **Never** treat line numbers as decoration: out-of-order, skipped, or content-unrelated numbering does not belong in the gutter.
+- **Never** drop the status bar in exchange for a marketing banner; and **Never** put large tappable buttons in the status bar.
+- **Never** pair a pure black background with pure white text; the slate is `#282C33`, the text is `#DCE0E5`.
 
-## 9. 落地自检
+## 9. Implementation Self-Check
 
-1. 眯眼看整屏:是否只有三档灰 + 一处蓝?若看见第四档灰或第二处蓝,删。
-2. 遮住右半屏:左侧是否有一条连续、右对齐的行号列?
-3. 找「现在」:光标线、当前行、当前标签是否指向同一个对象?
-4. 量圆角:是否都 ≤ 10?量线:是否都是 1px?
-5. 读最底一行:状态栏是否用等宽小字说清了「状态」和「位置」?
+1. Squint at the whole screen: are there only three grays + one spot of blue? If you see a fourth gray or a second blue, delete it.
+2. Cover the right half of the screen: is there a continuous, right-aligned column of line numbers on the left?
+3. Find "now": do the cursor line, the current line, and the current tab all point at the same object?
+4. Measure the radii: are they all ≤ 10? Measure the lines: are they all 1px?
+5. Read the bottom line: does the status bar state both "state" and "position" clearly in small monospaced text?

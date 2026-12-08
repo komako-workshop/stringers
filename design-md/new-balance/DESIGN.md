@@ -1,74 +1,74 @@
-# New Balance v2 · DESIGN.md(v3.1)
+# New Balance v2 · DESIGN.md (v3.1)
 
-> 独立设计语言研究,inspired by New Balance。不使用其 Logo、官方摄影、商业字体文件;只描述气质与系统/开源替代。
+> An independent design-language study, inspired by New Balance. It uses no logo, official photography, or commercial font files; it describes only the character of the brand, with system and open-source substitutes.
 
-## 0. 灵魂(一句话)
-**一只灰色的 990:四种灰层层叠压,所有信息像鞋舌标签一样被克制地印出来——型号大、说明小、只有一处红。**
+## 0. Soul (one sentence)
+**A grey 990: four greys layered one over another, with every piece of information printed as sparingly as a tongue label — model number large, description small, and exactly one touch of red.**
 
-遮掉 Logo 还能认出 NB 的,不是红色,是三件事:
-1. **灰**——1982 年 990 只有一种颜色:灰。不是「冷灰 UI」,是麂皮 + 网布 + 中底叠出来的**有温度的层次灰**。
-2. **型号即名字**——990、574、2002R。NB 用数字给产品起名;数字是主角,用粗而紧的字体印。
-3. **标签排印**——鞋舌标签、鞋盒端标:细黑框、小号大写、尺码网格、条码。规整、诚实、像一张工业规格单。
+Cover the logo and three things still identify NB, none of them the red:
+1. **Grey** — in 1982 the 990 came in one color: grey. Not "cool grey UI," but a **warm, layered grey** built from suede, mesh, and midsole.
+2. **The model number is the name** — 990, 574, 2002R. NB names products with numbers; the number is the lead, printed in heavy, tight type.
+3. **Label typography** — tongue labels and shoebox end labels: thin black rules, small caps, size grids, barcodes. Orderly, honest, like an industrial spec sheet.
 
-## 1. 色彩(浅色)
-| token | hex | 用途 |
+## 1. Color (light)
+| token | hex | Usage |
 |---|---|---|
-| `bg` 网布灰 | `#E6E4DF` | 整屏底,温灰(偏一点暖) |
-| `panel` 中底白 | `#F6F5F1` | 标签、列表底板,像 ENCAP 中底的米白 |
-| `overlay` 麂皮叠层 | `#D2CEC6` | 页首整块「鞋面叠片」,压在网布灰上,边缘一道虚线缝线 |
-| `suede` 深麂皮 | `#B9B6AE` | 细分隔线、未选中描边、走势柱的「过去」 |
-| `ink` 墨 | `#151415` | 主文字、标签框线、型号数字 |
-| `ink2` 次级 | `#6E6B65` | 说明、单位 |
-| `red` NB 红 | `#CF0A2C` | **每屏只出现一次**:一枚小号「织标」或今日最大那格 |
+| `bg` mesh grey | `#E6E4DF` | Full-screen background; a warm grey (leaning slightly warm) |
+| `panel` midsole white | `#F6F5F1` | Label and list backing; the off-white of an ENCAP midsole |
+| `overlay` suede overlay | `#D2CEC6` | The full-width "upper overlay" block in the page header, laid over mesh grey, with one dashed stitch line along its edge |
+| `suede` deep suede | `#B9B6AE` | Hairline dividers, unselected outlines, the "past" bars in a trend chart |
+| `ink` ink | `#151415` | Primary text, label rules, model numbers |
+| `ink2` secondary | `#6E6B65` | Descriptions, units |
+| `red` NB red | `#CF0A2C` | **Appears once per screen**: a small "woven tag," or the day's biggest cell |
 
-规则:不用渐变、不用阴影浮卡;层次只靠灰的深浅叠压。
-**v2 新增 · 三层灰必须同屏出现**:页首 `overlay`(麂皮)→ 页面 `bg`(网布)→ 标签 `panel`(中底白)。iter1 只有「一灰一白」,看上去是普通的雅致灰 UI,不是 990;叠层才是 990。
+Rules: no gradients and no shadowed floating cards; depth comes only from lighter and darker greys laid over one another.
+**Added in v2 · all three greys must appear on the same screen**: header `overlay` (suede) → page `bg` (mesh) → label `panel` (midsole white). With only "one grey and one white," the result reads as a generic tasteful grey UI, not a 990; the layering is the 990.
 
-## 2. 字体
-- 数字 / 拉丁:SF Pro,`width(.condensed)` + Heavy/Black 作「型号字」;小号元数据 SF Pro Semibold 全大写 + 字距 1.2。
-  - 参考气质:鞋舌上的厚重无衬线型号印字;开源替代 Barlow Condensed / Archivo Narrow。
-- 中文:PingFang SC(Semibold 标题、Regular 正文)。中文不加字距——v3:小号元数据组件必须自动判断,含中文就把字距降到 0.3,只有拉丁大写才用 1.2(iter2「为什么涨」被拉散,像日文杂志的错误模仿)。
-- 字号阶梯只用 5 级:11(标签元数据)/ 13 / 16 / 22 / 型号字(40–96)。
+## 2. Typography
+- Numerals / Latin: SF Pro, `width(.condensed)` + Heavy/Black as the "model face"; small metadata in SF Pro Semibold, all caps, tracking 1.2.
+  - Reference character: the heavy sans-serif model numbers printed on a shoe tongue; open-source substitutes are Barlow Condensed / Archivo Narrow.
+- Chinese (CJK): PingFang SC (Semibold for titles, Regular for body). CJK text takes no added tracking — v3: the small-metadata component must detect this automatically, dropping tracking to 0.3 whenever the string contains CJK characters and using 1.2 only for Latin capitals. (A tracked-out CJK section heading falls apart and reads as a misguided imitation of a Japanese magazine.)
+- The type scale has only 5 steps: 11 (label metadata) / 13 / 16 / 22 / model face (40–96).
 
-## 3. 标志性组件
-1. **舌标卡 TongueLabel**:中底白底 + 1pt 墨色细框,顶部一条墨色横带(白色小号大写字),中间型号大数字,底部「尺码网格」——等宽小格,每格上行小标题(FROM / TO / 倍数 / 天),下行数字。
-2. **型号行 ModelRow**:列表每条 = 图标 + 中文名 + 一句话;右侧用型号字印倍数(像 990 一样印在侧面),下面 `from → to`。
-3. **尺码选择器**:分段切换做成官网选尺码那种直角小方格,选中 = 墨色 2pt 框(不是填色胶囊)。
-4. **速度线**:横向细条纹只做一种用途——每屏唯一的大数字的纹理,呼应飞行 NB 的横线字形。
-   - v2 修正:条纹要**细而密**(线高 ≈ 字号/20,缝 ≈ 线高×0.6),粗条纹像打码;大数字必须 `fixedSize` 单行,绝不折行(iter1 `×489` 折成「×48 / 9」)。
-5. **织标**:一枚很小的红底白字矩形(如「今日最大」),每屏最多一枚。
-6. **鞋盒端标 BoxLabel**(v2 新增):直角白标签——左大右小的规格排印 + 底部一条条码。用来填 me 页与 ask 页的「空」:空白处不留白板,放一张安静的规格标签。
-7. **缝线**(v2 新增):1pt 虚线(4/3),只沿 `overlay` 叠片的下沿走一次;不准满屏乱缝。
-8. **一页一个型号**(v3 新增,核心法则):每页恰好一个速度线大数字,它就是这一页的「型号」——boards = 今日最大倍数、detail = 这条的倍数、ask = 3000+(研究过的产品数)、me = 24(第 24 天)。别的数字一律实心型号字。
-9. **走势**(v3):行内小尺寸(< 50pt 宽)禁用柱状——会读成虚线;改为 1.25pt 墨色折线 + `suede` 40% 面积,终点一个 3pt 墨点。柱状只用于 ≥ 50pt 高的舌标内。
-10. **尺码表日历**(v3.1 新增):鞋舌内侧那张 US / UK / EUR / CM 尺码表的转译——me 页端标下半部是 6×4 的直角小格,01–24 天,过去的格子墨色细字、今天一格墨底白字。它让「第 24 天」从一个数字变成一张可读的表,也填满 me 页的空。
+## 3. Signature components
+1. **TongueLabel**: midsole-white ground + 1pt ink hairline frame, an ink band across the top (small white caps), a large model number in the middle, and a "size grid" at the bottom — equal-width cells, each with a small caption on the upper line (FROM / TO / MULTIPLE / DAYS) and a number on the lower line.
+2. **ModelRow**: each list item = icon + name + a one-line description; on the right, the multiple printed in the model face (the way 990 is printed on the side of the shoe), with `from → to` beneath it.
+3. **Size selector**: a segmented control built as the small square-cornered cells of a store's size picker; selected = a 2pt ink frame (not a filled capsule).
+4. **Speed lines**: fine horizontal stripes serve one purpose only — the texture of the single large number on each screen, echoing the horizontal-line letterforms of the flying NB.
+   - v2 correction: stripes must be **fine and dense** (line height ≈ font size/20, gap ≈ line height×0.6); thick stripes look like pixelated censoring. The large number must be `fixedSize` on a single line and never wrap (an early build broke `×489` into "×48 / 9").
+5. **Woven tag**: one very small rectangle, white text on red (e.g. "TODAY'S BIGGEST"); at most one per screen.
+6. **BoxLabel** (added in v2): a square-cornered white label — spec typography set large on the left and small on the right, with a barcode along the bottom. It fills the "empty" areas of the me and ask screens: empty space never stays a blank panel; it gets a quiet spec label.
+7. **Stitch line** (added in v2): a 1pt dashed line (4/3), run once only, along the bottom edge of the `overlay` block; no stitching scattered across the screen.
+8. **One model per page** (added in v3; the core rule): each page has exactly one speed-line number, and that number is the page's "model" — boards = today's biggest multiple, detail = this item's multiple, ask = 3000+ (the number of products researched), me = 24 (day 24). Every other number is set in the solid model face.
+9. **Trend** (v3): at small inline sizes (< 50pt wide), bars are forbidden — they read as a dashed line. Use a 1.25pt ink line + a `suede` 40% area fill, ending in a 3pt ink dot. Bars are used only inside a TongueLabel, at ≥ 50pt tall.
+10. **Size-chart calendar** (added in v3.1): a translation of the US / UK / EUR / CM size chart on the inside of a shoe tongue — the lower half of the BoxLabel on the me screen is a 6×4 grid of square-cornered cells for days 01–24, with past cells in thin ink type and today's cell in white on ink. It turns "day 24" from a number into a readable table, and fills the empty space on the me screen.
 
-## 4. 版式
-- 外边距 20;直角或 2pt 小圆角(鞋盒、标签都是直角);图标圆角 8。
-- 列表行之间 1pt `suede` 细线,不用卡片间隙。
-- 首屏至少 3 条完整动态。v2:舌标(今日最大)压缩到 ≤ 170pt 高,不留内部空白;网格每格必须是有信息的值(禁止「单日安装 / 单日」这类同义重复)。
-- 单位字(个 / 天)必须 `fixedSize`,不准被大数字挤掉(iter3 首拍 ask 的「3000+ 个」丢了「个」)。
-- 标签必须「包住内容」:竖分隔线不准把标签撑高(SwiftUI 里给标签 `fixedSize(vertical)`)。iter2 的端标被一根 1pt 竖线撑成半屏白板。
-- 一个值在同一页只出现一次:网格写过的(from / to / 天数)不再进规格表;单元格的值不重复标题字(禁止「上架 · 2026 年 7 月上架」)。
-- 麂皮叠片必须铺到状态栏底下,滚动页也一样;否则一个 App 里页首颜色不一致。
-- 页面不准出现超过 1/4 屏的空白板(iter1 的 ask、me、detail 下半截都空)。空处要么放端标,要么把内容下沉排满。
+## 4. Layout
+- Outer margin 20; square corners or a small 2pt radius (shoeboxes and labels are square-cornered); icon corner radius 8.
+- List rows are separated by a 1pt `suede` hairline, not by card gaps.
+- The first screen shows at least 3 complete feed items. v2: the TongueLabel (today's biggest) is compressed to ≤ 170pt tall with no internal empty space; every grid cell must hold an informative value (no synonymous repeats such as "Daily installs / Daily").
+- Unit words (items / days) must be `fixedSize` and must never be squeezed out by the large number (an early build of the ask screen rendered "3000+ items" without its unit).
+- A label must hug its content: a vertical divider must never stretch the label taller (in SwiftUI, give the label `fixedSize(vertical)`). Otherwise a single 1pt vertical rule can stretch a BoxLabel into a half-screen white panel.
+- A value appears only once per page: anything already in the grid (from / to / day count) stays out of the spec table, and a cell's value never repeats its caption (no "Released · Released July 2026").
+- The suede overlay must extend under the status bar, on scrolling pages too; otherwise header color is inconsistent within one app.
+- No page may show a blank panel larger than 1/4 of the screen (the lower halves of ask, me, and detail were all empty in the first build). Empty space gets a BoxLabel, or the content is pushed down to fill it.
 
-## 5. 禁忌
-- 不准出现大片红、红色按钮、红色标题。
-- 不准出现柔和大圆角卡片 + 阴影的「通用 AI 模板」样式。
-- 不准用冷蓝灰(#F2F4F7 那种 SaaS 灰)。
+## 5. Don'ts
+- No large areas of red, no red buttons, no red headings.
+- No soft, large-radius cards with shadows — the "generic AI template" look.
+- No cool blue-greys (the #F2F4F7 kind of SaaS grey).
 
-## 6. 迭代记录
-- v3.1(iter3 同轮复查):me 页下半截仍空 260pt → 端标加「尺码表日历」;单位字防挤。修完重编重拍,iter3 图即最终版。
-- v3(iter2 后):一页一个型号(速度线大数字);标签包住内容;去重;行内走势改折线;中文元数据去字距;叠片铺满状态栏。
-- v2(iter1 后):加 `overlay` 麂皮叠片 + 缝线、细速度线、鞋盒端标;压缩舌标;消灭空白板。
+## 6. Revision history
+- v3.1 (review within the third round): the lower half of the me screen was still empty for 260pt → added the "size-chart calendar" to the BoxLabel; protected unit words from being squeezed out. Rebuilt and recaptured after the fixes; the third-round screens are final.
+- v3 (after the second round): one model per page (the speed-line number); labels hug their content; duplicate values removed; inline trends switched to a line; tracking removed from CJK metadata; overlay extended under the status bar.
+- v2 (after the first round): added the `overlay` suede block + stitch line, fine speed lines, and the BoxLabel; compressed the TongueLabel; eliminated blank panels.
 
-## 7. 四页落地(v3.1 定稿,「什么值得做」)
-- **boards**:麂皮叠片(铺到状态栏)里放日期 + `NO.24` + 32pt「什么值得做」+ 尺码选择器分段,下沿一道缝线;网布灰上是舌标「TODAY'S BIGGEST · 单日安装」——速度线 `×489` + 红织标「今日最大」+ Loquelo,底部 FROM 6 / TO 2,935 / 上架 28 天 三格;下面 6 条型号行(图标 / 名 / why 两行 / 右侧型号字倍数 + from→to + 折线)。
-- **detail**:叠片里返回 + 「GOOGLE PLAY · 01 / 06」+ 60pt 图标与名;舌标:速度线 `×10` 与 14 天柱(今天墨、过去麂皮)并排,FROM · 前一天 / TO · 今天 两格;「为什么涨」「它是什么」以 1pt 墨线分段;规格表(来源 / 上架 / 编号);墨色直角 CTA。
-- **ask**:叠片里放三行 34pt 大标题与副标题;端标:速度线 `3000+ 个` + 范围 / 回答 / 更新 + 条码;三行编号建议 + 直角输入框(墨色方形发送键)。
-- **me**:叠片里「登录」+ 墨色方键;端标:速度线 `24 天` + 名称 / 出品 / 日期,下半部尺码表日历 01–24(今天墨底),右上角挂红织标 `STRINGERS`;三行设置;页脚。
+## 7. The four screens (v3.1 final, shown with a sample daily app-ranking product)
+- **boards**: the suede overlay (extended under the status bar) holds the date + `NO.24` + the app title at 32pt + the size-selector segments, with one stitch line along its bottom edge. On the mesh grey sits the TongueLabel "TODAY'S BIGGEST · DAILY INSTALLS" — speed-line `×489` + the red woven tag "TODAY'S BIGGEST" + the featured app's name, with three cells at the bottom: FROM 6 / TO 2,935 / LISTED 28 DAYS. Below it, 6 ModelRows (icon / name / two lines of why / on the right, the multiple in the model face + from→to + trend line).
+- **detail**: the overlay holds the back control + "GOOGLE PLAY · 01 / 06" + a 60pt icon and the name. TongueLabel: speed-line `×10` side by side with 14 daily bars (today in ink, past days in suede), and two cells, FROM · PREVIOUS DAY / TO · TODAY. The "Why it's rising" and "What it is" sections are separated by a 1pt ink rule; then a spec table (source / release / number) and a square-cornered ink CTA.
+- **ask**: the overlay holds a three-line 34pt headline and a subtitle. BoxLabel: speed-line `3000+ items` + scope / answers / updated + barcode. Then three numbered suggestions + a square-cornered input field (with a square ink send button).
+- **me**: the overlay holds "Sign in" + a square ink button. BoxLabel: speed-line `24 days` + name / publisher / date, with the size-chart calendar 01–24 in the lower half (today in white on ink) and a red woven tag `STRINGERS` at the top right. Then three settings rows and a footer.
 
-## 8. 字体与合规
-- 不附带任何商业字体文件。型号字的气质参考 990 鞋舌与鞋盒的厚重窄体无衬线;iOS 用 SF Pro Condensed(系统),Web/安卓可用开源 Barlow Condensed / Archivo Narrow;中文 PingFang SC / 思源黑体。
-- 不使用 NB 标志、「N」侧标、官方摄影;速度线只作为数字纹理,不拼出任何字母标志。红色只做一枚小织标。
+## 8. Fonts and compliance
+- No commercial font files are bundled. The model face takes its character from the heavy, narrow sans-serif on the 990's tongue and shoebox; iOS uses SF Pro Condensed (system), and web/Android can use the open-source Barlow Condensed / Archivo Narrow; for Chinese text, PingFang SC / Source Han Sans.
+- No NB logo, no "N" side mark, no official photography. Speed lines serve only as a texture for numerals and never form any letter mark. Red is used only for one small woven tag.

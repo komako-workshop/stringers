@@ -1,107 +1,107 @@
-# NOMOS-v2 · 银白表盘上的蓝钢指针
+# NOMOS-v2 · Blued-Steel Hands on a Silver-White Dial
 
-> 独立设计语言研究,inspired by NOMOS Glashütte。不含任何商业字体文件、官方摄影或商标图形;只描述气质、比例与可用的系统/开源替代。
-> 版本:iter3(经第 1、2 轮真机截图批改,定稿)
+> An independent design-language study, inspired by NOMOS Glashütte. It contains no commercial font files, official photography, or trademark graphics; it describes only character, proportion, and usable system or open-source substitutes.
+> Version: final, revised through two rounds of on-device screenshot review.
 
-## 0. 灵魂(遮掉 Logo 也认得出的那一秒)
+## 0. Soul (the second you recognize it with the logo covered)
 
-NOMOS 不是「极简」,是**被计算过的轻**。一块 Tangente 的表盘上只有四种东西:
-银白的哑光底、发丝细的分钟刻度、五个修长带衬线的数字、两根 290°C 回火出来的矢车菊蓝指针。
-外加一个几乎看不见、却让人记住的**红点**(日期圈两侧的红标、Glashütte「小红点」)。
+NOMOS is not "minimal." It is **calculated lightness**. The dial of a Tangente carries only four things:
+a matte silver-white ground, a hairline minute track, five slender serif numerals, and two cornflower-blue hands tempered at 290°C.
+Plus one nearly invisible yet memorable **red dot** (the red markers flanking the date ring, the Glashütte "little red dot").
 
-转译到一个纯文字与数据的中文 App,灵魂是三句话:
+Translated to an app made purely of text and data, the soul comes down to three sentences:
 
-1. **页面就是表盘**:底色是银白镀层而不是纸白,内容直接印在表盘上——没有卡片、没有阴影、没有漂浮。
-2. **只有指针是蓝的**:蓝钢色只给「正在指向的东西」——当前项、增长倍数、主行动。它是指针,不是主题色。
-3. **刻度就是数据**:曲线、分隔、进度,全部用发丝刻度(minute track)来表达;一张 14 日安装曲线就是一圈分钟刻度。
+1. **The page is the dial.** The ground is galvanized silver, not paper white, and content is printed directly on the dial: no cards, no shadows, nothing floating.
+2. **Only the hands are blue.** Blued steel is reserved for "what is being pointed at": the current item, the growth multiple, the primary action. It is a hand, not a theme color.
+3. **The track is the data.** Curves, dividers, and progress are all expressed as hairline ticks (the minute track); a 14-day install curve is simply one ring of minute marks.
 
-## 1. 色彩
+## 1. Color
 
-| 角色 | 名称 | Hex | 用法 |
+| Role | Name | Hex | Usage |
 |---|---|---|---|
-| 底 | 镀银表盘 Galvanic Silver | `#F2F1EC` | 全局背景,带一点暖灰,绝不用 #FFFFFF |
-| 面 | 磨砂镀层 Frosted Dial | `#FAF9F6` | 极少数需要区隔的面(输入框、副表盘内圈) |
-| 字 | 印刷黑 Dial Print | `#151515` | 主文字、刻度、数字 |
-| 次级 | 石墨灰 Graphite | `#6B6A66` | 说明文字、单位、次要刻度(在底色上 ≥ 5:1) |
-| 强调 | 回火蓝 Tempered Blue | `#2A4B9B` | 表盘指针、选中短针、首位的「今日」读数、唯一主按钮;单屏可见面积 ≤ 3% |
-| 信号 | 日历红 Date Red | `#D23A2A` | 只做「点」:日期两侧红标、现在、最新一个数据点。直径 ≤ 6pt,一屏 ≤ 3 处 |
+| Ground | Galvanic Silver | `#F2F1EC` | Global background, with a touch of warm gray; never #FFFFFF |
+| Surface | Frosted Dial | `#FAF9F6` | The very few surfaces that need separation (input fields, the inner ring of the subdial) |
+| Text | Dial Print | `#151515` | Primary text, ticks, numerals |
+| Secondary | Graphite | `#6B6A66` | Captions, units, secondary ticks (≥ 5:1 on the ground color) |
+| Accent | Tempered Blue | `#2A4B9B` | Dial hands, the short hand under a selected item, the top-ranked "today" reading, the single primary button; visible area ≤ 3% per screen |
+| Signal | Date Red | `#D23A2A` | Dots only: the red markers beside the date, "now," the latest data point. Diameter ≤ 6pt, ≤ 3 per screen |
 
-规则:
-- 蓝是线,不是面。允许的蓝色面积上限是一个 44pt 圆形按钮。
-- 红永远是点或 2pt 以内的短刻线,永远不写字。
-- 没有渐变、没有毛玻璃、没有投影。
+Rules:
+- Blue is a line, not a surface. The largest blue area allowed is one 44pt circular button.
+- Red is always a dot or a short tick no wider than 2pt, and it never sets type.
+- No gradients, no frosted glass, no drop shadows.
 
-## 2. 字体
+## 2. Typography
 
-| 层级 | 族(替代) | 规格 |
+| Level | Family (substitutes) | Spec |
 |---|---|---|
-| 表盘数字 Dial Numerals | 窄衬线:系统 New York(`.serif`)Light,水平压缩至 0.78;开源替代 Libre Caslon Condensed / EB Garamond 压缩 | 只用于表盘刻度数字、大号日期、编号 |
-| 数据数字 | SF Pro Light / Thin,`.fontWidth(.condensed)`,等宽数字 | 倍数、安装量、版本号 |
-| 中文正文 | PingFang SC Regular / Light(思源黑体替代) | 15–17pt,行距 1.45 |
-| 中文标题 | PingFang SC Light,大号用 Ultralight 做出「印刷细字」感 | 页名 34pt、问句 44pt,字距 0 |
-| 铭文 Eyebrow | SF Pro Medium 10–11pt,全大写,字距 +2.2 | 像表背刻字;中文眉题同样加字距 |
+| Dial Numerals | Condensed serif: system New York (`.serif`) Light, horizontally compressed to 0.78; open-source substitutes Libre Caslon Condensed / compressed EB Garamond | Only for dial scale numerals, large dates, and index numbers |
+| Data numerals | SF Pro Light / Thin, `.fontWidth(.condensed)`, monospaced digits | Multiples, install counts, version numbers |
+| Body text | PingFang SC Regular / Light (Source Han Sans as substitute) | 15–17pt, line height 1.45 |
+| Titles | PingFang SC Light; at large sizes use Ultralight for a "fine print" feel | Page title 34pt, question 44pt, tracking 0 |
+| Eyebrow (engraving) | SF Pro Medium 10–11pt, all caps, tracking +2.2 | Reads like caseback engraving; non-Latin eyebrows take the same tracking |
 
-原则:**细而不弱**。标题宁可大一号用细体,也不要用粗体喊。整页最粗只到 Medium。
+Principle: **thin, never weak**. Set a title one size larger in a light weight before reaching for bold to shout. Nothing on the page is heavier than Medium.
 
-## 3. 线与比例
+## 3. Lines and Proportion
 
-- 发丝线 0.5pt,`#151515` 18% 透明度;主分隔用整宽发丝线,次分隔左缩进 20pt。
-- 圆角:图标 22% 圆角;其它控件 0–2pt 或完整胶囊/圆。不用 12–20pt 的「卡片圆角」。
-- 栅格:左右边距 24pt;垂直节奏 8 的倍数。
-- 长表耳比例:标题区上下留白要「多于你觉得够的」——NOMOS 的表盘空白占 70%。
+- Hairline: 0.5pt, `#151515` at 18% opacity. Primary dividers are full-width hairlines; secondary dividers are inset 20pt from the left.
+- Corner radius: icons at 22% radius; all other controls 0–2pt, or a full capsule/circle. No 12–20pt "card radius."
+- Grid: 24pt left and right margins; vertical rhythm in multiples of 8.
+- Long-lug proportion: leave "more than you think is enough" whitespace above and below the title area. On a NOMOS dial, empty space is 70%.
 
-## 4. 标志性组件
+## 4. Signature Components
 
-1. **增长表盘 Growth Dial**:一圈 60 格分钟刻度(5 的倍数加长),对数刻度 1 / 10 / 100 / 1000 印在 10/12/2/4 点位;
-   **时针 = 前一日数值,分针 = 今日数值**,两根都是蓝钢;6 点位小副表盘写倍数。
-   - 刻度数字高度 ≤ 表盘半径的 12%(iter1 用 16%,「1000」撞上 4 点刻度,显得笨重像挂钟)。
-   - 指针是细针不是刀片:分针宽 ≤ 半径 2%,时针 ≤ 3%;针尖用短锥。
-   - **表盘铭文**:12 点数字正下方(约 0.5R 处)用全大写宽字距小字印产品名,像真表在 12 点下印品牌名——这是让它从「仪表盘图表」变成「一块表」的关键一笔。
-     「单日安装 · 对数」这类说明降到副表盘里倍数下方,不和铭文抢位置。
-   - **指针避让**:静态截图里指针压字就是瑕疵(iter2 时针盖住了「LOQUELO」的 Q)。时针长度 ≤ 0.40R,铭文放在 0.5R 外,时针永远够不着;
-     分针扫过铭文时在针身两侧加 1.5pt 的表盘色描边,像真表指针「浮」在印刷层之上。
-   - 一页最多一个大表盘。
-2. **日期窗 Date Window**:一个细框小方窗写今天的日,窗内是磨砂镀层色,窗外上下各一个 3pt 红点(不是左右短横——iter1 证明左右短横会读成连字符「- 25 -」)。
-3. **刻度曲线 Tick Series**:时间序列 = 一排等距发丝竖刻,高度对应数值(开方缩放),最后一刻用蓝钢色加粗到 1.6pt。
-   - 大尺寸(详情页)必须撑满整宽,下有一条发丝基线,两端标「14 天前」「今日」,最新一刻顶上一个红点。
-   - 小尺寸(列表行)不加红点——iter1 每行一个红点,一屏 6 个,红点失去「唯一的现在」的意义。
-4. **参数表 Caliber Sheet**:像机芯规格表——左列小号灰字标签,右列正文,行间发丝线。
-5. **表背铭文 Caseback**:页脚是一枚表背:外圈发丝圆,上弧顺时针刻中文名,下弧**正向可读**地刻拉丁名(真表背下弧字是正的);
-   字距按字宽加权(中文约 2 单位、拉丁 1 单位),不得重复同一内容;版本号只在圆心出现一次,圆心上方一个红点。内圈纹理见 §5 me。
+1. **Growth Dial**: one ring of 60 minute ticks (multiples of 5 lengthened), with the logarithmic scale 1 / 10 / 100 / 1000 printed at the 10/12/2/4 o'clock positions.
+   **Hour hand = previous day's value, minute hand = today's value**, both in blued steel; a small subdial at 6 o'clock shows the multiple.
+   - Scale numeral height ≤ 12% of the dial radius (at 16%, "1000" collides with the 4 o'clock tick and the dial turns clumsy, like a wall clock).
+   - The hands are needles, not blades: minute hand width ≤ 2% of the radius, hour hand ≤ 3%; tips end in a short taper.
+   - **Dial inscription**: directly below the 12 o'clock numeral (at about 0.5R), print the product name in small, widely tracked capitals, the way a real watch prints its brand below 12. This is the single stroke that turns it from a "dashboard chart" into "a watch."
+     Descriptive labels such as "Daily installs · log" move down into the subdial, beneath the multiple, so they never compete with the inscription.
+   - **Hand clearance**: in a static screenshot, a hand covering type is a defect (an hour hand that hides a letter of the product name, for example). Hour hand length ≤ 0.40R, inscription placed beyond 0.5R, so the hour hand can never reach it;
+     when the minute hand sweeps across the inscription, add a 1.5pt dial-colored stroke on both sides of the hand, so it "floats" above the printed layer like a real watch hand.
+   - At most one large dial per page.
+2. **Date Window**: a small thin-framed square window showing today's date. The inside of the window is Frosted Dial, with one 3pt red dot above and one below the window (not short dashes left and right, which read as hyphens: "- 25 -").
+3. **Tick Series**: a time series is a row of evenly spaced vertical hairline ticks whose heights map to values (square-root scaling); the final tick is blued steel, thickened to 1.6pt.
+   - At large size (detail page) it must span the full width, sit on a hairline baseline, carry the labels "14 days ago" and "Today" at either end, and place one red dot on top of the latest tick.
+   - At small size (list rows) it takes no red dot. One dot per row puts 6 on a screen, and the red dot loses its meaning as "the one and only now."
+4. **Caliber Sheet**: laid out like a movement specification sheet, with small gray labels in the left column, body text in the right column, and hairlines between rows.
+5. **Caseback**: the page footer is a caseback: an outer hairline circle, the product's native-script name engraved clockwise along the upper arc, and its Latin name engraved along the lower arc **upright and readable** (on a real caseback, lower-arc lettering reads right side up).
+   Letter spacing is weighted by glyph width (roughly 2 units for CJK, 1 unit for Latin), and the same content must never repeat. The version number appears exactly once, at the center, with one red dot above it. For the inner-ring texture, see the me page in §5.
 
-## 5. 页面(什么值得做)
+## 5. Pages (a reference app)
 
-- **boards**:顶部铭文 + 日期窗;大标题细体「今日异动」,副行只写日期与条数(不编造文案);分段选择是一排文字,选中项下方一根短蓝针。
-  首位放增长表盘(倍数最大的一条,直径约 240,不再占满整屏),表盘下是「指针读数」三栏(时针/分针/倍数)和一行原因;
-  其余按倍数排为编号列表:窄衬线编号 / 图标 / 名称 + 一句话 / 右侧**墨色**倍数 + 刻度曲线。列表里的倍数不用蓝:蓝只留给首位指针。
-- **detail**:表盘即详情——大表盘双指针:短针(时针)指「前值」,长针(分针)指「今值」,副表盘写倍数。
-  下面是 14 日刻度曲线,再下面是参数表(为什么涨 / 它是什么 / 上架;来源已在顶栏右侧以铭文出现,不重复),最后一条蓝钢细框胶囊「问一问」。
-- **ask**:大号细体问句;**空白必须被设计**——iter1 问句与建议之间留了 1/3 屏的无意义空洞。
-  改为:问句下方放一条横向「分钟刻度尺」(60 格,每 5 格长刻)作为分隔与仪式,副标题在刻度尺下;建议列表紧随其后,输入条贴底。
-  3 条建议用窄衬线编号 01/02/03 + 发丝线;输入条是细框胶囊,发送键是蓝钢圆。
-  - iter2 加了刻度尺仍留下一个 1/4 屏的洞:因为所有内容挤在上下两端。iter3 规则:**问句组(问句 + 刻度尺 + 副标题)在上半区垂直居中**,
-    用两个等权弹性留白夹住,问句放大到 44pt Ultralight,让空白成为「表盘留白」而不是「没排完」。
-- **me**:像表的「护照/保修卡」:顶部是一张发丝细框、直角的登记卡(眉题「账户」+ 24pt Light「登录」+ 方式说明 + 右侧蓝钢圆箭头),
-  不再用整条黑色胶囊(iter1 的黑胶囊是 App 模板味最重的一处);设置行是参数表;页脚是表背铭文。
-  - 眉题与大标题不重复同一个词(iter2「我的 · ME」+「我的」是废话):眉题写品牌铭文,大标题写页名。
-  - 表背内圈纹理用**平行波纹带**(格拉苏蒂条纹:4pt 宽的明暗交替带,微斜 20°,≤ 5% 不透明度),不用细斜线(iter2 读成阴影线/禁区)。
-  - 表背上弧刻中文名,下弧只刻拉丁名,版本号只出现在圆心一次。
+- **boards**: eyebrow inscription plus Date Window at the top; a large light-weight title, "Today's Movers," with a subline carrying only the date and item count (no invented copy); the segmented control is a row of text with a short blue hand beneath the selected item.
+  The Growth Dial takes first position (the entry with the largest multiple, about 240 in diameter, no longer filling the screen). Below the dial sit a three-column "hand readings" row (hour hand / minute hand / multiple) and a one-line reason.
+  Everything else is a numbered list ranked by multiple: condensed-serif index / icon / name plus a one-line description / on the right, the multiple in **ink** plus a Tick Series. Multiples in the list are never blue: blue is reserved for the hands in first position.
+- **detail**: the dial is the detail view, a large two-handed dial: the short (hour) hand points to the previous value, the long (minute) hand to the current value, and the subdial shows the multiple.
+  Below it is the 14-day Tick Series, then a Caliber Sheet (why it's rising / what it is / release; the source already appears as an inscription at the right of the top bar and is not repeated), and finally a thin-framed blued-steel capsule, "Ask."
+- **ask**: a large, light-weight question. **Whitespace must be designed**: a meaningless void one-third of a screen tall between the question and the suggestions is a failure.
+  Instead, place a horizontal "minute ruler" (60 divisions, a long tick every 5) beneath the question as both divider and ritual, with the subtitle under the ruler; the suggestion list follows immediately, and the input bar is pinned to the bottom.
+  The 3 suggestions use condensed-serif indices 01/02/03 with hairlines; the input bar is a thin-framed capsule, and the send button is a blued-steel circle.
+  - The ruler alone can still leave a hole 1/4 of a screen tall, because all the content crowds the top and bottom edges. The rule: **the question group (question + ruler + subtitle) is vertically centered in the upper half**,
+    held between two equally weighted flexible spacers, with the question enlarged to 44pt Ultralight, so the emptiness reads as "dial whitespace" rather than "unfinished layout."
+- **me**: styled like a watch's "passport / warranty card": at the top, a square-cornered registration card with a hairline frame (eyebrow "Account" + "Sign in" in 24pt Light + a note on sign-in methods + a blued-steel circular arrow on the right).
+  No full-width black capsule (the black capsule is the most template-flavored element an app can carry); settings rows are a Caliber Sheet; the footer is the Caseback.
+  - The eyebrow and the large title never repeat the same word (an eyebrow reading "ME" above a title reading "Me" is noise): the eyebrow carries the brand inscription, the large title carries the page name.
+  - The inner ring of the caseback uses **parallel ribbed bands** (Glashütte ribbing: alternating light and dark bands 4pt wide, tilted 20°, ≤ 5% opacity), not fine diagonal lines (which read as hatching or a restricted zone).
+  - The upper arc of the caseback carries the native-script name, the lower arc only the Latin name, and the version number appears exactly once, at the center.
 
-## 6. 批改记录(写给下一轮的自己)
+## 6. Revision Notes (for the next round)
 
-- iter1 → iter2:表盘数字缩小、指针变细、加表盘铭文;红点按「一屏 ≤ 3」严格执行;问一问的空洞改为刻度尺;表背刻字重排;黑色胶囊按钮撤掉。
-- iter2 → iter3:指针避让铭文(时针缩短 + 分针表盘色描边);首页表盘上加「01 · 今日最大异动」编号,把表盘纳入榜单编号体系;
-  中文副标题一律 Regular,不用 Medium(Medium 只给列表名称);问一问问句组垂直居中;我的页去重、表背换波纹。
+- First → second revision: dial numerals reduced, hands thinned, dial inscription added; red dots held strictly to "≤ 3 per screen"; the void on the ask page replaced by the minute ruler; caseback lettering rearranged; the black capsule button removed.
+- Second → third revision: hands clear the inscription (shortened hour hand + dial-colored stroke on the minute hand); the index "01 · Today's biggest mover" added above the home dial, bringing the dial into the list's numbering system;
+  subtitles are always Regular, never Medium (Medium is reserved for list item names); the question group on the ask page vertically centered; duplication removed on the me page, and the caseback switched to ribbing.
 
-## 7. 定稿后仍可再磨的地方(iter3 截图自评)
+## 7. Still Worth Refining After Sign-off (self-review of final screenshots)
 
-- 表背波纹带在真机上比预期重一档,下一版把深带降到 3%。
-- SF Pro 窄体 Light 下「×」与字母 x 太像;可换成 New York 窄衬线的 ×,或缩小 × 并上移 1pt。
-- 日期窗上下红点略「飘」,可试把红点贴到窗框上沿/下沿的发丝线上。
+- The caseback ribbing reads one step heavier on device than intended; in the next version, drop the dark bands to 3%.
+- In SF Pro condensed Light, "×" looks too much like the letter x; switch to the × from the New York condensed serif, or shrink the × and raise it 1pt.
+- The red dots above and below the Date Window "float" slightly; try seating them on the hairlines of the window frame's top and bottom edges.
 
-## 8. 禁止
+## 8. Prohibited
 
-- 卡片堆叠、阴影、渐变、毛玻璃、emoji、彩色标签胶囊。
-- 系统默认 TabView 的玻璃悬浮条(换成平的发丝线底栏)。
-- 一屏超过一种强调色面积。
-- 粗体中文大标题。
+- Stacked cards, shadows, gradients, frosted glass, emoji, colored tag capsules.
+- The system default TabView floating glass bar (replace it with a flat bottom bar topped by a hairline).
+- More than one accent-color area on a single screen.
+- Bold large titles.

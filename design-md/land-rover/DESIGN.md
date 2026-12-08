@@ -1,77 +1,77 @@
-# Land Rover Defender · 移动端设计语言(v2)
+# Land Rover Defender · Mobile Design Language (v2)
 
-> 独立设计语言研究,inspired by Land Rover Defender。不含任何商业字体文件、官方摄影、徽标或车型图;只转译它的材料、比例与仪表气质。
-> 版本:iter3(第 3 轮定稿,每轮批评与演化写在 §8)
+> An independent design language study, inspired by Land Rover Defender. It contains no commercial font files, official photography, logos, or vehicle imagery; it translates only the materials, proportions, and instrument character.
+> Version: third revision (final). The critique and evolution of each round are recorded in §8.
 
-## 0. 灵魂(一句话)
+## 0. Soul (in one sentence)
 
-**一台刷成大地绿、螺栓外露的工具车,把每一条数据都装进带刻度的仪表里——坚固、诚实、看一眼就读得准。**
+**A utility vehicle painted earth green with its bolts left exposed, fitting every piece of data into a graduated instrument — rugged, honest, and readable at a glance.**
 
-遮掉 Logo 也能认出 Defender 的,不是绿色本身,而是四件事叠在一起:
-1. **双色车身**:灰橄榄的大地绿车漆(Pangea Green 一类)+ 哑黑包覆(轮眉、护板、对比色车顶)。绿是「车身」,黑是「装甲」。
-2. **外露紧固件**:车门内板、仪表横梁上故意露出的梅花螺丝——「结构就是装饰」。
-3. **方肩**:几乎直角的车身轮廓,圆角只是「去毛刺」,不是「可爱」。
-4. **越野仪表**:倾角仪、涉水深度标尺、地形模式旋钮——精密刻度 + 一根琥珀指针。
+What makes a Defender recognizable with the logo covered is not the green itself, but four things layered together:
+1. **Two-tone body**: a grey-olive earth green paint (in the vein of Pangea Green) plus matte black cladding (wheel arches, guards, contrast roof). Green is the "body"; black is the "armor".
+2. **Exposed fasteners**: Torx screws deliberately left visible on the inner door panels and the dashboard beam — "structure is the decoration".
+3. **Square shoulders**: a near right-angled body silhouette. Corner radii are "deburring", not "cute".
+4. **Off-road instruments**: inclinometer, wading-depth scale, terrain-mode dial — precise graduations plus a single amber needle.
 
-## 1. 色彩 —— 车身绿 + 黑色包覆
+## 1. Color — Body Green + Black Cladding
 
-深色系(根视图强制 `.preferredColorScheme(.dark)`)。**底色必须一眼读成「绿」**(iter1 的 #1F271D 读成了黑,作废)。
+Dark scheme (the root view forces `.preferredColorScheme(.dark)`). **The background must read as "green" at first glance** (the first-round #1F271D read as black and was retired).
 
-| 角色 | 名字 | Hex | 用途 |
+| Role | Name | Hex | Usage |
 |---|---|---|---|
-| 底 | 车身绿 Body | `#2F3A2B` | 全屏底色 = 车漆 |
-| 面 | 黑色包覆 Cladding | `#141813` | 仪表面板、底栏、输入框——**比底更暗**,像嵌进车身的黑色护板 |
-| 字 | 石白 Stone | `#ECE7D9` | 主文字、主刻度 |
-| 次级 | 鼠尾草 Sage | `#AEB39C` | 次文字、次刻度(在车身绿上 ≈5:1) |
-| 强调 | 信号琥珀 Amber | `#E9A23B` | 唯一强调 |
-| 线 | 刻线 Rule | 绿面 `#4A5743` / 黑面 `#2C332A` | 1pt 发丝线 |
+| Background | Body | `#2F3A2B` | Full-screen background = the paintwork |
+| Surface | Cladding | `#141813` | Instrument panels, tab bar, input fields — **darker than the background**, like black guards set into the body |
+| Text | Stone | `#ECE7D9` | Primary text, major ticks |
+| Secondary | Sage | `#AEB39C` | Secondary text, minor ticks (≈5:1 on Body green) |
+| Accent | Amber | `#E9A23B` | The only accent |
+| Line | Rule | On green `#4A5743` / on black `#2C332A` | 1pt hairlines |
 
-**琥珀纪律(硬规则)**:每屏琥珀只允许出现在 ① 指针 ② 至多一个主读数 ③ 至多一个主动作。列表里的倍数一律石白。
+**Amber discipline (hard rule)**: on any screen, amber may appear only in ① the needle, ② at most one primary readout, ③ at most one primary action. Multipliers in lists are always Stone.
 
-## 2. 字体
+## 2. Typography
 
-- 拉丁 / 数字:SF Pro **Expanded**(`Font.width(.expanded)`),全大写、字距 +1.5pt —— 转译车名铭牌那种等粗、宽距的大写字母。
-- 读数:SF Pro Expanded Heavy + `monospacedDigit()`。
-- 中文:系统 PingFang SC,标题 Heavy、正文 Regular,行距 1.4。
-- **中文标签字距只给 +0.5**,宽字距只给拉丁和数字(iter1 的「1 1 月 2 5 日」很难看)。
-- 商业替代建议:官方铭牌字体未公开;Web 端可用 Archivo Expanded / Barlow(开源)近似。
+- Latin / numerals: SF Pro **Expanded** (`Font.width(.expanded)`), all caps, tracking +1.5pt — a translation of the even-weight, widely spaced capitals of the vehicle's nameplate lettering.
+- Readouts: SF Pro Expanded Heavy + `monospacedDigit()`.
+- Chinese text: system PingFang SC, Heavy for titles, Regular for body, line height 1.4.
+- **Chinese labels get only +0.5 tracking**; wide tracking is reserved for Latin and numerals (in the first round, wide tracking broke a Chinese date string into stray, spaced-out glyphs, and it looked poor).
+- Suggested substitutes: the official nameplate typeface is not publicly available; on the web, Archivo Expanded / Barlow (open source) are close approximations.
 
-## 3. 形状与材质
+## 3. Shape and Material
 
-- 圆角:面板 4pt,图标 8pt(44pt),按钮 3pt;禁止胶囊。
-- **仪表面板 = 黑色包覆**:Cladding 平涂 + 1pt 黑面 Rule + 四角梅花螺丝。螺丝 **9pt**:外圈 1pt 石白 35% 描边 + 石白 22% 圆盘 + 三条交叉槽(六瓣),内容与螺丝至少留 14pt,螺丝绝不贴字。7pt 的螺丝在真机上读成灰尘(iter2 教训)。螺丝只出现在黑色面板和铭牌上,不出现在列表里。
-- **铭牌 Plate**:石白底、深绿刻字、四颗螺丝 + **内缩 5pt 的冲压描边**(双线),像车架铭牌——只给「身份类」信息(登录),全 App 只出现一次。
-- 无阴影、无光泽渐变、无玻璃。
+- Corner radii: panels 4pt, icons 8pt (44pt), buttons 3pt; capsules are forbidden.
+- **Instrument panel = black cladding**: flat Cladding fill + 1pt on-black Rule + Torx screws at the four corners. Screws are **9pt**: a 1pt outer ring stroked in Stone at 35% + a disc in Stone at 22% + three crossing slots (six lobes). Keep at least 14pt between content and screws; a screw never touches text. A 7pt screw reads as dust on a real device (a second-round lesson). Screws appear only on black panels and the plate, never in lists.
+- **Plate**: Stone background, dark green engraved lettering, four screws + a **stamped outline inset 5pt** (a double line), like a chassis plate. Reserved for "identity" information (sign-in), and it appears only once in the entire app.
+- No shadows, no gloss gradients, no glass.
 
-## 4. 标志性组件
+## 4. Signature Components
 
-1. **地形刻度尺 TerrainScale**:对数轴 ×1 → ×1000,1-2-5 次刻、10 倍主刻、琥珀三角指针。
-2. **倾角仪 Inclinometer**:半圆刻度弧,标签在弧内侧,指针只占弧内,读数绝不与指针相交。**仪表与读数左右并排**(仪表左 ≈52%、读数右),整块仪表面板 ≤ 屏高 36%,首屏至少还要露出 2 条日志——iter2 竖排时半圆内部是大片死黑。**紧凑仪表只标内侧 ×10 / ×100,两端 ×1 / ×1000 不标**——指针扫过的扇区里不放任何文字(iter3 首拍 ×489 的指针压住了 ×1000)。
-3. **地形剖面 Terrain Profile**:14 天阶梯剖面 + 日刻 + 峰值标注,终点琥珀点。
-4. **模式选择器**:文字一行(自然宽度,不截断)→ 下方独立刻度条,当前项下方琥珀三角。刻度不得压字。
-5. **规格表 Spec Sheet**:左侧小标签、右侧数值,发丝线分隔。
-6. **航线 Route**:竖向虚线把 01/02/03 航点串起来(ask 页建议)。
-7. **里程表 Odometer**:逐位黑格数字,中缝线只用 25% 黑,不能像删除线。
-8. **底栏**:黑色包覆,选中项上方 18×3 琥珀刻。
+1. **TerrainScale**: a logarithmic axis from ×1 → ×1000, with 1-2-5 minor ticks, major ticks at each power of 10, and an amber triangular pointer.
+2. **Inclinometer**: a semicircular graduated arc with labels on the inside of the arc. The needle stays within the arc, and the readout never intersects the needle. **Gauge and readout sit side by side** (gauge on the left at ≈52%, readout on the right). The whole instrument panel is ≤ 36% of screen height, and at least 2 log entries must still be visible above the fold — when stacked vertically in the second round, the inside of the semicircle was a large expanse of dead black. **The compact gauge labels only the inner ×10 / ×100; the ×1 / ×1000 ends are unlabeled** — no text is placed anywhere in the sector the needle sweeps (in the first third-round capture, a needle at ×489 covered ×1000).
+3. **Terrain Profile**: a 14-day stepped profile + day ticks + a peak annotation, with an amber dot at the end point.
+4. **Mode selector**: one line of text (natural width, never truncated) → a separate tick bar beneath it, with an amber triangle under the current item. Ticks must never overlap text.
+5. **Spec Sheet**: small label on the left, value on the right, separated by hairlines.
+6. **Route**: a vertical dashed line connecting waypoints 01/02/03 (the suggestions on the ask page).
+7. **Odometer**: digits in individual black cells. The center seam line uses only 25% black and must not look like a strikethrough.
+8. **Tab bar**: black cladding, with an 18×3 amber tick above the selected item.
 
-**信息不重复(硬规则)**:同一屏里一个事实只说一次;装饰性读数必须来自 Fixture 的真实字段,不自造文案。
+**No repeated information (hard rule)**: on a single screen, a fact is stated only once. Decorative readouts must come from real fields in the data; never invent copy.
 
-## 5. 页面
+## 5. Screens
 
-- **boards**:日期读数行 → 「什么值得做」→ 模式选择器 → 黑色仪表面板(倾角仪 + 读数 + 条目)→ 行车日志(倍数降序,迷你刻度尺,倍数石白)。
-- **detail**(`feed[0]`):方形返回(导航中间留空,不重复来源)→ 图标 + 来源/上架 → 标题 → 黑色仪表面板(指标名 + 大读数 + 剖面 + 刻度尺)→ 为什么涨 / 这是什么 → 规格表。
-- **ask**:标题 → 里程表面板(3000 逐位读数,副标 `askSub` 做它的说明文字,不再单独出现)→ 航线式三条建议 → 底部黑色输入框 + 琥珀发送。
-- **me**:石白铭牌(登录)→ 列表 → 页脚刻度尺**贴底**(压在底栏上方),不留半屏空洞。
+- **boards**: date readout row → the app title → mode selector → black instrument panel (inclinometer + readout + entry) → driving log (sorted by multiplier, descending; mini scale; multipliers in Stone).
+- **detail** (the first feed item): square back button (the center of the navigation bar stays empty; the source is not repeated) → icon + source / release date → title → black instrument panel (metric name + large readout + profile + scale) → why it is rising / what it is → spec sheet.
+- **ask**: title → odometer panel (a digit-by-digit readout of 3000; the page subtitle serves as its caption and does not appear separately) → three route-style suggestions → black input field at the bottom + amber send.
+- **me**: Stone plate (sign-in) → list → footer scale **pinned to the bottom** (sitting directly above the tab bar), leaving no half-screen void.
 
-## 6. 禁忌
+## 6. Prohibitions
 
-- 不放车、不放山、不放官方摄影;不写品牌名进 App。
-- 不用迷彩、军事模板字、做旧划痕贴图。
-- 不用彩色图表;数据只有石白 + 琥珀。
-- 不出现整条琥珀大按钮(iter1 me 页的错误)。
+- No vehicles, no mountains, no official photography; do not write the brand name into the app.
+- No camouflage, no military stencil lettering, no distressed scratch textures.
+- No colored charts; data is rendered only in Stone + Amber.
+- No full-width amber buttons (the mistake on the first-round me page).
 
-## 8. 迭代记录
+## 8. Revision History
 
-- **iter1 → iter2**:底色太黑像通用暗色模板 → 改「车身绿 + 黑色包覆」双色;倾角仪指针压读数、模式刻度压字、`×1000` 压刻度 → 组件规则写死「不相交」;琥珀滥用 → 琥珀纪律;中文宽字距难看 → 只给拉丁;ask/me 下半屏空 → 加里程表读数、航线、铭牌。
-- **iter2 → iter3**:双色成立、detail 有收藏感;但 boards 仪表竖排占屏 44%、首屏只见 1 条日志 → 仪表与读数并排、面板 ≤36%;螺丝 7pt 像灰尘 → 9pt 带外圈;ask 副标与里程表重复且自造文案 → 副标并入里程表;detail 导航重复来源 → 留空;里程表中缝像删除线 → 减弱;me 半屏空 → 页脚贴底、铭牌加冲压双线。
-- **iter3 收尾**:首拍发现紧凑倾角仪的指针压住 `×1000` 标签 → 规则改为「指针扇区内不放字」,两端标签去掉,重拍定稿。
+- **Round 1 → Round 2**: the background was too black and looked like a generic dark template → changed to the two-tone "Body green + black cladding"; the inclinometer needle covered the readout, the mode ticks covered text, and `×1000` covered the ticks → component rules now hard-code "no intersections"; amber was overused → amber discipline; wide tracking on Chinese text looked poor → wide tracking for Latin only; the lower half of ask/me was empty → added the odometer readout, the route, and the plate.
+- **Round 2 → Round 3**: the two-tone scheme held up and detail felt collectible; but the stacked gauge on boards took 44% of the screen and only 1 log entry was visible above the fold → gauge and readout side by side, panel ≤36%; 7pt screws looked like dust → 9pt with an outer ring; the ask subtitle duplicated the odometer and used invented copy → subtitle merged into the odometer; the detail navigation repeated the source → left empty; the odometer seam looked like a strikethrough → weakened; me was half empty → footer pinned to the bottom, and the plate gained the stamped double line.
+- **Round 3 wrap-up**: the first capture showed the compact inclinometer's needle covering the `×1000` label → the rule became "no text inside the needle's sector", the end labels were removed, and the design was re-captured and finalized.

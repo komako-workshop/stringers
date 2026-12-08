@@ -1,92 +1,94 @@
-# Flos · 移动端设计语言(flos-v2)
+# Flos · Mobile Design Language (flos-v2)
 
-> 独立设计语言研究,inspired by Flos(Milano,1962–)。不使用 Flos 标志、商业字体文件或官方摄影;只取其**看待光的方式**。
-> 版本:iter3(定稿;iter1、iter2 两轮真机审图后修订,修订处标【iter2】【iter3】)
+> An independent design language study, inspired by Flos (Milano, 1962–). It uses no Flos logo, commercial font files, or official photography; it borrows only the brand's **way of seeing light**.
+> Version: final (revised after two rounds of on-device screenshot review; the lessons from those rounds are folded into the rules below)
 
-## 0. 灵魂:墙不是白的,是被照亮的
+## 0. Soul: The wall isn't white — it's lit
 
-Flos 卖的不是灯具,是**光落在白墙上的那一块**。遮掉 Logo 仍能认出 Flos 的,是三件事:
+Flos doesn't sell lamps. It sells **the patch of light that falls on a white wall**. Cover the logo and three things still say Flos:
 
-1. **白盒画廊**:一件东西、一大片墙、一张小小的作品说明牌。物件少到只剩一件,空白多到让人紧张。
-2. **光是唯一的颜色**:整个世界是灰阶(石膏、石墨、墨),唯一的暖色是 2700K 的光——它不是涂上去的色块,是从一个点发出、向外衰减的亮度。
-3. **工程级的轻**:IC Lights 的玻璃球斜搭在一根细杆上,Arco 一道弧线从大理石座跨过整个房间。结构永远细到 1pt,重量全在一个点上。
+1. **The white-box gallery**: one object, a great expanse of wall, one small wall label. The objects are reduced to a single piece; the empty space is generous enough to feel tense.
+2. **Light is the only color**: the whole world is grayscale (plaster, graphite, ink), and the only warm color is 2700K light. It is never a painted block of color; it is brightness emitted from a point and falling off outward.
+3. **Engineered lightness**: the glass sphere of IC Lights rests at an angle on a thin rod; Arco sweeps a single arc from its marble base across the whole room. Structure is always as thin as 1pt, and all the weight sits at a single point.
 
-转译到一个没有大图、只有中文和数字的 App:**每屏只"点亮"一件东西,其余全部是墙和说明牌**。
+Translated to an app with no hero imagery — only text and numbers: **each screen "lights" exactly one thing; everything else is wall and wall label**.
 
-## 1. 色彩(灰阶 + 一束光)
+## 1. Color (grayscale + one beam of light)
 
-| token | hex | 用途 |
+| token | hex | Usage |
 |---|---|---|
-| wall | `#EDEAE4` | 底:没被直射的石膏墙,略暗、略暖 |
-| lit | `#FBF9F4` | 面:被光照到的墙面(光池中心),卡面 |
-| ink | `#141413` | 字:标题、数字、1pt 结构线 |
-| graphite | `#8B8880` | 次级:说明牌小字、刻度、非当前项 |
-| light | `#F2A33A` | 强调:2700K 光源本体与光晕,**只以发光体/渐变出现,不做文字色、不做实心按钮** |
+| wall | `#EDEAE4` | Background: plaster wall out of the direct beam, slightly darker, slightly warm |
+| lit | `#FBF9F4` | Surface: the wall where the light lands (center of the light pool); card surfaces |
+| ink | `#141413` | Text: titles, numerals, 1pt structural lines |
+| graphite | `#8B8880` | Secondary: wall-label small print, tick marks, non-current items |
+| light | `#F2A33A` | Accent: the 2700K source itself and its halo. **Appears only as a luminous body or gradient — never as a text color, never as a solid button** |
 
-- 光池 = 径向渐变 `lit → wall`,中心偏上,模拟上方灯具照墙;画面边缘略压暗(vignette),这样"白"才有光感。
-- 【iter2】**光的颜色出现在墙上,不出现在灯上。** iter1 的橙色光晕像通知红点/烟头。改为:光源本体是乳白玻璃(核心 `#FFFFFF`→`#FFF8EC`,只在边缘有极淡的暖色和一道 0.5pt 石墨轮廓),光的暖色以 `light` ≤ 22% 透明度、≥ 160pt 半径铺在墙上——看起来是"墙被照暖了",而不是"有个橙点"。
-- 【iter2】**一屏一光。** 每屏只允许一个点亮的光源(榜单 = 榜首的 Arco 灯头;详情 = 今天那盏吊灯;问一问 = IC 灯;我的 = 不开灯,只有开关里一粒指示光)。其它所有球体都是未点亮的乳白玻璃(`#F7F5F0` 填充 + 0.5pt graphite 轮廓)。Tab 与分段的选中态绝不用发光体。
-- 禁止:彩色分类标签、绿涨红跌、品牌色大色块、阴影卡片堆叠。
+- Light pool = radial gradient `lit → wall`, centered slightly above the middle to simulate a fixture washing the wall from above. Darken the edges of the frame slightly (vignette); this is what makes the "white" read as light.
+- **The color of light appears on the wall, not on the lamp.** An orange halo around the source reads as a notification badge or a cigarette ember. Instead, the source itself is opal glass (core `#FFFFFF`→`#FFF8EC`, with only a very faint warm tint at the edge and a 0.5pt graphite outline), and the warmth of the light is spread across the wall as `light` at ≤ 22% opacity with a radius ≥ 160pt. It should look as though the wall has been warmed, not as though there is an orange dot.
+- **One light per screen.** Each screen may have only one lit source (Boards = the Arco lamp head over the top entry; Detail = today's pendant; Ask = the IC lamp; Me = no lamp on, only a single indicator light inside the switch). Every other sphere is unlit opal glass (`#F7F5F0` fill + 0.5pt graphite outline). Selected states for tabs and segments never use a luminous body.
+- Forbidden: colored category tags, green-for-up / red-for-down, large blocks of brand color, stacked shadowed cards.
 
-## 2. 字体
+## 2. Typography
 
-- 中文:PingFang SC。大标题用 Ultralight / Thin(光的轻),正文 Regular,说明牌 Light。开源替代:思源黑体 / Noto Sans SC Light。
-- 拉丁与数字:Helvetica Neue(系统)。巨号数字用 UltraLight,像灯丝;小号标签用 Medium 全大写、字距 +1.5。开源替代:Inter / Inter Display。
-- 规则:**越大越细**。48pt 以上一律 UltraLight;12pt 以下才允许 Medium。没有 Bold。
-- 全大写只给极短的拉丁眉题("NR. 01"、"GOOGLE PLAY"),像展签上的编号。
-- 【iter3】**不装意大利。** iter2 里的 "Perché / Cos'è / Colophon / Chiedi" 是假洋气,删掉。中文眉题用 PingFang Regular 11pt、字距 +2、graphite;拉丁全大写只留给编号与来源。不要把中文塞进全大写拉丁样式(会回退成难看的系统字)。
+- Chinese: PingFang SC. Large titles in Ultralight / Thin (the lightness of light), body in Regular, wall labels in Light. Open-source alternatives: Source Han Sans / Noto Sans SC Light.
+- Latin and numerals: Helvetica Neue (system). Oversized numerals in UltraLight, like a filament; small labels in Medium, all caps, tracking +1.5. Open-source alternatives: Inter / Inter Display.
+- Rule: **the larger, the thinner**. Everything at 48pt and above is UltraLight; Medium is allowed only at 12pt and below. There is no Bold.
+- All caps is reserved for very short Latin eyebrows ("NR. 01", "GOOGLE PLAY"), like the catalog numbers on an exhibition label.
+- **Don't play Italian.** Eyebrows such as "Perché / Cos'è / Colophon / Chiedi" are affectation; remove them. Chinese eyebrows use PingFang Regular 11pt, tracking +2, graphite; Latin all caps is kept only for catalog numbers and sources. Never set Chinese text in the all-caps Latin style (it falls back to an unattractive system font).
 
-## 3. 网格与比例
+## 3. Grid and Proportion
 
-- 左右边距 28pt;栅格 6 列,内容常常只占左 4 列,右侧留白是构图的一部分。
-- 竖向节奏 8pt;区块之间用大留白(48–72pt)分隔,不用卡片。
-- 分隔线:0.5pt `ink` 12% 透明度,只做水平线。
-- 圆角:0(画廊墙面、说明牌);只有球体是圆。App 图标裁 22% 连续圆角,像墙上挂着的一件小物。
-- 【iter2】**图标 ≤ 64pt。** 源图只有 132px,iter1 放到 108pt 已经发糊;展品要"小而贵",靠留白和投影抬身价,不靠放大。列表 40pt、榜首 56pt、详情 64pt。
-- 【iter2】**没有盒子。** iter1 的光池被关在一个硬边矩形里,像图片占位符。光池必须全出血、无边,在墙上自然衰减;任何"展位"都只是墙上一块更亮的区域。
-- 【iter2】**首屏密度:** 榜单首屏必须同时看到榜首 + 至少 3 条展签。榜首整组(灯 + 展签 + 大数字)高度 ≤ 300pt。
+- Horizontal margins 28pt; a 6-column grid in which content often occupies only the left 4 columns. The empty space on the right is part of the composition.
+- Vertical rhythm 8pt; sections are separated by generous whitespace (48–72pt), not by cards.
+- Dividers: 0.5pt `ink` at 12% opacity, horizontal only.
+- Corner radius: 0 (gallery walls, wall labels); only spheres are round. App icons are clipped to a 22% continuous corner radius, like a small object hung on the wall.
+- **Icons ≤ 64pt.** Source artwork is only 132px, and it is already soft at 108pt. An exhibit should be "small and precious", gaining stature from whitespace and its cast shadow, not from enlargement. List 40pt, top entry 56pt, detail 64pt.
+- **No boxes.** A light pool confined to a hard-edged rectangle looks like an image placeholder. The light pool must be full-bleed and borderless, falling off naturally across the wall; any "niche" is simply a brighter region of the wall.
+- **First-screen density:** the first screen of Boards must show the top entry plus at least 3 wall labels. The complete top-entry group (lamp + wall label + large numeral) is ≤ 300pt tall.
 
-## 4. 标志性组件
+## 4. Signature Components
 
-1. **展签 Wall Label**:每个条目都是一张作品说明牌——
-   `NR. 01   GOOGLE PLAY`(graphite caps)/ 名称(ink 20pt Light)/ 副题(graphite)/ 一行事实"2026 年 7 月上架 · 单日安装 3 → 31"。
-2. **光池展位 Lit Niche**:榜首与详情页顶部:一大块墙面,上方一束光打下来(径向渐变),图标作为"展品"挂在光池中心,向右下投一道柔和阴影。
-3. **吊灯指示器 Pendant**:选中态不用下划线/胶囊,而是从顶部垂下一根 0.5pt 吊线 + 一颗发光小球,悬在当前项正上方。
-4. **吊灯曲线 Pendant Series**:时间序列不画折线,画成一排从天花线垂下的吊灯:线长 ∝ 数值,末端小球,最大值那颗点亮(light 光晕),其余为石墨空心球。
-5. **括号数字 Parentesi**:关键倍数写成 `( ×489 )`,括号用 UltraLight、比数字更高更细,像把数字夹在两根张紧的线之间。
-6. **开关 Switch**:发送 / 主操作是一个圆形拨钮,点亮时中心出现一颗暖光点;不做彩色实心按钮。
-7. 【iter2】**Arco 弧 Arco Arc**:榜首专用。左下一块小小的"大理石座"(14×9pt,graphite 实心),一根 0.75pt 的弧线从座上升起、跨过屏幕,在右侧垂下一个半球灯罩,正好悬在 `( ×489 )` 上方——光从灯罩下沿落在大数字上(数字所在区域的墙被照亮)。这是整个 App 唯一的"大动作"。
-8. 【iter2】**技术参数 Scheda Tecnica**:详情页的事实不写成句子,写成产品目录的技术参数表:左列 graphite 小字(来源 / 上架 / 指标 / 起点 / 今天 / 倍数),右列 ink;行距 30pt,0.5pt 分隔。
-9. 【iter2】**IC 灯 IC Lamp**:问一问专用。一根斜 12° 的细杆(0.75pt ink),顶端一颗 22pt 乳白玻璃球"搭"在上面,保持平衡——这是 AI 在思考前那一刻的平衡;墙上的光以球为圆心照亮标题。
-11. 【iter3】**Arco 几何**:弧线必须**先几乎垂直地升起**(起始段 1/3 高度内水平偏移 < 12pt),再以一条宽大的弧跨过去,在灯罩处向下收——像钓竿一样斜着出发是错的。底座是一块小大理石方块(18×13pt,`#D9D5CD`→`#BDB8AE` 竖向渐变 + 0.5pt graphite 轮廓),不是灰色色条。
-12. 【iter3】**灯必须立在什么上面。** IC 灯的底盘落在一根 0.5pt 的"台面线"上(从灯下向右出血);吊灯从一根线上垂下。悬空的底座会立刻显得假。
-13. 【iter3】**光晕不出界。** 光晕中心距屏幕边缘 ≥ 56pt;小光源(≤ 14pt)光晕半径 ≤ 120pt。iter2 详情页今天那盏灯贴着右边,光晕被裁成一块右侧污渍。
-14. 【iter3】**主操作 = 墨色实心条。** Flos 的按钮是黑底白字的直角长条。全屏唯一主操作用 `ink` 实心、`lit` 文字、左侧一个白色细线圆形开关;次操作才用线框。iter2 的线框白条像网页表单。
-15. 【iter3】**Tab 栏不透明。** 底栏 `wall` 100% 实心,其上 28pt 竖向渐变遮罩,不允许透出下面的字(iter2 有"幽灵字")。
-16. 【iter3】**未开的灯。** "我的"页从最后一条索引线下垂一根吊线,挂一颗 34pt 未点亮乳白球——"登录 = 开灯"。本屏唯一的光在登录开关里。
-10. 【iter2】**悬浮操作的墙面遮罩**:底部悬浮按钮下方必须垫一段 `wall` 0 → 100% 的竖向渐变,不允许压住正文(iter1 的详情页 CTA 压住了"为什么涨")。
+1. **Wall Label**: every entry is an exhibition label —
+   `NR. 01   GOOGLE PLAY` (graphite caps) / name (ink 20pt Light) / subtitle (graphite) / one line of fact: "Launched July 2026 · daily installs 3 → 31".
+2. **Lit Niche**: at the top entry and at the top of the detail screen. A large area of wall with a beam of light falling from above (radial gradient); the icon hangs as the "exhibit" at the center of the light pool and casts a soft shadow down and to the right.
+3. **Pendant**: the selected state uses neither an underline nor a capsule. Instead, a 0.5pt suspension wire drops from the top with a small glowing sphere, hanging directly above the current item.
+4. **Pendant Series**: time series are not drawn as line charts. They are drawn as a row of pendants hanging from a ceiling line: wire length ∝ value, a small sphere at the end, the maximum value lit (light halo), the rest hollow graphite spheres.
+5. **Parentesi**: key multiples are written as `( ×489 )`. The parentheses are UltraLight, taller and thinner than the numeral, as though the number were held between two taut wires.
+6. **Switch**: send / the primary action is a circular toggle; when on, a warm point of light appears at its center. No solid colored buttons.
+7. **Arco Arc**: top entry only. A small "marble base" at lower left (14×9pt, solid graphite), from which a 0.75pt arc rises, spans the screen, and lowers a hemispherical shade on the right, hanging precisely above `( ×489 )`. Light falls from the lower rim of the shade onto the large numeral (the wall in the numeral's area is lit). This is the only "grand gesture" in the entire app. (The geometry and base are refined in item 11.)
+8. **Scheda Tecnica (technical sheet)**: facts on the detail screen are not written as sentences but as a product catalog's technical data sheet: left column in small graphite text (Source / Launched / Metric / Baseline / Today / Multiple), right column in ink; row height 30pt, 0.5pt dividers.
+9. **IC Lamp**: Ask screen only. A thin rod tilted 12° (0.75pt ink) with a 22pt opal glass sphere "resting" on its tip, held in balance — the balance of the moment before the AI thinks. The light on the wall radiates from the sphere and illuminates the title.
+10. **Wall scrim for floating actions**: a floating button at the bottom must sit on a vertical gradient of `wall` 0 → 100%. It must never sit on top of body copy (a floating CTA on the detail screen will otherwise cover the "Why it's rising" section).
+11. **Arco geometry**: the arc must **first rise almost vertically** (horizontal offset < 12pt within the first 1/3 of its height), then sweep across in one broad arc and turn downward at the shade. Setting off at a slant like a fishing rod is wrong. The base is a small marble block (18×13pt, `#D9D5CD`→`#BDB8AE` vertical gradient + 0.5pt graphite outline), not a gray bar.
+12. **A lamp must stand on something.** The base of the IC lamp rests on a 0.5pt "tabletop line" (bleeding off to the right from beneath the lamp); pendants hang from a line. A floating base immediately looks fake.
+13. **Halos stay in bounds.** The center of a halo is ≥ 56pt from the screen edge; for small sources (≤ 14pt) the halo radius is ≤ 120pt. A lamp pressed against the right edge has its halo cropped into a stain on the side of the screen.
+14. **Primary action = solid ink bar.** A Flos button is a square-cornered bar, white text on black. The single primary action on a screen uses solid `ink`, `lit` text, and a thin white-line circular switch on the left; only secondary actions are outlined. An outlined white bar looks like a web form.
+15. **The tab bar is opaque.** The bottom bar is `wall` at 100% solid, with a 28pt vertical gradient scrim above it. Text beneath must never show through (no "ghost text").
+16. **The unlit lamp.** On the Me screen, a suspension wire drops from the last index line and carries a 34pt unlit opal sphere — "signing in = turning on the light". The only light on this screen is inside the sign-in switch.
 
-## 5. 四个页面
+## 5. The Four Screens
 
-【iter2 修订后的页面骨架,替代下方 iter1 描述中冲突的部分】
-- boards:日期行 → "什么值得做" Thin 40 → 分段(顶线 + 吊线 + 未点亮小球)→ 榜首 Arco 组(左:NR.01 展签 + 56pt 图标;右:灯罩下的括号大数字)→ 展签列表(右侧数字,无发光体)。
-- detail:返回行 → 64pt 图标展品(墙上投影)+ 展签标题并排 → `3 → 31 ( ×10 )` → 吊灯曲线(只有今天那盏亮,墙在它周围变暖)→ 技术参数表 → 为什么涨 / 它是什么 → 底部开关按钮(有遮罩)。
-- ask:IC 灯在右上,光照亮左侧三行大标题 → 建议展签 → 底部输入线 + 开关。
-- me:不开灯的房间。标题 → 登录展签(右侧一个拨动开关,开关里一粒指示光是本屏唯一的光)→ 索引行 → 一段 colophon 小字(日期、期数、展品数)→ 超大细体 Stringers 收尾。中段不得出现大片死白,colophon 往上提。
+Screen skeletons (these supersede any conflicting parts of the initial concept below):
 
-【iter3 再修订】
-- **一事一处。** 同一个事实在一屏里只出现一次。iter2 详情页把 3 / 31 / ×10 在大数字和参数表里各写一遍,像模板。参数表只放大数字没说的:来源、上架、指标、排名。
-- **故事先于参数。** 详情页顺序:展品与标题 → 大数字 → 吊灯曲线 → **为什么涨** → 它是什么 → 参数表。最值钱的那句话必须在首屏内。
-- 吊灯曲线不标读数:今天的值已经在大数字里(一事一处);iter3 首拍试过在灯旁标 "31",结果和前一天同高的灯撞在一起,且重复,已删。灯亮本身就是读数。
-- boards 右上角期数写 "第 24 期"(中文),不再用 NR.,避免和榜单编号撞车。
+- boards: date row → the app title in Thin 40 → segments (top line + suspension wire + small unlit sphere) → the top-entry Arco group (left: NR.01 wall label + 56pt icon; right: the large parenthesized numeral beneath the shade) → wall-label list (numerals on the right, no luminous bodies).
+- detail: back row → 64pt icon exhibit (casting a shadow on the wall) side by side with the wall-label title → `3 → 31 ( ×10 )` → Pendant Series (only today's lamp is lit; the wall warms around it) → technical sheet → Why it's rising / What it is → switch button at the bottom (with scrim).
+- ask: IC lamp at upper right, its light illuminating three lines of large title on the left → suggestion wall labels → input line + switch at the bottom.
+- me: a room with the lights off. Title → sign-in wall label (a toggle switch on the right; the indicator light inside it is the only light on this screen) → index rows → a short colophon in small print (date, issue number, number of exhibits) → the app wordmark in oversized thin type to close. The middle of the screen must not contain a large dead-white area; move the colophon up.
 
-iter1 原描述(保留以示演化):
+Further refinements:
 
-- **boards 榜单**:眉题日期 + 期数;"什么值得做"超大 Thin 标题;分段导航用吊灯指示器;榜首(按倍数)进光池展位 + 展签 + 括号大数字;其余为展签列表,右侧是随倍数变亮的小球。
-- **detail 详情**:顶部光池展位挂 `feed[0]` 图标;展签式标题;"3 → 31 ( ×10 )";14 天吊灯曲线;"为什么涨 / 它是什么"两段,用小号 caps 眉题;底部"开关"式按钮。
-- **ask 问一问**:一盏吊灯垂在标题上方,光池照亮三行大标题;三条建议是三张展签;输入框是一根 1pt 水平线 + 圆形开关。
-- **me 我的**:画廊目录的末页(colophon):登录展签、索引行(右侧值用 graphite),底部超大细体"Stringers"收尾。
+- **One fact, one place.** A given fact appears only once per screen. Writing 3 / 31 / ×10 in both the large numeral and the technical sheet reads as a template. The technical sheet carries only what the large numeral doesn't say: source, launch date, metric, rank.
+- **Story before specs.** Order of the detail screen: exhibit and title → large numeral → Pendant Series → **Why it's rising** → What it is → technical sheet. The most valuable sentence must fall within the first screen.
+- The Pendant Series carries no value labels: today's value is already in the large numeral (one fact, one place). A "31" beside the lamp collides with the previous day's lamp at the same height and is redundant. The lit lamp is the reading.
+- The issue number at the upper right of boards is written out as "Issue 24" rather than with NR., to avoid colliding with the ranking numbers.
 
-## 6. 动效(静态截图之外)
+Initial concept (retained to show the evolution):
 
-开灯:0.6s ease-out 光池从 0 亮起;切换分段时吊灯沿顶线滑动并轻微摆动(弹簧 damping 0.7)。
+- **boards**: eyebrow with date + issue number; the app title as an oversized Thin headline; segmented navigation using the Pendant indicator; the top entry (by multiple) gets the Lit Niche + wall label + large parenthesized numeral; the rest is a wall-label list, with a small sphere on the right that brightens with the multiple.
+- **detail**: a Lit Niche at the top displaying the `feed[0]` icon; a wall-label-style title; "3 → 31 ( ×10 )"; a 14-day Pendant Series; two sections, "Why it's rising / What it is", with small caps eyebrows; a "switch"-style button at the bottom.
+- **ask**: a pendant hangs above the title, its light pool illuminating three lines of large title; the three suggestions are three wall labels; the input field is a 1pt horizontal line + a circular switch.
+- **me**: the last page of a gallery catalog (colophon): sign-in wall label, index rows (values on the right in graphite), and the app wordmark in oversized thin type to close.
+
+## 6. Motion (beyond static screenshots)
+
+Lights on: the light pool rises from 0 over 0.6s ease-out. When switching segments, the pendant slides along the top line and sways slightly (spring damping 0.7).

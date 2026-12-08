@@ -1,123 +1,123 @@
-# Vercel v2 — 移动端设计语言(iter3)
+# Vercel — Mobile Design Language
 
-> 独立设计语言研究,inspired by Vercel(vercel.com、Vercel Dashboard、v0、Geist 设计系统)。
-> 不是官方规范,不含任何字体文件。Geist Sans / Geist Mono 为 SIL OFL 1.1 开源字体,可自行安装;iOS 渲染默认用系统字体替代。
+> An independent design-language study inspired by Vercel (vercel.com, the Vercel Dashboard, v0, and the Geist design system).
+> This is not an official specification and ships no font files. Geist Sans and Geist Mono are open-source typefaces under SIL OFL 1.1 and can be installed separately; iOS rendering falls back to the system fonts by default.
 
-## 0. 一句话
+## 0. In One Sentence
 
-**黑色虚空里的一张白色蓝图。** 结构本身就是装饰:1px 网格线把内容框起来,交点打 `+` 准星;
-字是白的、紧的、几何的;元数据全部等宽;颜色只表示状态。整屏只允许一处「光」。
+**A white blueprint in a black void.** Structure is the ornament: 1px grid lines frame the content, and `+` crosshairs mark the intersections.
+Type is white, tight, and geometric; all metadata is monospaced; color means status and nothing else. Each screen is allowed exactly one "light".
 
-## 1. 灵魂(遮掉 Logo 也认得出的五件事)
+## 1. Soul (Five Things You Would Recognize with the Logo Covered)
 
-1. **真黑 + 白字**:画布 `#000`,正文 `#EDEDED`。不是深灰、不是午夜蓝。黑是「舞台熄灯」,白是「唯一的光源」。
-2. **看得见的网格**:内容块不是浮在卡片里,而是被 1px 线「钉」在网格上;线常常顶到屏幕边,交点处有 `+` 准星。这是 vercel.com 首页的签名。
-3. **Geist 排印**:标题字重 600、字距明显收紧(-0.04em 量级);元数据、数字、时间、来源一律 Mono 小号。
-4. **状态点**:`● Ready` 式的「小圆点 + 等宽状态词」是 Dashboard 的语法,颜色只在这里出现。
-5. **▲**:Vercel 的三角就是「向上」。在一个看涨幅的 App 里,▲ 是天然的涨幅符号——用它标倍数,而不是到处贴 Logo。
+1. **True black, white type**: canvas `#000`, body text `#EDEDED`. Not dark gray, not midnight blue. Black is the stage with the house lights down; white is the only light source.
+2. **A visible grid**: content blocks do not float in cards. They are pinned to the grid by 1px lines; the lines often run to the screen edge, with `+` crosshairs at the intersections. This is the signature of the vercel.com homepage.
+3. **Geist typography**: headings at weight 600 with visibly tightened tracking (on the order of -0.04em); metadata, numbers, timestamps, and sources are always small Mono.
+4. **Status dots**: the `● Ready` pattern, a small dot plus a monospaced status word, is the grammar of the Dashboard. This is the only place color appears.
+5. **▲**: Vercel's triangle simply means "up". In an app that tracks growth, ▲ is the natural symbol for a gain. Use it to mark multipliers rather than scattering the logo everywhere.
 
-## 2. 色彩(dark lead)
+## 2. Color (Dark Lead)
 
-| token | hex | 用途 |
+| Token | Hex | Usage |
 |---|---|---|
-| bg-100 | `#000000` | 画布 |
-| bg-200 | `#0A0A0A` | 输入框、被框住的区域底 |
-| gray-100 | `#111111` | 悬浮面、按下 |
-| gray-400 | `#2E2E2E` | 1px 边框、网格线 |
-| gray-300 | `#1F1F1F` | 次级分隔 |
-| gray-700 | `#878787` | 三级文字、图标 |
-| gray-900 | `#A1A1A1` | 二级文字 |
-| gray-1000 | `#EDEDED` | 一级文字 |
-| blue | `#0A72EF` / text `#52A8FF` | 链接、选中、焦点环 |
-| green | `#45DEC4`(Ready 青绿) | 起量 ×<20 |
-| blue | `#52A8FF` | 暴涨 ×20–99 |
-| prism | 蓝 `#0070F3` → 紫 `#7928CA` → 粉 `#FF0080` → 橙 `#F5A623` | 离谱 ×≥100,也是每屏唯一的「光」 |
+| bg-100 | `#000000` | Canvas |
+| bg-200 | `#0A0A0A` | Input fields, the fill of framed regions |
+| gray-100 | `#111111` | Raised surfaces, pressed state |
+| gray-400 | `#2E2E2E` | 1px borders, grid lines |
+| gray-300 | `#1F1F1F` | Secondary dividers |
+| gray-700 | `#878787` | Tertiary text, icons |
+| gray-900 | `#A1A1A1` | Secondary text |
+| gray-1000 | `#EDEDED` | Primary text |
+| blue | `#0A72EF` / text `#52A8FF` | Links, selection, focus ring |
+| green | `#45DEC4` (Ready teal) | Rising, ×<20 |
+| blue | `#52A8FF` | Surging, ×20–99 |
+| prism | blue `#0070F3` → purple `#7928CA` → pink `#FF0080` → orange `#F5A623` | Off the charts, ×≥100; also the single "light" on each screen |
 
-> **iter1 教训:红色在 Vercel 语境里等于 Error。** 红 ▲ 看起来像构建失败的警告三角。
-> 这个 App 里所有数据都是「涨」,没有失败态,所以**不用红、不用琥珀**。
-> 三档:青绿 Ready → 蓝 → 棱镜渐变。越离谱越接近「Ship 大会那道光」。
+> **Lesson learned: in a Vercel context, red means Error.** A red ▲ reads as a build-failure warning triangle.
+> Every data point in this app is a gain and there is no failure state, so **use no red and no amber**.
+> Three tiers: Ready teal → blue → prism gradient. The more extreme the number, the closer it gets to "that light from the Ship conference".
 
-- 主按钮 = 白底黑字;次按钮 = 透明底 + gray-400 边。
-- 光:Vercel 的棱镜渐变(蓝 → 紫 → 粉 → 橙)只允许出现在每屏一个位置,而且**必须是锐利的光**:
-  一条 1px 渐变光束(beam)沿网格线走,或一圈 1px 渐变描边;外溢辉光半径 ≤ 16、只贴着光源。
+- Primary button = white fill, black text; secondary button = transparent fill + gray-400 border.
+- Light: Vercel's prism gradient (blue → purple → pink → orange) may appear in only one place per screen, and it **must be a sharp light**:
+  a 1px gradient beam running along a grid line, or a 1px gradient ring; outer glow radius ≤ 16, hugging the light source.
 
-> **iter2 教训:大模糊光在纯黑上是脏紫雾。** 半径 80 的 conic 模糊铺在 `#000` 上只剩一团浑浊的紫褐色,像屏幕脏了;
-> 还把布局撑开(glow 占了布局尺寸,标题和输入框之间空出 200pt)。Vercel 的光从来不是雾,是**激光**:细、亮、有方向。
-> 光一律放进 `.background` / `.overlay`,不参与布局。
+> **Lesson learned: a large blurred glow on pure black turns into a dirty purple haze.** A conic blur with radius 80 over `#000` leaves only a murky purple-brown smudge, as if the screen were dirty.
+> It also pushed the layout apart: the glow took up layout size and opened a 200pt gap between the title and the input field. Vercel's light is never fog. It is a **laser**: thin, bright, and directional.
+> Always place light in `.background` / `.overlay` so it never participates in layout.
 
-## 3. 排印
+## 3. Typography
 
-- Latin / 数字:Geist Sans → iOS 用 SF Pro;Mono:Geist Mono → SF Mono;中文:PingFang SC。
-- 标题:28–34pt / 600 / tracking -0.8 ~ -1.2;小标题 17 / 600 / -0.3。
-- 正文:15 / 400 / 行高 1.5;次要 13。
-- 标签:英文/数字用 Mono 11–12 / 500 大写;中文标签用 PingFang 12 / 500;都是 gray-700。
-- 数字:monospacedDigit,大数 600 + 收紧。
+- Latin / numerals: Geist Sans → SF Pro on iOS; Mono: Geist Mono → SF Mono; Chinese text: PingFang SC.
+- Headings: 28–34pt / 600 / tracking -0.8 ~ -1.2; subheadings 17 / 600 / -0.3.
+- Body: 15 / 400 / line height 1.5; secondary 13.
+- Labels: Latin text and numerals in Mono 11–12 / 500, uppercase; Chinese labels in PingFang 12 / 500; all in gray-700.
+- Numbers: monospacedDigit; large figures at 600 with tightened tracking.
 
-> **iter1 教训:SF Mono 没有中文字形。** 中文落进 Mono 会回退成全角宽、字距发散(「星 期 三 · 第 24 期」)。
-> 规则:**Mono 只排 ASCII**(数字、英文来源名、ID、版本号);中文标签一律 PingFang 12 / medium / gray-700。
-> 混排串必须拆成两段:`Text("单日安装")` sans + `Text("6 → 2,935")` mono。
+> **Lesson learned: SF Mono has no Chinese glyphs.** Chinese text set in Mono falls back to full-width glyphs with scattered spacing, so a short date-and-issue label ends up with a visible gap between every character.
+> Rule: **Mono sets ASCII only** (numbers, Latin source names, IDs, version numbers); Chinese labels are always PingFang 12 / medium / gray-700.
+> Mixed strings must be split into two runs: `Text("Daily installs")` in sans + `Text("6 → 2,935")` in mono.
 
-## 4. 形状与材质
+## 4. Shape and Material
 
-- 圆角:控件 6,面板 12,全屏 sheet 16;图标 8(32px)。
-- 边框:1px gray-400,**一条线只画一次**,相邻块共享边。
-- 无装饰阴影。层级靠边框和明度差,不靠投影。
+- Corner radius: controls 6, panels 12, full-screen sheets 16; icons 8 (32px).
+- Borders: 1px gray-400. **Draw each line only once**; adjacent blocks share an edge.
+- No decorative shadows. Hierarchy comes from borders and differences in lightness, not from drop shadows.
 
-## 5. 标志性组件
+## 5. Signature Components
 
-- **网格框(Grid Frame)**:内容块四周 1px 线,线延伸到屏幕边;四角 `+` 准星(10px,gray-700)。
-- **面包屑导航**:`▲ / 什么值得做 / 榜单`,斜杠 gray-400,当前页白色。
-- **Tabs**:文字 tab,当前白字 + 2px 白色下划线,其余 gray-900;下方一条贯穿 hairline。
-- **状态徽标(Geist Badge)**:`▲ ×489`,状态色文字 + 同色 12% 底,圆角 6,高 22。**不要圆点 + 三角同时出现**(iter1 的 `● ▲ ×48` 是冗余)。
-- **KV 格(Deployment Summary)**:2×2 网格单元,单元之间共享 1px 线;上 sans 标签、下 mono 值。Vercel 部署详情页的签名。
-  **只放页面上别处没出现的信息**(iter2 把「倍数 ×10」「指标 单日安装」又写了一遍,纯冗余)。
-  可放由 series 算出来的派生数:14 天峰值、14 天日均。值里不重复标签字(「上架 / 2026 年 7 月」,不是「2026 年 7 月上架」)。
-- **用量条(Usage Meter)**:Vercel Usage 页的分段横条,高 8、圆角 2、段间 2pt 缝;下方 mono 图例。
-  在「我的」里画今日信号的档位构成(起量 / 暴涨 / 离谱 各几条)。
-- **棱镜光束(Prism Beam)**:网格横线上的一段 1px 渐变线(两端淡出,中段最亮),下面贴一层高 ≤ 24 的同色淡光。
-  榜单 hero 的上沿 = 光束;×≥100 的 ▲ 用同一渐变填色。
-- **棱镜描边(Prism Ring)**:输入框的 1px angular 渐变描边 + 半径 12 的外光——v0 / AI 入口的「通电」状态。
-- **主题切换胶囊**:页脚三格 `显示器 / 太阳 / 月亮`,当前格有 1px 边——vercel.com 页脚签名。
-- **底栏**:不是 iOS 默认 tab bar 的样子——顶部 1px 线,当前项在线**上**压一段 2px 白条(与顶部 Tabs 下划线同一语言),图标 17 / 字 10。
-- **Analytics 图**:1.5px 白线 + 自上而下透明渐变填充;虚线水平网格;Mono 刻度。
-- **⌘K 胶囊**:搜索入口画成带 kbd 键帽的输入框。
-- **渐变头像**:默认头像是一枚**线性**渐变圆(两色,柔和),不是彩虹 conic 色轮(iter1 的色轮太吵,像调色盘)。
+- **Grid Frame**: 1px lines on all four sides of a content block, extended to the screen edge; `+` crosshairs at the four corners (10px, gray-700).
+- **Breadcrumb navigation**: `▲ / App Name / Boards`, with slashes in gray-400 and the current page in white.
+- **Tabs**: text tabs; the current tab is white with a 2px white underline, the rest gray-900; a full-width hairline runs beneath.
+- **Status badge (Geist Badge)**: `▲ ×489`, with text in the status color on a 12% fill of the same color, radius 6, height 22. **Never show a dot and a triangle together** (`● ▲ ×48` is redundant).
+- **KV grid (Deployment Summary)**: a 2×2 grid of cells sharing 1px lines; sans label on top, mono value below. The signature of Vercel's deployment detail page.
+  **Include only information that appears nowhere else on the page** (repeating "Multiplier ×10" or "Metric Daily installs" is pure redundancy).
+  Derived figures computed from the series are welcome: 14-day peak, 14-day daily average. Values do not repeat the label ("Released / July 2026", not "Released July 2026").
+- **Usage Meter**: the segmented horizontal bar from Vercel's Usage page; height 8, radius 2, 2pt gaps between segments; mono legend below.
+  On the Me screen, it shows the tier breakdown of today's signals (how many are Rising / Surging / Off the charts).
+- **Prism Beam**: a 1px gradient segment on a horizontal grid line (fading at both ends, brightest in the middle), with a faint glow of the same colors, height ≤ 24, attached beneath it.
+  The top edge of the Boards hero is the beam; a ▲ at ×≥100 is filled with the same gradient.
+- **Prism Ring**: a 1px angular gradient stroke around the input field plus an outer glow of radius 12. This is the "powered on" state of a v0 / AI entry point.
+- **Theme switcher pill**: three footer cells, `monitor / sun / moon`, with a 1px border on the current cell. The signature of the vercel.com footer.
+- **Bottom bar**: not the default iOS tab bar. A 1px line along the top, with a 2px white bar sitting **on** the line above the current item (the same language as the top Tabs underline); icons 17 / text 10.
+- **Analytics chart**: a 1.5px white line with a top-to-bottom gradient fill fading to transparent; dashed horizontal gridlines; Mono tick labels.
+- **⌘K pill**: the search entry point drawn as an input field with a kbd keycap.
+- **Gradient avatar**: the default avatar is a **linear** gradient circle (two colors, soft), not a rainbow conic color wheel (the color wheel is too loud and looks like a palette picker).
 
-## 6. 网格规则(iter2 补)
+## 6. Grid Rules
 
-- 竖轨在 x=12 / W-12,贯穿全屏(含状态栏区),gray-300。
-- 横线(Rule)顶到屏幕边,和竖轨相交处画 `+`。
-- **列表行分隔线从内容左缘画到右轨,不能越过右轨**(iter1 行分隔线一直画到屏幕边,和网格打架)。
-- 竖向分隔(如统计双栏)必须上下顶到两条 Rule,不留缝。
+- Vertical rails sit at x=12 / W-12 and run the full height of the screen (including the status bar area), in gray-300.
+- Horizontal lines (Rules) extend to the screen edge, with a `+` wherever they cross a vertical rail.
+- **List row dividers run from the content's leading edge to the right rail and must not cross it** (dividers drawn all the way to the screen edge fight the grid).
+- Vertical dividers (such as in a two-column stat block) must meet both Rules, top and bottom, with no gaps.
 
-## 7. 四个页面的组织
+## 7. Organizing the Four Screens
 
-- **密度**:首页一屏至少看到 hero + 3 整行。hero 总高 ≤ 340pt(iter2 hero 加光雾后近 560pt,只露 2.5 行)。
-- **榜单 boards**:面包屑 + 日期大标题 + tabs;第一名放进网格框(大倍数 + 图),倍数是白字、▲ 与光用档位色——×489 属棱镜档,数字后面铺棱镜光;
-  其余是 Dashboard 部署列表式行:序号 mono、图标、名字 + 「指标 sans + from→to mono」、右侧 Geist Badge。
-- **详情 detail**:面包屑返回;头部:图标 + **产品名单独一行(28/600)** + 中文副标题另起一行(iter1 整条标题 24pt 硬折成「修/图 App」,难看);
-  头部下面一行 meta:`Google Play` mono + 上架时间 sans;**Badge 放进数字行右侧**,不要在头部单独占一行(iter2 那行孤零零)。
-  网格框里放「from → to」与 14 天图(带 mono 刻度);**KV 格 2×2**(来源 / 上架 / 峰值 / 日均);为什么 / 是什么两段;底部白色主按钮。
-- **问一问 ask**:v0 式——**标题、输入框、建议是一个整体,垂直居中**,不要标题在上、输入框沉底中间空一大块(iter1 的毛病)。
-  输入框后面放棱镜光,这是该屏唯一的光;建议用 v0 式小胶囊行。
-- **我的 me**:48px 线性渐变头像 + 登录;统计双栏;**用量条**(今日信号构成);设置式行列表;
-  页脚 = ▲ 签名 + 主题切换胶囊,**钉在底栏上方**,中间的空网格单元是有意的留白(iter2 页脚浮在中间、下面 40% 死黑)。
+- **Density**: the home screen shows at least the hero + 3 full rows in one viewport. Total hero height ≤ 340pt (a hero with a light haze added ran close to 560pt and exposed only 2.5 rows).
+- **Boards**: breadcrumb + large date title + tabs. The first-place entry goes in a Grid Frame (large multiplier + chart). The multiplier is white, and the ▲ and the light take the tier color: ×489 is in the prism tier, so prism light sits behind the number.
+  The rest are rows in the style of the Dashboard deployment list: mono rank, icon, name + "metric in sans + from→to in mono", and a Geist Badge on the right.
+- **Detail**: breadcrumb back navigation. Header: icon + **product name on its own line (28/600)** + subtitle on a separate line (a single combined 24pt title wraps awkwardly mid-phrase).
+  One line of meta below the header: `Google Play` in mono + release date in sans. **The Badge goes on the right of the number row**; do not give it a line of its own in the header, where it looks stranded.
+  The Grid Frame holds "from → to" and the 14-day chart (with mono tick labels); **a 2×2 KV grid** (Source / Released / Peak / Daily avg); two sections, Why and What; a white primary button at the bottom.
+- **Ask**: v0 style. **The title, input field, and suggestions form one unit, vertically centered.** Do not put the title at the top and the input field at the bottom with a large void between them.
+  Prism light sits behind the input field, and it is the only light on this screen. Suggestions use a v0-style row of small pills.
+- **Me**: a 48px linear gradient avatar + sign-in; a two-column stat block; the **Usage Meter** (today's signal breakdown); a settings-style row list.
+  Footer = ▲ signature + theme switcher pill, **pinned above the bottom bar**. The empty grid cells in between are intentional whitespace (a footer floating mid-screen leaves 40% dead black below it).
 
-## 8. 禁止
+## 8. Don't
 
-- 不用卡片阴影、不用圆角大于 16 的胶囊卡堆叠。
-- 不把状态色用于装饰。
-- 不出现 Logo 大图、不写 "Vercel"。
-- 不用红色、不用警告三角式的彩色 ▲。
-- 不把中文放进 Mono。
+- Don't use card shadows, and don't stack pill cards with a corner radius greater than 16.
+- Don't use status colors for decoration.
+- Don't show a large logo, and don't write "Vercel".
+- Don't use red, and don't use a colored ▲ that reads as a warning triangle.
+- Don't set Chinese text in Mono.
 
-## 9. iter3 复盘 · 留给下一轮
+## 9. Review Notes and Open Items
 
-- 成立了:榜单 hero 上沿那道棱镜光束 + 渐变 ▲ + 白色 ×489,遮掉 Logo 也是 Vercel;问一问的棱镜描边输入框 = v0「通电」;
-  详情的 KV 格 + Analytics 图 = 部署详情页;我的用量条 = Usage 页。
-- 还差的:
-  1. 用量条右上「6 / 6」是无意义分数——用量条右上只放总数(`6 条`)或干脆不放。
-  2. 「我的」里「手机号 + 验证码」画成了边框按钮,读起来像第二个操作;说明文字不要画框,只有能点的东西才有边。
-  3. 问一问标题上方仍有约 300pt 空白,整体可上移 1/8 屏,让输入框落在拇指区中线。
-  4. 榜单副标题(星期三 · 第 24 期)与日期之间可以再紧 2pt;hero 的「离谱」渐变字号偏小,可到 17。
-- 原则补充:**每屏只有一个光,但这个光要舍得**——iter2 的光是不敢用的雾,iter3 的光是 1px 的激光,反而更亮更克制。
+- What works: the prism beam along the top edge of the Boards hero + the gradient ▲ + the white ×489 read as Vercel even with the logo covered; the prism-ring input field on Ask = the v0 "powered on" state;
+  the KV grid + Analytics chart on Detail = the deployment detail page; the Usage Meter on Me = the Usage page.
+- What still needs work:
+  1. The "6 / 6" at the top right of the Usage Meter is a meaningless fraction. Show only the total there (`6 signals`), or nothing at all.
+  2. On Me, "phone number + verification code" is drawn as a bordered button and reads as a second action. Do not box explanatory text; only tappable elements get a border.
+  3. About 300pt of empty space remains above the Ask title. Shift the whole unit up by 1/8 of the screen so the input field lands on the midline of the thumb zone.
+  4. The Boards subtitle (Wednesday · Issue 24) can sit 2pt closer to the date; the gradient "Off the charts" label in the hero is slightly small and can go up to 17.
+- An added principle: **one light per screen, but commit to it.** A timid light becomes fog; a 1px laser is both brighter and more restrained.

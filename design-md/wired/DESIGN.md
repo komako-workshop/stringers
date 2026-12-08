@@ -1,125 +1,125 @@
-# WIRED v2 · 信号刊(Signal Issue)— 移动端设计规范
+# WIRED v2 · Signal Issue — Mobile Design Specification
 
-> 独立设计语言研究,inspired by WIRED。不复制其商标字标、商业字体与官方摄影;只提炼结构与气质,用系统/开源字体落地。
-> 适用:纯中文、无宣传大图、以文字与数据流为主的手机 App(验证样本:「什么值得做」)。
+> An independent design-language study, inspired by WIRED. It does not reproduce the trademarked wordmark, commercial typefaces, or official photography; it distills only the structure and temperament, and ships with system and open-source fonts.
+> Intended for: Chinese-language phone apps with no hero imagery, built primarily from text and data streams (validated against a sample app that ranks trending products).
 
-## 0. 灵魂(一句话)
+## 0. Soul (in one sentence)
 
-**一页被拆开的电路图:纯黑底上白字压到极限,一切信息都是带编号的信号,只有真正的异动才被一滴荧光红点亮。**
+**A circuit diagram pulled apart on the page: white type pushed to its limit on pure black, every piece of information a numbered signal, and only a genuine anomaly lit by a single drop of fluorescent red.**
 
-遮掉 Logo 也能认出来的三样东西:
-1. **反白块(Inversion Block)**——WIRED 字标那种「黑字白块 / 白字黑块」交替的切割感。转译成组件:关键词、选中态、主动作一律是「贴边的纯白实心块 + 黑字」,和旁边的白字黑底并排,形成正负像交替。
-2. **机读元数据(Mono Kicker)**——大写等宽、字距拉开、带方括号编号与斜杠分隔:`[01] / GOOGLE PLAY / 单日安装`。官网 WIRED Mono 的 kicker 就是 11–13px、uppercase、tracking 0.04–0.08em。
-3. **压缩重黑数字(Compressed Numerals)**——WIRED Display 的高窄重标题,行高 0.875–1.05、负字距。数字是这本「刊」的封面图。
+Three things you would recognize with the logo covered:
+1. **Inversion Block** — the cut-up rhythm of the WIRED wordmark, alternating "black type on a white block / white type on a black block." Translated into components: keywords, selected states, and primary actions are always "a flush, solid white block + black type," set side by side with white-on-black text to form an alternating positive/negative image.
+2. **Mono Kicker** — machine-readable metadata: uppercase monospace, open tracking, bracketed index numbers, and slash separators: `[01] / GOOGLE PLAY / DAILY INSTALLS`. The kicker in WIRED Mono on the official site is exactly this: 11–13px, uppercase, tracking 0.04–0.08em.
+3. **Compressed Numerals** — the tall, narrow, heavy headlines of WIRED Display, with line height 0.875–1.05 and negative tracking. Numerals are the cover art of this "issue."
 
-## 1. 色彩
+## 1. Color
 
-| Token | Hex | 角色 |
+| Token | Hex | Role |
 |---|---|---|
-| `ink.bg` | `#000000` | 底:纯黑,不用近黑不加噪点。OLED 上就是「关掉的屏幕」 |
-| `ink.panel` | `#111111` | 面:极少用,仅输入框/图表底槽 |
-| `ink.text` | `#FFFFFF` | 字:标题、数字、反白块底 |
-| `ink.dim` | `#8A8A8A` | 次级:元数据、说明、未选中(官网 c2 `#757575` 在黑底提亮) |
-| `ink.rule` | `#2E2E2E` | 发丝线 1px(官网 a2 `#333`) |
-| `signal` | `#FF2A12` | 唯一强调「荧光信号红」:官网 e2 `#EB0000` 在黑底提亮到 day-glo;中文语境红 = 涨 |
+| `ink.bg` | `#000000` | Ground: pure black — no near-black, no noise. On OLED it is simply "a screen that is switched off" |
+| `ink.panel` | `#111111` | Surface: used very sparingly, only for input fields and chart troughs |
+| `ink.text` | `#FFFFFF` | Type: headlines, numerals, inversion-block fills |
+| `ink.dim` | `#8A8A8A` | Secondary: metadata, captions, unselected states (the official site's c2 `#757575`, lifted for black backgrounds) |
+| `ink.rule` | `#2E2E2E` | Hairline, 1px (the official site's a2 `#333`) |
+| `signal` | `#FF2A12` | The only accent, "fluorescent signal red": the official site's e2 `#EB0000`, lifted to day-glo on black; in Chinese-language contexts, red = up |
 
-规则:
-- 全屏只有黑、白、两级灰 + 一种红。**红色面积 ≤ 3%**,只给「异动」(倍数、峰值那一根柱、未读点)。
-- 不用渐变、不用阴影、不用毛玻璃、不用圆角卡片。层级只靠:反白、字号、发丝线。
-- App 图标(第三方彩色图)一律 **去色 + 提对比** 印成「黑白网点」,彩色只在详情页主图标保留——这本刊是单色印刷。
+Rules:
+- The whole screen holds only black, white, two grays, and one red. **Red area ≤ 3%**, reserved for "anomalies" (a multiplier, the single peak bar, an unread dot).
+- No gradients, no shadows, no frosted glass, no rounded cards. Hierarchy comes only from inversion, type size, and hairlines.
+- App icons (third-party color artwork) are always **desaturated + contrast-boosted** and printed as "black-and-white halftone"; color survives only on the main icon of the detail page — this issue is printed in a single color.
 
-## 2. 字体
+## 2. Typography
 
-| 角色 | 气质参考 | iOS 落地 | 开源替代 |
+| Role | Reference character | iOS implementation | Open-source alternative |
 |---|---|---|---|
-| Display 数字/拉丁 | WIRED Display(高窄重) | SF Pro `.black` + `.fontWidth(.compressed)` | Anton / Oswald 700 / Barlow Condensed 800 |
-| 中文标题 | 重、方、紧 | PingFang SC Semibold/Heavy,字距 -0.02em | 思源黑体 Heavy |
-| Mono 元数据 | WIRED Mono | SF Mono(`.monospaced`)大写,tracking +0.08em | JetBrains Mono / IBM Plex Mono |
-| 正文 | Breve Text(衬线) | 中文正文用 PingFang Regular,行高 1.55;衬线只留给拉丁/数字小注(New York) | 思源宋体 |
+| Display numerals / Latin | WIRED Display (tall, narrow, heavy) | SF Pro `.black` + `.fontWidth(.compressed)` | Anton / Oswald 700 / Barlow Condensed 800 |
+| Chinese headlines | Heavy, square, tight | PingFang SC Semibold/Heavy, tracking -0.02em | Source Han Sans Heavy |
+| Mono metadata | WIRED Mono | SF Mono (`.monospaced`), uppercase, tracking +0.08em | JetBrains Mono / IBM Plex Mono |
+| Body | Breve Text (serif) | Chinese body copy in PingFang Regular, line height 1.55; serif is kept only for small Latin/numeric notes (New York) | Source Han Serif |
 
-字号阶梯(pt):`mono 10/11/12` · `body 15` · `lede 17` · `h2 22` · `h1 30–34` · `numeral 56 / 96 / 140`。
-数字永远用等宽数字(`.monospacedDigit()`)。
+Type scale (pt): `mono 10/11/12` · `body 15` · `lede 17` · `h2 22` · `h1 30–34` · `numeral 56 / 96 / 140`.
+Numerals always use tabular figures (`.monospacedDigit()`).
 
-## 3. 网格与线
+## 3. Grid and Rules
 
-- 边距 20pt;内部 4 栏,栏距 12pt。所有分区用 **全宽 1px 发丝线**,不用卡片包裹。
-- 每个分区左上角是 Mono 编号 `[01]`,右上角是 Mono 标签;这是「目录式」阅读。
-- 交叉点可放 **注册十字 `+`**(印刷对位标)作为装饰,每屏最多 2 个。
+- Margins 20pt; 4 columns inside, 12pt gutters. Every section is divided by a **full-width 1px hairline**, never wrapped in a card.
+- Each section carries a Mono index `[01]` at top left and a Mono label at top right; this is "table-of-contents" reading.
+- Intersections may carry a **registration cross `+`** (the printer's alignment mark) as decoration, at most 2 per screen.
 
-## 4. 标志组件
+## 4. Signature Components
 
-1. **反白刊头 Inversion Masthead**:App 名按字切块,奇数字白底黑字、偶数字黑底白字,块与块无缝贴合,高 44pt。只出现在首页顶部一次。
-2. **Mono Kicker**:`[NN] / 来源 / 标签`,dim 色,选中或关键词段变反白块。
-3. **信号数字 Signal Numeral**:`×489` 压缩重黑 96pt+,倍数用 signal 红,其余白。
-4. **数据条 Data Strip**:series 画成等宽竖条,条宽 = 栏宽 / n,间隔 2pt;普通条 dim 灰,峰值条 signal 红;下方 Mono 刻度 `D-13 … D0`。
-5. **目录行 Index Row**:`编号(压缩数字 28pt)| 去色图标 32 方 | 标题 + kicker | 右侧倍数`,行间发丝线。
-6. **反白按钮 Inverted CTA**:纯白矩形、黑字、直角、高 52,右侧 `→`。
-7. **Tab 条**:底部 Mono 三段,选中段为反白块,无图标。
+1. **Inversion Masthead**: the app name is cut into one block per character — odd characters black on white, even characters white on black — with the blocks butted together seamlessly, 44pt tall. It appears exactly once, at the top of the home screen.
+2. **Mono Kicker**: `[NN] / SOURCE / LABEL`, in the dim color; the selected or keyword segment becomes an inversion block.
+3. **Signal Numeral**: `×489` in compressed heavy black at 96pt+; the multiplier takes signal red, everything else white.
+4. **Data Strip**: the series is drawn as equal-width vertical bars, bar width = column width / n, 2pt gaps; ordinary bars dim gray, the peak bar signal red; a Mono scale `D-13 … D0` runs beneath.
+5. **Index Row**: `index (compressed numeral, 28pt) | desaturated icon, 32 square | title + kicker | multiplier at right`, with hairlines between rows.
+6. **Inverted CTA**: a solid white rectangle, black type, square corners, height 52, with `→` at the right.
+7. **Tab Bar**: three Mono segments at the bottom; the selected segment is an inversion block; no icons.
 
-## 5. 页面
+## 5. Screens
 
-- **boards**:刊头(日期/星期/第 N 天 Mono 行 + 反白刊头)→ 分段 Mono 行(选中反白)→ 头条:当日倍数最大者,信号数字 + 数据条 → 目录行列表(按倍数排序)。
-- **detail**(`feed[0]`):Kicker 行 → 大号中文标题 → 「3 → 31 ×10」数据区 + 数据条 → `[A] 为什么涨` `[B] 它是什么` 两段 → 上架时间 Mono → 底部反白 CTA「问 AI:这个打法我能抄吗 →」。
-- **ask**:巨型三行标题(askHeadline)→ askSub dim → 三条编号建议(目录行语法)→ 底部输入条:发丝框 + 闪烁块光标 `▌` + 反白发送方块。
-- **me**:「我的」大标题 → 登录反白块(主动作)→ 目录行设置项 → 版权页式 colophon(footer)。
+- **boards**: masthead (a Mono line with date / weekday / day N + the Inversion Masthead) → segmented Mono row (selected segment inverted) → lead story: the item with the day's largest multiplier, as Signal Numeral + Data Strip → list of Index Rows (sorted by multiplier).
+- **detail** (`feed[0]`): kicker row → large Chinese headline → the "3 → 31 ×10" data area + Data Strip → two sections, `[A] WHY IT ROSE` and `[B] WHAT IT IS` → release date in Mono → Inverted CTA at the bottom, "Ask AI: can I copy this playbook? →".
+- **ask**: giant three-line headline (askHeadline) → askSub in dim → three numbered suggestions (Index Row syntax) → input bar at the bottom: hairline frame + blinking block cursor `▌` + inverted send square.
+- **me**: large "Me" title → inverted sign-in block (the primary action) → settings as Index Rows → a colophon in the style of a copyright page (footer).
 
-## 6. 禁忌
+## 6. Don'ts
 
-- 不要圆角卡片堆叠、不要彩色渐变、不要 emoji、不要 SF Symbols 彩色填充。
-- 不要把红色用在按钮或品牌装饰上——红是数据,不是装饰。
-- 不要写死官方字标「WIRED」或任何官方图片。
+- No stacked rounded cards, no color gradients, no emoji, no color-filled SF Symbols.
+- Do not use red on buttons or brand decoration — red is data, not decoration.
+- Do not hard-code the official "WIRED" wordmark or any official imagery.
 
-## 7. 迭代记录
+## 7. Revision Log
 
-每轮看图后的修订写在 §8 起;**§8 之后的规则优先于 §1–§6 的同名条款**。
+Revisions made after each round of on-device review are recorded from §8 onward; **rules from §8 onward take precedence over same-named clauses in §1–§6**.
 
-## 8. iter1 看图后的修订(v2)
+## 8. Revisions After the First Device Review (v2)
 
-狠批(iter1 真机图):
-- **Tab 选中块漏到 Home 条**:白块一路拉到屏幕底,像一根断掉的白柱——iOS 26 `background(Color)` 默认吃掉安全区。致命瑕疵。
-- **Mono 里塞中文是灾难**:`11 月 25 日`、`单日安装 6 → 2,935`、`手机号 + 验证码` 被等宽字体撑出全角空洞,像乱码,一点不「机读」。
-- **数据条被尖峰压扁**:Loquelo 前 13 天全是一样的灰短线,最后一根红柱——这不是数据,是一个感叹号。详情页峰值高亮打在第一个 31 上而不是 D0。
-- **问一问、我的下半屏是死黑**:1/3 屏空白,像没画完的设置页;没有一样东西让人想截图。
-- **红色超预算**:首页 ×489 占了近 10% 屏幕红——够震撼,但让红从「信号」变成「海报」,和 §1 的 ≤3% 自相矛盾。
-- **详情页彩色白底图标是全屏最亮的块**,和白色 CTA 抢主次,也破了单色印刷。
-- 刊头字块宽度不满栏,右侧「6 SIGNALS」漂着,构图松;头条与列表之间空得太多,首屏只露 2 条。
+Critique (first-round device screenshots):
+- **The selected tab block leaks into the Home indicator**: the white block runs all the way to the bottom of the screen like a snapped white column — on iOS 26, `background(Color)` swallows the safe area by default. A fatal flaw.
+- **Chinese text set in Mono is a disaster**: a Chinese-format date, a daily-installs label reading `6 → 2,935`, and a "phone number + verification code" label are all blown apart into full-width gaps by the monospace font. They look like garbled text, nothing like "machine-readable."
+- **The Data Strip is flattened by its spike**: one list item shows 13 days of identical short gray lines followed by a single red bar — that is not data, it is an exclamation mark. On the detail page, the peak highlight lands on the first 31 rather than on D0.
+- **The lower half of the ask and me screens is dead black**: a third of the screen is empty, like an unfinished settings page; nothing there makes anyone want to take a screenshot.
+- **Red is over budget**: the ×489 on the home screen fills nearly 10% of the screen with red — striking, but it turns red from "signal" into "poster" and contradicts the ≤3% rule in §1.
+- **The full-color, white-background icon on the detail page is the brightest block on screen**; it competes with the white CTA for primacy and breaks the single-color printing.
+- The masthead blocks do not fill the column, leaving "6 SIGNALS" floating at the right and the composition slack; there is too much space between the lead story and the list, so the first screen shows only 2 rows.
 
-修订规则(v2):
-1. **Mono 只排 ASCII**:数字、拉丁、符号走 SF Mono;中文标签一律 PingFang 11–12 Semibold + tracking 0.06em。混排时拆成两个 Text 拼接。
-2. **反白块不吃安全区**:所有反白背景用 `background(Rectangle().fill(...))` 形式;Tab 条高 48,选中块只占条内。
-3. **对数数据条**:柱高 = `log1p(v)/log1p(max)`,让平地也有起伏;高亮 **最后一个** 峰值(D0 优先);峰值柱顶标 Mono 数值。
-4. **红色预算改为「每屏一个信号」**:每屏只允许一个红色主体(头条倍数 / 详情倍数 / 输入光标 / 未读点),再加数据条峰值。首页头条倍数降到 112pt。
-5. **刊头满栏**:5 个字块等分全宽(每块 = (W-40)/5),高 68,字 42 Heavy;下方紧跟一条 Mono+中文的 dateline。这是全 App 最强的品牌时刻,只在首页出现一次。
-6. **正文里的数字是信号**:why/what 正文中的数字串(`11-22`、`432`、`₩4,400`)自动改排 SF Mono Semibold 白色,其余中文降一档亮度(#D0D0D0)——「数字即证据」的实验排版。
-7. **图标印成网点**:列表图标 `grayscale + contrast 1.5`,外加 1px `#2E2E2E` 描边;详情主图标同样去色、40pt,不再给彩色特权。
-8. **空白要被数据填满**:问一问下方放「3000+」压缩巨数作为语料规模的版面锚点;我的页底部放「版权页 Colophon」——2×2 发丝网格的刊物信息(VOL / 信号数 / 产品库 / 版本)。
+Revised rules (v2):
+1. **Mono sets ASCII only**: numerals, Latin, and symbols go in SF Mono; Chinese labels are always PingFang 11–12 Semibold + tracking 0.06em. For mixed strings, split them into two concatenated Text views.
+2. **Inversion blocks stay out of the safe area**: every inverted background uses the form `background(Rectangle().fill(...))`; the Tab Bar is 48 tall, and the selected block stays inside the bar.
+3. **Logarithmic Data Strip**: bar height = `log1p(v)/log1p(max)`, so flat stretches still show relief; highlight the **last** peak (D0 preferred); label the top of the peak bar with its value in Mono.
+4. **The red budget becomes "one signal per screen"**: each screen is allowed a single red subject (lead multiplier / detail multiplier / input cursor / unread dot), plus the Data Strip peak. The lead multiplier on the home screen drops to 112pt.
+5. **Full-column masthead**: 5 character blocks split the full width equally (each block = (W-40)/5), height 68, type 42 Heavy; a dateline mixing Mono and Chinese follows immediately beneath. This is the strongest brand moment in the entire app and appears only once, on the home screen.
+6. **Numbers in body copy are signals**: numeric strings in the why/what body text (`11-22`, `432`, `₩4,400`) are automatically reset in SF Mono Semibold white, while the surrounding Chinese text drops one step in brightness (#D0D0D0) — experimental typesetting for "numbers as evidence."
+7. **Icons printed as halftone**: list icons use `grayscale + contrast 1.5`, plus a 1px `#2E2E2E` stroke; the detail page's main icon is desaturated too, at 40pt, and no longer has the privilege of color.
+8. **Empty space must be filled with data**: beneath the ask screen sits a giant compressed "3000+" as a layout anchor for the scale of the corpus; the bottom of the me screen carries a Colophon — a 2×2 hairline grid of publication data (VOL / signal count / product library / version).
 
-## 9. iter2 看图后的修订(v3,定稿规则)
+## 9. Revisions After the Second Device Review (v3, Final Rules)
 
-狠批(iter2 真机图):
-- **去色后的白底图标变成一块块「空白瓷砖」**:Loquelo、Kiku、heedam 几乎是白方块,在黑底上比反白块还亮,抢走了「反白 = 关键」的语义;详情页主图标像一张没加载出来的图。
-- **我的页 Colophon 格子被撑成巨型空盒**:竖向发丝线是无限高的 Rectangle,把 2×2 网格拉到 400pt 高,信息只占 1/4——布局 bug,也让「版权页」变成了「空房间」。
-- **问一问的「3000+」压着输入框**,两者贴死没有呼吸;巨数上方仍有一段无意义的空。
-- **问一问标题缺一个品牌时刻**:三行白字很重,但谁都能做;它没有用上本刊最强的武器——反白。
-- 首页头条数据条:平地 13 根等高灰块像进度条,不像「13 天的寂静」。
-- 规范里写了注册十字 `+`,画面里一个都没有——要么用、要么删。
+Critique (second-round device screenshots):
+- **Desaturated white-background icons turn into "blank tiles"**: several list icons are nearly solid white squares, brighter on black than the inversion blocks themselves, stealing the meaning "inversion = key"; the main icon on the detail page looks like an image that failed to load.
+- **The Colophon cells on the me screen are stretched into giant empty boxes**: the vertical hairlines are infinitely tall Rectangles that pull the 2×2 grid to 400pt high, with content filling only 1/4 — a layout bug that also turns the "copyright page" into an "empty room."
+- **The "3000+" on the ask screen presses against the input field**: the two are jammed together with no breathing room, and there is still a meaningless gap above the giant numeral.
+- **The ask headline lacks a brand moment**: three lines of white type carry weight, but anyone could do that; it leaves unused the strongest weapon this issue has — inversion.
+- Home-screen lead Data Strip: 13 equal-height gray blocks on the flat stretch read as a progress bar, not as "13 days of silence."
+- The spec calls for the registration cross `+`, yet not one appears on screen — use it or delete it.
 
-修订规则(v3):
-1. **图标负片印刷(Negative Print)**:`grayscale → colorInvert → contrast 1.3`,白底图标变成黑底白线,融进版面;外加 1px `#2E2E2E` 框。全 App 无例外。负片 + 反白块 = 一正一负,正是 WIRED 字标的正负交替逻辑。
-2. **反白一句话**:每屏允许 **一处** 把一整行标题做成反白块(问一问的「直接问。」、我的页的「登录」),这是比红色更高级的强调——红给数据,反白给态度。
-3. **平地画成刻度**:数据条中低于峰值 10% 的日子画成 2pt 高的刻度短线(dim),只有真正起伏的日子才长成柱;峰值红柱 + 顶部 Mono 数值。「寂静」与「爆发」要有形态差。
-4. **网格必须定高**:任何带竖向发丝线的网格行都 `fixedSize(vertical)`,竖线高度跟随内容。
-5. **信号谱(Signal Spectrum)**:我的页 Colophon 顶部放一条「今日 6 条异动」的横向谱——每条一根竖柱,高 = log(倍数),下标压缩数字倍数,最高者红。把版权页变成当天这本刊的指纹。
-6. **注册十字**:只在详情页数据区四角出现(dim,9pt Mono `+`),标示「这里是被测量的区域」。别处不用。
-7. 巨数与相邻控件之间 ≥ 16pt;巨数(`3000+`)只作版面锚点,颜色 `#292929`,不承担阅读。
+Revised rules (v3):
+1. **Negative Print icons**: `grayscale → colorInvert → contrast 1.3`, so white-background icons become white lines on black and dissolve into the page; plus a 1px `#2E2E2E` frame. No exceptions anywhere in the app. Negative print + inversion blocks = one positive, one negative, which is precisely the alternating logic of the WIRED wordmark.
+2. **One inverted line**: each screen may set **one** entire headline line as an inversion block (the "Just ask." line on the ask screen, "Sign in" on the me screen). This is a higher order of emphasis than red — red is for data, inversion is for attitude.
+3. **Draw flat stretches as tick marks**: days in the Data Strip below 10% of the peak are drawn as 2pt-high ticks (dim); only days with real movement grow into bars; the peak is a red bar + a Mono value on top. "Silence" and "eruption" must differ in form.
+4. **Grids must have a fixed height**: any grid row with vertical hairlines uses `fixedSize(vertical)`, so the rule height follows the content.
+5. **Signal Spectrum**: the top of the Colophon on the me screen carries a horizontal spectrum of "today's 6 signals" — one vertical bar per signal, height = log(multiplier), with the multiplier beneath in compressed numerals and the tallest in red. It turns the copyright page into the fingerprint of that day's issue.
+6. **Registration crosses**: they appear only at the four corners of the data area on the detail page (dim, 9pt Mono `+`), marking "this is the measured region." Nowhere else.
+7. Keep ≥ 16pt between a giant numeral and adjacent controls; the giant numeral (`3000+`) is a layout anchor only, in color `#292929`, and is not meant to be read.
 
-## 10. iter3 看图后的终稿修订(v3.1)
+## 10. Final Revisions After the Third Device Review (v3.1)
 
-狠批(iter3 首拍):
-- 负片图标成立:Kiku / Renomate / Loquelo 变成黑底白线,和反白块形成正负交替;只有本身是深底的 SprayClarity 反成浅灰块——可接受的真实例外,不再为它加特例。
-- 「直接问。」反白一行是全 App 最像 WIRED 的一刻;「3000+」与输入框终于有呼吸。
-- **我的页溢出**:Colophon + 信号谱把页面撑出安全区,kicker 顶到状态栏、Tab 条比其他三页低约 20pt——四页的 Tab 条必须像印刷版心一样严格对齐。
+Critique (third-round first capture):
+- Negative Print icons hold up: white-background icons become white lines on black and alternate positive/negative with the inversion blocks; only an icon that is dark to begin with inverts into a light gray block — an acceptable, genuine exception that gets no special case.
+- The inverted "Just ask." line is the most WIRED moment in the entire app; the "3000+" and the input field finally have room to breathe.
+- **The me screen overflows**: the Colophon + Signal Spectrum push the page out of the safe area, driving the kicker up against the status bar and leaving the Tab Bar about 20pt lower than on the other three screens — the Tab Bar must align across all four screens as strictly as a printed type area.
 
-修订规则(v3.1):
-1. **版心预算**:非滚动页(ask / me)内容总高 ≤ 可用高度 − 16pt;超出先压「大标题」与「巨数」,绝不压正文与触控行。「我的」标题 56→48,Colophon 数字 40→32,信号谱高 100→84。
-2. Tab 条在四页的 y 坐标必须一致——验收时把 4 张图叠看底部。
+Revised rules (v3.1):
+1. **Type-area budget**: on non-scrolling screens (ask / me), total content height ≤ available height − 16pt; when over, compress the "large title" and the "giant numeral" first, and never the body copy or touch rows. The "Me" title goes 56→48, Colophon numerals 40→32, Signal Spectrum height 100→84.
+2. The Tab Bar's y-coordinate must be identical on all four screens — at acceptance, overlay the 4 screenshots and compare the bottom edge.

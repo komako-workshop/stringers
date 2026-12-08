@@ -1,77 +1,77 @@
-# Amie v2 — 移动端设计规范(inspired by Amie)
+# Amie v2 — Mobile Design Specification (inspired by Amie)
 
-> 版本 v4(iter3 初拍看图后修订,定稿)。独立设计语言研究,灵感来自 Amie(amie.so)的日历 / 待办产品气质;不含任何 Amie 资产、字体文件、吉祥物或官方图片。
+> Version v4 (final). An independent design-language study inspired by the calendar and to-do product character of Amie (amie.so). Contains no Amie assets, font files, mascots, or official imagery.
 
-## 0. 灵魂
-**一张被晨光照着的暖白日历纸:99% 是安静的纸白与墨灰,1% 是糖果色的时间块——颜色只长在「你的事」上,每块都像能用手指拎起来的软糖。**
+## 0. Soul
+**A sheet of warm-white calendar paper in morning light: 99% quiet paper white and ink gray, 1% candy-colored blocks of time. Color grows only on "your things," and every block looks like a soft candy you could pick up with your fingers.**
 
-Amie 自己的话:「一点点颜色,比整片都是颜色更多彩。」遮掉 Logo 认出它的,不是某个色号,而是这三件事:
-1. 冷静的单色骨架 + 少量粉彩事件块(粉底 / 同色深墨字 / 一条饱和竖边)。
-2. 日历语法:周条、今日圆点、左侧时间槽、红色「现在」线、事件详情卡。
-3. 物理愉悦:圆形勾选框、胶囊按钮、软阴影浮起、键帽小标签,细节对齐到 4pt。
+In Amie's own words: "A little bit of color is more colorful than color everywhere." Cover the logo and you still recognize it, not by any single color value but by three things:
+1. A calm monochrome skeleton plus a small number of pastel event blocks (pastel fill / deep ink text of the same hue / one saturated vertical edge).
+2. Calendar grammar: the week strip, the today dot, the left time gutter, the red "now" line, the event detail card.
+3. Physical delight: circular checkboxes, capsule buttons, soft-shadow lift, small keycap labels, every detail aligned to 4pt.
 
-## 1. 色彩
-| 角色 | Hex | 用法 |
+## 1. Color
+| Role | Hex | Usage |
 |---|---|---|
-| 纸 bg | `#FBFAF7` | 全局底,暖白,不是纯白 |
-| 面 surface | `#FFFFFF` | 浮起的卡、Tab 胶囊、输入框;1px `#EDEBE6` 发丝线 + 极淡阴影 |
-| 墨 ink | `#1E1D1B` | 标题、主按钮填色 |
-| 灰 muted | `#8F8C86` | 次级字、星期、时间槽标签;更淡 `#C4C1BA` 用于分隔与未选 |
-| 珊瑚 accent | `#FF5F57` | 只用于:今天圆点、「现在」线、一个主行动的小点缀 |
+| Paper bg | `#FBFAF7` | Global background. Warm white, not pure white |
+| Surface | `#FFFFFF` | Lifted cards, the tab capsule, input fields; 1px `#EDEBE6` hairline + a very faint shadow |
+| Ink | `#1E1D1B` | Headings, primary button fill |
+| Muted | `#8F8C86` | Secondary text, weekdays, time-gutter labels; the lighter `#C4C1BA` for dividers and unselected states |
+| Coral accent | `#FF5F57` | Only for: the today dot, the "now" line, and a small touch on one primary action |
 
-**事件粉彩(fill / ink / edge 三件套,按榜单顺序循环)**
-- 樱 `#FFE4E4` / `#C7354B` / `#FF7A8A`
-- 橘 `#FFEBD9` / `#B85B12` / `#FF9F45`
-- 柠 `#FFF4C2` / `#8A6A00` / `#F5C518`
-- 薄荷 `#DDF4E5` / `#1D7A47` / `#3CC47C`
-- 天 `#DFEDFF` / `#1E63C4` / `#4C9BFF`
-- 丁香 `#ECE6FF` / `#5D3FC4` / `#9B7BFF`
+**Event pastels (fill / ink / edge triplets, cycled in list order)**
+- Cherry `#FFE4E4` / `#C7354B` / `#FF7A8A`
+- Tangerine `#FFEBD9` / `#B85B12` / `#FF9F45`
+- Lemon `#FFF4C2` / `#8A6A00` / `#F5C518`
+- Mint `#DDF4E5` / `#1D7A47` / `#3CC47C`
+- Sky `#DFEDFF` / `#1E63C4` / `#4C9BFF`
+- Lilac `#ECE6FF` / `#5D3FC4` / `#9B7BFF`
 
-规则:块内文字永远用同色深墨,不用黑;块之外不出现粉彩(导航、标题、背景都保持单色)。
+Rules: text inside a block always uses the deep ink of its own hue, never black. No pastel appears outside a block — navigation, headings, and backgrounds all stay monochrome.
 
-## 2. 字体
-- 拉丁 / 数字:Inter 的气质 → iOS 用系统 SF Pro(`.system`),大字号负字距(34pt 时 -0.8);数字一律 `monospacedDigit`。
-- 中文:系统 PingFang SC。不加衬线、不加装饰体。
-- 层级扁平:30 bold 页头 / 17 semibold 块标题 / 15 regular 正文 / 13 medium 次级 / 11 semibold 大写眉标(字距 +0.6)。
-- 开源替代:Inter(SIL OFL)、思源黑体。
+## 2. Typography
+- Latin / numerals: the character of Inter → on iOS use the system SF Pro (`.system`), with negative tracking at large sizes (-0.8 at 34pt); numerals always use `monospacedDigit`.
+- Chinese: the system PingFang SC. No serifs, no display faces.
+- A flat hierarchy: 30 bold page header / 17 semibold block title / 15 regular body / 13 medium secondary / 11 semibold uppercase eyebrow (tracking +0.6).
+- Open-source alternatives: Inter (SIL OFL), Source Han Sans.
 
-## 3. 形状与材质
-- 圆角:事件块 10、卡片 16、按钮全胶囊、App 图标 22% 连续圆角。
-- 事件块左侧 3pt 饱和竖边(圆角跟随块)。
-- 阴影只给「浮起」的东西:Tab 胶囊、主卡;`black 6% y4 r16` + `black 4% y1 r2`。
-- 4pt 网格,左右页边 20。
+## 3. Shape and Material
+- Corner radii: event blocks 10, cards 16, buttons full capsule, app icons 22% continuous corners.
+- A 3pt saturated vertical edge on the left of each event block (its corners follow the block).
+- Shadows only for things that are "lifted": the tab capsule and the primary card; `black 6% y4 r16` + `black 4% y1 r2`.
+- 4pt grid, 20 horizontal page margins.
 
-## 4. 标志性组件
-- **周条**:一 … 日 + 日期,今天用珊瑚实心圆白字;周末日期降为 `faint`。
-- **日历本切换**:segments = 侧栏日历列表。**未选项不带彩点**(v1 五个彩点 + 六个色块 = 彩虹过载),只有选中项是墨色胶囊 + 白点。
-- **时间网格(v2 新增,最重要)**:凡是「一串事」都坐在网格上——左槽 44pt 写序号(`01`…`06`,像时刻),每行顶端一条 `#EDEBE6` 发丝线贯穿全宽,事件块缩进在网格里,块与块之间露出纸白。没有网格就只是卡片列表,不是 Amie。
-- **时间块**:浅粉彩底 + 3pt 饱和竖边 + 10 圆角;高度 = 44 + 18·log10(倍数)(×5.5≈57,×489≈92)。**块内空色 ≤ 40%**——v2 用 52+20·log 时 03–05 块下半截全是空黄空绿,像没填完的表。分档:<72 两行(图标 · 名称 · 副标题截断 · 倍数 / 数据行);≥72 三行(名称 · 倍数 / 副标题 / 数据行)。**每块都有贴底的数据行**——v3 初拍里单行块下半截空着,读成没填完。长块(N°1)中段的空白是「时长」本身,允许,这是日历块和卡片的根本区别。why 不进块。块右缘离屏 16,块不必通栏:**右侧留 16pt 纸白「溢出槽」**,让网格线露出来,色块面积自然降到 30% 左右。
-- **拎起的块(冻结的微交互)**:每屏最多一个元素处于「被手指拎起」状态——`scale 1.015`、同色饱和边 1pt 描边(40%)、`black 12% y12 r22` 阴影、底部 22×4 拖拽把手。**不用白色内描边**(v2 看起来像渲染出错的白框)。boards 给 N°1。
-- **现在线**:珊瑚 1.5pt + 7pt 圆点,圆点坐在左槽边线上,线止于块右缘(不进溢出槽),绝不贴在块上。
-- **全天栏(v2 新增)**:网格上方一条「全天」行,写当天的总事件(`第 24 期 · 6 件值得做`),像日历的全天事件。
-- **事件详情行**:SF 图标(灰 15pt,宽 44)+ **只写值**,不写「上架:2026 年 7 月上架」这种重复标签(v2 犯了)。真日历的详情行就是「🕘 11 月 25 日 星期三」,不带字段名;需要的话值后跟一个灰色小注释。
-- **迷你月历**:序列必须对齐真实日期——14 天序列以 11-25(周三)结尾,即 11-12(周四)起;格子里写日期数字,值用色深浅表示,今天珊瑚描边,今天格写数值。v1 把最后一天放在周日,是错的。
-- **圆形勾选框**只用于真的「待办 / 可勾选」行;不和箭头同时出现。分类标记一律用「3pt 彩色竖条」(事件语言),**不用带描边的小方块**(v2 读成复选框)。
-- **撕页日历纸(v3 新增,全 App 唯一的「玩具」)**:一张 168×150 的白纸卡,顶部 34pt 珊瑚条写「11 月 · 星期三」,中间 64pt 粗体「25」,下方灰字「第 24 期」;整体旋转 -4°,真实 App 图标像贴纸一样贴在纸角(白边 3pt、各自小角度、柔影)。装订孔放在珊瑚条**上方的白边**里(纸顶留 10pt 白,再接 32pt 珊瑚条),**孔不许压字**(v3 初拍的孔落在「11 月 · 星期三」上)。它把「今天」变成一个可以摸的东西——Amie 的愉悦是物件感,不是渐变。只在 ask 用一次。
-- **日历本色环头像(v3 新增)**:me 的头像 = 纸白圆 + 墨色字 + 外圈 6 段粉彩边色弧(对应今天 6 件事的颜色),彩色只占一圈细线。
-- **键帽**:指令面板高亮行右侧一个回车键帽(用 SF Symbol `return`,**不许用 `↩` 字符**——iOS 会把它渲染成蓝色 emoji 键帽,v3 初拍踩了)(白底、1px 发丝线、底部 1.5pt 深一档的阴影边),是 Amie 桌面端「键盘优先」的精确感。
-- **浮动 Tab 胶囊**:白底、三图标、选中项墨色胶囊带字。
-- **固定底栏**:任何固定在底部的按钮栏上方要有 28pt 纸白渐隐,不许把正文硬切一半(v2 detail 犯了)。
-- **一屏一团墨**:墨色实心大面积元素(主按钮 / 大头像)每屏最多一个;Tab 选中胶囊不计。
+## 4. Signature Components
+- **Week strip**: Mon … Sun plus dates. Today is a solid coral circle with white text; weekend dates drop to `faint`.
+- **Calendar switcher**: segments = the sidebar calendar list. **Unselected items carry no colored dot** (five colored dots plus six color blocks is rainbow overload); only the selected item is an ink capsule with a white dot.
+- **Time grid (the most important component)**: any "series of things" sits on the grid. A 44pt left gutter holds the ordinal (`01`…`06`, like times of day), a `#EDEBE6` hairline runs full width across the top of each row, event blocks are inset within the grid, and paper white shows between blocks. Without the grid it is only a list of cards, not Amie.
+- **Time block**: light pastel fill + 3pt saturated vertical edge + 10 radius; height = 44 + 18·log10(multiplier) (×5.5≈57, ×489≈92). **Empty color inside a block ≤ 40%** — with 52+20·log, the lower half of blocks 03–05 was all empty yellow and empty green, like a form left unfinished. Tiers: <72 gets two lines (icon · name · truncated subtitle · multiplier / data row); ≥72 gets three lines (name · multiplier / subtitle / data row). **Every block has a data row pinned to its bottom** — a single-line block with an empty lower half reads as unfinished. The blank space in the middle of a long block (N°1) is "duration" itself and is allowed; this is the fundamental difference between a calendar block and a card. The "why" does not go inside the block. The block's right edge sits 16 from the screen edge, and blocks need not span the full width: **leave a 16pt paper-white "overflow gutter" on the right** so the grid lines show through and the colored area naturally falls to around 30%.
+- **Lifted block (a frozen micro-interaction)**: at most one element per screen is in the "picked up by a finger" state — `scale 1.015`, a 1pt stroke in the same-hue saturated edge color (40%), a `black 12% y12 r22` shadow, and a 22×4 drag handle at the bottom. **No white inner stroke** (it looks like a white frame from a rendering error). On boards, it goes to N°1.
+- **Now line**: coral 1.5pt + a 7pt dot. The dot sits on the edge line of the left gutter, the line ends at the block's right edge (it does not enter the overflow gutter), and it never touches a block.
+- **All-day bar**: an "all-day" row above the grid that states the day's overall event (`Issue 24 · 6 things worth doing`), like a calendar's all-day event.
+- **Event detail row**: an SF icon (gray 15pt, 44 wide) + **the value only**. Do not write redundant labels such as "Release: releasing July 2026". A real calendar's detail row is simply "🕘 Wednesday, November 25", with no field name; if needed, follow the value with a small gray annotation.
+- **Mini month calendar**: the sequence must align with real dates — a 14-day sequence ending on 11-25 (Wednesday) starts on 11-12 (Thursday). Each cell shows the date number, the value is expressed through color depth, today has a coral stroke, and today's cell shows the numeric value. Placing the last day on a Sunday is wrong.
+- **Circular checkbox**: only for rows that are truly "to-do / checkable"; never shown together with a chevron. Category markers always use the "3pt colored vertical bar" (the event language), **not a small stroked square** (it reads as a checkbox).
+- **Tear-off calendar sheet (the only "toy" in the entire app)**: a 168×150 white paper card with a 34pt coral band at the top reading "November · Wednesday", a 64pt bold "25" in the middle, and gray text "Issue 24" below. The whole card is rotated -4°, with real app icons stuck to the paper's corners like stickers (3pt white border, each at its own slight angle, soft shadow). The binding holes sit in the **white margin above** the coral band (leave 10pt of white at the top of the sheet, then a 32pt coral band); **the holes must never overlap text** (such as the "November · Wednesday" label). It turns "today" into something you can touch — Amie's delight is object-like, not gradient-based. Used once only, on ask.
+- **Calendar color-ring avatar**: the avatar on me = a paper-white circle + an ink character + an outer ring of 6 arcs in the pastel edge colors (matching the colors of today's 6 items). Color occupies only one thin line.
+- **Keycap**: a return keycap at the right of the highlighted row in the command panel (use the SF Symbol `return`; **never the `↩` character** — iOS renders it as a blue emoji keycap). White background, 1px hairline, and a 1.5pt shadow edge one step darker at the bottom. It carries the precision of Amie's "keyboard-first" desktop app.
+- **Floating tab capsule**: white background, three icons, the selected item an ink capsule with a label.
+- **Fixed bottom bar**: any button bar fixed to the bottom needs a 28pt paper-white fade above it; never cut body content hard in half.
+- **One mass of ink per screen**: at most one large solid ink element (primary button / large avatar) per screen; the selected tab capsule does not count.
 
-## 5. 四屏
-- **boards**:页头日期 + 今天按钮 → 周条 → 日历本切换 → 全天栏 → 时间网格(01–06 按倍数降序,N°1 拎起,现在线在第一行上沿)。**6 块必须全部落在 Tab 胶囊上方**,一屏就是完整的一天。
-- **detail**:顶栏(返回 / 「榜单 · 第 N 位」/ 更多)→ 粉彩头卡:颜色跟随它在榜单里的颜色(희담 第 5 → 天蓝),图标 48 与名称横排,tagline 在下,大倍数 ×10 右下;卡高 ≤ 150 → 详情行 ×3(只写值)→ 迷你月历(格高 30)→ 备注:为什么涨、这是什么(必须在首屏完整可读)→ 渐隐 + 底部胶囊双按钮。
-- **ask**:眉标 → 大问句 → 副标题 → 中部撕页日历纸(贴着今天 6 个真实图标贴纸,说明「今天的 6 个也在 3000 多个里」)→ 底部指令面板卡:输入行在上,三条建议在下(3pt 彩竖条 · 标题 · 说明),首条高亮带 ↩ 键帽,卡贴在 Tab 上方。
-- **me**:色环头像(纸白圆、墨字「游」、6 段彩弧)+ 游客 → 登录胶囊(本屏唯一一团墨)→ 「今天的日程」议程卡:6 行 × 44pt,每行 3pt 彩竖边 · 20pt 图标 · 名称 · 灰色 tagline 截断 · 同色倍数 → 设置分组(28pt 灰底圆角图标)→ 页脚贴近底部。
+## 5. The Four Screens
+- **boards**: page-header date + Today button → week strip → calendar switcher → all-day bar → time grid (01–06 in descending order of multiplier, N°1 lifted, the now line at the top edge of the first row). **All 6 blocks must land above the tab capsule**; one screen is one complete day.
+- **detail**: top bar (back / "List · No. N" / more) → pastel header card whose color follows the item's color in the list (an item ranked 5th → sky blue), with a 48 icon and the name in a row, the tagline below, and a large ×10 multiplier at the bottom right; card height ≤ 150 → detail rows ×3 (values only) → mini month calendar (cell height 30) → notes: why it is rising and what it is (must be fully readable on the first screen) → fade + two capsule buttons at the bottom.
+- **ask**: eyebrow → large question → subtitle → the tear-off calendar sheet in the middle (carrying today's 6 real icon stickers, with a note that "today's 6 are also among the 3,000+") → a command-panel card at the bottom: input row on top, three suggestions below (3pt colored vertical bar · title · description), the first one highlighted with a return keycap; the card sits just above the tab bar.
+- **me**: color-ring avatar (paper-white circle, an ink initial "G", 6 colored arcs) + "Guest" → sign-in capsule (the only mass of ink on this screen) → a "Today's schedule" agenda card: 6 rows × 44pt, each with a 3pt colored vertical edge · 20pt icon · name · truncated gray tagline · multiplier in the same hue → settings groups (28pt rounded icons on a gray background) → footer close to the bottom.
 
-## 5.5 颜色预算(v2 新增)
-- 任何一屏彩色面积 ≤ 30%;粉彩之外的一切都是纸白 / 白 / 墨 / 灰。
-- 块内彩色字只给名称和倍数;其他字降到同色 65%。
-- 一屏只有一处珊瑚(今天 / 现在线 / 发送钮择其一为主)。
+## 5.5 Color Budget
+- Colored area on any screen ≤ 30%; everything other than the pastels is paper white / white / ink / gray.
+- Within a block, colored text is reserved for the name and the multiplier; all other text drops to 65% of the same hue.
+- Only one coral element per screen (choose one of today / the now line / the send button as the primary).
 
-## 6. 禁止
-- 不编时间戳、天气、人数;只用 Fixture 数据和可推算的日历事实(11 月 25 日是星期三,所在周 23–29)。
-- 不用渐变大背景、不用 sparkles 图标当 AI、不用霓虹色、不把粉彩铺到 chrome 上。
-- 不留无意义空白:每屏下 1/3 不能是空纸(v1 的 ask、me、detail 都犯了)。
-- 不用会被系统 emoji 化的符号字符(↩ ↪ ▶ ☀ 等)做 UI 图形,一律用 SF Symbols 或自绘。
+## 6. Prohibited
+- Do not invent timestamps, weather, or headcounts; use only fixture data and calendar facts that can be derived (November 25 is a Wednesday, in the week of 23–29).
+- No large gradient backgrounds, no sparkles icon to signify AI, no neon colors, no pastels spread onto the chrome.
+- No meaningless empty space: the bottom third of a screen must never be blank paper (a common failure on ask, me, and detail).
+- Do not use symbol characters that the system converts to emoji (↩ ↪ ▶ ☀ and so on) as UI graphics; always use SF Symbols or custom drawings.

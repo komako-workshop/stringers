@@ -1,74 +1,75 @@
-# Opal — 深空黑里的一颗会变色的石头(inspired by Opal · v3)
+# Opal — A Color-Shifting Stone in Deep-Space Black (inspired by Opal · v3)
 
-> 独立设计语言研究,灵感来自屏幕时间 App Opal(opal.so / opalapp.com)。不附任何商业字体文件,不使用 Opal Logo、官方宝石渲染图或摄影;宝石一律程序自绘。
+> An independent design-language study inspired by the screen-time app Opal (opal.so / opalapp.com). No commercial font files are bundled, and no Opal logo, official gem renders, or photography are used; every gem is drawn procedurally.
 
-## 0. 灵魂(一句话)
-**一整屏安静的深空黑,只有一颗宝石在发光。** Opal 卖的是「把注意力收回来」:界面本身就该是收回来的样子——几乎什么都不亮,唯一亮着的东西是你挣来的。
+## 0. Soul (in one sentence)
+**A whole screen of quiet deep-space black, with a single gem giving off light.** Opal sells "taking your attention back," so the interface itself should look like attention taken back: almost nothing is lit, and the one thing that is lit is something you earned.
 
-## 1. 观察(遮掉 Logo 也认得出的东西)
-- **黑,不是灰。** 底几乎是纯黑,带极轻的冷紫;卡片不是「浅一号的灰块」,而是比底亮一丝、带一根顶边高光的黑玻璃。
-- **宝石 = 唯一彩色。** Opal 的标志是一颗欧泊:**乳白的石身里嵌着一片片锐利的游彩**(粉、紫、冰蓝、薄荷、浅金),边缘因为厚度而发暗。App 里成就就是宝石(milestones / gems),专注时它在锁屏实时活动里发光。
-- **白色胶囊按钮。** 主操作是实心白胶囊 + 黑字;次操作是无底的灰字链接。黑底上,白就是最强的强调。
-- **数字很大、很细。** 计时、分数、节省的时间用 Thin/Light 大号数字;标签小。
-- **拦截页语法。** Opal 最有辨识度的界面是拦截页(shield):正中一颗宝石、一句很大的、像人说的话、一颗白胶囊、一行灰色次链接。主体居中,四周留黑。
+## 1. Observations (what stays recognizable with the logo covered)
+- **Black, not gray.** The background is nearly pure black with the faintest cool violet. Cards are not "gray blocks one step lighter"; they are black glass, a touch brighter than the background, with a single highlight along the top edge.
+- **The gem is the only color.** Opal's emblem is an opal: **a milky-white body set with sharp flakes of play-of-color** (pink, violet, ice blue, mint, pale gold), darkening at the edges because of its thickness. In the app, achievements are gems (milestones / gems), and during a focus session the gem glows in the Lock Screen Live Activity.
+- **White capsule buttons.** The primary action is a solid white capsule with black text; the secondary action is a gray text link with no fill. On black, white is the strongest emphasis there is.
+- **Numbers are very large and very thin.** Timers, scores, and time saved are set in large Thin/Light numerals; labels are small.
+- **Shield-screen grammar.** Opal's most recognizable screen is the shield (the blocking screen): a gem dead center, one very large sentence that sounds like a person talking, one white capsule, and one line of gray secondary link. The subject is centered, with black left all around it.
 
-## 2. 色彩
-| 角色 | 值 | 用法 |
+## 2. Color
+| Role | Value | Usage |
 |---|---|---|
-| 底 · Void | `#07070A` | 全屏底,顶部叠一层极淡的紫色径向光(`#2A2140`,≤ 30%)|
-| 面 · Obsidian | `#121118` | 卡片/行组;顶边 0.5pt `white 10%` 高光渐隐,不画四边描边 |
-| 字 · Pearl | `#F3F1F6` | 标题、大数字、主按钮底 |
-| 次级 · Smoke | `#8C8899` | 标签、说明、未选中 |
-| 强调 · Opal Lilac | `#B9A6FF` | 单色场合唯一可用的彩色(Tab 选中小点)|
-| 游彩(只给宝石)| `#FF7EC8` `#9A86FF` `#55C8FF` `#5CF0B5` `#FFD36E` | 宝石内部的碎彩片;宝石光晕用它们的 30% |
+| Background · Void | `#07070A` | Full-screen background, with a very faint violet radial glow layered at the top (`#2A2140`, ≤ 30%) |
+| Surface · Obsidian | `#121118` | Cards / row groups; a 0.5pt `white 10%` highlight on the top edge that fades out. No four-sided stroke |
+| Text · Pearl | `#F3F1F6` | Titles, large numerals, primary button fill |
+| Secondary · Smoke | `#8C8899` | Labels, captions, unselected states |
+| Accent · Opal Lilac | `#B9A6FF` | The only color allowed in monochrome contexts (the small dot under the selected tab) |
+| Play-of-color (gem only) | `#FF7EC8` `#9A86FF` `#55C8FF` `#5CF0B5` `#FFD36E` | The color flakes inside the gem; the gem's glow uses them at 30% |
 
-**法则 1 · 一屏一石。** 彩色只来自宝石本身和它脚下的光。**圆环、进度、柱状条都不许用彩虹渐变**(iter1 教训:彩虹圆环 = Apple 健身圆环,一秒失去 Opal)。表盘弧线用珍珠白,宝石骑在弧线末端,光只从宝石那里漏出来。
+**Rule 1 · One stone per screen.** Color comes only from the gem itself and the light at its foot. **Rings, progress indicators, and bars must never use a rainbow gradient** (lesson from v1: a rainbow ring reads as Apple's Activity rings, and Opal is lost in a second). The dial arc is pearl white, the gem rides the end of the arc, and light leaks out only from the gem.
 
-## 3. 字体
-- 西文/数字:SF Pro Display(系统);开源替代 Inter / Manrope。大数字 `.thin`,`monospacedDigit()`,字距 -1~-2。
-- **倍数符号 `×` 只用数字的 45% 字号、Light、顶部对齐**(iter1 教训:等大的 Thin `×` 像一个打叉)。
-- 中文:PingFang SC(系统);开源替代 思源黑体 / Noto Sans SC。标题 `.semibold`,正文 `.regular`,行距 +5。
-- 小标签:11pt `.medium`。**字距只加在拉丁字母/数字上(+1.6,大写);中文标签不加字距**(iter1 教训:「1 1 月 2 5 日」被拉散)。
-- 层级:大数字 72–96pt / 页标题 30pt / 陈述句 22–24pt / 卡标题 16–17pt / 正文 15pt / 标签 11–12pt。
+## 3. Typography
+- Latin / numerals: SF Pro Display (system); open-source alternatives Inter / Manrope. Large numerals use `.thin`, `monospacedDigit()`, tracking -1 to -2.
+- **The multiplication sign `×` is set at only 45% of the numeral size, Light, top-aligned** (lesson from v1: a Thin `×` at full size looks like a cancel mark).
+- Chinese: PingFang SC (system); open-source alternatives Source Han Sans / Noto Sans SC. Titles `.semibold`, body `.regular`, line spacing +5.
+- Small labels: 11pt `.medium`. **Tracking is applied only to Latin letters and numerals (+1.6, uppercase); CJK labels get no tracking** (lesson from v1: a tracked CJK date label was pulled apart into scattered glyphs).
+- Scale: large numerals 72–96pt / page title 30pt / statement 22–24pt / card title 16–17pt / body 15pt / labels 11–12pt.
 
-## 4. 形状与材质
-- 胶囊:按钮、输入框、分段轨道都是 Capsule。分段是**一条黑玻璃轨道 + 一颗白色滑块**,13pt,不是一排五个大胶囊。
-- 卡片圆角 22pt(continuous),行组内部 0.5pt `white 6%` 分割线。
-- App 图标:圆角 22.5% squircle + 0.5pt `white 12%` 描边。白底图标放大时要放进黑玻璃托(bezel)里,不能直接贴黑底。
-- 浮动 Tab 栏下方垫一层黑色渐隐(130pt 渐变 + 下接实心 Void,**一直铺到物理屏幕底边**,不能只到安全区)。内容滑到 Tab 栏下面时不能「拦腰切断」,Tab 栏下面也不能再露出一行亮字(v3 首拍教训)。
+## 4. Shape and Material
+- Capsules: buttons, input fields, and segmented tracks are all Capsule. A segmented control is **one black-glass track with one white thumb**, 13pt, not a row of five large capsules.
+- Card corner radius 22pt (continuous); dividers inside row groups are 0.5pt `white 6%`.
+- App icons: a squircle with a 22.5% corner radius and a 0.5pt `white 12%` stroke. When a white-background icon is shown large, it must sit inside a black-glass bezel, never directly on the black background.
+- Beneath the floating tab bar sits a black fade (a 130pt gradient followed by solid Void, **running all the way to the physical bottom edge of the screen**, not stopping at the safe area). Content scrolling under the tab bar must not be cut off mid-row, and no line of bright text may show through below the tab bar (lesson from the first v3 render).
 
-## 5. 标志组件
-1. **Opal Stone(宝石)**:既不是 Siri 泡泡(v1),也不是撒糖粒的麻薯(v2)。欧泊的游彩是**几道宽的、互相融化的彩色闪带,藏在一层乳白下面**。做法:
-   - 外形:略扁的鹅卵石(宽:高 = 1 : 0.86)。
-   - 石身:乳白径向渐变(左上 `#FBF9FD` → 边缘 `#BDB2D2`),边缘因为厚度变暗。
-   - 游彩:**7–9 道细长闪带**(长 45–75% 尺寸、宽 14–24%),沿同一条斜向「流向」(约 -30°)排列,模糊 5–6% 尺寸让相邻色带互相融化。色重:冰蓝、青绿、紫占七成;粉、金只各一道,做火彩点睛。
-   - 乳雾:整体盖一层 `white 28%`,左上再加一团 `white 85%` 渐隐——彩色必须像在石头**里面**。
-   - 高光:左上一枚清晰的白色椭圆高光 + 一个小亮点;底边一圈暗紫内阴影;描边上亮下暗。
-   - 光晕:脚下一团 30% 的冰蓝/紫模糊光。宝石**不能超出容器内边距**:放在刻度端点时要为它的半宽预留空间。
-2. **Tick Dial(刻度表盘)**:60 根细刻度,**进度靠「点亮刻度」表达**——已走过的刻度 Pearl 75%,未走的 12%;不再画实心弧线(v2 教训:一根完整弧线仍像健身圆环)。宝石骑在刻度环上(圆心半径 = 外径 − 26pt),不能压进中心文字区。中心放 Thin 大数字。只在 boards 出现。
-3. **Tick Ruler(刻度尺)**:把表盘「展开」成一把尺子:每两天之间 3 根 4pt 的细分刻度(white 10%),数据刻度高度按 √ 归一(小值不至于全贴底),最后一根 Pearl 3pt、顶上坐一颗小宝石。整体高度 ≤ 84pt,尺子右侧为宝石留出半宽。detail、me 用它。
-4. **Shield Statement(拦截页陈述句)**:一句 22–24pt 的大字(why),左对齐,像有人对你说话;下面一颗白胶囊 + 一行灰色次链接。
-5. **White Capsule**:实心白胶囊主按钮,黑字 16pt semibold,高 54pt。
-6. **Glass Tab Bar**:浮动胶囊 Tab 栏,黑 60% + ultraThinMaterial,选中白字 + 下方 Lilac 小点。图标用细线条 SF Symbols(`chart.line.uptrend.xyaxis` / `sparkle` / `person`),不要块状柱图(v2 里糊成「000」)。
+## 5. Signature Components
+1. **Opal Stone (the gem)**: neither a Siri bubble (v1) nor a mochi dusted with sprinkles (v2). An opal's play-of-color is **a few wide bands of color melting into one another, hidden beneath a milky layer**. Construction:
+   - Silhouette: a slightly flattened pebble (width : height = 1 : 0.86).
+   - Body: a milky-white radial gradient (top left `#FBF9FD` → edge `#BDB2D2`), darkening at the edge because of its thickness.
+   - Play-of-color: **7–9 long, narrow bands** (length 45–75% of the gem size, width 14–24%), aligned along one shared diagonal "flow" (about -30°), blurred by 5–6% of the gem size so that neighboring bands melt together. Color weighting: ice blue, teal, and violet make up 70%; pink and gold get one band each, as the finishing spark of fire.
+   - Milk haze: cover the whole stone with `white 28%`, then add a fading bloom of `white 85%` at the top left. The color must look as if it is **inside** the stone.
+   - Highlights: one crisp white elliptical highlight at the top left plus one small bright point; a dark-violet inner shadow around the bottom edge; a stroke that is light on top and dark below.
+   - Glow: a blurred pool of ice blue / violet light at 30% beneath it. The gem **must not extend beyond the container's inner padding**: when it sits at the end of a scale, reserve space for half its width.
+2. **Tick Dial**: 60 fine ticks, with **progress expressed by lighting ticks**. Ticks already passed are Pearl 75%; ticks not yet reached are 12%. No solid arc is drawn (lesson from v2: a single complete arc still reads as an Activity ring). The gem rides on the tick ring (center radius = outer radius − 26pt) and must not push into the central text area. A large Thin numeral sits in the center. Appears only on boards.
+3. **Tick Ruler**: the dial "unrolled" into a ruler. Between every two days sit 3 subdivision ticks of 4pt (white 10%); data tick heights are normalized by √ (so small values do not all hug the baseline); the last tick is Pearl, 3pt, with a small gem seated on top. Overall height ≤ 84pt, with half a gem's width reserved to the right of the ruler. Used on detail and me.
+4. **Shield Statement**: one large sentence at 22–24pt (the why), left-aligned, as if someone were speaking to you; below it, one white capsule and one line of gray secondary link.
+5. **White Capsule**: the solid white capsule primary button, black text at 16pt semibold, 54pt tall.
+6. **Glass Tab Bar**: a floating capsule tab bar, black 60% + ultraThinMaterial; the selected item is white text with a small Lilac dot beneath it. Icons are thin-line SF Symbols (`chart.line.uptrend.xyaxis` / `sparkle` / `person`), not blocky bar charts (in v2 these smeared into "000").
 
-## 6. 四页结构
-- **boards**:日期标签 + 页标题「起量榜」+ 搜索圆钮 → 分段轨道 → Hero:Tick Dial(点亮刻度 = log 倍数,宝石在端点,中心「第 24 期 · 第一」+ ×489 + from→to)+ 图标/名/副标题 → 其余 5 名行组。
-- **detail**:返回/分享圆钮 → 图标(黑玻璃托)+ 名 + 副标题 → 眉标「单日安装 · Google Play」→ **大数字 31**(Thin 104pt)+ ×10 玻璃胶囊 + 从 3 起 → Tick Ruler(14 天,紧贴大数字)→ Shield Statement(why,22pt)→ 是什么(小卡)→ 底部白胶囊 + 灰色次链接「稍后再看」。
-- **ask**:拦截页语法——居中宝石 + 光晕 → 大标题(askHeadline)→ 副标题 → 三条建议行组 → 输入胶囊。宝石在这一页最大(≥ 140pt),它是整个 App 的「封面」。
-- **me**:页标题 → 黑玻璃头像 + 未登录 + 手机号 + 验证码 → 白胶囊登录 → 连续卡:左「24 期」Thin 大数字、右上灰色「最近一期 11 月 25 日」,下方 Tick Ruler(24 根等高刻度,最后一根坐宝石)→ 行组 → 页脚。
-## 7. 禁忌
-- 不用彩色按钮、彩色图标、emoji。
-- 游彩不上文字、不上圆环、不上柱状条。
-- 不铺满屏渐变背景;不做紫色霓虹 / 赛博风;宝石不能长成光滑的「AI 球」。
-- 不用纯灰卡片冒充黑玻璃。
-- 大数字下面不能留一整块空黑带(v2 详情页的教训):数字、刻度尺、陈述句之间的间距 ≤ 28pt,空黑只留在四周。
+## 6. Four-Screen Structure
+- **boards**: date label + page title (the leaderboard name) + circular search button → segmented track → Hero: Tick Dial (lit ticks = log multiplier, the gem at the endpoint, center showing an eyebrow such as "Issue 24 · No. 1" + ×489 + from→to) + icon / name / subtitle → a row group for the other 5 ranked entries.
+- **detail**: circular back / share buttons → icon (in a black-glass bezel) + name + subtitle → eyebrow "Daily installs · Google Play" → **the large numeral 31** (Thin 104pt) + a ×10 glass capsule + "from 3" → Tick Ruler (14 days, tight against the large numeral) → Shield Statement (the why, 22pt) → "What it is" (small card) → bottom white capsule + a gray secondary link, "Maybe later".
+- **ask**: shield-screen grammar. Centered gem + glow → large headline (askHeadline) → subtitle → a row group of three suggestions → input capsule. The gem is at its largest on this screen (≥ 140pt); it is the "cover" of the whole app.
+- **me**: page title → black-glass avatar + signed-out state + phone number + verification code → white capsule sign-in → streak card: a large Thin numeral on the left ("24 issues"), a gray "Latest issue · Nov 25" at the top right, and a Tick Ruler below (24 ticks of equal height, the gem seated on the last one) → row group → footer.
 
-## 8. 迭代记录
-- v1 → v2:宝石从柔焦泡泡改成「乳白石身 + 锐利碎彩 + 暗边」;彩虹圆环退回珍珠白;`×` 缩小;中文不加字距;分段改轨道;详情改用大数字 + 刻度带 + 拦截页陈述句;Tab 栏下加黑色渐隐。
-- v2 → v3:宝石从「30 片碎彩」改成「7–9 道融化的斜向闪带 + 乳雾」;表盘弧线改为点亮刻度;刻度带改刻度尺(细分刻度 + √ 归一 + 留出宝石半宽);详情页压缩大数字与刻度尺之间的空黑;我的页连续卡补右上信息;Tab 图标换细线条。
-- v3 收尾:Tab 栏渐隐铺到物理底边;表盘宝石外移到刻度环上,与中心眉标拉开。
+## 7. Don'ts
+- No colored buttons, colored icons, or emoji.
+- Play-of-color never goes on text, rings, or bars.
+- No full-screen gradient backgrounds; no purple neon or cyberpunk styling; the gem must not turn into a smooth "AI orb".
+- Do not pass off plain gray cards as black glass.
+- Never leave a full band of empty black beneath the large numeral (lesson from the v2 detail screen): spacing between the numeral, the Tick Ruler, and the statement is ≤ 28pt, and empty black belongs only around the perimeter.
 
-## 9. 已知遗留(未渲染验证)
-- 白底 App 图标(如 heedam)在黑底上仍偏刺眼,可在黑玻璃托里给图标降 6% 亮度,或托盘加大内边距。
-- 我的页 24 根等高刻度像条形码;有逐期数据后应改成按每期浏览量的 √ 高度。
-- boards 只有榜首有宝石;如果要做「宝石柜」(按里程碑解锁的多颗宝石),必须保证一屏只亮一颗,其他是暗色未解锁的轮廓。
+## 8. Iteration Log
+- v1 → v2: the gem changed from a soft-focus bubble to "milky body + sharp color flakes + dark edge"; the rainbow ring went back to pearl white; the `×` was reduced; CJK text lost its tracking; the segmented control became a track; the detail screen moved to large numeral + tick band + Shield Statement; a black fade was added beneath the tab bar.
+- v2 → v3: the gem changed from "30 color flakes" to "7–9 melting diagonal bands + milk haze"; the dial arc became lit ticks; the tick band became the Tick Ruler (subdivision ticks + √ normalization + half a gem's width reserved); the detail screen tightened the empty black between the large numeral and the Tick Ruler; the streak card on the me screen gained its top-right information; tab icons switched to thin-line symbols.
+- v3 finishing: the tab bar fade now runs to the physical bottom edge; the dial's gem moved outward onto the tick ring, clear of the central eyebrow.
+
+## 9. Known Issues (not yet verified in render)
+- A white-background app icon is still slightly harsh against black. Either reduce the icon's brightness by 6% inside the black-glass bezel, or increase the bezel's inner padding.
+- The 24 equal-height ticks on the me screen look like a barcode; once per-issue data exists, switch to heights based on the √ of each issue's view count.
+- On boards, only the top entry has a gem. If a "gem cabinet" is built (multiple gems unlocked by milestone), only one gem may be lit per screen; the rest are dark, locked outlines.

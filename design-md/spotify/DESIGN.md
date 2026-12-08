@@ -1,125 +1,125 @@
 ---
-version: v2-iter3
+version: v2
 name: Spotify
 slug: spotify-v2
-description: "黑底让位给内容:界面本身几乎无色,颜色从内容里取、吸附到 Spotify 编辑色板,再自上而下渗进黑色;没有高清封面时,用代码画的排印海报(Wrapped / 编辑歌单封面那一路)当封面,让数字本身成为封面。"
+description: "Black gives way to content: the interface itself is nearly colorless. Color is sampled from the content, snapped to Spotify's editorial palette, and bled down into black from the top. When no high-resolution cover exists, a code-drawn typographic poster (in the manner of Wrapped cards and editorial playlist covers) stands in as the cover, and the number itself becomes the artwork."
 ---
 
-# Spotify · 移动端设计规范(v2 · iter3)
+# Spotify · Mobile Design Specification (v2)
 
-## 0. 灵魂(先读这一段)
+## 0. Soul (read this first)
 
-Spotify 在手机上让人惊艳的不是「黑底 + 绿色」,而是四件事:
+What makes Spotify striking on a phone is not "black plus green." It is four things:
 
-1. **颜色来自内容,不来自界面。** 界面是 #121212 的黑;每个页面的颜色从它的内容里取,从顶部渗下来,越往下越回到黑。换一个内容,整页换一种气候。
-2. **封面就是主角。** 每一屏都有一块方方正正、饱和、占满宽度的「封面」。真实专辑图之外,Spotify 自己的编辑歌单封面和 Wrapped 卡片都是**排印海报**:色块 + 巨大的粗字 + 一个小 logo。没有大图的 App,就用这一路。
-3. **字号两极化。** 海报上的数字和页面标题巨大、黑体、紧排(字距 -2 ~ -4);其余一切都是 13–16 的白字或灰字。中间档几乎不存在。
-4. **绿色是「播放」的颜色。** 一屏最多一个绿色大圆钮,外加极少数「正在发生」的状态。绿色不画装饰、不做图表、不做大面积;一屏没有绿色也完全可以。
+1. **Color comes from content, not from the interface.** The interface is #121212 black. Each page takes its color from its content; the color bleeds down from the top and returns to black as it descends. Change the content and the whole page changes climate.
+2. **The cover is the protagonist.** Every screen has one square-edged, saturated, full-width "cover." Beyond real album art, Spotify's own editorial playlist covers and Wrapped cards are all **typographic posters**: a block of color, enormous heavy type, and one small logo. An app without large imagery takes this route.
+3. **Type sizes are polarized.** Poster numerals and page titles are huge, heavy, and tightly set (tracking -2 to -4). Everything else is white or gray text at 13–16. The middle of the scale barely exists.
+4. **Green is the color of "play."** At most one large green circular button per screen, plus a very small number of "happening now" states. Green is never decoration, never a chart color, never a large surface. A screen with no green at all is perfectly fine.
 
-## 1. 颜色
+## 1. Color
 
-| token | 值 | 用途 |
+| token | value | usage |
 |---|---|---|
-| base | #121212 | 页面底 |
-| elevated | #1F1F1F | 关于卡、输入框 |
-| highlight | #2A2A2A | chip 未选中、按压态 |
-| text | #FFFFFF | 标题、主文字 |
-| subdued | #B3B3B3 | 次要文字(对 #121212 ≈ 9:1) |
-| muted | #7A7A7A | 只用于序号、分隔点等非阅读文字 |
-| green | #1ED760 | 播放钮、选中 chip、发送 |
-| art(x) | 见下 | 头部渐变、海报、歌词卡、浏览卡 |
+| base | #121212 | Page background |
+| elevated | #1F1F1F | About card, input field |
+| highlight | #2A2A2A | Unselected chip, pressed state |
+| text | #FFFFFF | Titles, primary text |
+| subdued | #B3B3B3 | Secondary text (≈ 9:1 against #121212) |
+| muted | #7A7A7A | Non-reading text only: rank numbers, separator dots |
+| green | #1ED760 | Play button, selected chip, send |
+| art(x) | see below | Header gradient, poster, lyrics card, browse cards |
 
-**编辑色板**(Spotify 浏览页 / 编辑封面真实在用的那一组):
-`#E13300 红橙` `#BA5D07 焦橙` `#E8115B 玫红` `#DC148C 洋红` `#AF2896 紫红` `#8D67AB 紫` `#1E3264 深蓝` `#477D95 钢蓝` `#0D73EC 亮蓝` `#27856A 青绿` `#148A08 草绿` `#8C1932 酒红`
+**Editorial palette** (the set Spotify actually uses on its Browse page and editorial covers):
+`#E13300 red-orange` `#BA5D07 burnt orange` `#E8115B rose` `#DC148C magenta` `#AF2896 red-violet` `#8D67AB purple` `#1E3264 deep blue` `#477D95 steel blue` `#0D73EC bright blue` `#27856A teal green` `#148A08 grass green` `#8C1932 burgundy`
 
-**取色规则(iter2 改)**:从图标里取出主色相(16×16 采样、12 桶、按饱和度×亮度加权),**然后吸附到编辑色板中色相最近的那一格**,不要直接用取出来的颜色。
-- 理由:iter1 把黄色图标的颜色直接压暗,得到泥黄 / 橄榄色,一看就是「算法色」而不是 Spotify 色。编辑色板永远饱和、永远能托住白字。
-- 图标几乎全白或全灰时(heedam 那种白底蓝字),取它的「笔画色」;实在没有,用 #477D95。
+**Color extraction rule**: extract the dominant hue from the icon (16×16 sampling, 12 buckets, weighted by saturation × brightness), **then snap it to the palette swatch with the nearest hue**. Never use the extracted color directly.
+- Rationale: darkening a yellow icon's color directly yields a muddy yellow or olive that reads instantly as an "algorithm color," not a Spotify color. The editorial palette is always saturated and always able to carry white text.
+- When an icon is almost entirely white or gray (for example, a blue wordmark on a white background), take its "stroke color" instead. If there is truly nothing to take, use #477D95.
 
-浅色外观:Spotify 只有深色。根视图强制 `.preferredColorScheme(.dark)`;浅色 token 仅为系统控件兜底(base #FFFFFF / text #121212)。
+Light appearance: Spotify is dark-only. Force `.preferredColorScheme(.dark)` on the root view. Light tokens exist solely as a fallback for system controls (base #FFFFFF / text #121212).
 
-## 2. 字
+## 2. Typography
 
-- 拉丁与数字:SF Pro(替代 Spotify Mix),标题 `.heavy`/`.black`,字距 -0.5 ~ -4(越大越紧)。
-- 中文:PingFang SC(系统回退),Semibold 已经是最大字重,别假粗;中文大标题字距 -0.5。
-- **不要字距拉开的全大写小标签**(`GOOGLE PLAY`、`今 日 第 1`)。那是 2016 年的 Spotify;今天的 Spotify 小标签是 13/bold 句首大写、零字距。中文永远不加正字距。
-- 档位(只用这些):
-  - poster 96–120/black:海报上的英雄数字(倍数)
-  - display 30/heavy:页面主标题
-  - title 22/bold:区块标题 / 歌词卡正文
-  - row 16/semibold:列表主文字
-  - body 15/regular:正文
-  - meta 13/regular:次要文字(subdued)
-  - micro 11/bold:徽标、tab 文字、海报上的小标签
+- Latin and numerals: SF Pro (standing in for Spotify Mix). Titles use `.heavy`/`.black`, with tracking from -0.5 to -4 (the larger the type, the tighter).
+- Chinese: PingFang SC (system fallback). Semibold is already its heaviest weight; do not apply faux bold. Large Chinese titles take -0.5 tracking.
+- **No letter-spaced, all-caps small labels** (`GOOGLE PLAY`, `T O D A Y  # 1`). That is the Spotify of 2016. Today's small labels are 13/bold, sentence case, zero tracking. CJK text never takes positive tracking.
+- Scale (use only these):
+  - poster 96–120/black: hero numerals on posters (multipliers)
+  - display 30/heavy: page titles
+  - title 22/bold: section titles / lyrics-card body
+  - row 16/semibold: primary list text
+  - body 15/regular: body copy
+  - meta 13/regular: secondary text (subdued)
+  - micro 11/bold: badges, tab labels, small labels on posters
 
-## 3. 形
+## 3. Shape
 
-- **图标分辨率是硬约束。** Fixture 里的图标只有 132px,也就是 44pt @3x。**最大显示 64pt**;超过就发虚。iter1 把它放到 240pt 当专辑封面,糊成一片白。大面积的「封面」必须是代码画的排印海报,图标只是海报上的小徽记。
-- 图标方形,圆角 4–6pt;只有人和账号用正圆。
-- chip:高 32,胶囊,未选中 白 14% 透明底白字(2026 年的玻璃 chip),选中 green 底黑字。
-- 主按钮:绿色正圆 52–56pt,黑色实心图标。次要行动:白色描边胶囊或描边圆。
-- 列表行没有分隔线、没有卡片背景,只靠 60pt 行高和 12pt 图文间距。
-- 海报 / 卡片圆角 8(小)/ 12(大),不嵌套,不加描边。
+- **Icon resolution is a hard constraint.** Source icons are only 132px, which is 44pt @3x. **Maximum display size is 64pt**; anything larger goes soft. Scaled to 240pt as an album cover, an icon dissolves into a white blur. Any large "cover" must be a code-drawn typographic poster, with the icon as a small emblem on it.
+- Icons are square with a 4–6pt corner radius. Only people and accounts are full circles.
+- Chip: height 32, capsule. Unselected: white at 14% opacity with white text (the glass chip of 2026). Selected: green fill with black text.
+- Primary button: green circle, 52–56pt, with a solid black glyph. Secondary actions: a white-outlined capsule or outlined circle.
+- List rows have no dividers and no card backgrounds. They rely solely on a 60pt row height and 12pt spacing between image and text.
+- Poster / card corner radius: 8 (small) / 12 (large). No nesting, no strokes.
 
-## 4. 数据怎么长得像 Spotify
+## 4. Making data look like Spotify
 
-- **一个数字当封面。** 最重要的那个数(×489)要像 Wrapped 卡片一样占满一块彩色海报,数字是海报的主体,单位和前后值是 11–15pt 小字。
-- **榜单就要真的排名。** 行首是名次(16/bold/subdued),按倍数从高到低排;名次 1 不进列表,它就是首屏海报本身。
-- 行里的数据只留一个:右侧倍数(16/bold/白)。前后值、曲线进详情页。
-- **时间序列画成「音轨」,不画折线。** 每天一根圆头竖条(胶囊),最后一根(今天)纯白,之前的白 45%;最矮也有 4pt,让平淡的日子读成节奏而不是一条死线。iter2 的 ×489 折线前 13 天贴底、最后一根竖线,看起来像坏掉的图表;改成竖条后,13 根矮条 + 1 根冲顶,正是「突然起量」的样子,而且它长得像声音——这是 Spotify 自己的语言。
-- 竖条宽度 ≤18pt,天数少时条更宽但间距随之拉大;两端标「N 天前」「今天」。音轨只出现在海报上,不进列表。
-- 数字不要编单位(iter2 写了「次 / 天」,Fixture 没有)。标签用 Fixture 的 `label`。
+- **One number as the cover.** The single most important figure (×489) fills a colored poster the way a Wrapped card does. The number is the body of the poster; units and before/after values are small type at 11–15pt.
+- **A chart must actually rank.** Each row leads with its rank (16/bold/subdued), sorted by multiplier from highest to lowest. Rank 1 does not appear in the list; it is the first-screen poster itself.
+- Keep only one data point per row: the multiplier on the right (16/bold/white). Before/after values and the curve belong on the detail page.
+- **Draw time series as an "audio track," not a line chart.** One round-capped vertical bar (capsule) per day. The last bar (today) is pure white; earlier bars are white at 45%. The shortest bar is still 4pt, so flat days read as rhythm instead of a dead line. As a line chart, a ×489 series hugs the baseline for 13 days and ends in a single vertical stroke, which looks like a broken chart. As bars, 13 short bars plus 1 that hits the ceiling look exactly like a sudden takeoff. They also look like sound, which is Spotify's own language.
+- Bar width ≤18pt. With fewer days the bars get wider, and the gaps widen with them. Label the two ends "N days ago" and "Today." The audio track appears only on posters, never in lists.
+- Do not invent units for numbers (no "per day" unless the data provides it). Use the `label` supplied by the data source.
 
-## 4.5 一屏只有一块「满饱和」
+## 4.5 One fully saturated block per screen
 
-iter2 的详情页:背景、海报、歌词卡三层都是满饱和蓝,彼此抢,像一张蓝色 PPT。规则:
-- 一屏只有**一块**用满饱和编辑色——就是海报(封面)。
-- 页面渐变用同色相的「深色」(亮度 ×0.45–0.75),歌词卡用中间值(亮度 ×0.6–0.65),关于卡用 elevated 灰。
-- 这样颜色有「封面 → 环境 → 内容」三级,而不是三块一样响。
+When a detail page's background, poster, and lyrics card are all the same fully saturated blue, the three layers compete and the page looks like a blue slide deck. The rules:
+- Only **one** block per screen uses a fully saturated editorial color: the poster (the cover).
+- The page gradient uses a "deep" version of the same hue (brightness ×0.45–0.75), the lyrics card uses a mid value (brightness ×0.6–0.65), and the about card uses elevated gray.
+- Color then has three tiers, "cover → ambience → content," instead of three blocks at the same volume.
 
-## 4.6 首屏不留死带
+## 4.6 No dead bands on the first screen
 
-- 首屏(到底栏为止)不能出现 >120pt 的无内容横带。iter2 问一问页在卡片和输入框之间空了约 300pt。内容少就放大:标题加大、卡片加高,而不是留一个黑洞。
-- 卡片里的文字不要被固定宽度挤断(iter2「起量」被拆成两行)。小卡里的副标题按卡片可用宽度排,不设人为窄宽度。
-- 顶部是彩色内容(拼贴、渐变)时,状态栏下面要有 100pt 的黑色压暗,保证时间和信号清晰。
+- The first screen (down to the bottom bar) must not contain a horizontal band of empty space >120pt. A gap of roughly 300pt between the cards and the input field on an ask page is a failure. When content is sparse, scale it up: enlarge the title and make the cards taller, and never leave a black hole.
+- Do not let a fixed width break text inside a card (a two-character word split across two lines, for example). Subtitles in small cards flow to the card's available width, with no artificially narrow width.
+- When the top of the page is colorful content (a collage or gradient), apply a 100pt black scrim beneath the status bar so the time and signal indicators stay legible.
 
-## 5. 页面骨架
+## 5. Page skeletons
 
-- **榜单 = Home 顶部 + 排行歌单。** 顶部 chips;首屏一块满宽「第 1 名海报」(编辑色、巨大倍数、图标徽记 + 名字、白色曲线、右下角绿色大圆钮——这一屏唯一的绿色);海报下是「今日值得做」标题 + 一行真实的 meta;然后 #2–#6 名次行。
-- **详情 = Now Playing 页。** 顶部居中两行小字「来自榜单 / 今日值得做」+ 返回;整页从图标色渐变到黑;一块海报当封面(倍数 + 前后值 + 曲线);海报下是「歌名 / 艺人」式的名字 + 一句话 + 右侧描边加号;再往下是**歌词卡**(色块上的大粗字,放「为什么涨」)和**关于卡**(深色卡,放「这是什么」+ 上架时间)。歌词卡必须在首屏露头。
-- **问一问 = 浏览页。** 页面主标题直接用 askHeadline 当 poster 字(44/heavy,顶部多留 40pt 呼吸);askSub 灰字;三个建议做成「浏览全部」彩色分类卡(两张并排 150pt 高 + 一张通栏 116pt 高;编辑色板,白色粗标题,角落斜放一枚和建议**语义相关**的真实图标——「找能抄的打法」配靠一条帖子起量的那个 App)。一页只有一个输入框:底部白底胶囊(Spotify 搜索框是白底黑字),右侧绿色发送圆钮。
-- **我的 = 欢迎页。** Spotify 未登录欢迎页:上半屏一片倾斜的封面拼贴(用 Fixture 的 6 个真实图标,64pt,向下渐隐到黑),中间大标题,绿色胶囊「登录」,描边胶囊带电话图标「手机号 + 验证码」;下面是设置行(白字 / 灰色副标题 / chevron)和页脚。
+- **Chart = top of Home + a ranked playlist.** Chips at the top. The first screen holds one full-width "No. 1 poster": editorial color, enormous multiplier, icon emblem plus name, white curve, and a large green circular button in the bottom-right corner, which is the only green on the screen. Below the poster sit the chart title and one line of real meta, followed by the ranked rows for #2–#6.
+- **Detail = the Now Playing page.** Two centered lines of small type at the top ("From the chart" / the chart title), plus a back control. The whole page fades from the icon's color to black. One poster serves as the cover (multiplier, before/after values, curve). Below the poster is a name in "track title / artist" style, a one-line description, and an outlined plus on the right. Further down come the **lyrics card** (large bold type on a color block, holding "Why it's rising") and the **about card** (a dark card holding "What it is" plus the release date). The lyrics card must peek into the first screen.
+- **Ask = the Browse page.** The page title uses `askHeadline` directly as poster type (44/heavy, with an extra 40pt of breathing room at the top), and `askSub` is set in gray. The three suggestions become "Browse all"-style colored category cards: two side by side at 150pt tall, plus one full-width card at 116pt tall. Each uses the editorial palette and a bold white title, with a real icon tilted in the corner that is **semantically related** to the suggestion. A "Find playbooks to copy" card, for example, pairs with the app that took off from a single post. One input field per page: a white capsule at the bottom (Spotify's search field is black text on white) with a green circular send button on the right.
+- **Me = the welcome page.** This is Spotify's logged-out welcome page. The top half of the screen is a tilted cover collage (6 real icons from the data source, at 64pt, fading down into black). In the middle sit a large title, a green "Log in" capsule, and an outlined capsule with a phone glyph reading "Phone number + verification code." Below are the settings rows (white text / gray subtitle / chevron) and a footer.
 
-## 6. 底栏
+## 6. Bottom bar
 
-Spotify 从未改用系统 tab bar(2026 年适配 Liquid Glass 时仍保留自家底栏)。这里用自绘底栏:从透明到黑的渐变,图标 24pt + 10pt 文字,选中白色,未选中 subdued。内容可以从渐变下面滑过,这是 Spotify 的样子;但静止首屏不要让关键文字正好压在底栏里。
+Spotify has never adopted the system tab bar; even when it adapted to Liquid Glass in 2026, it kept its own. Use a custom-drawn bottom bar here: a gradient from transparent to black, 24pt icons with 10pt labels, white when selected and subdued when unselected. Content may slide beneath the gradient, as it does in Spotify. On a resting first screen, though, key text must not land squarely inside the bottom bar.
 
-## 7. 文案
+## 7. Copy
 
-- 不编造事实。iter1 写了「按单日安装涨幅排」,列表却没排——这是最伤信任的错误。说明文字只能用 Fixture 里有的数据拼。
-- 界面标签(「今日值得做」「为什么涨」「这是什么」「来自榜单」)可以加,保持 2–5 个字。
+- Do not fabricate facts. Claiming "sorted by single-day install growth" above a list that is not actually sorted is the most trust-damaging mistake there is. Explanatory copy may be assembled only from data the source actually provides.
+- Interface labels (the chart title, "Why it's rising," "What it is," "From the chart") may be added. Keep them to 2–5 words.
 
-## 8. 禁止
+## 8. Don'ts
 
-- 绿色大面积、绿色渐变、绿色图表。
-- 把 132px 图标放大到 64pt 以上。
-- 直接使用取色结果(必须吸附色板)。
-- 一页两个输入框。
-- 每行一个彩色图标块、卡片套卡片、灰字低于 4.5:1。
+- Large green surfaces, green gradients, green charts.
+- Scaling a 132px icon beyond 64pt.
+- Using an extracted color directly (it must be snapped to the palette).
+- Two input fields on one page.
+- A colored icon block on every row, cards inside cards, gray text below 4.5:1.
 
-## 9. 签名动作速查(给下一个用这份规范的人)
+## 9. Signature moves: quick reference
 
-1. **数字海报**:满宽圆角 12 的编辑色块,左上「今日第 1」,右上来源,中间 116–140/black 的倍数(字距 -5),下方「label from → to」,再下方音轨竖条,底部图标徽记 + 名字 + 绿色播放圆钮。
-2. **Now Playing 顶栏**:左 chevron.down,中间两行「来自榜单 / 今日值得做」,右 ellipsis。
-3. **歌词卡**:深一档的编辑色块上,用 22/bold、行距 7 的白字讲「为什么涨」。
-4. **浏览卡**:编辑色板色块 + 白色粗标题 + 右下角斜 25° 的真实图标(72pt,露出一半)。
-5. **白色搜索胶囊**:白底、深色图标与占位字,右端绿色发送圆钮。
-6. **封面拼贴欢迎页**:真实图标 64pt、-14° 倾斜错位铺满上半屏,上压状态栏、下渐隐进黑,大标题 + 绿色胶囊 + 描边胶囊。
-7. **「新」徽标**:Spotify「E」标签的同款,9pt 黑字在 #B3B3B3 小方块上,只给上架 ≤30 天的条目。
+1. **Number poster**: a full-width editorial color block with a 12 corner radius. The "No. 1 today" label sits top-left and the source top-right. In the center is the multiplier at 116–140/black (tracking -5). Below it runs "label from → to," then the audio-track bars. At the bottom are the icon emblem, the name, and the green circular play button.
+2. **Now Playing top bar**: `chevron.down` on the left, two centered lines ("From the chart" / the chart title), `ellipsis` on the right.
+3. **Lyrics card**: on an editorial color block one step deeper, white type at 22/bold with line spacing 7 explains "Why it's rising."
+4. **Browse card**: an editorial palette block, a bold white title, and a real icon in the bottom-right corner tilted 25° (72pt, half exposed).
+5. **White search capsule**: white fill, dark icon and placeholder text, green circular send button at the right end.
+6. **Cover-collage welcome page**: real icons at 64pt, tilted -14° and staggered across the top half of the screen, running up under the status bar and fading down into black. Below: a large title, a green capsule, and an outlined capsule.
+7. **"New" badge**: the same construction as Spotify's "E" tag, with 9pt black text on a small #B3B3B3 square. Only for items released ≤30 days ago.
 
-## 10. iter3 之后仍未解决
+## 10. Open issues
 
-- 详情页滚到底时,最后一行字会在底栏渐变下淡淡透出(Spotify 本身也这样,但静止截图里不够干净)。
-- 榜单 #5 之后的行在首屏被底栏压住,只露半行;如果要一屏装下 6 条,得把海报压到 ~340pt。
-- 列表里浅色图标(Kiku 米色、heedam 白色)在黑底上很跳;Spotify 对专辑封面也不处理,这里同样不处理,但如果真机观感太亮,可考虑 1pt 的 white 8% 内描边。
-- 详情页只做了 Fixture.feed[0];白底图标靠「笔画色 → 吸附色板」得到亮蓝,其他图标的色板吸附结果只在榜单 / 问一问里间接验证过。
+- When the detail page is scrolled to the bottom, the last line of text shows faintly through the bottom-bar gradient. Spotify itself behaves this way, but it is not clean enough in a static screenshot.
+- Chart rows after #5 are covered by the bottom bar on the first screen, with only half a row showing. Fitting 6 entries on one screen would require compressing the poster to ~340pt.
+- Light-colored icons in the list (beige or white ones, for example) jump out against the black background. Spotify does not treat album covers either, and this spec leaves icons untreated as well. If they prove too bright on a real device, consider a 1pt inner stroke of white at 8%.
+- The detail page has been built only for the first feed item. A white-background icon resolves to bright blue via "stroke color → palette snap"; palette-snapping results for other icons have been verified only indirectly, on the chart and ask pages.

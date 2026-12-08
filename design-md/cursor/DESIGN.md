@@ -1,79 +1,79 @@
-# Cursor v2 — 设计语言(v3 · iter3 前,终版)
+# Cursor v2 — Design Language (v3 · Final)
 
-> 独立设计语言研究,inspired by Cursor(Anysphere)。只描述气质、比例与组件语法;不附带任何商业字体文件,不使用官方 Logo、立方体标、官方截图或摄影。
+> An independent design-language study, inspired by Cursor (Anysphere). It describes character, proportion, and component grammar only. It ships no commercial font files and uses no official logo, cube mark, official screenshots, or photography.
 
-## 0. 灵魂(一句话)
-**一块暖黑的编辑器画布:安静到只剩文字,唯一会亮的是光标和 AI 刚写下的那一行。**
+## 0. Soul (One Sentence)
+**A warm-black editor canvas: quiet enough that only the text remains, and the only things that light up are the cursor and the line the AI just wrote.**
 
-遮掉 Logo 也能认出 Cursor 的,不是「深色 + 橙色」,而是三件事:
-1. **暖黑而不是蓝黑**:像碳粉、像烧过的纸,不是 VS Code 的冷灰、也不是霓虹赛博。
-2. **编辑器语法**:行号槽、文件标签、面包屑、diff 的 `+/−`、幽灵补全(ghost text)+ `Tab` 键帽、`⌘K`、`@` 上下文芯片。这些是 Cursor 每天给几百万人看的界面,比任何插画都更像它。
-3. **极低的音量**:字重只用 Regular / Medium,大标题也不加粗;靠字号、灰阶与留白分层。
+What makes Cursor recognizable with the logo covered is not "dark plus orange." It is three things:
+1. **Warm black, not blue-black**: like toner, like scorched paper. Not the cool gray of VS Code, and not neon cyberpunk.
+2. **Editor grammar**: the line-number gutter, file tabs, breadcrumbs, diff `+/−`, ghost-text completion with a `Tab` keycap, `⌘K`, and `@` context chips. This is the interface Cursor shows millions of people every day, and it is more Cursor than any illustration.
+3. **Very low volume**: weights are Regular and Medium only, and even large headlines are never bold. Hierarchy comes from size, gray steps, and whitespace.
 
-## 1. 色彩(暖碳五阶 + 一束光)
-| 角色 | Hex | 用法 |
+## 1. Color (Five Warm-Carbon Steps + One Beam of Light)
+| Role | Hex | Usage |
 |---|---|---|
-| 底 · carbon | `#14120B` | 全屏底色,暖黑 |
-| 面 · panel | `#1C1A14` | 卡片、面板、输入框;与底只差一档,靠 0.5pt 发丝线分界 |
-| 字 · paper | `#EDECE6` | 正文与大标题(不用纯白) |
-| 次级 · graphite | `#87847A` | 说明、面包屑、行号、单位 |
-| 强调 · ember | `#F54E00` | 光标、当前标签、主按钮、最高倍数;一屏 ≤ 3 处 |
+| Base · carbon | `#14120B` | Full-screen background, warm black |
+| Surface · panel | `#1C1A14` | Cards, panels, input fields; one step off the base, separated by a 0.5pt hairline |
+| Text · paper | `#EDECE6` | Body text and large headlines (never pure white) |
+| Secondary · graphite | `#87847A` | Captions, breadcrumbs, line numbers, units |
+| Accent · ember | `#F54E00` | Cursor, active tab, primary button, the highest multiplier; ≤ 3 instances per screen |
 
-辅助(只在 diff 语义中出现,低饱和):增 `#3FA266`(+ 行底 12% 透明度)、减 `#D2553F`(− 行底 10%)。发丝线 `#EDECE6` @ 8%。
+Supporting colors (diff semantics only, low saturation): added `#3FA266` (`+` row background at 12% opacity), removed `#D2553F` (`−` row background at 10%). Hairline: `#EDECE6` @ 8%.
 
-## 2. 字体
-- 中文与正文:系统 PingFang SC / SF Pro(替代 Cursor Gothic 的方正克制感;开源可选 Inter + 思源黑体)。
-- 数字、标签、代码:SF Mono(开源替代 JetBrains Mono / Geist Mono / IBM Plex Mono;Berkeley Mono 为商业字体,不附带)。
-- 字重只用 400 / 500。大标题 30–34pt Regular,字距 -0.5。
-- 小标签全小写 mono 11pt,像文件名:`boards.md`、`// why`。
+## 2. Typography
+- CJK and body text: system PingFang SC / SF Pro (standing in for the squared restraint of Cursor Gothic; open-source option: Inter + Source Han Sans).
+- Numerals, labels, code: SF Mono (open-source alternatives: JetBrains Mono / Geist Mono / IBM Plex Mono; Berkeley Mono is a commercial font and is not included).
+- Weights are 400 / 500 only. Large headlines are 30–34pt Regular, tracking -0.5.
+- Small labels are all-lowercase mono at 11pt, like filenames: `boards.md`, `// why`.
 
-## 3. 比例与材质
-- 4pt 网格;页边距 20pt;圆角 6pt(面板)/ 4pt(芯片、键帽),App 图标 8pt。
-- 无阴影、无渐变、无毛玻璃。分层 = 底 → 面 → 发丝线。
-- 光只有一种:ember 的光标(2×18pt 竖条或块状 ▍)以及其 6% 的外发光,只在当前焦点出现。
+## 3. Proportion and Material
+- 4pt grid; 20pt page margins; corner radius 6pt (panels) / 4pt (chips, keycaps); app icons 8pt.
+- No shadows, no gradients, no frosted glass. Layering = base → surface → hairline.
+- There is only one kind of light: the ember cursor (a 2×18pt vertical bar or a block ▍) and its 6% outer glow, shown only at the current focus.
 
-## 4. 标志性组件
-- **TabStrip 文件标签**:页面顶部像编辑器的标签栏,当前标签 paper 字 + 顶部 1.5pt ember 线,其余 graphite。**v3**:标签按内容宽度排列、右侧留空(像真的编辑器),ember 顶线作为 overlay 画,不能用会撑满宽度的 Rectangle 参与布局——iter2 里单个标签被撑成整宽,读成了导航栏。
-- **Gutter 行号槽**:列表每行左侧 mono 行号 `01 02 …`,graphite 40%。
-- **DiffHunk**:起点 → 终点写成 `− 6` / `+ 2,935` 两行 diff(左缘 2pt 红/绿实线 + 行号),右侧注释只写 `之前` / `现在`。**v3 修正**:iter2 写成「前一日」是错的——Fixture 的 `from` 是基线不是昨天(희담필터 series 倒数第二天已是 31),文案不得替数据编含义。底行:巨号 mono 倍数(左)+ 带 `D-13 … 今天` 刻度的 MiniBars(右),两者底边对齐,倍数右侧不许空着。
-- **GhostText**:灰色斜体补全建议 + 一个 `Tab` 键帽 = 「下一步」的唯一入口。
-- **KeyCap 键帽**:`⌘K`、`⇥`、`↵` 小方框,0.5pt 描边。
-- **Composer**:问答输入框 = Cursor 的 Agent 输入:上排 `@` 上下文芯片,下排模式选择 + 圆形发送键。
-- **MiniBars 迷你柱**(v2 取代块字符曲线):14 根 2.5pt 宽、间距 1.5pt 的竖条,对数高度,最后一根 ember、其余 paper 28%;高 14pt,与名字行等高对齐。**v3**:柱子立在一条 0.5pt 发丝基线上,最小高度 1pt、低值柱降到 18% 透明度——iter2 的 1.5pt 方块在列表里读成一串点线噪音。**禁止用 `▁▂▅█` 等块字符画图**——SF Mono 没有这些字形,回退字体会把它们画成断裂的下划线(iter1 实测)。
-- **EditorBlock 编辑器块**(v2 新增):长文本放进一个带行号槽的面板:左 28pt 槽(mono 11pt graphite 45%,逐「段」编号),注释行 `// 为什么涨` 用 diff 绿 80%,正文 paper 90%。这是 detail 的主体,让「读一段情报」变成「读一个文件」。
-- **AcceptBar**(v2 新增,v3 落地):Cursor 内联编辑的「接受 / 拒绝」一行——ember 实心小按钮(主动作 + `⌘↵`)+ 发丝描边次按钮(次动作 + `⌘K`)。v3 用在 boards 头条卡底部(`看详情 ⌘↵` / `问 AI ⌘K`);me 的登录是整宽 ember 条,只配一个键帽,不硬凑次按钮。
-- **StatusBar**:底部一条 22pt 状态栏,mono 小字:分支、日期、编码,像 IDE 底栏;Tab 导航就嵌在其上。
+## 4. Signature Components
+- **TabStrip (file tabs)**: The top of the page reads as an editor tab bar. The active tab uses paper text with a 1.5pt ember line along its top; the rest are graphite. **v3**: Tabs size to their content and leave empty space on the right, like a real editor. Draw the ember top line as an overlay; never lay it out with a Rectangle that expands to full width, because a single tab stretched edge to edge reads as a navigation bar.
+- **Gutter (line numbers)**: Each list row carries a mono line number on the left, `01 02 …`, in graphite at 40%.
+- **DiffHunk**: Start → end is written as a two-line diff, `− 6` / `+ 2,935` (a solid 2pt red/green line on the left edge, plus line numbers). The annotation on the right says only `before` / `now`. **v3 correction**: Labeling the first line "previous day" is wrong. The `from` value in the data is a baseline, not yesterday (a series may already sit at 31 on its second-to-last day). Copy must never invent meaning for the data. Bottom row: an oversized mono multiplier (left) plus MiniBars with a `D-13 … today` scale (right), bottom edges aligned. The space to the right of the multiplier must never be left empty.
+- **GhostText**: A gray italic completion suggestion plus a single `Tab` keycap. This is the only entry point to "the next step."
+- **KeyCap**: `⌘K`, `⇥`, `↵` in small boxes with a 0.5pt stroke.
+- **Composer**: The question input is Cursor's Agent input: `@` context chips on the top row; a mode selector and a circular send button on the bottom row.
+- **MiniBars** (v2, replacing block-character sparklines): 14 vertical bars, 2.5pt wide with 1.5pt gaps, logarithmic height. The last bar is ember and the rest are paper at 28%. Height is 14pt, aligned to match the name row. **v3**: Bars stand on a 0.5pt hairline baseline, with a minimum height of 1pt, and low-value bars drop to 18% opacity. Without this, 1.5pt squares read in a list as dotted-line noise. **Never draw charts with block characters such as `▁▂▅█`**. SF Mono has no glyphs for them, and the fallback font renders them as broken underlines (verified on device).
+- **EditorBlock** (new in v2): Long text sits in a panel with a line-number gutter: a 28pt gutter on the left (mono 11pt, graphite at 45%, numbered per paragraph), comment lines such as `// why it's rising` in diff green at 80%, and body text in paper at 90%. This is the main body of the detail screen. It turns "reading a briefing" into "reading a file."
+- **AcceptBar** (new in v2, shipped in v3): The Accept / Reject row from Cursor's inline edit: a small solid ember button (primary action + `⌘↵`) and a hairline-outlined secondary button (secondary action + `⌘K`). In v3 it sits at the bottom of the lead card on boards (`View details ⌘↵` / `Ask AI ⌘K`). Sign-in on the me screen is a full-width ember bar with a single keycap; do not force a secondary button where none is needed.
+- **StatusBar**: A 22pt status bar along the bottom in small mono type: branch, date, encoding, like an IDE footer. Tab navigation sits directly above it.
 
-## 4.5 光标规则(v2)
-- 光标只能紧贴文字末尾:用文本拼接把 ember 竖条接在最后一个字后面,**不允许**光标因多行布局漂到行外(iter1 的 ask 标题光标漂到右侧 90pt 外)。
-- 每屏只出现一个「活」光标(带 6% 辉光);其他地方的光标一律去掉。
+## 4.5 Cursor Rules (v2)
+- The cursor must sit flush against the end of the text. Use text concatenation to attach the ember bar after the final character. The cursor is **not allowed** to drift outside the line because of multi-line layout (in one early build, the cursor on the ask headline drifted 90pt off to the right).
+- Only one "live" cursor (with the 6% glow) appears per screen. Remove cursors everywhere else.
 
-## 4.6 版面节奏(v2)
-- 内容不足一屏时不留 > 80pt 的空洞:把收尾组件(Composer、About 面板)放在内容流中而不是用 Spacer 推到底;空余空间留在最底部、状态栏之上,而不是中间。
-- 纯装饰的假标签(iter1 detail 的 `why.md` `series.csv`)删除——每个可见元素都要对应真实数据或真实动作。
+## 4.6 Layout Rhythm (v2)
+- When content does not fill the screen, leave no gap larger than 80pt. Place closing components (Composer, About panel) in the content flow instead of pushing them to the bottom with a Spacer. Leftover space belongs at the very bottom, above the status bar, never in the middle.
+- Delete purely decorative fake tabs (such as `why.md` or `series.csv` on the detail screen). Every visible element must map to real data or a real action.
 
-## 4.7 命令面板提示(v3)
-- 列表型选择(ask 的建议)底部加一行 mono 操作提示 `↑↓ 选择 · ↵ 发送 · esc 关闭`,graphite 60%,这是 Cursor 命令面板的签名脚注,也顺手收住底部留白。
+## 4.7 Command Palette Hint (v3)
+- Beneath list-style selections (the suggestions on ask), add one line of mono key hints, `↑↓ select · ↵ send · esc close`, in graphite at 60%. This is the signature footer of Cursor's command palette, and it also closes off the whitespace at the bottom.
 
-## 5. 四页
-- **boards**:面包屑 → 34pt「今日榜单」(光标放这里,这是本屏唯一的活光标)→ 文件标签分段 → 头条 DiffHunk(Loquelo):头部一行图标 + 名字 + `// 今日最高`,diff 两行带行号槽,底行巨号 ×489 与带刻度 MiniBars 同基线,卡底 AcceptBar(`看详情 ⌘↵` / `问 AI ⌘K`) → 列表 = 行号 + 图标 + 名字/副名 + MiniBars + mono 倍数(≥×100 用 ember)。
-- **detail**(feed[0]):返回 `‹ 榜单` + 唯一一个文件标签 `희담필터` → 面包屑 → 图标 + 标题 → DiffHunk(14 天柱就画在 ×10 右侧,不再单独画一张柱状图——iter2 那张大图和卡片里的空白互相浪费)→ EditorBlock(为什么涨 / 是什么 / 上架)→ 固定在底部安全区之上的 GhostText 条:「问 AI:这个能不能做」+ 光标 + `Tab` 键帽。
-- **ask**:askHeadline 34pt(光标接在「直接问。」之后)→ 副标 → **Composer 紧随其后**(不再推到底)→ `// 从这里开始` 小标 → 三条建议 = 命令面板行(`>` ember、标题、说明、键帽 1/2/3)→ 命令面板脚注。
-- **me**:「设置」式页面:账户块(未登录 + 登录 AcceptBar)→ 设置行 → **About 面板**(像编辑器的「关于」对话框:大号 `什么值得做`、`Stringers`、键值对 `Version 1.0.1` / `Day 24` / `Date 11 月 25 日`,全部来自 Fixture)收尾,不再用 Spacer 制造空洞。
+## 5. The Four Screens
+- **boards**: Breadcrumb → 34pt "Today's Boards" headline (the cursor goes here; it is the only live cursor on this screen) → file-tab segments → lead DiffHunk for the top-ranked item: a header row with icon + name + `// today's top`, two diff lines with a line-number gutter, a bottom row with an oversized ×489 sharing a baseline with scaled MiniBars, and an AcceptBar at the foot of the card (`View details ⌘↵` / `Ask AI ⌘K`) → list = line number + icon + name/secondary name + MiniBars + mono multiplier (ember at ≥×100).
+- **detail** (feed[0]): Back link `‹ Boards` + a single file tab carrying the item's name → breadcrumb → icon + title → DiffHunk (the 14-day bars are drawn directly to the right of ×10; there is no separate bar chart, since a large standalone chart and the empty space inside the card waste each other) → EditorBlock (why it's rising / what it is / release) → a GhostText bar pinned above the bottom safe area: "Ask AI: is this worth building" + cursor + `Tab` keycap.
+- **ask**: askHeadline at 34pt (the cursor follows "Just ask.") → subtitle → **Composer immediately after** (no longer pushed to the bottom) → `// start here` label → three suggestions as command-palette rows (ember `>`, title, description, keycaps 1/2/3) → command-palette footer.
+- **me**: A settings-style screen: account block (signed out + sign-in AcceptBar) → settings rows → **About panel** (styled like an editor's About dialog: the app title set large, the developer name, and the key–value pairs `Version 1.0.1` / `Day 24` / `Date Nov 25`, all drawn from the data source) to close the screen. No Spacer-made gaps.
 
-## 6. 禁止
-- 紫蓝渐变、霓虹描边、玻璃拟态、emoji 图标、粗体大标题。
-- 假数据、伪造指标;所有数字来自 Fixture。
-- 官方立方体 Logo 的复制品。
+## 6. Don't
+- Purple-blue gradients, neon strokes, glassmorphism, emoji icons, bold headlines.
+- Fake data or fabricated metrics. Every number comes from the data source.
+- Replicas of the official cube logo.
 
-## 7. 实测签名(iter3 真机确认)
-- boards:`×489` 巨号 ember mono + `− 6 / + 2,935` 红绿 diff + 右侧 14 天柱(13 根贴地、今天一根 ember 冲顶)+ `问 AI ⌘K / 看详情 ⌘↵` AcceptBar——这张卡是全套设计的名片。
-- detail:EditorBlock 的行号槽 + 绿色 `//` 注释 + 竖向槽线,让一段中文情报读起来像打开了一个文件;底部 GhostText + `Tab ⇥` 是 Cursor 最独有的交互隐喻。
-- ask:光标紧贴「直接问。」,Composer 的 `@` 芯片 + `∞ Agent ⌄` + `⌘↵` + ember 圆钮,命令面板脚注收底。
-- me:光标头像 + 整宽 ember 登录条 + About 对话框(Version / Day / Date 全取自 Fixture)。
+## 7. Verified Signatures (Confirmed on Device)
+- boards: an oversized `×489` in ember mono + the red/green `− 6 / + 2,935` diff + 14-day bars on the right (13 hugging the baseline, today's single ember bar reaching the top) + the `Ask AI ⌘K / View details ⌘↵` AcceptBar. This card is the calling card of the whole system.
+- detail: the EditorBlock's line-number gutter + green `//` comments + vertical gutter rule make a passage of prose read like an opened file. The GhostText + `Tab ⇥` at the bottom is Cursor's most distinctive interaction metaphor.
+- ask: the cursor flush against "Just ask."; the Composer's `@` chips + `∞ Agent ⌄` + `⌘↵` + round ember button; the command-palette footer closing the screen.
+- me: a cursor avatar + full-width ember sign-in bar + About dialog (Version / Day / Date all taken from the data source).
 
-## 8. 遗留与下一步
-- 「长期平、最后一天暴涨」的序列(Loquelo、SprayClarity)在 MiniBars 里读成一条虚线 + 一根柱;可考虑对平段做「折叠」标记 `··· 12d ···`。
-- boards 头条卡 AcceptBar 左半空;可以把 `@@ 单日安装 @@` 的来源信息挪到这一行左侧。
-- 底部 Tab 行 + 状态栏两条带合计约 72pt,略重;若要更安静,可把 `⌘1/2/3` 并入状态栏、去掉独立 Tab 行。
-- mono 字体里的中文日期(`11 月 25 日`)字距偏松,键值对里的中文值应改用 PingFang。
+## 8. Open Issues and Next Steps
+- Series that stay flat for a long stretch and spike on the final day read in MiniBars as a dotted line plus one bar. Consider a "fold" marker for the flat stretch: `··· 12d ···`.
+- The left half of the AcceptBar on the boards lead card is empty. The `@@ daily installs @@` source info could move to the left side of that row.
+- The bottom Tab row and the status bar together total roughly 72pt, which is slightly heavy. For a quieter result, merge `⌘1/2/3` into the status bar and drop the separate Tab row.
+- CJK date strings set in the mono font track too loosely. CJK values in key–value pairs should use PingFang instead.

@@ -1,131 +1,131 @@
 ---
 name: linear-v2
-version: iter3
-source: "Linear 产品本体(2024-03 LCH 重构、2026-03 calmer refresh、Linear Mobile 自研玻璃材质),不是营销页"
+version: 3
+source: "The Linear product itself (2024-03 LCH rebuild, 2026-03 calmer refresh, Linear Mobile's custom glass material), not the marketing site"
 appearance: dark-only
 colors:
-  canvas: "#0E0E10"        # 偏暖的近黑,不是纯黑,不带蓝
-  surface-1: "#161618"     # 面板(只给「数据面板」和「命令面板」)
-  surface-2: "#1D1D20"     # 选中、按压
-  hairline: "#FFFFFF12"    # 7% 白
+  canvas: "#0E0E10"        # warm near-black; not pure black, no blue cast
+  surface-1: "#161618"     # panels (data panel and command palette only)
+  surface-2: "#1D1D20"     # selected, pressed
+  hairline: "#FFFFFF12"    # 7% white
   ink: "#EDEDEF"
   ink-2: "#A0A0A8"
   ink-3: "#75757D"
-  accent: "#5E6AD2"        # Linear indigo,全屏最多 2 处
+  accent: "#5E6AD2"        # Linear indigo; at most 2 uses per screen
   accent-ink: "#8F98F5"
   urgent: "#F2784B"
   warn: "#F0BF4C"
   ok: "#4CB782"
 type:
-  page-title: "PingFang/SF 26 · medium(500) · tracking -0.4"   # 中文标题不许 600+
-  stat: "SF Pro 40–44 · medium · monospacedDigit"              # 一屏一个
+  page-title: "PingFang/SF 26 · medium(500) · tracking -0.4"   # CJK titles never 600+
+  stat: "SF Pro 40–44 · medium · monospacedDigit"              # one per screen
   title: "15 · semibold"
-  body: "15 · regular · 行距 +5"
+  body: "15 · regular · line spacing +5"
   meta: "12–13 · medium"
-  code: "SF Mono 11 · 只给 STR-xx 编号与图轴刻度"
+  code: "SF Mono 11 · only for STR-xx IDs and chart axis ticks"
 radius: { chip: 6, row-icon: 7, panel: 14, tabbar: capsule }
 spacing: { gutter: 16, row-v: 10, group-gap: 22 }
 ---
 
-# Linear · 移动端设计规范(iter3)
+# Linear · Mobile Design Specification
 
-## 1. 灵魂
+## 1. Soul
 
-**Linear 是一个「替你把杂事排好序」的安静工具。**高级感来自:极暗的暖灰底、密而不挤的列表、
-每一行一个**小而精确的状态符号**、对齐过的数字、几乎看不见的结构,以及整屏只出现一两次的 indigo。
+**Linear is a quiet tool that puts your loose ends in order for you.** Its sense of quality comes from a very dark, warm-gray canvas; lists that are dense but never cramped; a **small, precise status glyph** on every row; aligned numerals; structure you can barely see; and indigo that appears only once or twice on the whole screen.
 
-在一个**没有宣传图、纯中文文字 + 数据流**的 App 里,Linear 的做法是:
-1. 把每条内容当成一个 *issue*:状态符号 + 编号 + 属性 + 时间线;
-2. **把数据画成一张工程图**(Insights):每屏给一个精确、克制、可读的图形作为「标志性瞬间」,而不是在每行塞一条小折线。
+In an app with **no promotional imagery, only text (often CJK) and a stream of data**, the Linear approach is:
+1. Treat every item as an *issue*: status glyph + ID + properties + timeline.
+2. **Draw the data as an engineering diagram** (Insights): give each screen one precise, restrained, readable graphic as its signature moment, rather than cramming a sparkline into every row.
 
-## 2. 三条原则(Linear 2026 refresh)
+## 2. Three Principles (Linear 2026 refresh)
 
-1. **不争抢没挣来的注意力。**重复出现的信息(例如每行都是「Google Play」)是噪音 —— 提到列头或详情页,列表里删掉。
-2. **结构靠感觉,不靠线。**分组靠 22pt 留白 + 一行小号组标题;**不许用整宽灰色色带分组**(iter1 教训:色带把屏幕切成一块块砖,立刻显得像模板)。
-3. **保持密度,不制造压迫。**列表行 ≤ 2 行文字;一行只有一个主角(名称),倍数是副主角。
+1. **Don't compete for attention you haven't earned.** Information that repeats (for example, "Google Play" on every row) is noise. Move it to the column header or the detail screen and delete it from the list.
+2. **Structure is felt, not drawn.** Group with 22pt of whitespace plus a single small group header. **Never group with full-width gray bands.** Bands slice the screen into bricks, and it immediately reads as a template.
+3. **Keep the density, lose the pressure.** A list row holds ≤ 2 lines of text. Each row has one lead (the name); the multiplier is the supporting role.
 
-## 3. 色彩
+## 3. Color
 
-- 层级只用白色透明度(surface-1/2);阴影只给浮起的玻璃。
-- 文字三档 ink / ink-2 / ink-3。
-- **indigo 只给:选中态、唯一的主按钮、图表里「今天」那一根。**
-- 语义色只出现在 ≤14pt 的状态符号和健康点里;唯一允许的大一点的语义色,是分布图上那个 urgent 点。
+- Elevation uses white opacity only (surface-1/2). Shadows are reserved for floating glass.
+- Text has three levels: ink / ink-2 / ink-3.
+- **Indigo is only for: the selected state, the single primary button, and the "today" bar in a chart.**
+- Semantic colors appear only in status glyphs and health dots of ≤14pt. The one larger semantic color allowed is the urgent dot on the distribution chart.
 
-## 4. 字体与数字(iter1 教训最多的一节)
+## 4. Typography and Numerals
 
-- **中文大标题用 medium(500),26pt 封顶。**PingFang 600 在 30pt 时像黑体海报,不像 Linear Inter Display 的轻盈。
-- **SF Mono 绝不排中文。**「11 月 25 日」用 mono 会出现巨大的字间空洞。mono 只给纯 ASCII 编号(STR-05)和图轴刻度。
-- 倍数、安装量等**数字用 SF Pro + monospacedDigit**(表格数字),不用打字机感的 SF Mono。
-- 一屏只有一个「大数字」(详情页的今日值),其余数字 ≤ 15pt。
+- **Large CJK titles use medium (500) and cap at 26pt.** PingFang 600 at 30pt looks like a heavy gothic poster, not like the lightness of Linear's Inter Display.
+- **Never set CJK text in SF Mono.** A CJK date string set in mono opens up huge gaps between characters. Mono is only for pure-ASCII IDs (STR-05) and chart axis ticks.
+- Multipliers, install counts, and other **numbers use SF Pro + monospacedDigit** (tabular figures), not the typewriter feel of SF Mono.
+- Each screen has only one "big number" (today's value on the detail screen). All other numbers are ≤ 15pt.
 
-## 5. 标志性组件
+## 5. Signature Components
 
-### 5.1 状态符号(优先级语法)
-- `×100+` → **Urgent**:圆角方块(urgent)内白色「!」
-- `×20–×100` → 三格信号柱全亮;`×10–×20` → 亮 2 格;`<×10` → 亮 1 格。未亮格 ink-3 35%。
+### 5.1 Status Glyph (priority grammar)
+- `×100+` → **Urgent**: a rounded square (urgent) with a white "!" inside.
+- `×20–×100` → three signal bars, all lit; `×10–×20` → 2 bars lit; `<×10` → 1 bar lit. Unlit bars are ink-3 35%.
 
-### 5.2 涨幅分布图(榜单的标志性瞬间)★ iter2 新增
-一条**对数轴**(×1 · ×10 · ×100 · ×1000),今天每个产品一个点落在它的倍数上;点上方是它的 20pt 图标(重叠时向上分层,用 1px 引线连到点)。
-urgent 点用 urgent 色并标出倍数。面板标题「今日涨幅分布」+ 右侧「中位 ×N · 最高 ×N」。
-这替代了 iter1 每行那条看起来像下划线的 44pt 小折线。
-iter3 细化:
-- 面板高度**按实际分层数算**(22 + 层数×28 + 30),不留顶部空白。
-- 点 = 6pt 实心 + 2pt surface-1 描边,**相邻的点(×10 与 ×11)读成两颗珠子而不是一坨**。
-- `×100 – ×1000` 这段轴后面铺一块「暴涨区」底色:**自上而下 0% → urgent 8% 的竖向渐隐**(iter3 教训:平铺 5% 会读成一块硬边棕色砖),
-  ×100 处一条 urgent 30% 的虚线 —— 和下方「暴涨」分组呼应,是整屏唯一的一块语义色面。
+### 5.2 Growth Distribution Chart (the rankings screen's signature moment)
+A single **logarithmic axis** (×1 · ×10 · ×100 · ×1000). Each of today's products is one dot placed at its multiplier. Above the dot sits its 20pt icon; when icons overlap, stack them upward in layers and connect each to its dot with a 1px leader line.
+The urgent dot uses the urgent color and is labeled with its multiplier. The panel title is "Today's Growth Distribution", with "Median ×N · Max ×N" on the right.
+This replaces a 44pt per-row sparkline, which looked like an underline.
 
-### 5.3 列表行
-`[图标 28 r7]  名称(15 semibold)                                  ×489(15 semibold tabular)`
-`              副标题(14 ink-2,单行)                              6 → 2,935(12 ink-3 tabular)`
-无分割线、无卡片、无小折线。**编号 STR-xx 不进列表**(iter2 教训:按倍数排序后编号乱序 05·04·03·02·01·06,读者会以为是 bug;编号只出现在详情页顶栏,像 Linear 的 issue 页)。
+Refinements:
+- Panel height is **computed from the actual number of layers** (22 + layers×28 + 30), leaving no empty space at the top.
+- Dot = 6pt solid + 2pt surface-1 stroke, so that **adjacent dots (×10 and ×11) read as two beads rather than one blob**.
+- Behind the `×100 – ×1000` stretch of the axis sits a "surge zone" tint: **a vertical fade from 0% at the top to urgent 8% at the bottom**. A flat 5% fill reads as a hard-edged brown brick.
+  At ×100, draw a dashed line in urgent 30%. It echoes the "Surging" group below and is the only semantic color field on the entire screen.
 
-### 5.4 分组标题
-`[状态符号 12] 组名(13 medium ink-2) 数量(13 ink-3)`,上方 22pt 留白,**无背景**。
+### 5.3 List Row
+`[icon 28 r7]  Name (15 semibold)                                  ×489 (15 semibold tabular)`
+`              Subtitle (14 ink-2, single line)                    6 → 2,935 (12 ink-3 tabular)`
+No dividers, no cards, no sparklines. **STR-xx IDs do not appear in the list.** Once rows are sorted by multiplier, the IDs fall out of order (05·04·03·02·01·06) and readers assume it's a bug. The ID appears only in the detail screen's top bar, as on a Linear issue page.
 
-### 5.5 属性 chips(详情页)
-Linear 手机端的属性不是左右两列表格,而是标题下一排**小 chips**:高 26、radius 6、hairline 描边、12pt 图标 + 13pt 文字。
+### 5.4 Group Header
+`[status glyph 12] Group name (13 medium ink-2) Count (13 ink-3)`, with 22pt of whitespace above and **no background**.
 
-### 5.6 Insights 数字 + 柱图(详情页的标志性瞬间)
-左上 ink-3 指标名;下一行**一个大数字**(今日值 44pt)+ 右侧 `×10` 与「较 3」;
-下方 14 根细柱,历史柱 ink-3 30%,今日柱 indigo;顶部一条虚线标最大值,轴刻度 mono 10。
+### 5.5 Property Chips (detail screen)
+On Linear mobile, properties are not a two-column table. They are a row of **small chips** under the title: height 26, radius 6, hairline stroke, 12pt icon + 13pt text.
 
-### 5.7 命令面板(问一问)
-⌘K 的结构:**输入行在面板顶部**(✦ 图标 + 占位符 + ↵ 键帽),hairline,然后一组建议行(首行选中 = 白 5%)。
-**不要底部再放一个输入胶囊**(iter1 教训:输入胶囊 + tab 胶囊上下叠,笨重)。
-**面板放在拇指区**,标题块放在上方剩余空间的视觉中心偏上(iter2 教训:标题 + 面板全堆在上半屏,下面 40% 空洞,像没做完);
-但面板与 tab bar 之间留 ≈ 100pt 呼吸,让标题起点落在屏高 ~25%(iter3 教训:面板贴得太低时,标题被压到 1/3 以下,上方空一大块,同样像没做完)。
+### 5.6 Insights Number + Bar Chart (the detail screen's signature moment)
+Top left: the metric name in ink-3. On the next line: **one big number** (today's value, 44pt), with `×10` and "vs. 3" to its right.
+Below: 14 thin bars. Historical bars are ink-3 30%; today's bar is indigo. A dashed line at the top marks the maximum. Axis ticks are mono 10.
 
-### 5.8 详情页底部评论栏 ★ iter3 新增
-Linear 手机端 issue 页的底部永远是一条玻璃评论栏。这里用同一材质放「问点什么…」(问一问的入口,带 ✦ 和 indigo 发送键),
-让详情页有一个落点,而不是在时间线后面空掉。详情页不显示 tab bar。
+### 5.7 Command Palette (Ask)
+The ⌘K structure: **the input row sits at the top of the panel** (✦ icon + placeholder + ↵ keycap), then a hairline, then a group of suggestion rows (first row selected = white 5%).
+**Do not add a second input capsule at the bottom.** An input capsule stacked above a tab capsule is clumsy.
+**Place the panel in the thumb zone**, and place the title block slightly above the visual center of the space remaining above it. If the title and panel are both piled into the top half, the bottom 40% sits hollow and the screen looks unfinished.
+Leave ≈ 100pt of breathing room between the panel and the tab bar, so the title starts at ~25% of the screen height. If the panel sits too low, the title is pushed below the 1/3 mark with a large void above it, and the screen looks just as unfinished.
 
-### 5.9 区块标签
-详情页所有区块(为什么涨、动态)用同一种区块标签:13 medium ink-3,在区块上方 10pt;**不在卡片内部右上角再放标签**。
+### 5.8 Detail Screen Bottom Comment Bar
+On Linear mobile, the bottom of an issue page is always a glass comment bar. Use the same material here to hold "Ask anything…" (the entry point to Ask, with ✦ and an indigo send button).
+This gives the detail screen a place to land instead of trailing off after the timeline. The detail screen does not show the tab bar.
 
-### 5.10 悬浮玻璃 Tab Bar
-**紧凑、居中、不撑满宽度**(Linear 2026 「更小的圆角 tab bar」):宽 ≈ 248,高 54。
-底 = ultraThinMaterial + surface-1 70% 压暗(iter1 教训:纯材质在深色上是一块灰塑料);顶部 1px 高光(白 20%→0%)。
-选中项 = 白 8% 小胶囊 + ink;其余 ink-3。
+### 5.9 Section Labels
+Every section on the detail screen (Why It's Rising, Activity) uses the same section label: 13 medium ink-3, 10pt above the section. **Do not place another label in the top-right corner inside a card.**
 
-## 6. 四个页面
+### 5.10 Floating Glass Tab Bar
+**Compact, centered, and not full-width** (Linear 2026's "smaller rounded tab bar"): width ≈ 248, height 54.
+Base = ultraThinMaterial + a surface-1 70% darkening layer. Raw material on a dark background is a slab of gray plastic. Add a 1px highlight along the top (white 20%→0%).
+Selected item = a small white 8% capsule + ink; all others ink-3.
 
-- **榜单**:紧凑顶栏(品牌方块 + 名称 ⌄ + 搜索/筛选)→ 标题「今日榜单」与右侧「日期 · 星期 · N 条」同一基线 → segments → **涨幅分布图** → 按状态符号分组的列表。不要在列表尾部放会被 tab bar 压住的页脚。
-- **详情**:返回栏(‹ 榜单 · STR-01 · …)→ 图标 + 名称 + 副标题 → 属性 chips → what 正文 → **Insights 大数字 + 柱图** → 「为什么涨」更新卡(健康点:已查明 ok / 推断 warn)→ 时间线 → 底部玻璃评论栏。
-- **问一问**:标题 + 副文(上部视觉中心)→ 命令面板(拇指区)。
-- **我的**:顶部是**工作区身份头**(Linear 设置页左上的 workspace 方块):40pt 品牌方块 + 「什么值得做」+ 「Stringers」;
-  不再单独放一个大「我的」标题,也不再把 footer 文案孤零零放在中段(iter2 教训:身份信息被放成一行灰色页脚,页面没有主人)。
-  然后分节:账户(唯一 indigo 按钮「登录」)、通用(inset hairline 从文字起始处开始)。
+## 6. Four Screens
 
-## 7. 禁止
+- **Rankings**: compact top bar (brand square + name ⌄ + search/filter) → the title "Today's Rankings" sharing a baseline with "Date · Weekday · N items" on the right → segments → **growth distribution chart** → list grouped by status glyph. Do not put a footer at the end of the list where the tab bar will cover it.
+- **Detail**: back bar (‹ Rankings · STR-01 · …) → icon + name + subtitle → property chips → body text describing what the item is → **Insights big number + bar chart** → "Why It's Rising" update card (health dot: confirmed = ok / inferred = warn) → timeline → bottom glass comment bar.
+- **Ask**: title + supporting text (upper visual center) → command palette (thumb zone).
+- **Me**: the top is a **workspace identity header** (the workspace square at the top left of Linear's settings page): a 40pt brand square + the app title + the workspace name.
+  Do not add a separate large "Me" title, and do not strand footer copy in the middle of the screen. When identity is reduced to a line of gray footer text, the page has no owner.
+  Then the sections: Account (the only indigo button, "Sign In") and General (inset hairlines start at the leading edge of the text).
 
-- 整宽灰色色带分组;每行一条小折线;卡片描边包每一条内容。
-- 中文用 mono;中文标题 600+ 且 >26pt。
-- 两个玻璃胶囊上下叠放;卡片内右上角的小标签;列表里乱序的编号。
-- 大面积渐变、发光;emoji;绿色 +xx% 徽章;纯黑底、纯白字。
+## 7. Don'ts
 
-## 8. 已知未解(留给下一轮)
+- Full-width gray bands for grouping; a sparkline on every row; a stroked card around every item.
+- CJK text in mono; CJK titles at 600+ and >26pt.
+- Two glass capsules stacked vertically; small labels in the top-right corner inside a card; out-of-order IDs in a list.
+- Large gradients or glows; emoji; green +xx% badges; pure black backgrounds or pure white text.
 
-- 「我的」页下半屏仍空;设置页本来就短,但如果有登录后的真实数据(对话条数、接入的 agent),应该在身份头下面放一行 Linear 式的小统计。
-- 白底 App 图标(희담필터、Kiku、Loquelo)在暖黑底上偏亮,抢走了名称的注意力;能做的只是 0.5pt 白 8% 描边收边,不许给图标加滤镜。
-- 详情页的状态符号沿用榜单分档(×10 = 2 格),单看详情时「上涨 ×10」略弱;如果详情页要更强的情绪,应该靠 Insights 大数字,而不是升级符号。
-- 只做了深色;浅色版要重新调 ink-3(暖灰在白底上容易发脏,refresh 原文也提醒过「太暖会浑」)。
+## 8. Known Open Issues
+
+- The lower half of the Me screen is still empty. A settings page is naturally short, but if real signed-in data exists (conversation count, connected agents), place a row of small Linear-style stats under the identity header.
+- White-background app icons run bright on the warm-black canvas and pull attention away from the name. The only permitted remedy is a 0.5pt white 8% stroke to contain the edge; never apply a filter to the icon.
+- The detail screen's status glyph reuses the rankings tiers (×10 = 2 bars), so "Up ×10" feels slightly weak when the detail screen is viewed on its own. If the detail screen needs more emotional weight, it should come from the Insights big number, not from upgrading the glyph.
+- Only the dark appearance exists. A light version needs ink-3 retuned: warm gray tends to look dirty on white, and the refresh notes themselves warn that "too warm turns muddy."

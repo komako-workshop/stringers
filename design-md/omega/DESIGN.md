@@ -1,99 +1,99 @@
-# Omega v2 · 深海漆面与测速表圈 — 移动端设计规范(v3)
+# Omega v2 · Deep-Sea Lacquer and the Tachymeter Bezel — Mobile Design Specification (v3)
 
-> 独立设计语言研究,inspired by Omega(Seamaster Planet Ocean Ultra Deep 的深海渐变漆面、Diver 300M 的激光波纹、Speedmaster 的测速表圈与红尖计时秒针)。
-> 不使用 Omega 的 Ω 标志、字标、海马徽记、官方摄影或任何商业字体文件;界面里不出现品牌名。只描述字体族与 iOS 自带 / 开源替代。
-> 目标载体:没有宣传大图、只有中文文字与数据流的 App。样本:「什么值得做」(boards / detail / ask / me)。
-> 本文经 3 轮「真机截图 → 狠批 → 先改规范 → 重画」演化而来;每条带「v2/v3」的规则都对应一个真机上看到的问题。
+> An independent design-language study inspired by Omega: the deep-sea gradient lacquer of the Seamaster Planet Ocean Ultra Deep, the laser-engraved waves of the Diver 300M, and the Speedmaster's tachymeter bezel and red-tipped chronograph seconds hand.
+> It uses no Omega Ω logo, wordmark, Seahorse emblem, official photography, or commercial font files, and the brand name never appears in the interface. Only font families are described, along with their iOS system and open-source alternatives.
+> Target medium: an app with no hero imagery — only text (Latin and CJK) and data feeds. Reference sample: a four-screen ranking app (boards / detail / ask / me).
+> This document evolved through three rounds of "on-device screenshot → harsh critique → revise the spec first → redraw." Every rule tagged "v2" or "v3" answers a problem actually seen on a device.
 
-## 0. 灵魂
+## 0. Soul
 
-**一块深海渐变漆面的计时表:边缘沉到近黑、中心透出深蓝;一道非线性的测速表圈把每个数字都精确地「量」出来;整屏只有一个红色针尖。**
+**A chronograph with a deep-sea gradient lacquer dial: the edges sink to near-black while the center glows deep blue; a non-linear tachymeter bezel precisely "measures" every number; and the entire screen carries exactly one red needle tip.**
 
-遮掉 logo 也能一眼认出的三件事:
-1. **Ultra Deep 漆面**——不是平涂深蓝,而是「越往边越深」的径向渐变 + 一层极细的放射拉丝反光。
-2. **表圈弧**——从表的正上方俯视表圈的一段:黑陶瓷环带、沿半径旋转的 Futura 刻度数字、内侧精密刻度。boards 上它是**测速表圈**(对数刻度量增长倍数),ask 上它是**潜水表圈**(夜光三角在 0 分)。同一几何,跨页成为家族签名。
-3. **一点红**——Speedmaster 计时秒针的红尖。每屏一处焦点红 + 导航上的 DON 红点,只做「针尖、三角、点」,绝不填面。
+Three things you would recognize at a glance with the logo covered:
+1. **Ultra Deep lacquer** — not a flat navy fill, but a radial gradient that grows darker toward the edges, plus an ultra-fine layer of radial sunray brushing.
+2. **The bezel arc** — a section of the bezel seen from directly above the watch: a black ceramic band, Futura scale numerals rotated along the radius, and precision ticks on the inner side. On boards it is a **tachymeter bezel** (a logarithmic scale measuring growth multiples); on ask it is a **dive bezel** (a lume triangle at minute 0). One geometry, repeated across screens, becomes the family signature.
+3. **A single point of red** — the red tip of the Speedmaster's chronograph seconds hand. One focal red per screen plus the red DON dot in the navigation, used only as "needle tip, triangle, dot" — never as a fill.
 
-## 1. 色彩
+## 1. Color
 
-| 角色 | Hex | 用法 |
+| Role | Hex | Usage |
 |---|---|---|
-| 底 · 深渊 | `#050C17` | 屏幕边缘、tab 栏底、输入框底 |
-| 面 · 漆蓝 | `#0E2744` | 漆面亮区、证书卡亮端(永远是渐变的亮端,不单独平涂) |
-| 字 · 珐琅白 | `#ECEFF2` | 标题、刻度数字、主数据 |
-| 次级 · 陶瓷钢灰 | `#7E93AA` | 副文、单位、小刻度、引线;做发丝线时 28% 透明 |
-| 强调 · 计时红 | `#C8102E` | 针尖、最快刻标、签名起笔点、发送钮上的点、tab DON 点 |
+| Base · Abyss | `#050C17` | Screen edges, tab bar background, input field background |
+| Surface · Lacquer Blue | `#0E2744` | Bright zone of the lacquer, bright end of the certificate card (always the bright end of a gradient, never a flat fill on its own) |
+| Text · Enamel White | `#ECEFF2` | Titles, scale numerals, primary data |
+| Secondary · Ceramic Steel Gray | `#7E93AA` | Secondary text, units, minor ticks, leader lines; 28% opacity when used as a hairline |
+| Accent · Chrono Red | `#C8102E` | Needle tips, the fastest-item marker, the signature's starting point, the dot on the send button, the tab DON dot |
 
-辅助色(不进主色板):陶瓷黑 `#03070E`(表圈环带);夜光 `#D8F0E2`(夜光三角、今日数据柱、引线端点,模拟 Super-LumiNova);抛光钢渐变 `#E9EDF1 → #8C9AA8 → #F4F6F8`。
+Auxiliary colors (outside the core palette): Ceramic Black `#03070E` (bezel band); Lume `#D8F0E2` (lume triangle, today's data bar, leader-line endpoints — simulating Super-LumiNova); polished steel gradient `#E9EDF1 → #8C9AA8 → #F4F6F8`.
 
-规则:
-- 背景永远是漆面:`RadialGradient(#123459 → #0A1C33 → #050C17)`,亮心在屏幕上 30% 处、半径约 520pt。
-- 红色:每屏 1 处焦点 + tab 的 DON 点。禁止填面、禁止做文字、禁止做按钮底。
-- 珐琅白不用纯白;次级信息一律钢灰,不用透明白。
+Rules:
+- The background is always lacquer: `RadialGradient(#123459 → #0A1C33 → #050C17)`, with the bright center at 30% from the top of the screen and a radius of roughly 520pt.
+- Red: one focal point per screen, plus the tab DON dot. Never as a fill, never as text, never as a button background.
+- Enamel White is never pure white; secondary information is always steel gray, never translucent white.
 
-## 2. 材质
+## 2. Materials
 
-- **漆面拉丝(sunray)**:以亮心为圆心 180 条 0.5pt 放射线,透明度 4% / 1.8% 交替,**从半径 ≥ 56pt 处开始并沿线渐隐**。(v2:v1 的线在亮心汇成一个白点,像屏幕坏点。)
-- **陶瓷表圈**:`#03070E` 环带 30pt 宽,外刀口 0.5pt 白 26%、内刀口 0.5pt 白 18%;数字珐琅白。
-- **波纹刻面(Wave Dial)**:Seamaster 式激光雕刻横向波纹,每 7pt 一条 1pt 正弦线(振幅 3pt、周期约 138pt、逐行相位 +0.9),白 5%。只铺在「一块面」上:证书卡、ask 表圈弧下方的表盘区、表底中心。不铺满整屏。
-- **蜗纹(azurage)**:小表盘内 9 圈同心细线,白 4%。
-- **钢**:抛光钢只给发送钮、贴钉时标、日历窗边框。
-- 不用玻璃拟态、不用彩色阴影、不用大圆角卡片堆叠。层级只靠「漆面明暗 + 发丝线 + 环带」。
+- **Sunray brushing**: 180 radial lines at 0.5pt, centered on the bright center, alternating between 4% and 1.8% opacity, **starting at a radius ≥ 56pt and fading out along their length**. (v2: in v1 the lines converged into a white dot at the bright center that looked like a dead pixel.)
+- **Ceramic bezel**: a `#03070E` band 30pt wide, with an outer knife edge of 0.5pt white at 26% and an inner knife edge of 0.5pt white at 18%; numerals in Enamel White.
+- **Wave dial**: Seamaster-style laser-engraved horizontal waves — one 1pt sine line every 7pt (amplitude 3pt, period roughly 138pt, phase +0.9 per row), white at 5%. Applied to "one surface" only: the certificate card, the dial area below the ask bezel arc, and the center of the caseback. Never across the full screen.
+- **Azurage**: 9 concentric fine rings inside each subdial, white at 4%.
+- **Steel**: polished steel is reserved for the send button, the applied indices, and the date window frame.
+- No glassmorphism, no colored shadows, no stacks of large-radius cards. Hierarchy comes only from "lacquer light and dark + hairlines + bands."
 
-## 3. 字体
+## 3. Typography
 
-- **拉丁 / 数字**:Futura(Omega 的品牌字 Omega CT 以 Futura 为原型;iOS 自带 `Futura-Medium`、`Futura-CondensedMedium`)。
-  - 大数字(倍数、编号):Futura Medium。
-  - 表圈刻度、eyebrow、列表里的小数字:Futura Condensed Medium;eyebrow 全大写、字距 +1.8pt。
-  - 开源替代:Jost / League Spartan(Futura 系),Condensed 可用 Barlow Condensed。
-- **中文**:PingFang SC(开源替代:思源黑体)。**展示级大标题用 Regular**(v2:Medium 在深底上粗笨、一看就是普通 App);列表标题 Medium;正文 Regular;副文 Light。中文不做负字距,大标题 +1pt。
-- 「×」比数字小 40%、基线上抬 22%,像表盘上的单位刻印。
-- 展示数据不重复词:如 `born = "2026 年 7 月上架"` 放在「上架」行时显示为「2026 年 7 月」(原始数据不改)。
+- **Latin / numerals**: Futura (Omega's brand typeface, Omega CT, is modeled on Futura; iOS ships `Futura-Medium` and `Futura-CondensedMedium`).
+  - Large numerals (multiples, serial numbers): Futura Medium.
+  - Bezel numerals, eyebrows, and small numerals in lists: Futura Condensed Medium; eyebrows are all caps with +1.8pt tracking.
+  - Open-source alternatives: Jost / League Spartan (Futura lineage); Barlow Condensed for the condensed cut.
+- **CJK**: PingFang SC (open-source alternative: Source Han Sans). **Display-size headlines use Regular** (v2: Medium looked heavy and clumsy on the dark ground, instantly reading as a generic app); list titles Medium; body Regular; secondary text Light. No negative tracking on CJK text; headlines get +1pt.
+- The "×" is 40% smaller than the numerals and raised 22% above the baseline, like a unit engraved on a dial.
+- Displayed data never repeats a word: for example, `born = "Released July 2026"` appears as "July 2026" when placed in the "Released" row (the underlying data is left unchanged).
 
-## 4. 比例与布局
+## 4. Proportion and Layout
 
-- 左右边距 24pt;8pt 垂直节奏;表圈弧、表盘可以出血到全宽。
-- **一屏一个表盘级锚点**(表圈弧 / 计时表盘 / 表底),其余一律发丝线列表。
-- 刻度:主刻度 1pt × 9pt,次刻度 0.5pt × 4.5pt。
-- 圆角:App 图标 22%;卡片 0(表盘世界里矩形是锐利的);胶囊只给输入框。
-- **874pt 预算**(v3):iPhone 17 Pro 上每页首屏必须排得下;小元素的背景必须 `ignoresSafeAreaEdges: []`。(v2 的 me 页内容溢出,日历窗的渐变底一路延伸进状态栏,成了一根灰柱。)
-- **避让铁律**(v2):任何线——指针、引线、刻度、数据柱——都不得穿过文字,文字四周留 8pt 净空。(v1 的指针穿过说明文字、数据柱压住标签,是「AI 模板感」最直接的来源。)
+- 24pt left and right margins; 8pt vertical rhythm; the bezel arc and dial may bleed to full width.
+- **One dial-level anchor per screen** (bezel arc / chrono dial / caseback); everything else is a hairline list.
+- Ticks: major ticks 1pt × 9pt, minor ticks 0.5pt × 4.5pt.
+- Corner radius: app icons 22%; cards 0 (in the world of dials, rectangles are sharp); the capsule shape is reserved for the input field.
+- **The 874pt budget** (v3): on iPhone 17 Pro, the first screen of every page must fit; backgrounds of small elements must use `ignoresSafeAreaEdges: []`. (In v2 the me page overflowed, and the date window's gradient background extended all the way into the status bar, becoming a gray column.)
+- **The clearance rule** (v2): no line — hand, leader line, tick, or data bar — may ever cross text, and text keeps 8pt of clear space on all sides. (In v1, the hand crossed the caption and the data bars sat on top of labels — the most direct source of the "AI template" look.)
 
-## 5. 标志性组件
+## 5. Signature Components
 
-1. **表圈弧(Bezel Arc)**——v1 的「半圆 + 中心指针」像汽车仪表盘,v2 起改为俯视表圈:
-   - 圆心在下方远处,半径 = 1.3 × 屏宽,弧全宽出血、两端只下垂约 40pt。
-   - **数字只印在环带上,刻度只在环带内侧**,两者永不同排;数字沿半径方向旋转。(v2 的水平尺把「10」和分钟刻度挤在一起。)
-   - **画布要比可见弧高**(v3):承载环带的 Canvas 高度至少 = 布局高度 + 50pt,用负 padding 收回布局;否则环带在屏幕两侧会被画布下沿截出一条水平切线。
-   - 测速版(boards):对数刻度 ×5 → ×1000,数字 5/10/20/50/100/200/500/1000;每个 App 在刻度内侧一个夜光点,发丝引线斜拉到下方 26pt 图标,图标中心间距 ≥ 40pt 自动避让,图标下印倍数;最快者在环带内沿一枚红三角——本页焦点红。
-   - **DON 点**:环带之内、×100 数字正上方、贴外刀口一个 3pt 珐琅白点(致敬 dot over 90)。(v2 放在环带外,脱离表圈,读起来像杂点。)
-   - 潜水版(ask):弧顶正中夜光三角 = 0 分;环带上 ±5、±15 是 2pt 钢条,±10 印「10」「50」;内侧右边 0–15 每分钟一刻,左边只有 5 分刻。弧下方整块是波纹刻面表盘区。
-2. **刻度分段器**:分段文字下一条 60 格刻度轨(每 5 格主刻),选中项下一枚珐琅白三角。
-3. **日历窗**:白底小窗 + 钢框,Futura 数字,放在页眉右侧(表盘 3 点位日历窗)。
-4. **计时表盘(Chrono Dial,detail 锚点)**:外圈陶瓷表圈印 14 个日期(今日在 12 点);内侧 70 格分钟轨;14 根楔形数据柱(**平方根比例**——log 比例让 2 和 31 看起来差不多;往日钢灰 60%、今日夜光);红尖秒针指 12 点;9 点 / 3 点为「起 / 今」蜗纹小表盘;6 点方向是倍数与标签。
-   - 分区:上半盘只留指针;数据柱从 r ≥ 0.6R 开始;小表盘半径 ≤ 0.19R、圆心距 ≤ 0.34R,与数据柱至少 6pt。(v2 的 9 点数据柱撞上小表盘。)
-5. **DON 点导航**:tab 选中 = 标签上方一个 5pt 红点 + 珐琅白字;未选中钢灰。不用下划线、不用底色。
-6. **证书卡(me)**:波纹刻面 + 漆蓝渐变 + 0.75pt 钢渐变边;「持有人」eyebrow、大字「登录」、签名线(红色起笔点 + 珐琅白发丝线);底部两格证书字段(编号 / 签发),0.5pt 分隔。
-7. **表底(Caseback)**:172pt 圆,外 34pt 是同心拉丝环;上弧刻「什么值得做 · STRINGERS」、下弧反向刻「NO. 24 · 11 月 25 日」,上下都正读;**按字宽累加角度**(中文 12pt、拉丁 8pt、空格与点 4.5pt)(v2 等角排,中文挤成一团);圆心一小块波纹刻面。
-8. **贴钉时标**:ask 建议行开头一根 3 × 18pt 抛光钢条,序号放行尾。
+1. **Bezel Arc** — v1's "semicircle + center needle" looked like a car dashboard; from v2 onward it is a top-down view of a bezel:
+   - The circle's center sits far below; radius = 1.3 × screen width. The arc bleeds to full width, and its ends drop only about 40pt.
+   - **Numerals are printed only on the band, and ticks sit only on the band's inner side** — the two never share a row; numerals rotate along the radial direction. (v2's horizontal ruler crammed the "10" together with the minute ticks.)
+   - **The canvas must be taller than the visible arc** (v3): the Canvas that carries the band needs a height of at least layout height + 50pt, reclaimed in layout with negative padding; otherwise the bottom edge of the canvas clips the band into a horizontal cut line at both sides of the screen.
+   - Tachymeter version (boards): a logarithmic scale from ×5 → ×1000, with numerals 5/10/20/50/100/200/500/1000. Each app gets a lume dot on the inner side of the scale, with a hairline leader drawn diagonally down to a 26pt icon below; icons keep a center-to-center spacing ≥ 40pt through automatic collision avoidance, and the multiple is printed beneath each icon. The fastest item gets a red triangle on the band's inner edge — this screen's focal red.
+   - **DON dot**: a 3pt Enamel White dot inside the band, directly above the ×100 numeral, sitting against the outer knife edge (a tribute to the "dot over ninety"). (v2 placed it outside the band, detached from the bezel, where it read as stray noise.)
+   - Dive version (ask): a lume triangle at the very top of the arc = minute 0; on the band, ±5 and ±15 are 2pt steel bars, and ±10 are printed "10" and "50"; on the inner side, the right carries one tick per minute from 0–15, while the left carries only the 5-minute ticks. The entire area below the arc is a wave-dial surface.
+2. **Scale segmented control**: beneath the segment labels runs a 60-division scale track (a major tick every 5 divisions), with an Enamel White triangle under the selected item.
+3. **Date window**: a small white window with a steel frame and Futura numerals, placed at the right of the page header (the date window at a dial's 3 o'clock position).
+4. **Chrono Dial (the detail anchor)**: an outer ceramic bezel printed with 14 dates (today at 12 o'clock); a 70-division minute track on the inner side; 14 wedge-shaped data bars (**square-root scale** — a log scale makes 2 and 31 look nearly the same; past days in steel gray at 60%, today in lume); a red-tipped seconds hand pointing to 12 o'clock; "start / today" azurage subdials at 9 o'clock and 3 o'clock; the multiple and its label at 6 o'clock.
+   - Zoning: the upper half of the dial is reserved for the hand alone; data bars begin at r ≥ 0.6R; subdials have a radius ≤ 0.19R and a center distance ≤ 0.34R, and keep at least 6pt from the data bars. (In v2 the 9 o'clock data bar collided with the subdial.)
+5. **DON dot navigation**: selected tab = a 5pt red dot above the label + Enamel White text; unselected tabs are steel gray. No underline, no background fill.
+6. **Certificate card (me)**: wave dial + Lacquer Blue gradient + a 0.75pt steel-gradient border; a "HOLDER" eyebrow, a large "Sign In" title, and a signature line (a red starting point + an Enamel White hairline); two certificate fields at the bottom (Number / Issued), separated by a 0.5pt divider.
+7. **Caseback**: a 172pt circle whose outer 34pt is a concentric brushed ring; the upper arc is engraved with the app name and maker's mark (e.g. "APP NAME · STUDIO"), and the lower arc is engraved in the reverse direction with a serial number and date (e.g. "NO. 24 · NOV 25"), so both read upright; **angles accumulate by glyph width** (CJK glyphs 12pt, Latin 8pt, spaces and dots 4.5pt) (v2 used equal angles, which crushed the CJK glyphs together); a small patch of wave dial at the center.
+8. **Applied indices**: each suggestion row on ask opens with a 3 × 18pt polished steel bar; the ordinal sits at the end of the row.
 
-## 6. 四页蓝图
+## 6. Four-Screen Blueprint
 
-- **boards**:日期 + 日历窗 → 大标题「什么值得做」(Regular 36)→ 刻度分段器 → 测速表圈弧 + 图标引线(锚点)→「TACHYMÈTRE · 今日最快」× 64pt 倍数 + 右侧名称与安装数 → 发丝线列表(序号 / 图标 / 名称 + 一句话 / 倍数 + from→to)。
-- **detail**:‹ 榜单 + 来源 eyebrow → 52pt 图标 + 名称 + 一句话 → 计时表盘(锚点)→「01 · 为什么涨」17pt →「02 · 它是什么」15pt Light → 规格表(来源 / 上架 / 单日安装 / 倍数)。
-- **ask**:eyebrow + 日期 → 问句 Regular 44pt → 一行副文(不折行)→ 潜水表圈弧(锚点)→ 波纹表盘区上三条贴钉时标建议 → 胶囊输入框 + 钢质发送钮(钮上一枚红点 = 本页焦点红)。问句与表圈弧之间的空白不超过 100pt。
-- **me**:eyebrow + 日历窗 → 证书卡(登录)→ 发丝线菜单 → 表底落款 + footer。
+- **boards**: date + date window → the app title as headline (Regular 36) → scale segmented control → tachymeter bezel arc + icon leader lines (anchor) → "TACHYMÈTRE · TODAY'S FASTEST" × 64pt multiple + name and install count on the right → hairline list (ordinal / icon / name + one-line description / multiple + from→to).
+- **detail**: ‹ back to the ranking + source eyebrow → 52pt icon + name + one-line description → chrono dial (anchor) → "01 · Why it's rising" at 17pt → "02 · What it is" at 15pt Light → spec table (Source / Released / Daily installs / Multiple).
+- **ask**: eyebrow + date → the question in Regular 44pt → one line of secondary text (no wrapping) → dive bezel arc (anchor) → three applied-index suggestions on the wave-dial area → capsule input field + steel send button (a red dot on the button = this screen's focal red). The gap between the question and the bezel arc must not exceed 100pt.
+- **me**: eyebrow + date window → certificate card (Sign In) → hairline menu → caseback sign-off + footer.
 
-## 7. 禁区
+## 7. Off-Limits
 
-- 不用 Ω、不写品牌名、不用海马、不复刻任何官方表款的完整表盘。
-- 不用彩色渐变按钮、emoji、SF Symbols 大图标当装饰。
-- 红色不超过一处焦点(+ tab DON 点);两个表盘级元素不同屏。
-- 不让任何线穿字;不让刻度与数字同排;不让元素溢出 874pt。
+- No Ω, no brand name, no Seahorse, and no reproduction of the complete dial of any official watch model.
+- No colorful gradient buttons, no emoji, no oversized SF Symbols used as decoration.
+- No more than one focal red (+ the tab DON dot); never two dial-level elements on the same screen.
+- No line may cross text; ticks and numerals never share a row; no element may overflow 874pt.
 
-## 8. 迭代日志
+## 8. Iteration Log
 
-- **v1** 初版。真机问题:测速弧像车速表;指针穿字;ask 表圈从屏外切入、压住建议行,中段死空;拉丝亮心出现白点;副文被强行折行;me 卡片下 1/3 空、环字半圈倒置。
-- **v2** 表圈弧取代半圆仪表;避让铁律;平方根楔形数据柱 + 表盘分区;ask 改波纹刻面 + 水平潜水刻度尺;拉丝从 r ≥ 56 起;展示标题改 Regular;证书字段;表底双向刻字。真机问题:DON 点脱离表圈;9 点数据柱撞小表盘;水平尺数字与刻度打架、ask 中段仍空;me 溢出导致日历窗灰柱;环字中文挤;「上架」重复。
-- **v3** 大半径表圈弧成为跨页家族签名(boards 测速 / ask 潜水);DON 点入环带;小表盘/数据柱间距;环字按字宽排;874pt 预算与安全区;展示去重;环带画布需高于可见弧;问句 44pt、ask 空白 ≤ 100pt。
-- 留给 v4:boards 引线图标群在 ×5–×50 区间偏左聚集,右半弧只有一枚——可考虑把引线区做成两层错落;detail 的今日数据柱与秒针重叠,秒针可改为「夜光填充针身」让两者合一;ask 问句与表圈弧之间实测约 105pt,略超 100pt 目标,可再收紧建议行或加大表圈弧。
+- **v1** Initial version. On-device problems: the tachymeter arc looked like a speedometer; the hand crossed text; the ask bezel cut in from off-screen and sat on the suggestion rows, leaving the middle dead empty; a white dot appeared at the bright center of the sunray brushing; the secondary text was forced to wrap; the bottom third of the me page below the card was empty, and half of the ring lettering was upside down.
+- **v2** The bezel arc replaced the semicircular gauge; the clearance rule; square-root wedge data bars + dial zoning; ask moved to a wave dial + a horizontal dive scale ruler; sunray brushing starts at r ≥ 56; display headlines switched to Regular; certificate fields; bidirectional caseback engraving. On-device problems: the DON dot was detached from the bezel; the 9 o'clock data bar collided with the subdial; numerals and ticks fought on the horizontal ruler, and the middle of ask was still empty; overflow on me produced the gray column from the date window; CJK glyphs were cramped in the ring lettering; the word "Released" was duplicated.
+- **v3** The large-radius bezel arc became the cross-screen family signature (tachymeter on boards / dive on ask); the DON dot moved inside the band; subdial-to-data-bar spacing; ring lettering set by glyph width; the 874pt budget and safe areas; de-duplicated display data; the band canvas must be taller than the visible arc; the question at 44pt, ask whitespace ≤ 100pt.
+- Left for v4: on boards, the leader-line icon cluster bunches to the left in the ×5–×50 range, leaving only one icon on the right half of the arc — consider staggering the leader zone into two tiers; on detail, today's data bar overlaps the seconds hand — the hand could become a "lume-filled hand body" so the two merge into one; on ask, the gap between the question and the bezel arc measures about 105pt, slightly over the 100pt target — tighten the suggestion rows further or enlarge the bezel arc.

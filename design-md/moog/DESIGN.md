@@ -1,74 +1,74 @@
-# Moog · 移动端设计语言 v3
+# Moog · Mobile Design Language v3
 
-> 独立设计语言研究,inspired by Moog 的模拟合成器(Minimoog Model D、Mother-32 一类半模块、模块化系统)。
-> 只描述字体族与开源/系统替代;不含任何商业字体文件、不使用官方 Logo、官方摄影或产品图。
+> An independent design language study, inspired by Moog's analog synthesizers (the Minimoog Model D, semi-modulars such as the Mother-32, and modular systems).
+> Describes font families and open-source/system alternatives only. Contains no commercial font files and uses no official logos, official photography, or product imagery.
 
-## 0. 灵魂(一句话)
-一块哑光黑面板,左右各夹一条胡桃木侧板;白色丝印把每个旋钮讲清楚,数字不是写出来的,是**拧到那儿**的。
+## 0. Soul (in one sentence)
+A matte black panel held between two walnut cheeks; white silkscreen explains every knob, and numbers aren't written down, they are **dialed in**.
 
-遮掉 Logo 也能认出 Moog,靠的是这四样东西同时在场:
-1. **胡桃木 + 黑面板**:木头是外壳,黑是工作面。木头只在边缘,从不进入内容区。
-2. **丝印图例(legend)**:奶白色、全大写、小号、加字距、窄体;分区名放在一条横线中间,像面板上的 OSCILLATOR BANK。
-3. **旋钮 + 刻度**:黑色带裙边的旋钮、一根白色指针、印在面板上的刻度圈。数值 = 指针位置。
-4. **波形**:单色细线,像示波器或波形选择器上的符号,不是彩色图表。
+Cover the logo and it still reads as Moog, because these four things are present at once:
+1. **Walnut + black panel**: Wood is the enclosure; black is the working surface. Wood lives only at the edges and never enters the content area.
+2. **Silkscreen legend**: Cream white, all caps, small, tracked out, condensed. Section names sit in the middle of a horizontal rule, like OSCILLATOR BANK on a panel.
+3. **Knob + scale**: A black skirted knob, a single white pointer, and a scale ring printed on the panel. Value = pointer position.
+4. **Waveform**: A thin monochrome line, like the symbols on an oscilloscope or a waveform selector, not a colorful chart.
 
-## 1. 色彩(深色,唯一模式)
-| 角色 | Hex | 说明 |
+## 1. Color (dark, the only mode)
+| Role | Hex | Notes |
 |---|---|---|
-| 面板底 | `#0F0E0D` | 哑光黑,带一点暖,不是 OLED 纯黑 |
-| 模块面 | `#191715` | 凸起的模块、输入条、底栏 |
-| 丝印字 | `#EDE6D6` | 奶白,所有正文与图例 |
-| 次级丝印 | `#8C857A` | 说明、原因、单位 |
-| 发丝线 | `#2B2825` | 分区线、刻度底线 |
-| 摇杆橙 | `#E8742A` | Model D 调制路由的橙色摇杆开关。全屏**最多两处**:当前选中 + 最新那一格(v2 detail 用了三处:旋钮标记、波形末点、「今天」文字——文字改回次级色) |
-| 胡桃木 | `#5B3620 → #7A4A2B` | 只用在侧板,带竖向木纹 |
+| Panel base | `#0F0E0D` | Matte black with a touch of warmth; not pure OLED black |
+| Module surface | `#191715` | Raised modules, the input bar, the bottom bar |
+| Silkscreen text | `#EDE6D6` | Cream white; all body text and legends |
+| Secondary silkscreen | `#8C857A` | Captions, reasons, units |
+| Hairline | `#2B2825` | Section rules, scale baselines |
+| Rocker orange | `#E8742A` | The orange rocker switches of the Model D's modulation routing. **At most two instances** per screen: the current selection + the latest data point (the v2 detail page used three: the knob marker, the waveform end dot, and the "TODAY" label; the label reverts to the secondary color) |
+| Walnut | `#5B3620 → #7A4A2B` | Cheeks only, with vertical grain |
 
-禁止:彩色渐变、玻璃拟态、霓虹辉光、蓝紫色。
+Forbidden: colorful gradients, glassmorphism, neon glow, blue-violet hues.
 
-## 2. 字体
-- 中文:PingFang SC(系统)。标题 Semibold,正文 Regular,行距宽松(+4)。
-- 丝印图例:SF Pro **Condensed** Semibold,全大写,字距 +1.4,9–11pt。开源替代:Barlow Condensed / Archivo Narrow。
-- 读数数字:SF Pro **Condensed** Light/Regular,大号,`monospacedDigit`;`×` 号用细一号。开源替代:Barlow Condensed Light。
-- 不用衬线,不用等宽代码体,不用手写体。
+## 2. Typography
+- CJK text: PingFang SC (system). Titles in Semibold, body in Regular, generous line spacing (+4).
+- Silkscreen legend: SF Pro **Condensed** Semibold, all caps, tracking +1.4, 9–11pt. Open-source alternatives: Barlow Condensed / Archivo Narrow.
+- Readout numerals: SF Pro **Condensed** Light/Regular, large, `monospacedDigit`; set the `×` sign one weight lighter. Open-source alternative: Barlow Condensed Light.
+- No serifs, no monospaced code faces, no handwriting faces.
 
-## 3. 标志性组件
-- **侧板 Cheek**:屏幕左右两条 **12pt** 胡桃木,全高,竖向木纹(程序化细线,要看得见,不能糊成纯棕),外缘一条 1px 亮边(倒角高光)、内缘 1px 黑缝。v1 的 8pt 被手机圆角吃掉,读成棕色边框,不是机箱。
-- **木纹的分寸**:木纹 = 低对比的细纹 + 几条宽而淡的色带(figure)。v2 的铭牌纹理对比太高,读成条形码/素材库木纹。深纹 α ≤ 0.4,浅纹 α ≤ 0.18。
-- **木前轨 WoodRail**(v3,替代 v2 的「木铭牌」卡片):「我的」页把胡桃木做成贴在底栏上方的**整宽前轨**——像合成器键盘前面那根木条;上面奶白丝印刻 `Fixture.meFooter` 和版本号。它是全 App 唯一进入内容区的木头,并且贴底,不漂在中间;页脚文字不再重复写一遍。
-- **分区丝印 SectionLegend**:`——— 今日异动 · 6 ———`,文字居中、两侧发丝线。
-- **面板分区 PanelSection**(v2 新增,替代卡片):不填色,1pt `#3A3631` 细框,标题丝印**嵌在上框线中间断开处**,像模块化面板上把一组旋钮圈起来的框。禁止圆角大卡片 + 填色那种通用暗色模板。圆角最多 3pt。
-- **旋钮 Knob**:黑色本体(径向渐变 #2B2826 → #0A0909)+ 裙边滚花(细放射线)+ 白色指针;外圈刻度在面板上(奶白短线)。数值使用对数刻度 ×1 → ×1000,270° 扫角。小旋钮(<60pt)只画 4 根主刻度(1 / 10 / 100 / 1K),v1 的 31 格、v2 的 10 格都读成虚线圈。大旋钮的刻度圈下方 270° 缺口是空的,布局上要把这段空白收回(负边距),不能让分区框底部空一截。
-- **量程选择旋钮 RangeSelector**:分段控件做成 Model D 的 RANGE 旋钮。5 个档位在 **-90°…+90° 上半圈均分**,左侧标签右对齐、右侧标签左对齐、顶部居中,半径统一;每档一根刻度。当前项刻度和标签用摇杆橙。
-- **波形窗 Scope**:内凹黑窗(`#080807`)+ 极淡网格,奶白 1.5pt 走势线,最后一格橙点。
-- **跳线孔 Jack**:外圈金属环 + 黑孔,用作有序选项的端点;输出标签反白(奶白底黑字)。
-- **摇杆按钮 Rocker**:主操作做成奶白矩形摇杆,圆角 4,文字黑。
-- **摇杆底栏 RockerBar**(v2 新增):底栏是一排 Model D 式小摇杆开关(24×14,上半亮下半暗表示按下),未选为奶白、选中为摇杆橙,标签在开关下方。这就是 Model D 面板上「一排白摇杆夹一个橙摇杆」的样子。
-- **跳线盘 PatchBay**(v3):建议项排成 Mother-32 式跳线盘——三列,**丝印在上、跳线孔在下**,反白序号在最上。v2 把孔放在每行左侧,跳线只能穿过第 2、3 行或钻进侧板,读成 bug。
-- **跳线 PatchCable**:从第 1 列的孔垂下一根橙色跳线,自然下垂,接到输入条左端的 IN 孔;跳线下方必须是空面板,不压任何字。三层描边:深橙边 7pt + 橙 5pt + 1.2pt 高光;两端黑色插头。
-- **倍号 ×**:窄体字体里 × 会塌成字母 x。倍号必须单独排,用常规宽度、读数字号的 0.5 倍、次级色。
+## 3. Signature Components
+- **Cheek**: Two **12pt** walnut strips, one on each side of the screen, full height, with vertical grain (procedural fine lines that must be visible, never blurred into flat brown). A 1px bright line on the outer edge (chamfer highlight) and a 1px black seam on the inner edge. The 8pt cheeks of v1 were swallowed by the phone's corner radius and read as a brown border, not a cabinet.
+- **Grain restraint**: Wood grain = low-contrast fine lines + a few wide, faint bands of color (figure). The nameplate texture in v2 was too high in contrast and read as a barcode or stock wood texture. Dark grain α ≤ 0.4, light grain α ≤ 0.18.
+- **WoodRail** (v3, replaces the v2 "wood nameplate" card): On the me page, walnut becomes a **full-width front rail** sitting directly above the bottom bar, like the wooden strip in front of a synthesizer keyboard. The footer line and version number are engraved on it in cream silkscreen. It is the only wood in the entire app that enters the content area, and it is anchored to the bottom, never floating mid-screen. The footer text is not repeated elsewhere.
+- **SectionLegend**: `——— TODAY'S MOVERS · 6 ———`, text centered, hairlines on both sides.
+- **PanelSection** (new in v2, replaces cards): No fill, a 1pt `#3A3631` outline, with the silkscreen title **set into a break in the middle of the top border**, like the frame that groups a set of knobs on a modular panel. Large rounded, filled cards (the generic dark-theme template) are forbidden. Corner radius 3pt maximum.
+- **Knob**: Black body (radial gradient #2B2826 → #0A0909) + knurled skirt (fine radial lines) + white pointer; the outer scale ring sits on the panel (short cream ticks). Values use a logarithmic scale from ×1 → ×1000 across a 270° sweep. Small knobs (<60pt) draw only 4 major ticks (1 / 10 / 100 / 1K); the 31 ticks of v1 and the 10 ticks of v2 both read as a dashed ring. On large knobs, the 270° gap below the scale ring is empty, so the layout must reclaim that space (negative margin) and not leave a void at the bottom of the section frame.
+- **RangeSelector**: The segmented control, built as the Model D's RANGE knob. 5 stops are **evenly distributed across the upper half-circle, -90°…+90°**; left-side labels are right-aligned, right-side labels are left-aligned, the top label is centered, all at a uniform radius; one tick per stop. The current stop's tick and label use rocker orange.
+- **Scope**: A recessed black window (`#080807`) + a very faint grid, a 1.5pt cream trend line, and an orange dot on the final step.
+- **Jack**: An outer metal ring + black hole, used as the endpoint for ordered options; output labels are reversed out (black text on cream).
+- **Rocker**: The primary action, built as a cream rectangular rocker, corner radius 4, black text.
+- **RockerBar** (new in v2): The bottom bar is a row of small Model D–style rocker switches (24×14, upper half lit and lower half dark to indicate pressed). Unselected switches are cream, the selected one is rocker orange, and labels sit below the switches. This is the Model D panel's "one orange rocker in a row of white ones."
+- **PatchBay** (v3): Suggestions are laid out as a Mother-32–style patch bay: three columns, **silkscreen above, jacks below**, with the reversed-out index number at the very top. v2 placed the jack at the left of each row, so the cable could only cross rows 2 and 3 or dive into the cheek, which read as a bug.
+- **PatchCable**: An orange cable hangs from the jack in column 1, drooping naturally, and plugs into the IN jack at the left end of the input bar. The area beneath the cable must be empty panel; it never overlaps text. Three stroke layers: a 7pt dark orange edge + 5pt orange + a 1.2pt highlight; black plugs at both ends.
+- **Multiplier sign ×**: In a condensed face, × collapses into the letter x. The multiplier sign must be set separately: regular width, 0.5× the readout font size, secondary color.
 
-## 4. 版式
-- 外边距 = 侧板 12 + 16。模块之间 24。
-- 一行只放一个仪表(旋钮或波形),不要堆小部件。
-- 标题层级:页面大标题 30–34pt Semibold;读数 40–64pt Condensed Light。
+## 4. Layout
+- Outer margin = cheek 12 + 16. 24 between modules.
+- One instrument per row (a knob or a waveform); don't stack small widgets.
+- Type hierarchy: page titles at 30–34pt Semibold; readouts at 40–64pt Condensed Light.
 
-## 5. 四页
-- **boards**:列表滚到底栏处要有面板色渐隐。顶部丝印行(日期·星期)+ 左大读数「24」+ 右 RangeSelector;下面 SectionLegend;首条用 PanelSection 包住(图标/名称 → 旋钮+读数 → 波形窗 → 原因),其余每行:图标 + 名称/副名 + 数据行(次级色,不能用三级色,v1 太暗),右侧小旋钮 + ×倍数。
-- **detail**:返回 + 来源丝印;图标与名称;PanelSection 里大旋钮(对数刻度,有数字)+ 读数 ×10;波形窗 14 天(轴两端丝印 14 天前 / 今天);为什么涨 / 是什么 / 上架;底部摇杆按钮,按钮上方 24pt 面板色渐隐,正文不能硬切。
-- **ask**:大标题三行;副标题;PatchBay 三列建议;下方空面板让跳线从第 1 孔垂到输入条左端 IN 孔;输入条 + 橙色方形发送钮。不写和副标题重复的自编图例。
-- **me**:登录用 PanelSection(不填色);设置行;底部贴底栏的 WoodRail。
+## 5. The Four Pages
+- **boards**: The list fades into the panel color where it scrolls under the bottom bar. A silkscreen row at the top (date · weekday) + a large readout on the left (e.g., "24") + the RangeSelector on the right; a SectionLegend below. The first item is wrapped in a PanelSection (icon/name → knob + readout → Scope → reason). Every other row: icon + name/subtitle + a data line (secondary color, never tertiary; v1 was too dim), with a small knob + × multiplier on the right.
+- **detail**: Back button + source silkscreen; icon and name; inside a PanelSection, a large knob (logarithmic scale, with numerals) + a readout such as ×10; a 14-day Scope (silkscreen at both ends of the axis: 14 DAYS AGO / TODAY); why it's rising / what it is / listing details; a Rocker button at the bottom, with a 24pt fade to the panel color above it so body text is never cut off abruptly.
+- **ask**: A three-line page title; a subtitle; a three-column PatchBay of suggestions; empty panel below, letting the cable hang from jack 1 to the IN jack at the left end of the input bar; the input bar + a square orange send button. Don't add an invented legend that repeats the subtitle.
+- **me**: Sign-in in a PanelSection (no fill); settings rows; the WoodRail at the bottom, sitting on the bottom bar.
 
-## 6. 质感红线
-- 阴影只用手画的径向渐变,不用 Canvas 滤镜。
-- 不画假螺丝、假皮革、拟物过头的高光。木纹只在侧板 + 「我的」页铭牌。
+## 6. Material Red Lines
+- Shadows are hand-drawn radial gradients only; no Canvas filters.
+- No fake screws, no fake leather, no overdone skeuomorphic highlights. Wood grain appears only on the cheeks + the me page WoodRail.
 
-## 7. 版本记录
-- v1:定调(黑面板 + 胡桃木侧板 + 丝印 + 对数旋钮 + 阶梯波形)。
-- v2(看 iter1 后):侧板加宽到 12pt;卡片改 PanelSection;RangeSelector 档位均分;小旋钮减刻度;摇杆底栏;倍号单独排;跳线;木铭牌。
-- v3(看 iter2 后):ask 改 PatchBay + 下垂跳线;小旋钮只留 4 根主刻度;大旋钮收回下缺口;木纹降对比;木铭牌改贴底 WoodRail;橙色回到两处;底栏/CTA 上方渐隐。
+## 7. Version History
+- v1: Set the tone (black panel + walnut cheeks + silkscreen + logarithmic knob + stepped waveform).
+- v2 (after the first review round): Cheeks widened to 12pt; cards replaced by PanelSection; RangeSelector stops evenly distributed; fewer ticks on small knobs; RockerBar; multiplier sign set separately; patch cable; wood nameplate.
+- v3 (after the second review round): ask page moved to PatchBay + hanging cable; small knobs keep only 4 major ticks; large knobs reclaim the lower gap; grain contrast reduced; wood nameplate replaced by the bottom-anchored WoodRail; orange back to two instances; fades above the bottom bar and CTA.
 
-## 8. 看 iter3 后的遗留(下一版从这里改)
-- detail:大旋钮的 PanelSection 底部仍空约 25pt——旋钮画布应按刻度圈实际外接框裁切,而不是靠负边距凑。
-- boards:4 根主刻度的小旋钮在 44pt 下像四个角标;下一步试「只画 1 和 1K 两端 + 指针」或改成刻度在旋钮外的半圈。
-- me:设置行与木前轨之间仍有大片空面板;可以把 PanelSection 放大,或把木前轨抬高到设置行下方 48pt,不必贴底栏。
-- RangeSelector 的「Chrome 插件」离右侧板只剩约 4pt,档位标签需要按实际宽度往里收。
+## 8. Open Issues (start here for the next version)
+- detail: The PanelSection around the large knob still has roughly 25pt of empty space at the bottom. The knob canvas should be cropped to the actual bounding box of the scale ring, not patched with a negative margin.
+- boards: At 44pt, a small knob with 4 major ticks looks like four corner marks. Next, try drawing only the two ends (1 and 1K) + the pointer, or move the scale to a half-ring outside the knob.
+- me: There is still a large stretch of empty panel between the settings rows and the WoodRail. Either enlarge the PanelSection, or raise the WoodRail to 48pt below the settings rows; it need not sit on the bottom bar.
+- RangeSelector: The longest stop label sits only about 4pt from the right cheek; stop labels need to be pulled inward based on their actual width.

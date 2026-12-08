@@ -1,78 +1,82 @@
-# Bottega Veneta v2 — 移动端设计语言(iter3 · 定稿)
+# Bottega Veneta v2 — Mobile Design Language (Final)
 
-> 独立设计语言研究,inspired by Bottega Veneta。不使用任何官方 Logo、商标字体文件、官方摄影或受版权保护的图像;所有「编织」纹理都由代码生成。
+> An independent design language study, inspired by Bottega Veneta. It uses no official logos, trademarked font files, official photography, or copyrighted imagery; every "woven" texture is generated in code.
 
-## 0. 灵魂
+## 0. Soul
 
-**「当你自己的名字缩写就足够」**——没有 Logo,认出它靠三件事:
-1. **Intrecciato 编织**:皮条一上一下交叠,枕头般鼓起的格子。
-2. **鹦鹉绿**:一种饱和、近 Kelly Green 的绿,只在一处出现,像一只包放在白色展台上。
-3. **安静的奶油色空间**:nappa 小羊皮的暖白、fondant 巧克力棕的字,大量留白,没有任何装饰线条去「说明」奢华。
+**"When your own initials are enough."** There is no logo. Recognition rests on three things:
 
-转译成一个纯中文、纯数据的 App:**每屏只有一块鹦鹉绿编织皮面**,其余全部是奶油底上的棕字排印。
+1. **Intrecciato weave**: leather strips crossing over and under, forming cells that swell like small pillows.
+2. **Parakeet green**: a saturated green close to Kelly Green that appears in exactly one place, like a single bag on a white plinth.
+3. **Quiet cream space**: the warm white of nappa lambskin, type in fondant chocolate brown, generous whitespace, and no decorative lines trying to "explain" luxury.
 
-## 1. 色彩
+Translated into a text-first, data-first app: **each screen carries exactly one parakeet-green woven leather surface**. Everything else is brown typography on a cream ground.
 
-| 角色 | Hex | 用法 |
+## 1. Color
+
+| Role | Hex | Usage |
 |---|---|---|
-| 底 · Nappa | `#F4F0E8` | 整屏底色,暖白不发灰 |
-| 面 · Cream | `#FBF8F2` | 卡片面、输入框 |
-| 字 · Fondant | `#2A1D16` | 正文、大数字、Tab 胶囊 |
-| 次级 · Taupe | `#8A7D70` | 说明、日期、标签 |
-| 强调 · Parakeet | `#0F8A45` | 每屏唯一的编织皮面 / 选中态 |
-| 绿阴影 | `#0A6B36` | 编织格两端钻入下层的暗面 |
-| 绿高光 | `#1FA457` | 编织格中部鼓起面 |
-| 细线 | `#E3DCD0` | 分隔线 |
+| Ground · Nappa | `#F4F0E8` | Full-screen background; a warm white that never turns gray |
+| Surface · Cream | `#FBF8F2` | Card surfaces, input fields |
+| Text · Fondant | `#2A1D16` | Body text, large numerals, the tab capsule |
+| Secondary · Taupe | `#8A7D70` | Captions, dates, labels |
+| Accent · Parakeet | `#0F8A45` | The single woven leather surface per screen / selected states |
+| Green shadow | `#0A6B36` | The dark ends of each woven cell, where it dives under the next strip |
+| Green highlight | `#1FA457` | The raised middle of each woven cell |
+| Hairline | `#E3DCD0` | Dividers |
 
-> iter1 教训:`#0E9F4E` 平涂时像支付 App 的「成功绿」,一眼廉价。绿必须**是皮料**——永远带低对比编织肌理出现,且压深半档,高光由纹理给。
+> Lesson from an early draft: applied as a flat fill, `#0E9F4E` reads like the "success green" of a payments app and looks cheap at a glance. The green must **be leather**: it always appears with a low-contrast woven texture, sits half a step darker, and gets its highlights from the texture itself.
 
-规则:绿色面积要么很大(一整块皮面)要么很小(选中点、下划线),不要中等面积的绿按钮满屏飞。
+Rule: green is either very large (an entire leather surface) or very small (a selection dot, an underline). Never scatter medium-sized green buttons across the screen.
 
-## 2. 字体
+## 2. Typography
 
-- 中文:苹方 PingFang SC。标题用 Light / Regular,不用粗体堆叠;名字用 Medium。
-- 数字 / 倍数:系统衬线 New York(`.serif`),Light 或 Regular,大尺寸,像皮具上烫印的数字。开源替代:Source Serif / Cormorant。
-- 拉丁小标签:SF 大写 + 字距 2.4pt,11pt,taupe。
-- **中文不加大字距**(≤1pt)。iter1 给「11 月 25 日」加 2.4pt 字距,字散成一粒粒,像廉价请柬。中文的克制靠字号小 + 颜色淡,不靠拉开。
-- 层级靠尺寸和留白,不靠颜色。
+- Chinese text: PingFang SC. Headings use Light / Regular, never stacked bold weights; names use Medium.
+- Numerals / multiples: the system serif New York (`.serif`), Light or Regular, set large, like numbers hot-stamped into leather goods. Open-source alternatives: Source Serif / Cormorant.
+- Small Latin labels: SF uppercase with 2.4pt tracking, 11pt, taupe.
+- **Do not widen tracking on CJK text** (≤1pt). An early draft applied 2.4pt tracking to a short date label; the characters scattered into separate grains, like a cheap invitation. Restraint in CJK text comes from small sizes and pale color, not from spreading the characters apart.
+- Hierarchy comes from size and whitespace, not from color.
 
-## 3. 标志性组件
+## 3. Signature Components
 
-- **Intreccio 皮面**:Canvas 程序生成,**旋转 45°**(Pouch / Jodie 那种斜向编织最好认),棋盘交替横/竖枕头。硬指标:
-  - 皮条紧密,缝隙 ≤0.6pt,缝隙色只比底色深一档——**不许出现「一块块瓷砖」**;
-  - 每格渐变对比极低:中部高光 → 底色 → 只在末端 15% 压暗(钻入下一根皮条);
-  - 皮面铺满整张卡(tone-on-tone),文字直接压在皮面上,不再开「纯色窗口」或「下摆色带」。
-  - **格子是皮条,不是靠垫**:圆角 ≤ 格宽 8%;iter2 用了 22% 圆角,斜过来就成了绗缝菱格(像别家的 matelassé),深缝把画面切碎。
-  - 大面积用**大格**(hero / 登录卡 34–38pt,像 Cassette 的 maxi 编织):格越少越贵,越密越像地垫。
-  - 压字的皮面整体对比再降一半;字永远 cream,次要信息 ≥0.8 不透明,不许做成「半透明发虚」的数字。
-  - iter1 失败样本:高对比、宽缝隙、高光条带重复 → 竹席 / 乐高草地。
-- **皮条图(strap chart)**:series 每一天是一根竖向圆头皮条,高度 ∝ log 值;底部一根横向「纬条」穿过所有竖条,逐列一上一下交替——图表本身就是一次编织。普通天是浅 nappa 皮色竖条,今日 / 峰值的竖条是鹦鹉绿;**纬条用 fondant 巧克力棕、≥14pt 粗**——绿 × 巧克力棕是这套语言的第二对色,纬条太细太浅(iter2)就只是一排栅栏。iter1 把柱子堆成小格,像一叠筹码,废弃。
-- **Fondant 胶囊 Tab**:悬浮的巧克力棕胶囊,奶油色文字,选中项下一颗绿点,像一只柔软的 Pouch。
-- **结扣倍数**:倍数 `×489` 放进一枚奶油色胶囊里,绿字衬线,像 Andiamo 的结扣金属件。
-- **编织圆扣**:主操作(发送、登录)是一枚小小的圆形编织皮面 + cream 图标,不是纯色圆按钮——在小尺寸上延续材质。
+- **Intreccio leather surface**: generated procedurally on a Canvas, **rotated 45°** (the diagonal weave of the Pouch / Jodie is the most recognizable), with horizontal and vertical pillows alternating in a checkerboard. Hard requirements:
+  - Strips sit tight: gaps ≤0.6pt, and the gap color is only one step darker than the base color. **It must never read as a grid of tiles.**
+  - Gradient contrast within each cell is extremely low: mid-cell highlight → base color → darkened only in the final 15% (where the strip dives under the next one).
+  - The leather covers the entire card (tone-on-tone), with text set directly on it. Do not cut a "solid-color window" or add a "color band along the hem."
+  - **Cells are strips, not cushions**: corner radius ≤ 8% of cell width. An earlier draft used a 22% radius; once rotated, it turned into quilted diamonds (like another house's matelassé), and the deep seams chopped the image into pieces.
+  - Large areas use **large cells** (hero / sign-in card 34–38pt, like the maxi weave of the Cassette): fewer cells look more expensive, and denser cells look more like a doormat.
+  - Halve the overall contrast again on any leather surface that carries text. Text is always cream; secondary information stays at ≥0.8 opacity. Numerals must never look translucent and washed out.
+  - Failed sample from an early draft: high contrast, wide gaps, and repeating highlight bands → a bamboo mat / a Lego lawn.
+- **Strap chart**: each day in the series is one vertical, round-capped leather strap whose height ∝ the log value. A single horizontal "weft strap" runs along the bottom through every vertical strap, alternating over and under column by column, so the chart itself is one pass of weaving. Ordinary days are straps in pale nappa leather; the strap for today / the peak is parakeet green. **The weft strap is fondant chocolate brown and ≥14pt thick.** Green × chocolate brown is the second color pairing of this language; a weft that is too thin and too pale (as in an earlier draft) is just a row of fence posts. An early draft stacked the bars out of small cells, which looked like a pile of chips and was abandoned.
+- **Fondant capsule tab bar**: a floating chocolate-brown capsule with cream text and a green dot beneath the selected item, like a soft Pouch.
+- **Knot multiple**: a multiple such as `×489` sits inside a cream capsule, set in green serif type, like the knot hardware on the Andiamo.
+- **Woven round button**: the primary action (send, sign in) is a small circular woven leather surface with a cream icon, not a solid-color round button. The material carries through even at small sizes.
 
-## 4. 版式
+## 4. Layout
 
-- 屏边距 24pt;卡片圆角 22pt(柔软、鼓起,不要尖角);
-- 顶部是日期小标签 + 超大衬线数字;
-- 列表用细线分隔,不用卡片堆叠;
-- 每屏只放一块绿。
-- **空白要有方向**:留白集中在一处(标题上下),不要在屏幕下半留一块无主的空洞(iter2 me / ask 的教训)。内容少的页把清单推到底部,贴近操作区;卡片可以长高。
+- Screen margins 24pt; card corner radius 22pt (soft and padded, never sharp);
+- The top of the screen is a small date label plus an oversized serif numeral;
+- Lists are separated by hairlines, not stacked cards;
+- Only one green surface per screen.
+- **Whitespace needs direction**: concentrate it in one place (above and below the title). Do not leave an ownerless void in the lower half of the screen (a lesson from earlier drafts of the me / ask screens). On screens with little content, push the list to the bottom, close to the action area; cards are allowed to grow taller.
 
-## 5. 四页
+## 5. The Four Screens
 
-- **boards**:日期 → 大号「24 条在涨」→ 分段文字 + 绿下划线 → 整面编织的绿 hero 卡(今日倍数第一 Loquelo)→ 其余按倍数排列的细线列表 → Fondant 胶囊 Tab,下方加奶油色渐隐遮罩,别让胶囊直接切在文字上。
-- **detail**:`Fixture.feed[0]`。返回 + 来源 → 大图标与名字 → 编织绿数字卡(3 → 31,结扣 ×10)→ 皮条图 → 为什么涨 / 它是什么 / 上架,页底不能空一大片。
-- **ask**:标题更大(≥42pt),像店铺橱窗里的一句话,顶部留白;三条建议**不用卡片**,改成罗马数字 Ⅰ Ⅱ Ⅲ(衬线)+ 细线的编辑式清单,整体下沉贴近输入框——iter1 的「图标块 + 白卡 + 箭头」是标准 AI 模板;底部奶油输入胶囊 + 编织圆扣发送。
-- **me**:一只高的编织绿「Pouch」登录卡(≥300pt),页脚「什么值得做 · Stringers」作卡内上方小字,「登录」大字 + 方式,右下 cream 圆扣(圆扣落在皮面上时反色:cream 底绿箭头);下面细线设置列表行高放大,不留大空洞。
+- **boards**: date → a large headline count (e.g., "24 rising") → text segments with a green underline → a fully woven green hero card (today's top item by multiple) → the remaining items in a hairline list ordered by multiple → the Fondant capsule tab bar, with a cream fade mask beneath it so the capsule never cuts directly across text.
+- **detail**: shows the first item in the feed. Back + source → large icon and name → woven green number card (3 → 31, knot ×10) → strap chart → why it is rising / what it is / release details. The bottom of the page must not be left largely empty.
+- **ask**: a larger title (≥42pt), like a single line in a shop window, with whitespace above it. The three suggestions **do not use cards**; they become an editorial list of Roman numerals Ⅰ Ⅱ Ⅲ (serif) with hairlines, set low on the screen near the input field. The "icon block + white card + arrow" pattern from an early draft is the standard AI template. At the bottom: a cream input capsule with a woven round send button.
+- **me**: a tall woven green "Pouch" sign-in card (≥300pt). The app name moves out of the footer to become small text near the top of the card, followed by a large "Sign in" title and the sign-in method, with a cream round button at the bottom right (the round button inverts when it sits on leather: cream ground, green arrow). Below, a hairline settings list with increased row height, leaving no large void.
 
-## 6. 禁止
+## 6. Don'ts
 
-- 不出现 Logo、品牌名大字、官方摄影;
-- 不用渐变背景、霓虹、玻璃拟态、emoji;
-- 不用多于一种强调色。
+- No logos, no brand name in large type, no official photography;
+- No gradient backgrounds, neon, glassmorphism, or emoji;
+- No more than one accent color.
 
-## 7. iter3 真机复审(留给下一位)
+## 7. On-Device Review Notes (for the Next Designer)
 
-- 站住了:maxi 斜编织 + cream 衬线大数字(boards hero、detail 数字卡、me Pouch)是这套语言最强的一张脸;fondant 纬条穿过皮条图,绿 × 巧克力棕第一次「对话」;ask 页罗马数字清单 + 编织圆扣,克制而有记忆点。
-- 仍可再推:①编织格是单格拼成的,看不出「一根皮条连续穿过多格」,近看仍略带绗缝感——下一步可让同一行横格共享一条连续高光,模拟长皮条;②me 页列表下方仍有约 1/5 屏空白,可放一条低调的编织皮条分隔或把 Tab 上移;③榜单列表里倍数可试用结扣胶囊,但要防止满屏胶囊。
+- What holds up: the maxi diagonal weave with large cream serif numerals (the boards hero, the detail number card, the me Pouch) is the strongest face of this language. The fondant weft strap running through the strap chart puts green × chocolate brown "in conversation" for the first time. The Roman numeral list and woven round button on the ask screen are restrained yet memorable.
+- What can be pushed further:
+  1. The weave is assembled from individual cells, so it does not read as one strip passing continuously through several cells, and up close it still looks slightly quilted. A next step is to let horizontal cells in the same row share one continuous highlight, simulating a long strip.
+  2. The me screen still has roughly 1/5 of the screen empty below the list. Add a discreet woven strap as a divider, or move the tab bar up.
+  3. Multiples in the boards list could try the knot capsule, but guard against filling the screen with capsules.

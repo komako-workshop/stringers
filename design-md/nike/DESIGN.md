@@ -1,87 +1,87 @@
-# Nike v2 · 移动端设计语言(iter3 定稿)
+# Nike v2 · Mobile Design Language (Final)
 
-> 独立设计语言研究,inspired by Nike。不使用 Nike 商标(Swoosh、字标、口号原文)、不附商业字体、不用官方摄影。
-> 适用:没有宣传大图、只有中文文字 + 数字的 App(榜单、增长数据、AI 问答)。
+> An independent design language study, inspired by Nike. It uses no Nike trademarks (the Swoosh, the wordmark, the slogan verbatim), bundles no commercial fonts, and uses no official photography.
+> Intended for: apps with no promotional imagery, only text and numbers (leaderboards, growth data, AI Q&A).
 
-## 0 一句话
+## 0 In One Sentence
 
-**把每一条数据当成一场比赛的成绩来发布**:黑场、撑满整行的压缩粗体数字、一块 Volt 海报、一张鞋盒标签,其余全部让位。
+**Publish every data point as if it were a race result**: a black field, condensed bold numerals that fill the full line, one Volt poster, one shoebox label. Everything else gives way.
 
-## 1 遮掉 Logo 也认得出的东西(灵魂清单)
+## 1 What Stays Recognizable with the Logo Covered (The Soul List)
 
-1. **数字撑满整行(fit-to-width)。** Nike 的海报和跑步 App 的成绩页,一个数字或一个词会顶满版心两边。英雄数字的字号按「文字宽度 = 版心宽度」算出来,不是随手定一个 pt 值。永远完整显示,绝不截断、绝不压住别的字。
-2. **全 App 只有一块 Volt 满版。** 榜单首屏的第一名做成满版 Volt(荧光黄绿)海报块,里面全是黑字。其他屏的 Volt 只点一处(今天的那根条、发送钮、一个箭头)。这是 Nike 跑步战役海报的感觉,不是霓虹装饰。
-3. **鞋盒标签。** 关键参数做成浅色标签纸:细黑线分格,小号中英双语标注 + 压缩体大数字,底部是条码 + 真实 id 字符串(条码由 id 计算,装饰性)。这是 Nike 实体包装里最有辨识度的平面物件。
-4. **鞋盒橙只出现在鞋盒上。** 「我的」页的登录块是鞋盒的一端:盒盖一条、盒身一块、一张标签。不是一张橙色卡片。
-5. **成绩分段(splits)。** 时间序列画成 14 根竖柱并排(总高 ≤ 120pt),每根上面是压缩体数值、下面是 `D1…D14`,最后一根 Volt。横向一行一根的版本(iter1/2)太长,会把正文挤出首屏,已弃用。
-8. **每屏一个英雄数字,而且必须是真数据。** 榜单 = 第一名倍数;详情 = 起点 → 今天;问一问 = 研究过的产品数(来自 `askSub` 的 3000);我的 = 没有数字,英雄是鞋盒。
-6. **胶囊按钮,一个词。** 实心、满圆角、高 52。
-7. **方的就是方的。** App 图标零圆角,像官网商品方图;只有按钮和输入条是胶囊。
+1. **Numerals fill the full line (fit-to-width).** On Nike posters and on the results screen of its running app, a single number or word pushes out to both edges of the content area. The hero numeral's font size is computed from "text width = content width", not picked as an arbitrary pt value. It is always shown in full: never truncated, never overlapping other text.
+2. **Only one full-bleed Volt block in the entire app.** On the leaderboard's first screen, the first-place entry becomes a full-bleed Volt (fluorescent yellow-green) poster block set entirely in black type. On every other screen, Volt touches exactly one spot (today's bar, the send button, a single arrow). This is the feel of a Nike running campaign poster, not neon decoration.
+3. **The shoebox label.** Key specs are set on light label stock: thin black rules divide the cells, small bilingual captions sit beside large condensed numerals, and the bottom carries a barcode plus the real id string (the barcode is computed from the id and is decorative). This is the most recognizable graphic object in Nike's physical packaging.
+4. **Shoebox orange appears only on the shoebox.** The sign-in block on the profile screen is one end of a shoebox: a lid strip, a box body, and a label. It is not an orange card.
+5. **Splits.** A time series is drawn as 14 vertical bars side by side (total height ≤ 120pt), each with a condensed value above and `D1…D14` below; the last bar is Volt. The earlier horizontal version, one row per bar, ran too long and pushed the body copy off the first screen. It has been retired.
+6. **One hero numeral per screen, and it must be real data.** Leaderboard = the first-place multiplier; detail = start → today; ask = the number of products researched (the 3000 from `askSub`); profile = no numeral, the hero is the shoebox.
+7. **Pill buttons, one word.** Solid, fully rounded, height 52.
+8. **Square means square.** App icons have zero corner radius, like the square product images on the brand's website; only buttons and the input bar are pills.
 
-## 2 色
+## 2 Color
 
-| token | 值 | 用途 |
+| token | Value | Usage |
 |---|---|---|
-| canvas | `#000000` | 全局底 |
-| surface | `#161616` | 输入条 |
-| line | `#2A2A2A` | 分隔线 0.5pt |
-| ink | `#FFFFFF` | 主文字、英雄数字 |
-| ink-2 | `#9E9EA0` | 次文字 |
-| ink-3 | `#6B6B6E` | 标注、非第一名的名次 |
-| volt | `#D4FF00` | 榜单海报块满版;其余每屏一处 |
-| box-orange | `#F26B1D` / 盒盖 `#E25C12` | 只在鞋盒上 |
-| label | `#F4F4F2` | 标签纸 |
+| canvas | `#000000` | Global background |
+| surface | `#161616` | Input bar |
+| line | `#2A2A2A` | Dividers, 0.5pt |
+| ink | `#FFFFFF` | Primary text, hero numerals |
+| ink-2 | `#9E9EA0` | Secondary text |
+| ink-3 | `#6B6B6E` | Captions, ranks other than first place |
+| volt | `#D4FF00` | Full-bleed leaderboard poster block; one spot per screen elsewhere |
+| box-orange | `#F26B1D` / lid `#E25C12` | Shoebox only |
+| label | `#F4F4F2` | Label stock |
 
-深色为主(`preferredColorScheme(.dark)`)。
+Dark-first (`preferredColorScheme(.dark)`).
 
-## 3 字
+## 3 Typography
 
-- **英雄数字**:Futura Condensed ExtraBold(iOS 自带;开源替代 Barlow Condensed ExtraBold / Oswald Bold)。fit-to-width 计算字号;用 UIFont 的 ascender / capHeight / descender 裁掉行盒上下空白,让数字的顶和底就是视觉边界。
-- **英文小标签**:Helvetica Neue Bold 11pt,大写,字距 +1.2,只写短代码:`DAY 24`、`NO.01`、`D1–D14`、`FROM / TO`。不写英文句子。
-- **中文**:PingFang SC。大标题请求 heavy(实际落到 Semibold),正文 Regular。大标题 44–50pt,行距 -2,左对齐堆叠。
+- **Hero numerals**: Futura Condensed ExtraBold (ships with iOS; open-source alternatives are Barlow Condensed ExtraBold / Oswald Bold). Font size is computed fit-to-width; use UIFont's ascender / capHeight / descender to trim the empty space above and below the line box, so the top and bottom of the numerals are the visual bounds.
+- **Small Latin labels**: Helvetica Neue Bold 11pt, uppercase, tracking +1.2, short codes only: `DAY 24`, `NO.01`, `D1–D14`, `FROM / TO`. No English sentences.
+- **CJK text**: PingFang SC. Large titles request heavy (which actually resolves to Semibold); body is Regular. Large titles are 44–50pt, line spacing -2, left-aligned and stacked.
 
-## 4 形与比例
+## 4 Shape and Proportion
 
-- 页边距 20pt;Volt 海报块左右出血(贴屏幕边)。
-- 模块间距 32–40pt;同组 12pt。
-- 圆角:按钮 / 输入条 = 胶囊;其余 0。
-- 线:0.5pt `line`;标签纸内 1pt 黑线。不用阴影、渐变、毛玻璃。
+- Page margin 20pt; the Volt poster block bleeds left and right (flush to the screen edges).
+- Module spacing 32–40pt; 12pt within a group.
+- Corner radius: buttons / input bar = pill; everything else 0.
+- Rules: 0.5pt `line`; 1pt black rules inside the label stock. No shadows, gradients, or frosted glass.
 
-## 5 组件
+## 5 Components
 
-- **Volt 海报块**:出血,内边距 20;顶部黑色小标签;中间 fit-to-width 的 `×489`,其中 `×` 只用数字的 55% 字号、与数字顶对齐(iter2 的 `×` 跟数字一样大,抢走了版面);底部图标 + 名称 + 一行数据。
-- **英雄成绩(详情)**:`起点 → 今天` 两个数字 + 一个粗 Volt 箭头,三者合起来撑满版心。
-- **排行行**:名次(压缩体 26,ink-3,`fixedSize` 防折行)、方图标 48、名称 + 短标语、右侧倍数(压缩体 30)。第一名已在海报里,列表从 02 开始,不重复。
-- **鞋盒标签**:见 §1.3。表头是标签纸上的黑字 + 2pt 黑粗线,只写数据类别(`单日安装` + `D1 – D14`),不写 App 名(页头已有;iter3 首拍写了名字,重复,轮内改掉),不再用黑底条(黑底条放在黑场上看不出边界)。格子里放英雄数字**没有**的信息(倍数 / 上架 / 来源),不重复起点和今天。
-- **Splits**:见 §1.5。
-- **鞋盒**:盒盖带(48pt,深一档橙,比盒身左右各宽 6pt)+ 盒身 + 右下标签纸。标签 = 型号(`STRINGERS`)+ 中文名 + 登录方式 + 条码,它就是 `meFooter` 的落点,页面底部不再另写页脚。版本号只在「关于」行出现一次。按钮放在盒子外。
-- **底部标签栏**:黑底,SF Symbols + 10pt 中文,选中白,其余 ink-3。
+- **Volt poster block**: full-bleed, padding 20; a small black label at the top; a fit-to-width `×489` in the middle, where the `×` is set at only 55% of the numeral's font size and top-aligned with the numerals (at full numeral size, the `×` stole the layout); icon + name + one line of data at the bottom.
+- **Hero result (detail)**: two numerals, `START → TODAY`, plus one heavy Volt arrow; the three together fill the content width.
+- **Ranking row**: rank (condensed 26, ink-3, `fixedSize` to prevent wrapping), square icon 48, name + short tagline, multiplier on the right (condensed 30). First place is already in the poster, so the list starts at 02 with no repetition.
+- **Shoebox label**: see §1.3. The header is black type on the label stock with a 2pt heavy black rule, and states only the data category (`DAILY INSTALLS` + `D1 – D14`). It does not carry the app name, which the page header already shows, and it does not use a black header bar, whose edges disappear on a black field. The cells hold information the hero numerals **do not** show (multiplier / launch date / source); they do not repeat start and today.
+- **Splits**: see §1.5.
+- **Shoebox**: lid band (48pt, one step darker orange, 6pt wider than the body on each side) + box body + label stock at the bottom right. Label = model code (the product name in uppercase) + localized name + sign-in method + barcode. This is where `meFooter` lands; no separate footer is written at the bottom of the page. The version number appears once only, in the "About" row. The button sits outside the box.
+- **Bottom tab bar**: black background, SF Symbols + 10pt labels; selected is white, the rest ink-3.
 
-## 6 四个页面
+## 6 The Four Screens
 
-- **boards**:大标题「什么值得做」+ 日期;文字分段(下划线);Volt 海报块(第一名);排行 02–06。
-- **detail**:图标 + 标题;英雄 `3 → 31`(上方小标签只写 `起点 → 今天`;「单日安装 / D1 – D14」交给标签纸表头,不在两处写);「为什么」紧跟英雄,20pt,当成这条成绩的新闻标题;鞋盒标签(倍数 / 上架 / 来源 / 条码 + id);竖柱 splits;是什么。
-- **ask**:中文巨标题;英雄数字 `3000+`(fit-to-width,askSub 作图注);建议和输入条在底部。iter2 中间留了约 500pt 空黑,看起来像没画完,不是留白。
-- **me**:大标题;鞋盒(标签上是型号式的 `STRINGERS` + 中文名 + 登录方式);盒外白色胶囊「登录」;设置行(无单独页脚)。
+- **boards**: large app title + date; text segmented control (underline); Volt poster block (first place); rankings 02–06.
+- **detail**: icon + title; hero `3 → 31` (the small label above reads only `START → TODAY`; "DAILY INSTALLS / D1 – D14" is left to the label stock header rather than written in two places); the "why" follows the hero directly at 20pt, treated as the news headline for this result; shoebox label (multiplier / launch date / source / barcode + id); vertical-bar splits; what it is.
+- **ask**: oversized title; hero numeral `3000+` (fit-to-width, with `askSub` as its caption); suggestions and the input bar at the bottom. Leaving roughly 500pt of empty black in the middle reads as unfinished, not as whitespace.
+- **me**: large title; shoebox (the label carries the model-style uppercase product name + localized name + sign-in method); a white "Sign In" pill outside the box; settings rows (no separate footer).
 
-## 7 禁区
+## 7 Off-Limits
 
-- 不画 Swoosh 或任何近似对勾;不写 "Just Do It" 原文。
-- 英雄数字不得截断、不得与其他元素重叠。
-- 同一信息不在一屏重复出现(第一名、「登录」、起点 / 今天 / 倍数、版本号、品牌名)。
-- 大块空黑 ≠ 留白:超过半屏的空区必须由英雄元素占住。
-- 不编造数据;只用 Fixture(条码只是 id 的图形化)。
+- Do not draw the Swoosh or anything resembling a checkmark; do not write "Just Do It" verbatim.
+- Hero numerals must not be truncated and must not overlap other elements.
+- The same information never appears twice on one screen (first place, "Sign In", start / today / multiplier, version number, brand name).
+- A large block of empty black ≠ whitespace: any empty area larger than half a screen must be occupied by a hero element.
+- Do not fabricate data; use only the supplied data (the barcode is merely a graphic rendering of the id).
 
-## 8 演化
+## 8 Evolution
 
-- iter1:黑 + Volt + 压缩体的方向对,但英雄数字被截断成「4…」、压住标签;详情「31」只占半宽;splits 太长把正文挤出首屏;「我的」橙块空、「登录」三次 → iter2 加入 fit-to-width、Volt 海报块、鞋盒标签与鞋盒结构、紧凑 splits、不重复规则。
-- iter2:Volt 海报块(×489)和鞋盒第一次让人一眼想到 Nike;详情 `3 → 31` + Volt 箭头成立。问题:`×` 太大;名次「02」折成两行;详情里 3 / 31 / ×10 / 「单日安装」各重复 2–3 次;标签纸黑表头在黑场上看着像飘着;14 行 splits 仍然把正文挤出首屏;问一问中间半屏空黑;「我的」页 1.0.1 和品牌名重复 → iter3 把 `×` 缩到 55%,splits 改竖柱,标签只放英雄数字没有的信息,问一问加英雄数字 3000+,鞋盒标签吸收页脚。
-- iter3:四屏各有一个真数据英雄(×489 / 3 → 31 / 3000+ / 鞋盒),竖柱 splits 让详情首屏装下英雄、为什么、标签和 14 天数据。轮内两次小修(先改本文再改代码):标签纸表头写了 App 名,与页头重复,改成数据类别;改完后又和英雄上方小标签「单日安装 · D1 → D14」重复,小标签改成「起点 → 今天」。
+- **First pass**: the direction (black + Volt + condensed type) was right, but the hero numeral was truncated to "4…" and sat on top of its label; the detail screen's "31" filled only half the width; the splits ran too long and pushed the body copy off the first screen; the profile screen's orange block was empty and "Sign In" appeared three times. → The second pass added fit-to-width, the Volt poster block, the shoebox label and shoebox structure, compact splits, and the no-repetition rule.
+- **Second pass**: the Volt poster block (×489) and the shoebox evoked Nike at a glance for the first time; the detail screen's `3 → 31` + Volt arrow held up. Problems: the `×` was too large; the rank "02" wrapped onto two lines; on the detail screen, 3 / 31 / ×10 / "DAILY INSTALLS" each repeated 2–3 times; the label stock's black header looked like it was floating on the black field; the 14-row splits still pushed the body copy off the first screen; the ask screen had half a screen of empty black in the middle; the profile screen repeated 1.0.1 and the brand name. → The third pass shrank the `×` to 55%, switched the splits to vertical bars, limited the label to information the hero numerals lack, gave the ask screen the hero numeral 3000+, and let the shoebox label absorb the footer.
+- **Third pass**: each of the four screens has one real-data hero (×489 / 3 → 31 / 3000+ / the shoebox), and the vertical-bar splits let the detail screen's first view hold the hero, the "why", the label, and 14 days of data. Two small corrections within the pass (spec first, then code): the label stock header carried the app name, duplicating the page header, so it became the data category; that in turn duplicated the small label above the hero, "DAILY INSTALLS · D1 → D14", so the small label became "START → TODAY".
 
-## 9 仍未解决(留给下一版)
+## 9 Still Unresolved (Left for the Next Version)
 
-- 中文没有真正的压缩超粗体:PingFang 最高只到 Semibold,中文大标题的力量感比不上 Futura 数字;开源方案可试思源黑体 Heavy,但不要用横向压缩去假装 condensed。
-- 第三方 App 图标颜色杂(白底、米色、绿色),在黑场上跳;方图标是有意为之,但没有统一处理。
-- 「我的」页鞋盒左上和列表下方仍有空区;没有为填满而编造内容。
-- 只做了深色;浅色版(Nike 官网的白底 + #111 + 灰色 #F5F5F5 方块)没有验证。
-- 横排「6 → 2,935」里的箭头来自系统回退字体,笔画比压缩体细。
+- CJK has no true condensed ultra-bold: PingFang tops out at Semibold, so large CJK titles cannot match the force of the Futura numerals. Source Han Sans Heavy is an open-source option worth trying, but do not fake condensed by squeezing glyphs horizontally.
+- Third-party app icons come in mixed colors (white backgrounds, beige, green) and jump out on the black field; the square icons are intentional, but there is no unified treatment.
+- The profile screen still has empty areas at the shoebox's upper left and below the list; no content was invented to fill them.
+- Only dark mode was built; the light version (the Nike website's white background + #111 + gray #F5F5F5 squares) has not been validated.
+- The arrow in the horizontal "6 → 2,935" comes from the system fallback font, and its stroke is thinner than the condensed face.

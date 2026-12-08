@@ -1,116 +1,116 @@
-# Nothing — 移动端设计语言(v2 · iter3 定稿)
+# Nothing — Mobile Design Language (v2)
 
-> 独立设计语言研究,inspired by Nothing。只描述视觉规律、字体族与开源/系统替代;不附带任何商业字体文件,不使用 Nothing 官方摄影、Logo 或产品图。
+> An independent design-language study, inspired by Nothing. It describes visual principles, font families, and open-source or system substitutes only. It ships no commercial font files and uses no official Nothing photography, logos, or product imagery.
 
-## 0. 一秒认出它的东西
+## 0. What makes it recognizable in one second
 
-遮掉 Logo,Nothing 靠这五件事被认出来:
+Cover the logo, and Nothing is still identified by five things:
 
-1. **点阵字**:数字和少量拉丁字母用 LED 点阵写出来(Ndot,源于 Glyph 灯与点阵屏)。它是品牌的"声音"。
-2. **黑白灰 + 一滴红**:几乎全部是中性灰阶,红色像录音指示灯一样只出现一次。
-3. **等宽小字注释**:大写、加字距的等宽小标签,像工程图纸上的零件编号。
-4. **圆 + 胶囊 + 圆角方块**:Nothing OS 的组件是一块块圆角方形 widget、圆形按钮、胶囊按钮,拼在一张网格上。
-5. **括号编号**:`( 1 )`、`Phone ( 3 )` —— 括号里留空格,是 Nothing 的标点签名。
+1. **Dot-matrix type**: Numerals and a small set of Latin letters are drawn as an LED dot matrix (Ndot, descended from the Glyph lights and dot-matrix displays). This is the brand's "voice".
+2. **Black, white, grey + one drop of red**: Almost everything is a neutral greyscale. Red appears exactly once, like a recording indicator.
+3. **Small monospaced annotations**: Uppercase, tracked-out monospaced micro-labels, like part numbers on an engineering drawing.
+4. **Circle + capsule + rounded square**: Nothing OS components are rounded-square widgets, circular buttons, and capsule buttons, assembled on a grid.
+5. **Parenthesized numbering**: `( 1 )`, `Phone ( 3 )` — spaces inside the parentheses are Nothing's punctuation signature.
 
-把它转译成一个**没有宣传图、只有中文和数字**的 App:中文负责说话(安静、细、不加粗),数字负责表演(点阵、大、发光)。
+Translated into an app with **no marketing imagery, only CJK text and numbers**: the CJK text does the talking (quiet, thin, never bold), and the numbers do the performing (dot-matrix, large, glowing).
 
-## 1. 证据(nothing.tech 线上 CSS,2026-12 抓取)
+## 1. Evidence (live CSS from nothing.tech, captured 2026-12)
 
-- 字体族声明:`Ndot-Regular / Ndot-Bold`、`NType82-Regular / NType82-Headline`、`LatteraMonoLL`、`Geist Variable / Geist Mono Variable`(Nothing OS 5.0 新系统字体为 Geist)。
-- 中文规则:`.font-ntype82 :lang(zh){font-weight:400}` —— 官方中文就是常规字重,不加粗。
-- 灰阶 token:black `rgb(4,4,4)`、dm-light `rgb(24,24,24)`、greyscale-100 `#F4F4F4`、150 `#EDEDED`、200 `#D8D9D9`、default `#B1B3B3`、600 `#9B9D9D`、800 `#6F7070`、900 `#595A5A`、1000 `#3C3C3C`。注意灰带一点冷绿(177,179,179),不是纯中性。
-- 强调色:accent-red `rgb(200,16,46)` = `#C8102E`;另有 yellow `#FFC700`、blue `#002F6C`(本 App 不用)。
-- 形状:按钮胶囊 `999px`,小件 `.5rem`。
-- 文案:产品名 `Headphone ( 1 ) Pro`,列表编号 `( 1 ) ( 2 ) ( 3 )`,大写日期眉题 `NYC, SEPT 2026`。
+- Font family declarations: `Ndot-Regular / Ndot-Bold`, `NType82-Regular / NType82-Headline`, `LatteraMonoLL`, `Geist Variable / Geist Mono Variable` (Geist is the new system typeface in Nothing OS 5.0).
+- Chinese-language rule: `.font-ntype82 :lang(zh){font-weight:400}` — official Chinese text is set in regular weight, never bold.
+- Greyscale tokens: black `rgb(4,4,4)`, dm-light `rgb(24,24,24)`, greyscale-100 `#F4F4F4`, 150 `#EDEDED`, 200 `#D8D9D9`, default `#B1B3B3`, 600 `#9B9D9D`, 800 `#6F7070`, 900 `#595A5A`, 1000 `#3C3C3C`. Note that the greys carry a slight cool-green cast (177,179,179); they are not pure neutrals.
+- Accent colors: accent-red `rgb(200,16,46)` = `#C8102E`; also yellow `#FFC700` and blue `#002F6C` (not used in this system).
+- Shape: capsule buttons at `999px`, small elements at `.5rem`.
+- Copy: product names like `Headphone ( 1 ) Pro`, list numbering `( 1 ) ( 2 ) ( 3 )`, uppercase date eyebrows like `NYC, SEPT 2026`.
 
-## 2. 颜色(深色为主 —— Nothing OS 的默认气质)
+## 2. Color (dark-first — the default temperament of Nothing OS)
 
-| token | 值 | 用途 |
+| token | Value | Usage |
 |---|---|---|
-| `void` | `#000000` | 底。OLED 纯黑,让点阵像在发光 |
-| `tile` | `#181818` | widget 方块(官方 dm-light) |
-| `tile-2` | `#232323` | 方块里的次级面、按下态 |
-| `rule` | `#2C2C2C` | 发丝线(0.5pt) |
-| `ink` | `#FFFFFF` | 主文字、点阵亮点 |
-| `ink-2` | `#B1B3B3` | 次要文字(官方 default 灰) |
-| `ink-3` | `#6F7070` | 注释、单位、编号 |
-| `dot-off` | `#2A2A2A` | 未点亮的 LED 点 |
-| `red` | `#C8102E`(屏幕上提亮为 `#E5162F`) | **每屏只一处**:直播点、最后一个数据点、发送键 |
-| `paper` | `#F4F4F4` | 唯一的反白 widget(每屏最多一块) |
+| `void` | `#000000` | Background. Pure OLED black, so the dot matrix appears to glow |
+| `tile` | `#181818` | Widget tiles (the official dm-light) |
+| `tile-2` | `#232323` | Secondary surfaces inside tiles; pressed state |
+| `rule` | `#2C2C2C` | Hairlines (0.5pt) |
+| `ink` | `#FFFFFF` | Primary text; lit dots |
+| `ink-2` | `#B1B3B3` | Secondary text (the official default grey) |
+| `ink-3` | `#6F7070` | Annotations, units, numbering |
+| `dot-off` | `#2A2A2A` | Unlit LED dots |
+| `red` | `#C8102E` (brightened to `#E5162F` on screen) | **One instance per screen**: the live dot, the last data point, or the send button |
+| `paper` | `#F4F4F4` | The only inverted widget (at most one per screen) |
 
-## 3. 字体
+## 3. Typography
 
-| 角色 | 品牌原字 | 替代(开源 / 系统) | 规则 |
+| Role | Brand typeface | Substitute (open-source / system) | Rules |
 |---|---|---|---|
-| 点阵 | Ndot | 开源:Doto(OFL);本 App 用 **代码渲染的 5×7 点阵**,不依赖字体文件 | 只写数字、×、→、少量大写拉丁。永远不写中文 |
-| 标题拉丁 | NType82 | Geist(OFL)/ SF Pro | 中等字号,不粗 |
-| 注释 | Lettera Mono | Geist Mono(OFL)/ SF Mono | 大写、字距 +0.1em、9–11pt |
-| 中文 | (NType82 回退) | PingFang SC | 正文 Regular;**≥24pt 的标题用 Light**(iter1 实拍:30pt Regular 在纯黑上发胖,像系统默认页)。禁止 Semibold/Bold |
+| Dot matrix | Ndot | Open-source: Doto (OFL). This system uses a **code-rendered 5×7 dot matrix** with no font-file dependency | Numerals, ×, →, and a few uppercase Latin letters only. Never CJK |
+| Latin headings | NType82 | Geist (OFL) / SF Pro | Medium sizes, never heavy |
+| Annotations | Lettera Mono | Geist Mono (OFL) / SF Mono | Uppercase, tracking +0.1em, 9–11pt |
+| CJK | (NType82 fallback) | PingFang SC | Regular for body text; **Light for headings ≥24pt** (30pt Regular looks bloated on pure black and reads like a system default page). Semibold and Bold are prohibited |
 
-字号阶梯:`10 · 13 · 16 · 22 · 30`(中文),点阵按点距算:小 3pt、中 6pt、巨 12pt 点距。
+Type scale: `10 · 13 · 16 · 22 · 30` (CJK). Dot-matrix sizes are defined by dot pitch: small 3pt, medium 6pt, giant 12pt.
 
-**点阵字形规则(iter1 教训)**:
-- `0` 必须是干净的椭圆,**不带斜杠**——带斜杠的 5×7 零在点阵里读成 `Ø`,"06" 看起来像乱码。Ndot 的数字是圆润的。
-- 小于 3pt 点距的点阵会糊成灰块,不要用;小号数字改用 mono。
-- `×` 用 `ink-3` 压暗,数字本体用 `ink`,让倍数像"读数"而不是"文字"。
-- `.` `,` `:` 只占 1 列、只亮 1 颗点(iter2:2×2 的小数点在 `11.25` 里像一块污渍)。
-- 点阵永远 1:1 原生分辨率,**不把字形按 2×2 放大**;要更大就加大点距(iter2:放大的问号像马赛克像素,不像 LED)。
+**Dot-matrix glyph rules**:
+- `0` must be a clean oval, **with no slash**. A slashed 5×7 zero reads as `Ø` in a dot matrix, and "06" looks like garbled text. Ndot numerals are rounded.
+- Below a 3pt dot pitch, the matrix blurs into a grey block. Don't use it; set small numerals in mono instead.
+- Dim the `×` with `ink-3` and keep the numerals in `ink`, so a multiplier reads as an instrument "reading" rather than as "text".
+- `.` `,` `:` occupy exactly 1 column and light exactly 1 dot (a 2×2 decimal point in `11.25` looks like a smudge).
+- The dot matrix is always rendered at native 1:1 resolution. **Never scale glyphs up 2×2**; to go larger, increase the dot pitch (a scaled-up question mark looks like mosaic pixels, not LEDs).
 
-**等宽字距只给拉丁**:Mono 眉题的 `tracking +1.4` 只作用于大写拉丁和数字;中文永远 tracking 0、用 PingFang。混排时拆成两段(iter1:`2026 年 7 月上架` 被加字距后散成一排字,很廉价)。括号编号 `( 1 )` 用小字距,不能撑成 `(  1  )`。
+**Mono tracking applies to Latin only**: The `tracking +1.4` on mono eyebrows applies only to uppercase Latin and numerals. CJK text is always tracking 0 and set in PingFang. In mixed-script lines, split the text into two runs (a tracked-out CJK date string scatters into a row of loose characters and looks cheap). Parenthesized numbering `( 1 )` uses tight tracking; it must not stretch into `(  1  )`.
 
-## 4. 形状与材质
+## 4. Shape and material
 
-- **Widget 网格**:16pt 外边距、10pt 间隙;方块圆角 26pt(连续圆角),内边距 18pt。半宽方块是正方形。
-- **圆**:返回、发送、头像都是正圆。
-- **单色图标(iter2 → iter3 的关键升级)**:只去饱和不够——白底图标在黑底上变成一个个白色圆饼,抢过标题。改为 Nothing 单色图标包的做法:深色圆底(`tile-2`)+ 浅色线稿。实现:取图标边缘一圈的平均亮度当"底色",每个像素的不透明度 = 它和底色的亮度差,画成白色。不论原图是白底深字还是深底白字,结果都是"黑圆里一枚发光的标"。
-- **胶囊**:分段选择、主按钮。选中 = 白底黑字;未选 = `tile` 底 `ink-2` 字。横向滚动的胶囊行要**出血到屏幕边**(iter1:被 16pt 边距裁掉的"网"字像 bug)。
-- **底栏**:比内容更轻。iter1 的白色大胶囊选中态太抢,压住了榜单。改为:`tile` 胶囊里只有文字,选中项白字 + 下方 4pt 白点,未选 `ink-3`;底栏后面垫一条纯黑,不让列表从底栏下面透出来乱。
-- **主按钮固定在底部安全区之上**,不随滚动走到 Home 条下面。
-- **唯一允许的渐变**:滚动内容进入固定底栏 / 底部按钮前的 28pt 纯黑淡出(iter2:不加淡出,正文被一刀切断,像渲染错误)。这是功能性的,不是装饰;**页面不滚动时不加**(iter3 初拍:ask 页底栏的淡出盖住了红色发送键下沿,按钮发脏)。
-- **发丝线**:列表分隔 0.5pt `rule`,不用阴影、不用渐变、不用毛玻璃。
-- **透明感**:用"露出内部"的方式表达——未点亮的 LED 点要画出来(像透明后盖下的灯珠)。
+- **Widget grid**: 16pt outer margins, 10pt gaps. Tiles have a 26pt corner radius (continuous corners) and 18pt padding. Half-width tiles are square.
+- **Circles**: Back, send, and avatar are all perfect circles.
+- **Monochrome icons**: Desaturation alone is not enough — a white-background app icon on a black background becomes a white disc that overpowers the title. Follow the approach of Nothing's monochrome icon pack instead: a dark circular base (`tile-2`) plus light line art. Implementation: take the average luminance of a ring around the icon's edge as the "background color"; each pixel's opacity equals its luminance difference from that background, painted in white. Whether the source is dark-on-white or white-on-dark, the result is always "a glowing mark inside a black circle".
+- **Capsules**: Segmented controls and primary buttons. Selected = white fill, black text; unselected = `tile` fill, `ink-2` text. A horizontally scrolling capsule row must **bleed to the screen edge** (a label clipped mid-glyph by the 16pt margin looks like a bug).
+- **Tab bar**: Lighter than the content. A large white capsule as the selected state is too loud and overpowers the list. Instead: a `tile` capsule containing text only; the selected item is white text with a 4pt white dot beneath, unselected items are `ink-3`. Place a strip of pure black behind the tab bar so the list does not show through underneath it.
+- **The primary button is pinned above the bottom safe area**; it does not scroll under the Home indicator.
+- **The only permitted gradient**: a 28pt fade to pure black where scrolling content meets the fixed tab bar or bottom button (without it, body text is cut off in a hard line and looks like a rendering error). This is functional, not decorative. **Do not apply it when the page does not scroll** (on a non-scrolling page, the fade covers the lower edge of the red send button and makes it look dirty).
+- **Hairlines**: List separators are 0.5pt `rule`. No shadows, no gradients, no frosted glass.
+- **Transparency**: Express it by "revealing the internals" — draw the unlit LED dots (like the LEDs visible beneath a transparent back cover).
 
-## 5. 标志性组件
+## 5. Signature components
 
-1. **DotNumber**:5×7 点阵数字,未亮点用 `dot-off` 画出,形成一块"点阵屏"。用于倍数 `×489`、日期 `11.25`。**一屏最多两处点阵**,多了就变成"字体换皮"。
-2. **Glyph 柱图**:把 `series` 画成 LED 柱——每根柱 3 列点宽、柱间空 1 列,亮几颗按对数比例;最后一根红色。只在详情页做主角;**列表里不放迷你柱**(iter1:10 列×5 行的迷你柱读不出来,像条形码噪点)。
-3. **Mono 眉题**:`GOOGLE PLAY`、`14 DAYS`、`PEAK`、`TODAY` 这种大写拉丁短标签,等宽 + 加字距,`ink-3`;要接中文时另起一段 PingFang(`GOOGLE PLAY` + `· 2026 年 7 月上架`)。
-4. **括号编号** `( 1 )`:只给"章节"和"可选的提问"用(详情页的两段、ask 的三条建议)。设置项不编号(iter2:设置也编号就成了口头禅)。标题旁也可以用括号挂一个计数:`什么值得做 ( 06 )`,呼应 `Phone ( 3 )` 的命名。
-5. **红点**:直径 6pt 的 `red` 圆,表示"今天在播"。
-6. **反白 widget**:浅色 `paper` 方块 + 黑色点阵数字,一屏最多一个,用来放全屏最重要的那个数。
-7. **点阵日期 widget**(Nothing OS 时钟 widget 的转译):深色方块里点阵 `11.25`,下面中文星期 + `DAY 24`。日期在一屏里只出现这一次。
-8. **"空"的表达**:没有内容时不画占位插画,而是一块全部未点亮的点阵圆盘,中心只亮一颗红点——字面意义上的 nothing。
+1. **DotNumber**: 5×7 dot-matrix numerals, with unlit dots drawn in `dot-off` to form a "dot-matrix display". Used for multipliers such as `×489` and dates such as `11.25`. **At most two dot-matrix instances per screen**; any more and it becomes a "font reskin".
+2. **Glyph bar chart**: Draw a `series` as LED bars — each bar is 3 dot-columns wide with 1 empty column between bars, and the number of lit dots follows a logarithmic scale. The last bar is red. Use it only as the hero of a detail page; **never place mini bars in lists** (a 10-column × 5-row mini chart is unreadable and looks like barcode noise).
+3. **Mono eyebrow**: Short uppercase Latin labels such as `GOOGLE PLAY`, `14 DAYS`, `PEAK`, `TODAY`, set monospaced and tracked out, in `ink-3`. When followed by CJK text, start a separate PingFang run (`GOOGLE PLAY` + a release-date string in CJK).
+4. **Parenthesized numbering** `( 1 )`: Reserved for "sections" and "selectable prompts" (the two sections on a detail page, the three suggestions on the ask page). Settings items are not numbered (numbering everything turns it into a verbal tic). A count may also hang beside a title in parentheses: the app title followed by `( 06 )`, echoing the `Phone ( 3 )` naming convention.
+5. **Red dot**: A `red` circle 6pt in diameter, meaning "live today".
+6. **Inverted widget**: A light `paper` tile with black dot-matrix numerals, at most one per screen, holding the single most important number on that screen.
+7. **Dot-matrix date widget** (a translation of the Nothing OS clock widget): a dark tile with `11.25` in dot matrix, and below it the weekday in CJK text + `DAY 24`. The date appears only this once on the screen.
+8. **Expressing "empty"**: When there is no content, do not draw a placeholder illustration. Show a disc of entirely unlit dots with a single red dot lit at the center — literally, nothing.
 
-## 6. 页面配方
+## 6. Page recipes
 
-- **boards**:页头只有中文标题(Light)+ 括号计数 `( 06 )` + 一行小字,不重复日期。分段胶囊(出血)。两块正方 widget:左 = 反白块,今日最大倍数 `×489`;右 = 点阵日期 widget。红点只放在日期 widget 上("今天在播")。榜单列表每行只留四样:mono 排名 `01` · 单色图标 · 名字 + 一行说明 · 右侧倍数(mono Light 大号 + 下方 `3→31` 小字)。
-- **detail**:圆形返回钮 + `( 01 / 06 )`。60pt 单色大圆图标 + 名字(冒号前,Light 26pt)+ 一句话(冒号后),上架信息用中文小字。整宽"点阵屏"widget:巨号点阵倍数 + `3 → 31` + Glyph 柱图(红色只在最后一根)。下面 `( 1 ) 为什么涨`、`( 2 ) 这是什么` 两块。白色胶囊主按钮固定在底部。
-- **ask**:13×13 的圆形点阵盘、大点距,1:1 的点阵 `?` 居中(iter1 太空、iter2 放大后像马赛克,iter3 用少而大的点);中文大标题 Light;3 张 `( 1 )( 2 )( 3 )` 建议;底部胶囊输入框 + 红色圆发送钮——这是 ask 页唯一的红,页头不再放红点。
-- **me**:未登录 = 全暗点阵圆盘 + 中心一颗红点(iter1 的点阵小人像钥匙孔,删掉);登录 widget;设置列表(不编号);页面底部用点阵大写 `STRINGERS` 做铭牌(像包装盒底的印字),填掉 iter1 的大片空白。
+- **boards**: The header contains only the CJK title (Light) + a parenthesized count `( 06 )` + one line of small text; it does not repeat the date. Segmented capsules (full bleed). Two square widgets: left = the inverted tile with today's largest multiplier, `×489`; right = the dot-matrix date widget. The red dot appears only on the date widget ("live today"). Each ranked list row keeps just four things: mono rank `01` · monochrome icon · name + one line of description · multiplier on the right (large mono Light, with `3→31` in small text beneath).
+- **detail**: Circular back button + `( 01 / 06 )`. A large 60pt monochrome circular icon + the name (the part before the colon, Light 26pt) + a one-line summary (the part after the colon), with release information in small CJK text. A full-width "dot-matrix display" widget: the multiplier in giant dot matrix + `3 → 31` + the Glyph bar chart (red on the last bar only). Below it, two blocks: `( 1 ) Why it's rising` and `( 2 ) What it is`. A white capsule primary button is pinned to the bottom.
+- **ask**: A 13×13 circular dot disc at a large dot pitch, with a 1:1 dot-matrix `?` centered (too sparse a disc feels empty, and a scaled-up glyph looks like a mosaic; use fewer, larger dots). A large CJK heading in Light. Three suggestion cards numbered `( 1 )( 2 )( 3 )`. At the bottom, a capsule input field + a red circular send button — this is the only red on the ask page, so the header carries no red dot.
+- **me**: Signed out = a fully dark dot disc + a single red dot at the center (do not draw a dot-matrix figure; it reads as a keyhole). A sign-in widget. A settings list (unnumbered). At the bottom of the page, the app's name in uppercase dot matrix serves as a nameplate (like the print on the underside of a packaging box), filling what would otherwise be a large blank area.
 
-## 7. 禁忌
+## 7. Don'ts
 
-- 不用彩色强调(除了那一滴红),不用渐变(滚动边缘淡出除外)、阴影、毛玻璃、emoji。
-- 中文不加粗、不做点阵。
-- 红色每屏只一处,不用来表示"涨"(涨用白色点阵本身的大小表达)。iter2 详情页同一块 widget 里出现了红点 + 红柱两处,删红点,只留"今天"那根红柱。
-- 不堆 iOS 默认 List/NavigationBar 样式;不用 SF Symbols 的填充风格,只用细线。
-- 不在一行里塞超过四种元素;不同时放点阵排名 + 点阵倍数 + 迷你图。
-- 不做凑数 widget(iter1 的"ON BOARD 06 个产品"信息量为零)。每块 widget 必须回答一个用户真想知道的问题。
+- No colored accents (other than the single drop of red), no gradients (other than the scroll-edge fade), no shadows, no frosted glass, no emoji.
+- CJK text is never bold and never rendered in dot matrix.
+- Red appears once per screen and never signifies "up" (growth is expressed by the size of the white dot matrix itself). If a red dot and a red bar end up in the same widget on the detail page, remove the dot and keep only the red "today" bar.
+- Do not stack default iOS List/NavigationBar styling. Do not use the filled style of SF Symbols; use thin outlines only.
+- Do not put more than four kinds of element in one row. Do not combine a dot-matrix rank + a dot-matrix multiplier + a mini chart.
+- No filler widgets (an `ON BOARD` tile that merely counts 06 products carries zero information). Every widget must answer a question the user genuinely wants answered.
 
-## 8. 合规
+## 8. Compliance
 
-只引用字体族名;界面用代码绘制的点阵代替 Ndot;不出现 Nothing 字样、Logo、产品照片。App 图标来自 Fixture 真实数据。
+Reference font family names only. The interface uses a code-drawn dot matrix in place of Ndot. The Nothing name, logo, and product photography do not appear. App icons come from the host app's real data.
 
-## 9. iter3 审片结论与下一轮待办
+## 9. Review conclusions and next-round to-dos
 
-保留(已经是"想截图"的部分):
-- boards 顶部两块 widget:反白 `×489` + 点阵日期 `11.25` 加一颗红点,是整套系统最像 Nothing OS 的一屏。
-- detail 的"点阵屏 + Glyph 柱":未亮点做底、今天那根柱子是红色,一眼读懂"从 3 涨到 31"。
-- 单色图标:6 个来源各异的图标统一成"黑圆里发光的标",列表第一次像一套系统。
-- me 的"空圆盘 + 一颗红点":不用插画表达"还没有",是 Nothing 式的幽默。
+Keep (the parts already worth a screenshot):
+- The two widgets at the top of boards: the inverted `×489` + the dot-matrix date `11.25` with a single red dot. This is the screen in the system that most resembles Nothing OS.
+- The "dot-matrix display + Glyph bars" on detail: unlit dots as the ground, and today's bar in red, so "up from 3 to 31" reads at a glance.
+- Monochrome icons: 6 icons from different sources are unified into "a glowing mark inside a black circle", and the list reads as one system for the first time.
+- The "empty disc + one red dot" on me: expressing "nothing here yet" without an illustration is a very Nothing kind of humor.
 
-还不够好(下一轮先改这里):
-- 榜单列表仍是常规三栏,缺一个 Nothing 才有的结构动作。可以考虑:列表右侧倍数改成同一基线上的等宽数字列,`×` 对齐成一条竖线,像仪表读数表。
-- detail 的两段文字块和 ask 的建议卡同款深色方块,节奏有点平;可以让其中一类改成只有发丝线、不铺底。
-- me 的设置列表与 `STRINGERS` 铭牌之间空白偏多;铭牌可以上移贴着列表,或者把版本号 `1.0.1` 一起放进铭牌。
-- 中文 Light 标题是 PingFang 的替代,真正上线建议试 NType82 的开源近似(Geist)配思源黑体 Light,看拉丁和中文的灰度是否一致。
+Not yet good enough (fix these first in the next round):
+- The ranked list is still a conventional three-column layout and lacks a structural move that only Nothing would make. Consider turning the right-hand multipliers into a column of monospaced numerals on a shared baseline, with the `×` aligned into a single vertical line, like a table of instrument readings.
+- The two text blocks on detail and the suggestion cards on ask use the same dark tile, so the rhythm is a little flat. One of the two could use hairlines only, with no fill.
+- There is too much blank space between the settings list and the nameplate on me. The nameplate could move up to sit against the list, or the version number `1.0.1` could be placed inside the nameplate.
+- The CJK Light headings use PingFang as a substitute. For production, try pairing Geist (the open-source approximation of NType82) with Source Han Sans Light, and check whether the Latin and CJK text match in typographic color.

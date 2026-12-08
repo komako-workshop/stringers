@@ -1,77 +1,77 @@
-# The New Yorker(inspired-by)· 移动端设计规范 v3
+# The New Yorker (inspired-by) · Mobile Design Specification v3
 
-> 独立设计语言研究,灵感来自 The New Yorker。只写字体族名与替代建议,不附任何字体文件;不使用其刊头字标、Eustace Tilley 或任何官方封面、漫画与摄影——画面全部由代码程序生成。
-> 现网依据(2026-12 抓 newyorker.com 首页 CSS):字体族 `IrvinHeadingPro` / `TNYAdobeCaslonPro` / `Graphik` / `NeutrafaceNewYorker`;墨 `#231F20`;发丝 `#DADADA` `#E5E5E5`;暖白 `#F6F4EF`;导航强调红 `rgb(219,51,52)`。
-> 演化:v1 立排印 → v2 立水彩方法 → v3 收敛水彩笔触、红色预算、空白节奏(见 `../stringers-test/new-yorker-v2/evolution.md`)。
+> An independent design-language study inspired by The New Yorker. It names font families and suggested substitutes only, and ships no font files. It does not use the magazine's nameplate wordmark, Eustace Tilley, or any official cover, cartoon, or photograph — every image is generated procedurally in code.
+> Live-site basis (newyorker.com homepage CSS, captured 2026-12): font families `IrvinHeadingPro` / `TNYAdobeCaslonPro` / `Graphik` / `NeutrafaceNewYorker`; ink `#231F20`; hairlines `#DADADA` `#E5E5E5`; warm white `#F6F4EF`; navigation accent red `rgb(219,51,52)`.
+> Evolution: v1 established the typography → v2 established the watercolor method → v3 tightens the watercolor brushwork, the red budget, and the rhythm of white space.
 
-## 0. 灵魂
+## 0. Soul
 
-**这不是一个 App,是一本每天出一期的周刊。** 遮掉刊头,人一眼认出 The New Yorker 靠三样东西:
-1. **纸与墨**:暖白纸、暖黑墨,内容之外几乎没有颜色;
-2. **排印即装饰**:宋体大标题、Caslon 式正文与旧式数字、字距拉开的栏目名、首字下沉、发丝线、点引线、文末标记;没有卡片、阴影、圆角;
-3. **唯一的颜色来自一幅手绘**:封面与文中 spot 是**墨线 + 透明水彩**,纸色大片透出,边缘随手收住。
+**This is not an app. It is a weekly that publishes an issue every day.** Cover the masthead, and three things still identify The New Yorker at a glance:
+1. **Paper and ink**: warm white paper, warm black ink, and almost no color outside the content.
+2. **Typography as ornament**: large serif headlines, Caslon-style body text with old-style figures, letterspaced section names, drop caps, hairline rules, dot leaders, and an end mark. No cards, no shadows, no rounded corners.
+3. **The only color comes from a single hand-drawn picture**: the cover and in-text spot illustrations are **ink line + transparent watercolor**, with large areas of paper showing through and edges that end loosely, by hand.
 
-转译到「什么值得做」:没有宣传图,就**用数据作画**——但先是一幅画,再是数据;图注负责把画翻译回数字。
+Translated to your app: when there is no promotional artwork, **paint with data** — but it is a painting first and data second. The caption does the work of translating the picture back into numbers.
 
-## 1. 色
+## 1. Color
 
-| 角色 | 值 | 用法 |
+| Role | Value | Usage |
 |---|---|---|
-| 纸(底) | `#FBF9F4` | 全屏底色,暖白,永不纯白 |
-| 面 | `#F3EFE6` | 只给「另一种纸」:邮寄标签 |
-| 墨(字) | `#231F20` | 标题、正文、墨线、主按钮底 |
-| 灰墨(次级) | `#6E6A66` | 署名、日期、未选中、图注 |
-| 发丝 | `#DADADA` | 0.5pt 分隔;章节线用墨色 0.5pt |
-| 红(强调) | `#DB3334` | **每屏恰好一处** UI 红:boards = 选中栏目下划线;detail = 文末 ■;ask = 「寄出」;me = 无(或签名前小 ■) |
+| Paper (background) | `#FBF9F4` | Full-screen background; warm white, never pure white |
+| Surface | `#F3EFE6` | Reserved for "a different kind of paper": the mailing label |
+| Ink (text) | `#231F20` | Headlines, body text, ink lines, primary button fill |
+| Gray ink (secondary) | `#6E6A66` | Bylines, dates, unselected states, captions |
+| Hairline | `#DADADA` | 0.5pt dividers; section rules use ink at 0.5pt |
+| Red (accent) | `#DB3334` | **Exactly one** UI red per screen: boards = underline of the selected section; detail = the end-mark ■; ask = "Send"; me = none (or a small ■ before the signature) |
 
-颜料(只在画里,不进 UI):群青 `#3E6FB0`、镉黄 `#F2C14E`、茜红 `#D9534F`、树绿 `#5E8C4A`、赭石 `#C98B4B`、紫灰 `#8B7BA8`。画里的小旗、水塔、杯子是**茜红/赭石颜料**,不是 UI 红。
+Pigments (inside paintings only, never in UI): ultramarine `#3E6FB0`, cadmium yellow `#F2C14E`, madder red `#D9534F`, sap green `#5E8C4A`, ochre `#C98B4B`, mauve gray `#8B7BA8`. The small flags, water towers, and cups in a painting are **madder red / ochre pigment**, not UI red.
 
-## 2. 水彩方法
+## 2. Watercolor Method
 
-- **一幅画 ≤ 3 种颜料 + 墨**;同屏多幅小画共用一套 2 色方案,不做彩虹墙。
-- **纸要透出**:画面 ≥ 40% 是纸;天空只刷一笔不铺满(≤ 画面 1/3);四边以不规则湿边收住,无矩形外框。
-- **湿边**:每块颜色 = 3 层低不透明度(各 0.42×)轻微抖动叠出毛边 + 0.45pt 模糊的积色描边。不用大半径 blur。
-- **水渍花克制**:每块 ≤ 1 朵,直径 ≤ 块短边 15%,纸色 0.2 不透明;小画(< 80pt)不加。v2 的大水渍读成「破洞」。
-- **形要收**:山脊从地面起、回到地面,两端是坡,不能被画框垂直切断(否则就是面积图);颜色不跨主体横穿(v2 的茜红暮色带横穿楼体,很脏)——暮色改为天空上部两三道横云。
-- **墨线错位**:手绘抖动、错位 2–4pt、偶尔断开、线宽 0.75–1.25 随机;阴影用 45° 排线;不画数据端点圆点。
-- **数据入画**:涨幅 → 楼高(log),series → 山脊,今天 → 峰顶小旗。
+- **One painting ≤ 3 pigments + ink.** Multiple small paintings on the same screen share a single 2-color scheme; no rainbow walls.
+- **Let the paper show through**: ≥ 40% of the picture is paper. The sky is a single stroke, never a full fill (≤ 1/3 of the picture). All four sides end in irregular wet edges, with no rectangular frame.
+- **Wet edges**: each color patch = 3 low-opacity layers (0.42× each), slightly jittered and stacked to form a rough edge, plus a pooled-pigment outline with a 0.45pt blur. No large-radius blur.
+- **Restrained blooms**: ≤ 1 bloom per patch, diameter ≤ 15% of the patch's short side, paper color at 0.2 opacity. Small paintings (< 80pt) get none. The large blooms in v2 read as "holes."
+- **Shapes must close**: a ridge rises from the ground and returns to the ground, with slopes at both ends. It must never be cut off vertically by the picture edge (otherwise it is an area chart). Color does not run horizontally across the subject (in v2, a madder-red dusk band crossed the buildings and looked muddy) — dusk becomes two or three horizontal clouds in the upper sky.
+- **Misregistered ink line**: hand-drawn jitter, offset by 2–4pt, occasionally broken, line width randomized between 0.75–1.25. Shadows use 45° hatching. No dots on data endpoints.
+- **Data into the picture**: growth → building height (log), series → ridge line, today → a small flag on the peak.
 
-## 3. 字(只写族名与替代)
+## 3. Type (family names and substitutes only)
 
-| 层 | 原刊 | iOS 内置替代 | 开源替代 |
+| Layer | Original | Built-in iOS substitute | Open-source substitute |
 |---|---|---|---|
-| 中文标题 | —— | Hiragino Mincho ProN W6 | 思源宋体 Heavy / Noto Serif SC |
-| 中文正文 | —— | Hiragino Mincho ProN W3 | 思源宋体 Regular |
-| 拉丁展示 | Irvin Heading | Didot / Didot Italic | Playfair Display / Bodoni Moda |
-| 拉丁正文、数字 | Adobe Caslon | Georgia(旧式数字)、Hoefler Text | Libre Caslon Text / EB Garamond |
-| 栏目名 | Neutraface / Graphik | Futura Medium 大写 +2.2 字距 | Jost / Josefin Sans |
-| 邮寄标签 | —— | American Typewriter(只排拉丁与数字) | Courier Prime |
+| CJK headline | — | Hiragino Mincho ProN W6 | Source Han Serif Heavy / Noto Serif SC |
+| CJK body | — | Hiragino Mincho ProN W3 | Source Han Serif Regular |
+| Latin display | Irvin Heading | Didot / Didot Italic | Playfair Display / Bodoni Moda |
+| Latin body, numerals | Adobe Caslon | Georgia (old-style figures), Hoefler Text | Libre Caslon Text / EB Garamond |
+| Section name | Neutraface / Graphik | Futura Medium, uppercase, +2.2 tracking | Jost / Josefin Sans |
+| Mailing label | — | American Typewriter (Latin and numerals only) | Courier Prime |
 
-- 中文一律宋体;打字机字体没有中文,标签里的中文仍用宋体,否则回退成黑体。
-- 韩文等宋体缺字的产品名不放大,只进栏目行或小号署名。
-- 字号阶梯(pt):刊头 40 / 大标题 31–36 / 封面故事标题 24 / 产品拉丁名 34 Didot Italic / 正文 16(行距 8)/ 导语 15 / 目录标题 15 / 元信息 11 / 栏目名 10.5。
+- All CJK text is set in a serif (Mincho/Song) face. Typewriter fonts carry no CJK glyphs, so CJK text on the label stays in the serif; otherwise it falls back to a sans-serif.
+- Product names in scripts the serif does not cover (Korean, for example) are never enlarged. They appear only in the section line or in a small byline.
+- Type scale (pt): masthead 40 / headline 31–36 / cover-story title 24 / Latin product name 34 Didot Italic / body 16 (line spacing 8) / deck 15 / contents title 15 / metadata 11 / section name 10.5.
 
-## 4. 结构语汇
+## 4. Structural Vocabulary
 
-- **刊头**:「什么值得做」宋体 W6 40pt 字距 8 居中;双发丝线 + 日期带(第 N 期 · 日期 星期 · N 篇)+ 单发丝线。
-- **栏目名**:Futura 大写字距,或宋体 W6 13pt 字距 4 夹在两段墨色发丝之间(RuleTitle)。
-- **首字下沉**:首字 W6 56pt 占 2–3 行。
-- **分隔饰**:24pt 发丝 + 5pt 菱形 + 24pt 发丝。
-- **图注**:画下方居中灰墨 11pt,数字 Georgia 斜体。
-- **目录式列表**:旧式数字编号 + Didot 斜体产品名 + 宋体标题接排 + 灰色导语,右侧倍数与 56×36 小画。
-- **点引线**:「标签 …… 值」,标签与值不得重复同一个词。
-- **文末标记**:红 ■ 紧贴最后一个句号,绝不单独成行。实测:不换行空格会让 iOS 把「月上架。■」整体折行,恰好满行时 ■ 又会孤行;做法是数据段落按句显式分行(每行一句短句),■ 落在末句句尾。
-- **单格漫画框**:手绘墨线框(不是 UI 描边)、框内墨线小画,框下居中「」说明。
-- **邮寄标签**:面色纸、虚线边、−1.5° 斜贴、宽度约 80% 不顶满;打字机拉丁编号 + 宋体中文 + 条码。
-- **Tab 栏**:墨色发丝顶线;三个中文词,选中 W6 墨 + 上方 4pt 菱形,未选中 W3 灰。
+- **Masthead**: the app title in serif W6, 40pt, tracking 8, centered; a double hairline + date band (Issue N · date, weekday · N pieces) + a single hairline.
+- **Section name**: Futura uppercase with tracking, or serif W6 13pt with tracking 4 set between two ink hairline segments (RuleTitle).
+- **Drop cap**: first character in W6 at 56pt, spanning 2–3 lines.
+- **Divider ornament**: 24pt hairline + 5pt diamond + 24pt hairline.
+- **Caption**: centered below the painting in gray ink at 11pt; numerals in Georgia italic.
+- **Contents-style list**: old-style numeral index + product name in Didot italic + serif title run in on the same line + gray deck; at right, the multiple and a 56×36 thumbnail painting.
+- **Dot leaders**: "label …… value". The label and the value must never repeat the same word.
+- **End mark**: a red ■ set tight against the final period, never on a line of its own. From testing: a non-breaking space makes iOS wrap the last word, its period, and the ■ together as one unit, and when the line is exactly full the ■ is orphaned anyway. The fix is to break data paragraphs explicitly by sentence (one short sentence per line), so the ■ lands at the end of the last sentence.
+- **Single-panel cartoon frame**: a hand-drawn ink frame (not a UI stroke) with a small ink drawing inside and a centered, quoted caption below.
+- **Mailing label**: surface-colored paper, dashed border, pasted at a −1.5° tilt, about 80% width and never full-bleed; typewriter Latin serial number + serif text + barcode.
+- **Tab bar**: ink hairline along the top; three short word labels. Selected: W6 in ink with a 4pt diamond above. Unselected: W3 in gray.
 
-## 5. 四屏
+## 5. The Four Screens
 
-- **boards**:刊头 + 日期带 → 栏目名横排(选中红下划)→ 封面画:本期六个产品按涨幅砌成的黄昏城市(镉黄天空一笔 + 茜红横云 + 群青楼体,头号紫灰带尖顶,两栋矮楼顶赭石水塔,窗是镉黄小点,水面倒影)→ 图注 → 封面故事(栏目行 / Didot 斜体名 + 倍数 / 宋体标题 / 导语 / 元信息)→「本期目录」。
-- **detail**:细线导航 → 栏目行(来源 · 指标 · 原名)→ 宋体 31 大标题 → 导语(what)→ 署名 → 山景(series 作山脊、两端落地、峰顶茜红小旗、陡坡排线)+ 图注 → 首字下沉正文(why)→ 分隔饰 → 数据句 + 红 ■ → 点引线数据表。同一段文字不出现两次。
-- **ask**:「致编辑部」→ 宋体三行大标题 → 单格漫画(深夜书桌:台灯光、稿纸、热咖啡、窗外城市灯、一把空椅子——「编辑在等你来信」)+ 「」说明 → 三条目录式建议 → 输入:墨色下划线 + 占位 + 红「寄出」。页面中段不得留 > 48pt 的死白。
-- **me**:邮寄标签(订阅者 / 还没登录 / 凭手机号 + 验证码 / 编号与条码)→ 墨色登录块 → 三格数据 → 点引线设置行 → 「本期插画」3×2 小画墙(统一两色)→ 刊尾签名。
+- **boards**: masthead + date band → horizontal row of section names (selected one underlined in red) → cover painting: a city at dusk built from the issue's six products, sized by growth (one stroke of cadmium-yellow sky + madder-red horizontal clouds + ultramarine buildings; the top-ranked building in mauve gray with a spire; ochre water towers on two low rooftops; windows as small cadmium-yellow dots; reflections on the water) → caption → cover story (section line / Didot italic name + multiple / serif title / deck / metadata) → "In This Issue".
+- **detail**: thin-rule navigation → section line (source · metric · original name) → serif headline at 31 → deck (what) → byline → mountain landscape (series as the ridge, both ends meeting the ground, a small madder-red flag on the peak, hatching on steep slopes) + caption → body text with drop cap (why) → divider ornament → data sentences + red ■ → dot-leader data table. No passage of text appears twice.
+- **ask**: "To the Editors" → three-line serif headline → single-panel cartoon (a desk late at night: lamplight, manuscript paper, hot coffee, city lights through the window, an empty chair — "The editor is waiting for your letter") + quoted caption → three contents-style suggestions → input: ink underline + placeholder + red "Send". The middle of the page must never hold more than 48pt of dead white space.
+- **me**: mailing label (Subscriber / Not signed in / phone number + verification code / serial number and barcode) → ink sign-in block → three-cell stats → dot-leader settings rows → "Illustrations in This Issue", a 3×2 wall of small paintings (one shared two-color scheme) → closing signature.
 
-## 6. 禁止
+## 6. Don't
 
-卡片阴影、圆角胶囊、渐变按钮、彩色图标、纯黑、纯白底、黑体大标题、彩虹分色、面积图式水彩、大半径模糊、满幅矩形画框、大水渍、一屏两处 UI 红、孤行的文末标记。
+Card shadows, rounded pills, gradient buttons, colored icons, pure black, pure white backgrounds, sans-serif headlines, rainbow color-coding, area-chart watercolors, large-radius blur, full-bleed rectangular picture frames, large blooms, two UI reds on one screen, an orphaned end mark.

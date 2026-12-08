@@ -1,122 +1,116 @@
-# Arc · 移动端设计语言(arc-v2)
+# Arc · Mobile Design Language (arc-v2)
 
-> 独立设计语言研究,**inspired by Arc**(The Browser Company 的浏览器)。不是官方规范,不附带任何商业字体文件,
-> 不使用 Arc 的 logo、官方插画、员工签名图或摄影。字体只写族名与系统 / 开源替代。
+> An independent design language study, **inspired by Arc** (the browser from The Browser Company). This is not an official specification. It ships no commercial font files and uses none of Arc's logo, official illustrations, employee signature artwork, or photography. Fonts are referenced by family name only, alongside system and open-source substitutes.
 >
-> 版本:iter3 · 2026-12-06(演化记录见 §10)
+> Version: v3 · 2026-12-06 (see §10 for the evolution log)
 
-## 0. 证据(这份规范从哪来)
+## 0. Evidence (where this spec comes from)
 
-- arc.net 自己的样式表(2026-12 抓取,页面已是「A farewell to Arc」告别页):
-  `--colors-brandBlue:#3139FB`、`--colors-brandRed:#FB3A4D`、`--colors-brandOffwhite:#FFFCEC`、
-  `--colors-brandDarkBlue:#000354`、`--colors-brandDeepBlue:#2404AA`、`--colors-focusOutline:#96C4FF`;
-  `theme-color` = `#3139FB`。
-- 字体声明:`--fonts-sans: Marlin`(定制怪趣味 grotesk,标题)、`--fonts-softSans: Marlin Soft SQ`(软方角)、
-  `--fonts-body: InterVariable / Inter`、`--fonts-mono: ABC Favorit Mono`。
-- 告别页还原产品的样式变量:粉色 Space `--arc-bg:#ff8a91`、文件夹色 紫 `#8d7bff` / 橙 `#fa3…` / 蓝 `#09c9fc` / 绿 `#1deeb7`。
-- 产品本身(长期使用记忆):竖向侧栏、Favorites 方块、Pinned / Today 分隔、Spaces 一空间一色并可左右滑切换、
-  渐变 + 颗粒(grain)的主题拨盘、网页内容被嵌在彩色窗框里的圆角卡片、⌘T 浮起的命令栏。
+- arc.net's own stylesheet (captured 2026-12, when the page had already become the "A farewell to Arc" page):
+  `--colors-brandBlue:#3139FB`, `--colors-brandRed:#FB3A4D`, `--colors-brandOffwhite:#FFFCEC`,
+  `--colors-brandDarkBlue:#000354`, `--colors-brandDeepBlue:#2404AA`, `--colors-focusOutline:#96C4FF`;
+  `theme-color` = `#3139FB`.
+- Font declarations: `--fonts-sans: Marlin` (a custom, quirky grotesk for headings), `--fonts-softSans: Marlin Soft SQ` (soft squared corners),
+  `--fonts-body: InterVariable / Inter`, `--fonts-mono: ABC Favorit Mono`.
+- Style variables the farewell page uses to recreate the product: the pink Space `--arc-bg:#ff8a91`, and folder colors purple `#8d7bff` / orange `#fa3…` / blue `#09c9fc` / green `#1deeb7`.
+- The product itself (from long-term use): the vertical sidebar, the Favorites tiles, the Pinned / Today divider, Spaces with one color each that swipe left and right, the theme dial with its gradient and grain, web content set as a rounded card inside a colored window frame, and the command bar that floats up on ⌘T.
 
-## 1. 灵魂:遮掉 logo 也能认出 Arc 的东西
+## 1. Soul: what makes it Arc with the logo covered
 
-1. **窗框(The Frame)——第一法则。** 每一屏都是:一种饱和的 Space 颜色铺满整个屏幕(带颗粒的渐变),
-   一张米白纸卡嵌在里面,左右下三边各露出 **8pt** 彩色边,纸卡一直延伸到屏幕底边,底角与机身圆角**同心**。
-   这条彩色细边 + 圆角纸 = 任何一张 Arc 截图都有的那个轮廓。没有窗框的屏幕不是 Arc。
-2. **上面是侧栏,下面是网页。** 窗框露出的顶部(纸卡上方)就是 Arc 侧栏的移植:Space 名、命令框、
-   Spaces 切换。纸卡里是「网页」——真正的内容。
-3. **Spaces = 分类。** 每个分类一个颜色;切分类 = 换房间的颜色。当前 Space 是一颗白药丸,其余是「色点 + 白字」。
-4. **命令栏。** 输入永远是一块白色圆角面板、重阴影、蓝色光标,下面是带高亮行的建议。
-5. **友好的怪趣味排印。** 大标题紧字距、敢大;倍数用软方角数字;URL / 包名 / 版本号这种机器信息用等宽。
-6. **被选中的东西是被托起的白。** Arc 侧栏里当前 tab 是一块浮起的白色。移到米白纸上就是:**纯白 + 1pt 级阴影 + 发丝描边**,
-   像一张更白的小纸片放在纸上。绝不用「品牌色低透明度」当选中底——在米白上它会变成泥灰。
-7. **人味收尾。** Arc 的告别页用全员手写签名收尾。一个 App 里只允许一处手写体签名(我的页页脚),
-   写产品名的拉丁字,不写中文、不仿任何真人签名。
-8. **亲切而不幼稚。** 颜色大胆,组件克制:行没有背景框;没有毛玻璃堆叠,没有发光。
+1. **The Frame — the first law.** Every screen is built the same way: one saturated Space color fills the whole screen as a grainy gradient, and an off-white paper card sits inside it. The left, right, and bottom edges each reveal **8pt** of color. The paper card runs all the way to the bottom of the screen, and its bottom corners are **concentric** with the device corners.
+   That thin colored edge plus rounded paper is the silhouette in every Arc screenshot. A screen without the Frame is not Arc.
+2. **Sidebar above, web page below.** The exposed top of the Frame (above the paper card) is Arc's sidebar, transplanted: the Space name, the command field, and the Spaces switcher. Inside the paper card is the "web page" — the actual content.
+3. **Spaces = categories.** Each category has one color; switching categories changes the color of the room. The current Space is a white pill; the others are "color dot + white text".
+4. **The command bar.** Input is always a white rounded panel with a heavy shadow and a blue cursor, with suggestions below and one highlighted row.
+5. **Friendly, quirky typography.** Large headings are tightly tracked and unafraid of size. Multipliers use soft-squared numerals. Machine information such as URLs, package names, and version numbers is set in monospace.
+6. **What is selected is a lifted white.** In Arc's sidebar the current tab is a floating block of white. On off-white paper that becomes **pure white + a 1pt-scale shadow + a hairline stroke**, like a smaller, whiter slip of paper resting on the page. Never use a low-opacity brand color as the selected background — on off-white it turns muddy gray.
+7. **A human sign-off.** Arc's farewell page closes with handwritten signatures from the whole team. An app is allowed exactly one handwritten signature (the footer of the Me screen). It spells the product name in Latin letters, never in Chinese characters, and never imitates any real person's signature.
+8. **Warm, not childish.** Color is bold; components are restrained. Rows have no background boxes. No stacked frosted glass, no glow.
 
-## 2. 颜色
+## 2. Color
 
-| token | 值 | 用途 |
+| token | Value | Usage |
 |---|---|---|
-| `space.blue` | `#3D45FF` → `#3139FB` → `#2404AA` + 右上 `#8D7BFF` 光晕(40%)+ 左下 `#FB3A4D` 余温(18%) | 默认 Space(「动态」)。Arc 的主题是多色渐变,单一企业蓝会退化成「蓝色模板」 |
-| `brand.red` | `#FB3A4D` | 唯一的热点色:最高倍数、序列峰值 |
-| `paper` | `#FFFCEC` | 纸卡(Arc 的米白,不是纯白) |
-| `ink` | `#000354` | 纸上正文与标题(深海军蓝,不是黑) |
-| `ink.2` / `ink.3` | `#000354` 60% / 38% | 次要文字 / 标注 |
-| `ink.hair` | `#000354` 8% | 纸上分隔线 |
-| `select` | `#FFFFFF` + 阴影 y1 blur3 `#000354` 10% + 0.5pt `#000354` 8% 描边 | 纸上「被选中的 tab」(托起的白) |
-| `tint` | `#3139FB` 8% | **只用在白色上**(白片里的头像底座)。米白纸上直接放 `space.blue` 线性图标,不加底座——蓝 8% 叠米白同样会变灰 |
-| `on.space` | `#FFFFFF` / 72% / 50% | 窗框上的文字三级 |
-| `pill` | `#FFFFFF` 18%(静止)/ 100%(选中) | 窗框上的药丸 |
-| 其他 Space | 红 `#FB3A4D`、紫 `#8D7BFF`、绿 `#1DEEB7`、橙 `#FFAA33` | 分类色点 |
+| `space.blue` | `#3D45FF` → `#3139FB` → `#2404AA` + a top-right `#8D7BFF` halo (40%) + a bottom-left `#FB3A4D` afterglow (18%) | The default Space (for example, "Feed"). Arc's themes are multi-color gradients; a single corporate blue degrades into a "blue template" |
+| `brand.red` | `#FB3A4D` | The only hot-spot color: the top multiplier, the series peak |
+| `paper` | `#FFFCEC` | The paper card (Arc's off-white, not pure white) |
+| `ink` | `#000354` | Body text and headings on paper (deep navy, not black) |
+| `ink.2` / `ink.3` | `#000354` 60% / 38% | Secondary text / annotations |
+| `ink.hair` | `#000354` 8% | Dividers on paper |
+| `select` | `#FFFFFF` + shadow y1 blur3 `#000354` 10% + 0.5pt `#000354` 8% stroke | The "selected tab" on paper (lifted white) |
+| `tint` | `#3139FB` 8% | **Used on white only** (the avatar base inside a white slip). On off-white paper, place `space.blue` line icons directly with no base — 8% blue over off-white turns gray in the same way |
+| `on.space` | `#FFFFFF` / 72% / 50% | Three levels of text on the Frame |
+| `pill` | `#FFFFFF` 18% (resting) / 100% (selected) | Pills on the Frame |
+| Other Spaces | Red `#FB3A4D`, purple `#8D7BFF`, green `#1DEEB7`, orange `#FFAA33` | Category color dots |
 
-## 3. 字体(只写族名)
+## 3. Typography (family names only)
 
-- 标题 / 大数字:Marlin → iOS 用 **SF Pro Display Semibold / Bold,字距 -2%**;开源替代 Inter Display、Geist。
-- 软方角数字(倍数、计数):Marlin Soft SQ → **SF Pro Rounded Bold**;开源替代 Nunito、Varela Round。
-- 正文:Inter → SF Pro Text;中文一律 **PingFang SC**(标题 Semibold,正文 Regular,禁用 Light)。
-- 机器信息:ABC Favorit Mono → **SF Mono**;开源替代 Space Mono、JetBrains Mono。
-  **等宽只用于纯 ASCII 字符串**(网址、包名、版本号、`14 DAYS`)。中文进等宽会被撑成一格一字,难看。
+- Headings / large numerals: Marlin → on iOS use **SF Pro Display Semibold / Bold, tracking -2%**; open-source substitutes are Inter Display and Geist.
+- Soft-squared numerals (multipliers, counts): Marlin Soft SQ → **SF Pro Rounded Bold**; open-source substitutes are Nunito and Varela Round.
+- Body: Inter → SF Pro Text. Chinese text always uses **PingFang SC** (Semibold for headings, Regular for body, Light is prohibited).
+- Machine information: ABC Favorit Mono → **SF Mono**; open-source substitutes are Space Mono and JetBrains Mono.
+  **Monospace is for pure ASCII strings only** (URLs, package names, version numbers, `14 DAYS`). CJK text set in monospace is forced into one cell per character and looks poor.
 
-## 4. 形状与比例
+## 4. Shape and proportion
 
-- 窗框内边距 8pt;纸卡顶角 24pt,底角 = 机身圆角 − 8 ≈ **54pt**(iPhone 17 Pro),纸卡忽略底部安全区。
-- 纸卡阴影:y2 blur10 `#000354` 25%。
-- Favorites / 小方块圆角 12pt;tab 行圆角 12pt;命令栏面板圆角 16pt,阴影 y14 blur30 `#000354` 30%。
-- App 图标(favicon 位)裁成 22% continuous 圆角,**外加 0.5pt `#000354` 10% 描边**(白底图标在米白纸上会消失);
-  卡片里固定尺寸,绝不让卡片高度跟着内容 / Spacer 无限长。
-- 序列柱:低值柱最小高度 3pt(细线),**不能用「最小高度 = 柱宽」**——那会把一串低值变成圆点,读成翻页指示器。
-  峰值(= 最大值的柱)用 `brand.red`,其余 `space.blue` 20%。
-- 列表行副文案只放**一行能放下**的那句(tagline);放不下的长句(为什么涨)只在展开态 / 详情页出现,
-  一列省略号是不可接受的。
+- Frame inset 8pt. Paper card top corners 24pt; bottom corners = device corner radius − 8 ≈ **54pt** (iPhone 17 Pro). The paper card ignores the bottom safe area.
+- Paper card shadow: y2 blur10 `#000354` 25%.
+- Favorites / small tiles: 12pt radius. Tab rows: 12pt radius. Command bar panel: 16pt radius, shadow y14 blur30 `#000354` 30%.
+- App icons (the favicon slot) are clipped to a 22% continuous corner radius, **plus a 0.5pt `#000354` 10% stroke** (a white-background icon would otherwise disappear on off-white paper).
+  Icons are a fixed size inside cards; never let card height grow without limit to follow content or a Spacer.
+- Series bars: low-value bars have a minimum height of 3pt (a thin line). **Never use "minimum height = bar width"** — that turns a run of low values into dots, which read as a page indicator.
+  The peak (the bar with the maximum value) uses `brand.red`; all others use `space.blue` 20%.
+- A list row's secondary text carries only the one sentence that **fits on a single line** (the tagline). Longer sentences that do not fit (such as the explanation of why an item is rising) appear only in the expanded state or on the detail screen.
+  A column of ellipses is unacceptable.
 
-## 5. 材质
+## 5. Material
 
-- 窗框 = 三段线性渐变 + 颗粒(1px 噪点,白黑各半,总不透明度 ≈ 6%)。
-- 纸卡无纹理。窗框上的元素(药丸、命令框)只有一层 18% 白,不叠第二层。
+- The Frame = a three-stop linear gradient + grain (1px noise, half white and half black, total opacity ≈ 6%).
+- The paper card has no texture. Elements on the Frame (pills, the command field) carry a single layer of 18% white; never stack a second layer.
 
-## 6. 标志性组件
+## 6. Signature components
 
-- **Space 头**:窗框顶部一行:左 Space 名(白、粗)+ 日期,右侧两个圆形白 18% 按钮(「+」问一问、头像 我的)。
-- **命令框**:窗框上 18% 白的长药丸,放大镜 + 占位字。
-- **Spaces 切换**:一排「色点 + 名字」,当前项是米白药丸,文字变 `ink`;五项必须在一屏宽内放全(13pt、紧凑内边距),不许被屏幕边缘裁掉。
-- **Tab 行(纸上)**:图标 + 名字 + tagline + 右侧倍数(软方角)与其下一行 `from → to`(小号、ink.3);无背景。
-  被选中的一行 = `select` 托起白片,并展开出大号红倍数、序列柱和「为什么涨」。
-- **网址胶囊**:详情页窗框上,等宽字体显示来源域名与包名。
-- **命令栏**:纸上白色浮面板,输入行 + 建议行,首行高亮,蓝色光标。
+- **Space header**: one row at the top of the Frame. On the left, the Space name (white, bold) + the date; on the right, two circular 18% white buttons ("+" for Ask, an avatar for Me).
+- **Command field**: a long 18% white pill on the Frame, with a magnifying glass + placeholder text.
+- **Spaces switcher**: a row of "color dot + name". The current item is an off-white pill and its text becomes `ink`. All five items must fit within one screen width (13pt, compact padding) and must never be clipped by the screen edge.
+- **Tab row (on paper)**: icon + name + tagline + a multiplier on the right (soft-squared), with a `from → to` line beneath it (small, ink.3). No background.
+  The selected row = a lifted white `select` slip, which expands to show a large red multiplier, the series bars, and the explanation of why the item is rising.
+- **URL capsule**: on the Frame of the detail screen, showing the source domain and package name in monospace.
+- **Command bar**: a floating white panel on paper, with an input row + suggestion rows, the first row highlighted, and a blue cursor.
 
-## 7. 四个页面的骨架
+## 7. Skeletons of the four screens
 
-- **榜单**:窗框顶部 = Space 头 + 命令框 + Spaces 切换。纸卡 = 「今天」列表,按倍数降序:01 是展开的 tab
-  (大号红色倍数 + 为什么涨),02–06 是普通 tab 行。
-- **详情**:窗框顶部 = 返回 + 网址胶囊 + 分享。纸卡里:图标 + 标题、倍数、序列柱(峰值红,其余蓝 20%,下标 `14 DAYS` / `TODAY`)、
-  为什么涨(放进一张 `select` 白片,它是这页的「当前 tab」)、它是什么,最后一张三行信息表(来源 / 上架 / 指标)收底。
-- **问一问**:窗框顶部写大标题(48pt 级)与副题(白),让纸卡从屏幕中部才开始;纸卡里是命令栏:输入行 + 建议,
-  首行是 `select` 白片 + 蓝色回车键。
-- **我的**:窗框顶部 = 大标题。纸卡里:登录是一块 `select` 白片(头像 + 「登录」+ 「手机号 + 验证码」+ 右侧蓝色圆形箭头;
-  同一个词不重复出现两次,也不为凑结构编造文案);设置 tab 行;页脚是手写体签名「Stringers」(蓝墨水,微倾)+ 小字产品名。
+- **Ranking**: top of the Frame = Space header + command field + Spaces switcher. Paper card = the "Today" list, sorted by multiplier in descending order: 01 is the expanded tab
+  (a large red multiplier + the explanation of why it is rising), and 02–06 are ordinary tab rows.
+- **Detail**: top of the Frame = back + URL capsule + share. Inside the paper card: icon + title, the multiplier, the series bars (peak in red, the rest in 20% blue, with the labels `14 DAYS` / `TODAY` beneath),
+  the explanation of why it is rising (set in a white `select` slip, which is this screen's "current tab"), a description of what the item is, and finally a three-row information table (source / release / metrics) to close.
+- **Ask**: the top of the Frame carries a large title (48pt scale) and a subtitle (white), so the paper card begins only at the middle of the screen. Inside the paper card is the command bar: an input row + suggestions,
+  where the first row is a white `select` slip + a blue return key.
+- **Me**: top of the Frame = a large title. Inside the paper card: sign-in is a white `select` slip (avatar + "Sign in" + "Phone number + verification code" + a blue circular arrow on the right;
+  the same word never appears twice, and no copy is invented just to fill out the structure); settings tab rows; and a footer with the product name as a handwritten signature (blue ink, slightly slanted) + the product name in small type.
 
-## 8. 禁区
+## 8. Off-limits
 
-- 不画 Arc 的 logo 或其变形;不用官方插画、签名图。
-- 不用纯黑文字;不用系统蓝;不做渐变按钮。
-- 纸上不出现第二种饱和色(`brand.red` 热点和 `space.blue` 光标 / 选中除外)。
-- 不让整屏只有颜色没有纸(那是「蓝色主题模板」,不是 Arc)。
+- Do not draw Arc's logo or any variation of it; do not use official illustrations or signature artwork.
+- Do not use pure black text; do not use system blue; do not make gradient buttons.
+- Do not introduce a second saturated color on paper (the `brand.red` hot spot and the `space.blue` cursor / selection are the exceptions).
+- Do not let a full screen be color with no paper (that is a "blue theme template", not Arc).
 
-## 9. 待解决
+## 9. Open issues
 
-- 问一问纸卡下方约 1/3 留白:这是键盘升起的位置,不为填满而编造内容;真实 App 里这块会被键盘占住。
-- 我的页中段留白由页脚签名托住;如果以后有更多设置项,签名仍放在最底。
-- 没做浅色窗框 Space(粉 `#FF8A91` 等)与 Space 切换后的换色;本规范只验证了默认蓝。
-- 中文没有 Marlin 那种怪趣味 grotesk,只能靠 PingFang 粗体 + 紧字距逼近。
+- Roughly the lower 1/3 of the Ask paper card is empty. This is where the keyboard rises; do not invent content to fill it. In a real app, the keyboard occupies this area.
+- The empty middle of the Me screen is held up by the footer signature. If more settings are added later, the signature still sits at the very bottom.
+- Light-Frame Spaces (pink `#FF8A91` and others) and the color change after switching Spaces have not been built; this spec has validated only the default blue.
+- Chinese has no quirky grotesk equivalent to Marlin; it can only be approximated with PingFang at a bold weight + tight tracking.
 
-- 颗粒让 PNG 很大(2–5MB/张),真机上只在近看时可见;保留,但不再加强。
+- Grain makes PNG exports large (2–5MB each) and is visible on a real device only at close range. Keep it, but do not strengthen it further.
 
-## 10. 演化
+## 10. Evolution
 
-- **iter1 → iter2**:iter1 的榜单 / 我的整屏蓝 + 半透明白框,读起来是毛玻璃模板;只有详情页的「窗框 + 纸」一眼像 Arc。
-  于是把窗框升为第一法则、四屏统一;纸卡延伸到底边、同心圆角;行去掉背景框;等宽只给 ASCII;
-  底部 Spaces 栏挪到顶部(底边要留给纸)。
-- **iter2 → iter3**:窗框成立,但「品牌蓝 7%」当选中底在米白上变泥灰,改成「托起的白」并写成灵魂第 6 条;
-  序列柱最小高度从「= 柱宽」改为 3pt(去掉圆点病);列表副文案只用 tagline、禁一列省略号;图标加发丝描边;
-  窗框渐变加紫色光晕与红色余温;我的页加唯一一处手写签名收尾;问一问标题放大,把纸卡推到屏幕中部。
-- **iter3 轮内小修**:看图发现 `tint` 图标底座在米白上也发灰,同一病因;改为「米白上不加底座,只在白片里用 tint」,重拍。
+- **v1 → v2**: In v1, the Ranking and Me screens were full-screen blue + translucent white boxes, which read as a frosted-glass template; only the detail screen's "Frame + paper" looked like Arc at a glance.
+  The Frame was therefore promoted to the first law and unified across all four screens. The paper card was extended to the bottom edge with concentric corners; background boxes were removed from rows; monospace was restricted to ASCII;
+  and the bottom Spaces bar was moved to the top (the bottom edge is reserved for paper).
+- **v2 → v3**: The Frame held up, but "brand blue at 7%" as the selected background turned muddy gray on off-white. It was replaced with "lifted white" and written in as item 6 of the Soul section.
+  The minimum series-bar height changed from "= bar width" to 3pt (curing the dot problem); list secondary text now uses the tagline only, and a column of ellipses is prohibited; icons gained a hairline stroke;
+  the Frame gradient gained a purple halo and a red afterglow; the Me screen gained its single handwritten signature as a sign-off; and the Ask title was enlarged, pushing the paper card to the middle of the screen.
+- **Minor fix within v3**: Reviewing the renders showed that the `tint` icon base also turned gray on off-white, from the same root cause. The rule became "no base on off-white; use tint only inside white slips", and the screens were re-rendered.

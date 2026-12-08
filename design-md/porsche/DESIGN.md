@@ -1,127 +1,127 @@
 ---
 name: porsche-v2
-version: iter3
-source: "Porsche Design System v4 实测 token(designsystem.porsche.com/v4/tokens)+ porsche.com 车型页技术参数排版 + My Porsche App + 911/Taycan 仪表"
+version: "3"
+source: "Measured Porsche Design System v4 tokens (designsystem.porsche.com/v4/tokens) + technical-data typography from porsche.com model pages + the My Porsche app + 911/Taycan instrument clusters"
 appearance: dark-only
 colors:
-  canvas: "#010205"        # PDS dark canvas hsl(225 66.7% 1.2%):带一丝蓝的黑,不是 #000
+  canvas: "#010205"        # PDS dark canvas hsl(225 66.7% 1.2%): black with a trace of blue, not #000
   surface: "#19191B"       # PDS dark surface hsl(240 2% 10%)
-  frosted: "rgba(107,107,112,0.23)"   # PDS frosted(dark)
+  frosted: "rgba(107,107,112,0.23)"   # PDS frosted (dark)
   primary: "#FAFBFF"       # PDS dark primary
   contrast-high: "#F5F5F8 @ 67%"
   contrast-medium: "#F5F5F8 @ 56%"
   contrast-low: "#F5F5F8 @ 45%"
-  contrast-lower: "#9C9CA0 @ 30%"   # 发丝线、刻度
-  redline: "#D5001C"       # 转速表红区,全 App 唯一的颜色
+  contrast-lower: "#9C9CA0 @ 30%"   # hairlines, tick marks
+  redline: "#D5001C"       # the tachometer redline; the only color in the entire app
 type:
-  wordmark: "SF Pro 13 · semibold · 全大写 · tracking 0.42em · 居中"
+  wordmark: "SF Pro 13 · semibold · uppercase · tracking 0.42em · centered"
   display: "PingFang/SF 32 · regular · tracking -0.4"
-  figure: "SF Pro Condensed 40 · regular · 等宽数字"   # PDS 字体栈 Porsche Next 的回退是 Arial Narrow:窄,不是宽
-  latin-display: "SF Pro Condensed · regular"          # 产品英文名、所有大数字
+  figure: "SF Pro Condensed 40 · regular · monospaced digits"   # the PDS font stack falls back from Porsche Next to Arial Narrow: narrow, not wide
+  latin-display: "SF Pro Condensed · regular"          # Latin product names and all large figures
   heading: "17 · semibold"
-  body: "15 · regular · 行距 +6"
+  body: "15 · regular · line spacing +6"
   label: "12 · regular · contrast-medium"
 radius: { xs: 2, sm: 4, lg: 8, xl: 12, full: 999 }
 spacing: { gutter: 20, md: 16, lg: 32, xl: 48 }
 ---
 
-# Porsche · 移动端设计规范(iter3)
+# Porsche · Mobile Design Specification
 
-## 1. 灵魂
+## 1. Soul
 
-遮掉盾徽,Porsche 仍然一眼可认,靠的不是红色,而是这四件事:
+Cover the crest and Porsche is still recognizable at a glance. That recognition comes not from red, but from four things:
 
-1. **黑、白、一束红。** 页面是近黑的车漆与仪表夜色,字是冷白,唯一的颜色是转速表上那段红区。
-   PDS 的 dark 主题本身就几乎无彩色——颜色只在「必须报警/必须看」的地方出现。
-2. **技术参数排版。** porsche.com 每个车型页最难忘的不是图,是那一排三个大数字:
-   「3,5 s 0–100 km/h | 478 kW | 296 km/h」——大号细字数字 + 小号单位 + 更小的说明,竖线隔开。
-   我们没有宣传大图,**数据就是我们的车**:每个产品都按技术参数表的方式写。
-3. **仪表。** 911 五环仪表、正中的转速表、Sport Chrono 秒表——圆形刻度盘是 Porsche 最高辨识度的「组件」。
-4. **字标定网格。** 2023 年品牌升级后,宽字距的大写字标是版式的基线:它的尺寸决定间距与栏宽。
-   我们用自己的名字 `STRINGERS` 做同样的事:居中、全大写、极宽字距,压在每一屏顶上。
+1. **Black, white, and a single beam of red.** The page is the near-black of paintwork and an instrument panel at night, the type is cool white, and the only color is the redline band on the tachometer.
+   The PDS dark theme is itself almost achromatic: color appears only where something must warn or must be seen.
+2. **Technical-data typography.** The most memorable thing on any porsche.com model page is not the photography but the row of three large figures:
+   "3,5 s 0–100 km/h | 478 kW | 296 km/h". Large, light numerals, a smaller unit, an even smaller caption, separated by vertical rules.
+   We have no hero photography, so **the data is our car**: every product is written up the way a technical data sheet would be.
+3. **Instruments.** The 911's five-dial cluster, the centered tachometer, the Sport Chrono stopwatch: the round dial is Porsche's most recognizable "component".
+4. **The wordmark sets the grid.** Since the 2023 brand refresh, the wide-tracked uppercase wordmark has been the baseline of the layout: its size determines spacing and column width.
+   Do the same with your own product name: centered, uppercase, extremely wide tracking, set at the top of every screen.
 
-## 2. 结构规则
+## 2. Structural Rules
 
-- 全部左对齐,只有字标居中。左右 gutter 20。
-- 分区靠留白和一根 contrast-lower 发丝线,不用卡片底色堆层次;卡片只在「这是一件物体」时使用(仪表盘、参数表)。
-- 小标签(区块名、单位说明)用 12 号 contrast-medium,不加粗,不着色。
-- 每屏一个主角:榜单是今日第一名的参数表,详情是转速表,问一问是大标题,我的是登录。
+- Everything is left-aligned; only the wordmark is centered. Left and right gutter 20.
+- Separate sections with whitespace and a single contrast-lower hairline, not stacked card backgrounds. Use a card only when "this is an object" (a gauge, a data table).
+- Small labels (section names, unit captions) are 12 in contrast-medium: no bold, no color.
+- One protagonist per screen: Boards has the data sheet for today's No. 1, Detail has the tachometer, Ask has the large headline, Me has sign-in.
 
-## 3. 色彩
+## 3. Color
 
-- canvas #010205 打底;surface #19191B 只给「物体」(仪表、输入框)。
-- 文字四级透明度白(PDS contrast-high/medium/low/lower),不用灰色 hex。
-- **红色 redline #D5001C 一屏最多一处**,只表达「超转」:今天的那根柱、转速表红区与指针。
-- 主按钮 = 白底黑字(PDS dark primary 按钮),圆角 4;次按钮 = frosted 底白字。
+- canvas #010205 is the base; surface #19191B is reserved for "objects" (gauges, input fields).
+- Text uses four opacity levels of white (PDS contrast-high/medium/low/lower). Never use gray hex values.
+- **Redline red #D5001C appears at most once per screen**, and only to mean "over-revving": today's bar, the tachometer's redline band and its needle.
+- Primary button = white fill with black text (the PDS dark primary button), radius 4; secondary button = frosted fill with white text.
 
-## 4. 字体
+## 4. Typography
 
-- 中文 PingFang SC,数字 SF Pro 等宽;标题 regular 而非粗体——Porsche Next 在大字号时总是细的。
-- 参数写法:`489` 大号 regular,`×` 与单位小一号,说明在下方 12 号。千分位逗号保留。
+- PingFang SC for Chinese text, SF Pro monospaced for digits. Headlines are regular, not bold: Porsche Next is always light at large sizes.
+- Figure notation: `489` large and regular, the `×` and the unit one size smaller, the caption below at 12. Keep thousands separators.
 
-## 5. 标志性组件
+## 5. Signature Components
 
-- **字标条**:顶部居中 `STRINGERS`,13 号 semibold,字距 0.42em。它是整屏最小却最稳的元素,不加任何装饰。
-- **五环仪表组(首页主角,iter2 新增)**:911 仪表台的转译——三只相互压边的圆表,中间大、两侧小,
-  中间表是今日第一名。三只表共用一条**对数刻度**:×1、×2、×5、×10、×20、×50、×100、×200、×500,
-  **×100 以上是红区**(只有真的超过 100 倍的指针才会进红区——红色因此有含义,不是装饰)。
-  表盘 = 纯黑表面 + 1pt 冷白表圈 + 外侧一圈 surface 色金属环;刻度白色,大刻度 2pt、小刻度 1pt;
-  表下方居中写产品名。
-  **几何(iter2 教训)**:
-  - 270° 弧的两端刻度数字落在表心下方 ±0.45r 处——**数字读数必须放在两端数字之下(y = +0.70r)**,
-    字号 ≤ 0.34r,否则读数和「1」「500」撞在一起;
-  - 三只表总宽 = 大表 + 2 × 小表 − 2 × 重叠,**重叠 ≤ 小表直径的 22%**;
-    小表被压住的一侧不放数字(左表只标 1、10、100 在左半边可见,右表同理),否则会被大表切成半个「0」;
-  - 大表外加一圈 canvas 色 5pt 隔离环,让它「压」在两只小表上,形成仪表台的前后层次;
-  - 图例(「涨幅 · 对数刻度」「— 红区 = 100 倍以上」)放在仪表组**上方**当表头,第一名的名字紧贴在仪表组下面,
-    中间不许插别的东西(iter2 图例夹在中间,把表和它的主人拆开了)。
-- **转速表(详情主角)**:同样的表面与表圈语言,单个大表,刻度 0 到上限 7 大格,最后 15% 红区;
-  **刻度数字放在刻度内侧且距刻度 ≥ 10pt**(iter1 教训:25、30 与刻度/红弧重叠,像量产仪表的残次品);
-  指针红色、细长、有轴盖;读数在 +0.70r。**读数下面还有一行说明时,整块上移到 +0.60r,
-  并保证说明底边 ≤ 0.85r**(iter3 首拍:「单日安装」压在表圈线上)。
-  指针扫过刻度数字(如 489 压住「500」)是真实仪表的行为,保留,不去挪数字。
-  **所有表内元素以表自己的局部中心定位**(iter2 的详情表把 GeometryReader 的中心当成表心,刻度数字整体右偏 57pt,
-  「5」跑进了表心、「25」跑出表圈)——任何非正方形容器里画表,都先算 s = min(w,h),在 s×s 的局部坐标里画。
-- **技术参数三联**:三列等宽,竖发丝线分隔;上数字(Condensed figure)下说明(label)。
-  **三联里不许重复仪表已经显示的数字**(iter1:表心 31、三联又写 3 → 31)。
-- **起步号码圆**:白色实心圆 + 黑色数字。**一屏只给一个**(第一名);其余名次用 13 号等宽 `04`、`05` 灰字。
-  (iter1 教训:6 个白圆是全屏最亮的东西,把注意力从产品抢走,像待办清单的勾选框。)
-- **车辆铭牌(iter2 新增)**:Porsche 门槛/发动机舱里的数据铭牌——2pt 圆角、0.5pt contrast-lower 描边、
-  内部全大写宽字距的小字分行排列。用于「关于 / 版本」这类元信息,替代普通设置行。
-- **趋势条**:细柱(宽 ≤ 6pt、间隔均匀),灰柱 contrast-lower,今天那根白色;不画坐标轴。
-  **离群序列(最大值 > 其余均值 50 倍)不画趋势条**——iter1 的 Loquelo 画出来是一排点线加一块红砖,像渲染失败。
-  列表行里不放迷你趋势:改成「起点 → 今天」两个小数字,干净、像参数表。
-- **尾灯光带(iter3 新增)**:911/Taycan 贯穿车尾的那条灯带。一根 1.5pt 红线,两端 12% 渐隐,带 6pt 同色柔光。
-  **全 App 只用一次**:问一问输入框的上沿——「点火就绪」。它是这一屏唯一的红,所以不和仪表的红冲突。
-- **tab bar**:纯文字三项,选中项白色 + 顶部 2pt 白色短线(PDS tabs 的指示条),未选 contrast-low。
-  不用 SF Symbols 气泡、人头图标(iter1:像任何一个模板 App)。
+- **Wordmark bar**: your product name centered at the top in uppercase, 13 semibold, tracking 0.42em. It is the smallest yet steadiest element on the screen, and carries no decoration of any kind.
+- **Instrument cluster (Boards protagonist)**: a translation of the 911's five-dial dash into three overlapping round gauges, large in the center and small on either side.
+  The center gauge is today's No. 1. All three share one **logarithmic scale**: ×1, ×2, ×5, ×10, ×20, ×50, ×100, ×200, ×500,
+  and **everything above ×100 is the redline** (only a needle that has truly passed 100× enters it, so red carries meaning rather than decoration).
+  Dial = pure black face + 1pt cool-white bezel + an outer metal ring in surface; ticks are white, 2pt for major and 1pt for minor;
+  the product name is centered beneath each gauge.
+  **Geometry**:
+  - The end-of-scale numerals on a 270° arc land at ±0.45r below the gauge center, so **the numeric readout must sit below those end numerals (y = +0.70r)**
+    at a font size ≤ 0.34r; otherwise the readout collides with "1" and "500".
+  - Total cluster width = large gauge + 2 × small gauge − 2 × overlap, with **overlap ≤ 22% of the small gauge's diameter**.
+    Place no numerals on the overlapped side of a small gauge (the left gauge labels only 1, 10, and 100, visible on its left half; the right gauge mirrors this), or the large gauge will slice a "0" in half.
+  - Add a 5pt isolation ring in canvas around the large gauge so that it "presses" onto the two small gauges, creating the front-to-back layering of a real dash.
+  - The legend ("Growth · log scale", "— Redline = 100× and above") goes **above** the cluster as a header, and the No. 1 product's name sits directly beneath the cluster,
+    with nothing allowed in between. A legend wedged between them separates the gauge from its owner.
+- **Tachometer (Detail protagonist)**: the same face-and-bezel language as a single large gauge, with a scale running from 0 to the maximum in 7 major divisions and the final 15% as redline.
+  **Scale numerals sit inside the ticks, ≥ 10pt away from them.** Numerals such as 25 and 30 that overlap the ticks or the red arc look like a factory reject.
+  The needle is red, long, and slender, with a hub cap; the readout sits at +0.70r. **When a caption line follows the readout, shift the whole block up to +0.60r
+  and keep the caption's bottom edge ≤ 0.85r**; otherwise a caption such as "Daily installs" lands on the bezel line.
+  A needle sweeping across a scale numeral (for example, 489 covering "500") is how real instruments behave: keep it, and do not move the numerals.
+  **Position every element inside a gauge from the gauge's own local center.** Treating the center of a GeometryReader as the gauge center can shift every scale numeral 57pt to the right,
+  dropping "5" onto the hub and pushing "25" outside the bezel. Whenever you draw a gauge in a non-square container, first compute s = min(w,h), then draw in an s×s local coordinate space.
+- **Technical data triptych**: three equal-width columns separated by vertical hairlines, with the figure (Condensed figure) on top and the caption (label) below.
+  **The triptych must never repeat a number the gauge already shows** (for example, 31 at the gauge center, then 3 → 31 again in the triptych).
+- **Starting-number roundel**: a solid white circle with a black numeral. **Only one per screen** (No. 1); every other rank uses 13 monospaced `04`, `05` in gray.
+  (Six white circles become the brightest things on screen, pull attention away from the products, and read like to-do checkboxes.)
+- **Vehicle data plate**: the data plate found on a Porsche door sill or in the engine bay: 2pt radius, a 0.5pt contrast-lower stroke,
+  and small uppercase wide-tracked text set in rows inside. Use it for meta information such as "About / Version", in place of ordinary settings rows.
+- **Trend bars**: thin bars (width ≤ 6pt, evenly spaced), gray bars in contrast-lower with today's bar in white; draw no axes.
+  **Do not draw trend bars for an outlier series (maximum > 50 times the mean of the rest).** Such a series renders as a row of dots plus one red brick and looks like a rendering failure.
+  Do not put mini trends in list rows: use two small figures, "start → today", which is cleaner and reads like a data sheet.
+- **Taillight strip**: the light bar that spans the rear of the 911 and Taycan. A single 1.5pt red line with a 12% fade at each end and a 6pt soft glow in the same color.
+  **Use it exactly once in the entire app**: on the top edge of the Ask input field, signaling "ignition ready". It is the only red on that screen, so it never competes with the gauges' red.
+- **Tab bar**: three text-only items. The selected item is white with a short 2pt white line above it (the PDS tabs indicator); unselected items are contrast-low.
+  No SF Symbols bubbles or person icons, which make the app look like any template.
 
-## 6. 页面
+## 6. Screens
 
-- **boards**:字标 → 日期行 → **五环仪表组(前三名)** → 第一名的参数三联 → 下划线式分类 tab
-  → 第 4 名起的排名列表(`04` / 图标 40 / 名称 + 一句话 / 右侧倍数 + 起点→今天)→ tab bar。
-- **detail**:返回 + 字标 → 图标 + 名称 + 一句话 → 转速表(≤ 250pt,让「为什么涨」进首屏)
-  → 参数三联(涨幅 / 起点 / 上架)→ 为什么涨 / 是什么 → 14 天趋势条 → 底部双按钮(frosted + 白)。
-- **ask**:字标 → 三行大标题(40,比 iter2 大一档,让标题本身成为这一屏的「车」)→ 副标题
-  → 三条建议(01/02/03 编号行,每行 ≥ 76pt)→ 弹性留白 → 尾灯光带 + 输入框。
-  iter2 教训:建议列表和输入框之间 130pt 死黑,只有排印没有物件,遮掉字标就认不出是谁。
-- **me**:字标 → 「账户」小标签 + 登录大标题 + 说明 → **手机号输入条 + 白色「获取验证码」按钮**
-  (iter1 大标题「登录」和按钮「登录」重复)→ **技术参数三联:今日上榜 / 分类 / 研究过的产品**
-  (iter2 中段空了 170pt;三联是本品牌的签名,「我的」页也该有一组数字)→ 设置行
-  → 底部车辆铭牌(关于 + 版本 + 页脚,不再单列「关于」行)。
+- **boards**: wordmark → date row → **instrument cluster (top three)** → technical data triptych for No. 1 → underline-style category tabs
+  → ranked list from No. 4 onward (`04` / icon 40 / name + one-line description / multiple on the right + start→today) → tab bar.
+- **detail**: back + wordmark → icon + name + one-line description → tachometer (≤ 250pt, so that "Why it's rising" lands above the fold)
+  → data triptych (growth / start / launch date) → Why it's rising / What it is → 14-day trend bars → two buttons at the bottom (frosted + white).
+- **ask**: wordmark → three-line headline (40, large enough for the headline itself to become this screen's "car") → subtitle
+  → three suggestions (rows numbered 01/02/03, each ≥ 76pt) → flexible space → taillight strip + input field.
+  Avoid a dead-black gap between the suggestion list and the input field: a 130pt void leaves only typography and no object, and with the wordmark covered the brand becomes unrecognizable.
+- **me**: wordmark → small "Account" label + large sign-in headline + explanatory text → **phone number field + white "Get code" button**
+  (never repeat the headline's wording on the button, as in "Sign in" over "Sign in") → **technical data triptych: on today's board / categories / products researched**
+  (a 170pt empty midsection is a failure; the triptych is this brand's signature, and the Me screen deserves a set of figures too) → settings rows
+  → vehicle data plate at the bottom (about + version + footer, with no separate "About" row).
 
-## 7. 禁止
+## 7. Don'ts
 
-- 不用盾徽、不写 PORSCHE、不用金色、不用渐变(唯一例外:尾灯光带两端的渐隐)。
-- 不用胶囊大按钮、不用彩色标签、不用红绿涨跌色。
-- 不用粗黑体标题。
-- 同一个数字一屏只出现一次;同一个产品一屏只出现一次。
-- 不用「×」以外的乘号写法;倍数一律 Condensed 数字 + 小一号 ×。
+- No crest, no PORSCHE lettering, no gold, no gradients (the sole exception: the fade at each end of the taillight strip).
+- No large pill buttons, no colored tags, no red/green gain-and-loss colors.
+- No heavy bold headlines.
+- Each number appears only once per screen; each product appears only once per screen.
+- No multiplication sign other than "×"; every multiple is set as a Condensed figure + a × one size smaller.
 
-## 8. 仍未解决(留给下一个版本)
+## 8. Open Issues (for the Next Version)
 
-- 只做了深色。Porsche 官网本身是白底黑字,浅色版应是「白车漆 + 黑仪表」,表盘仍保持黑色,不跟着反白。
-- 五环仪表组左表的红区被大表压住一角,露出一小截红色折线;更好的做法是小表红区只画在可见半边。
-- 字体只能用 SF Pro Condensed 近似 Porsche Next;若能打包字体,英文与数字应换成窄版无衬线并重调 tracking。
-- 分类 tab 切换后,前三名不足 3 个时仪表组怎么退化(两表 / 单表)还没有设计。
-- 详情页的「加入关注」不在 Fixture 数据里,是界面动作的合理假设;真接入时按实际功能命名。
+- Only the dark appearance exists. Porsche's own website is black text on white, so a light version should be "white paintwork + black instruments": the dials stay black and do not invert.
+- On the left gauge of the instrument cluster, the large gauge covers a corner of the redline band and leaves a short red segment exposed; a better approach is to draw each small gauge's redline only on its visible half.
+- SF Pro Condensed is only an approximation of Porsche Next. If a font can be bundled, Latin text and numerals should switch to a narrow sans serif with the tracking retuned.
+- How the cluster degrades (two gauges / one gauge) when a category tab has fewer than 3 top entries has not been designed.
+- The Detail screen's "Add to watchlist" action is not backed by the sample data; it is a reasonable assumption about the interface. Name it after the actual feature when it is wired up.

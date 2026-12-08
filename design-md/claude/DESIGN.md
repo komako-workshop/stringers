@@ -1,7 +1,7 @@
 ---
 version: alpha
 name: Claude (v2)
-revision: iter3
+revision: 3
 description: "Claude on a phone: a warm ivory page that reads like a thoughtful answer written to you. Serif for anything Claude 'says', a quiet sans for chrome, near-black for every action, and one clay spark that marks the single thing worth your attention."
 colors:
   light:
@@ -27,101 +27,98 @@ rounded: { icon: 10px, card: 18px, composer: 28px, chip: 9999px }
 spacing: { margin: 20px, section-gap: 32px, row-gap: 22px }
 ---
 
-# Claude (v2) · 手机端设计规范
+# Claude (v2) · Mobile Design Specification
 
-> 第 3 轮(iter3,定稿)。每轮真机截图暴露的问题都改写进了正文:标 **[iter2]** 的来自 iter1 截图,标 **[iter3]** 的来自 iter2 截图。
+> Third revision (final). Every problem exposed by on-device screenshots in earlier rounds has been written back into the body of this spec, along with the reasoning behind each correction.
 
-## 1. 灵魂(先读这个)
+## 1. Soul (read this first)
 
-Claude 的产品不是 dashboard,是**一封写给你的回答**。2026-11 iOS 改版后的真实界面极其克制:近白画布、回答不加气泡直接排在页面上、
-用户的话才装进浅色气泡、底部一只白色胶囊输入框(+、麦克风、一颗**黑色**圆形主按钮)、一排只有图标的 tab。品牌色(clay 陶土橘)
-几乎不出现在操作上,只属于那颗星芒 spark。品牌站是暖象牙底 + 衬线大标题 + 无衬线正文。
+Claude's product is not a dashboard. It is **an answer written to you**. The real interface after the November 2026 iOS redesign is extremely restrained: a near-white canvas, answers set directly on the page with no bubble, only the user's words placed in a pale bubble, a white capsule composer at the bottom (+, microphone, and one **black** circular primary button), and a row of icon-only tabs. The brand color (clay, a terracotta orange) almost never appears on actions; it belongs only to the starburst spark. The brand site is warm ivory, with large serif headlines and sans-serif body text.
 
-所以在一个**没有宣传图、全是中文文字与数字**的 App 上,Claude 味来自四件事:
+So in an app with **no marketing imagery, made entirely of Chinese text and numbers**, the Claude character comes from five things:
 
-1. **衬线 = Claude 在说话。** 凡是「解读、判断、标题」用宋体;凡是「界面、按钮、标签、数据单位」用苹方。读者一眼分得出哪里是"有人在跟我讲",哪里是工具。
-   **[iter2] 这是整套规范的承重墙:宋体没渲染出来,整屏就退化成普通 iOS 模板(iter1 正是如此)。** iOS 不会自动加载 `Supplemental/Songti.ttc`,
-   App 启动时必须 `CTFontManagerRegisterFontsForURL` 注册;正式包内置一款中文衬线(思源宋体 / Noto Serif SC)。拍图前先确认日期那行是宋体。
-2. **暖象牙纸面 + 发丝线,不靠卡片堆层级。** 层级靠字号、字体切换和留白;白色表面只给"可以交互的东西"(输入框、artifact、设置组)。
-3. **一颗 spark,一处 clay。** clay 只出现在 spark 和"spark 指着的那一个东西"上(今日第一名的倍数、图上最后一根柱)。其他一切是墨黑与暖灰。
-4. **[iter2] 对话就是版式。** 详情页不是"字段表",是你问 Claude 两句、它答两段:右侧浅色用户气泡(问题),下方无气泡的宋体回答。这是 Claude 最可辨认的瞬间,哪怕产品本身不是聊天。
-5. **[iter3] 回答要像回答,不是字段。** Claude 的回答末尾有出处(引用芯片)和一排灰色操作图标(复制 / 分享 / 赞 / 踩 / 重答);把来源芯片挪到「为什么涨」那段回答的末尾当引用,把操作行放在最后一段回答下面。这两样比任何配色都更像 Claude。
+1. **Serif = Claude is speaking.** Anything that is interpretation, judgment, or a headline is set in Songti; anything that is interface, button, label, or data unit is set in PingFang. The reader can tell at a glance where someone is talking to them and where the tool is.
+   **This is the load-bearing wall of the entire spec: if Songti fails to render, the whole screen degrades into a generic iOS template.** iOS does not load `Supplemental/Songti.ttc` automatically; the app must register it at launch with `CTFontManagerRegisterFontsForURL`, and the production build must bundle a Chinese serif (Source Han Serif / Noto Serif SC). Before capturing screenshots, confirm that the date line is rendering in Songti.
+2. **Warm ivory paper and hairlines, not stacked cards.** Hierarchy comes from type size, typeface switching, and whitespace. White surfaces are reserved for things you can interact with (the composer, artifacts, settings groups).
+3. **One spark, one touch of clay.** Clay appears only on the spark and on the one thing the spark points to (today's top-ranked multiplier, the last bar in the chart). Everything else is ink black and warm gray.
+4. **The conversation is the layout.** The detail screen is not a table of fields. It is you asking Claude two questions and Claude answering in two passages: a pale user bubble on the right (the question), and beneath it a bubble-less answer in Songti. This is Claude's most recognizable moment, even when the product itself is not a chat app.
+5. **An answer should read like an answer, not a field.** Claude's answers end with sources (citation chips) and a row of gray action icons (copy / share / thumbs up / thumbs down / retry). Move the source chips to the end of the "why it's rising" answer as citations, and place the action row beneath the final answer. These two details read as Claude more than any color choice does.
 
-## 2. 颜色
+## 2. Color
 
-- 画布 `#FAF9F5` 暖象牙;表面 `#FFFFFF`;下沉面 `#F0EEE6`(用户气泡、选中芯片、图标按钮底)。
-- 文字:墨 `#141413` / 次 `#5E5D59` / 三级 `#8A8880`;发丝线 `#E6E3DA`。
-- Clay `#D97757`:spark + 它指向的那一个数字/那一根柱。不作按钮底、不作链接色、不作分类色。
-- 主操作 = 墨黑实心;但**[iter2] 一屏只允许一个墨黑实心块**(composer 的发送钮,或登录按钮)。分段选中态不用黑底(iter1 黑色"动态"胶囊太重,一眼就是模板)。
-- 不用蓝、绿、红表示涨跌。
+- Canvas `#FAF9F5`, warm ivory; surface `#FFFFFF`; sunk surface `#F0EEE6` (user bubbles, selected chips, icon-button backgrounds).
+- Text: ink `#141413` / secondary `#5E5D59` / tertiary `#8A8880`; hairline `#E6E3DA`.
+- Clay `#D97757`: the spark, plus the one number or the one bar it points to. Never a button fill, never a link color, never a category color.
+- Primary action = solid ink black, but **only one solid ink-black block is allowed per screen** (the composer's send button, or the sign-in button). The selected segment does not use a black fill; a black selected capsule is too heavy and immediately reads as a template.
+- Do not use blue, green, or red to indicate rises and falls.
 
-## 3. 字体
+## 3. Typography
 
-| 角色 | 字体 | 字号/行高 | 用途 |
+| Role | Typeface | Size/Line height | Usage |
 |---|---|---|---|
-| Display | 宋体 Regular | 34/44 | 屏幕首句:日期、问一问的大问句、"我的" |
-| Title | 宋体 Bold | 25/34 | 详情页产品名 |
-| Voice | 宋体 Regular | 17/29 | Claude 的解读:导语、为什么涨、它是什么、列表里的一句话理由 |
-| Figure | New York Regular | 56–80 | 倍数等唯一的大数字,字距 −1.5 |
-| Num | New York Regular | 17–22 | 行内倍数、起止值 |
-| Row title | 苹方 Semibold | 16/22 | 列表行标题 |
-| Body/Meta | 苹方 Regular | 15 / 13 / 12 | 标签、单位、来源 |
+| Display | Songti Regular | 34/44 | The opening line of a screen: the date, the large question on the Ask screen, the Profile title |
+| Title | Songti Bold | 25/34 | Product name on the detail screen |
+| Voice | Songti Regular | 17/29 | Claude's interpretation: the lede, why it's rising, what it is, the one-line rationale in lists |
+| Figure | New York Regular | 56–80 | The single large number, such as a multiplier; tracking −1.5 |
+| Num | New York Regular | 17–22 | Inline multipliers, start and end values |
+| Row title | PingFang Semibold | 16/22 | List row titles |
+| Body/Meta | PingFang Regular | 15 / 13 / 12 | Labels, units, sources |
 
-宋体只用 Regular 与 Bold(Songti SC 没有 Medium/Semibold)。
+Use Songti in Regular and Bold only (Songti SC has no Medium or Semibold).
 
-**[iter3] 拆开「名字」和「一句话」。** Fixture 的标题都是「专名:中文一句话」。专名(Loquelo、희담필터、HIRKA)是数据,用苹方 Semibold;冒号后的那句是描述,用宋体。iter2 把整条标题塞进一种字体:列表里苹方粗体整行压过下面的宋体理由,层级倒挂;详情页宋体 Bold 遇到韩文回退成粗黑体,半行黑体半行宋体很难看。
+**Separate the name from the one-liner.** Item titles take the form "Proper name: one-line description". The proper name is data and is set in PingFang Semibold; the sentence after the colon is description and is set in Songti. Setting the whole title in a single typeface fails in two ways. In lists, a full line of bold PingFang overpowers the Songti rationale beneath it and inverts the hierarchy. On the detail screen, Songti Bold falls back to a heavy sans-serif when it meets non-Chinese scripts such as Korean, leaving a line that is half sans and half serif.
 
-**[iter3] 行距收紧。** iter2 宋体段落 lineSpacing 10–11 像双倍行距,读起来松散、像排版事故;正文 17pt 行高 27(约 1.6),大标题 34–38pt 行高 ≈ 1.25。
+**Tighten the line spacing.** A `lineSpacing` of 10–11 on Songti paragraphs looks double-spaced, loose, and like a typesetting accident. Body text is 17pt with a line height of 27 (about 1.6); large headlines at 34–38pt use a line height of ≈ 1.25.
 
-**[iter3] 回答用墨色,不用次灰。** 导语是 Claude 在说今天的结论,用墨 `#141413`;次灰留给辅助信息。数字统一用 New York;**[iter2] iter1 的 New York ×489 是全套最好的一笔,保留并放大。**
+**Answers are set in ink, not secondary gray.** The lede is Claude stating today's conclusion, so it uses ink `#141413`; secondary gray is reserved for supporting information. All numerals use New York. **A large multiplier set in New York (for example, ×489) is the strongest single stroke in the system. Keep it and make it bigger.**
 
-## 4. 组件
+## 4. Components
 
-- **Spark**:12 道圆头辐条的星芒,clay;16–30pt。每屏一枚。
-- **Composer**:白色胶囊高 56、发丝边、极淡暖影;`+` 与麦克风在下沉面圆里,墨黑圆形发送钮。**[iter3]** 浮在滚动内容上时,下方垫一块 ≥ 90pt 的画布色实底 + 40pt 渐隐,不能让正文半截字透出来(iter2 详情页底部就露了半行)。
-- **Artifact 卡**:白底 r18、发丝边、无阴影。顶部一行"类型标签"(苹方 12 三级灰,如「单日安装 · 近 14 天」)。
-- **[iter2] 柱状 sparkline**:数据流的标准图形改成 14 根细柱(宽 = 间距 × 0.55,r2),历史柱下沉面色 `#E6E3DA`,今天那根 clay;不画轴,只在最高柱上方写数值。
-  理由:iter1 的折线在"长期平、最后一天暴涨"的数据上只剩一条贴底横线 + 一根斜杠,artifact 卡 2/3 面积是空的。柱子能让"突然"这件事一眼看懂。
-  **[iter3] 柱图只在宽度 ≥ 200pt 的地方用。** iter2 列表行里 64pt 宽的小柱图缩成一串虚点 + 一根黑竖线,像渲染 bug;列表行不画图,改成右侧一列 New York 倍数(账本式右对齐),图形只留给 artifact。
-- **[iter2] 用户气泡**:下沉面 `#F0EEE6`、r18、右对齐、苹方 16 墨色,最大宽 75%。
-- **引用芯片**:下沉面胶囊高 22,苹方 12 次灰,左侧 5pt 圆点。
-- **[iter2] 分段**:纯文字,选中 = 下沉面胶囊 + 墨色 Semibold,未选 = 三级灰 Regular,没有描边。
-- **[iter2] Tab 栏**:只有图标;实底画布色 + 顶部 1pt 发丝线,上方 24pt 渐隐。iter1 只用渐隐,内容穿过图标,难看。
-  **[iter3]** 选中态不换实心图标(iter2 实心报纸图标太笨重),只把颜色从三级灰换成墨色、字重从 Regular 换成 Semibold。
-- **[iter3] 回答操作行**:5 个 SF Symbols(复制、分享、赞、踩、重答),15pt、三级灰,间距 22,跟在最后一段回答下方 14pt。
-- **[iter3] 账本式倍数列**:列表行右侧 New York 24pt 墨色倍数,顶对齐行标题;起止值写在理由下方一行苹方 12 三级灰。
-- **列表行**:无卡片;发丝线分隔;图标 40pt r10 带 0.5pt 发丝描边(白底图标在象牙纸上会"消失",iter1 详情页的 heedam 图标就是)。
-- **[iter2] 设置组**:白色 r18 圆角组,内部发丝线缩进 16,行高 54。**[iter3]** 每行前加 17pt 三级灰线条图标,缩进对齐文字。
-- **[iter3] 落款(colophon)**:「我的」页底部居中:24pt spark、宋体 15「什么值得做」、苹方 12 三级灰「Stringers · 1.0.1」。它代替 iter2 里那行孤零零的页脚,填掉下半屏的空。
+- **Spark**: a starburst of 12 round-capped spokes, in clay; 16–30pt. One per screen.
+- **Composer**: a white capsule 56 high, with a hairline border and a very faint warm shadow; `+` and the microphone sit in sunk-surface circles, with a circular ink-black send button. When it floats over scrolling content, back it with a solid canvas-colored block of ≥ 90pt plus a 40pt fade, so that half-cut lines of body text never show through.
+- **Artifact card**: white fill, r18, hairline border, no shadow. A "type label" runs across the top (PingFang 12, tertiary gray, for example "Daily installs · Last 14 days").
+- **Bar sparkline**: the standard graphic for a data series is 14 thin bars (width = pitch × 0.55, r2), with historical bars in a recessed warm gray `#E6E3DA` and today's bar in clay. Draw no axes; write the value only above the tallest bar.
+  Rationale: on data that is flat for a long time and spikes on the last day, a line chart collapses into a flat line hugging the baseline plus one diagonal stroke, leaving two-thirds of the artifact card empty. Bars make "sudden" legible at a glance.
+  **Use the bar chart only where the width is ≥ 200pt.** A small chart 64pt wide in a list row shrinks to a string of faint dots and one dark vertical line, and looks like a rendering bug. List rows carry no chart; instead they use a right-hand column of New York multipliers (right-aligned, ledger-style). Graphics are reserved for artifacts.
+- **User bubble**: sunk surface `#F0EEE6`, r18, right-aligned, PingFang 16 in ink, maximum width 75%.
+- **Citation chip**: a sunk-surface capsule 22 high, PingFang 12 in secondary gray, with a 5pt dot on the left.
+- **Segmented control**: text only. Selected = sunk-surface capsule + ink Semibold; unselected = tertiary gray Regular; no stroke.
+- **Tab bar**: icons only; a solid canvas-colored background with a 1pt hairline on top and a 24pt fade above it. A fade alone is not enough: content passes through the icons and looks untidy.
+  The selected state does not switch to a filled icon (filled glyphs are too heavy). Change only the color from tertiary gray to ink and the weight from Regular to Semibold.
+- **Answer action row**: 5 SF Symbols (copy, share, thumbs up, thumbs down, retry), 15pt, tertiary gray, spacing 22, placed 14pt below the final answer.
+- **Ledger-style multiplier column**: a New York 24pt multiplier in ink on the right of each list row, top-aligned with the row title; start and end values sit on a line below the rationale in PingFang 12, tertiary gray.
+- **List row**: no card; separated by hairlines; icon 40pt, r10, with a 0.5pt hairline stroke (a white-background app icon would otherwise "disappear" on ivory paper).
+- **Settings group**: a white r18 rounded group, with internal hairlines inset 16 and a row height of 54. Each row leads with a 17pt tertiary-gray line icon, and the hairline inset aligns with the text.
+- **Colophon**: centered at the bottom of the Profile screen: a 24pt spark, the app title in Songti 15, and a publisher-and-version line in PingFang 12, tertiary gray (for example, "Publisher · 1.0.1"). It replaces a lone footer line and fills the empty lower half of the screen.
 
-## 5. 版式
+## 5. Layout
 
-- 左右边距 20;段间 32;行间 22。
-- 每屏开头先有一句"话"(宋体 Display),再给数据。
-- **[iter2] 不要通用导航条。** iter1 顶部「什么值得做 + 放大镜」像任何一个 App;改成:小 spark + 「什么值得做」苹方 13 三级灰作页眉(kicker),紧接宋体大日期。
-- **[iter2] 竖向平衡:** 问一问页 iter1 头部挤在上半、中间一大片空,建议行贴底——改成大问句放在视觉中线略上,建议与 composer 成一组贴底,中间留白控制在一屏 15% 以内。
+- Side margins 20; section gap 32; row gap 22.
+- Every screen opens with a sentence (Songti Display), and only then presents data.
+- **No generic navigation bar.** An app title plus a magnifying glass across the top looks like any other app. Instead, use a small spark and the app title in PingFang 13, tertiary gray, as a kicker, followed immediately by the large Songti date.
+- **Vertical balance:** on the Ask screen, avoid crowding the header into the top half, leaving a large void in the middle, and pinning the suggestion rows to the bottom. Place the large question slightly above the optical center, group the suggestions with the composer at the bottom, and keep the whitespace between them within 15% of the screen.
 
-## 6. 四屏
+## 6. The Four Screens
 
-- **榜单**:页眉 kicker → 宋体日期 + 星期 → spark 导语(宋体墨色,一句总结今天,点名第一名)→ 文字分段 → 第一名 artifact 卡(图标 + 专名 + 一句话、clay New York 大倍数、起止值、14 柱图)→ 其余按倍数降序的发丝线列表:**[iter3]** 左图标,中间「专名(苹方 Semibold)/ 一句话(宋体 15 次灰)/ 理由(宋体 15 墨,2 行)/ 起止值(苹方 12)」,右侧 New York 倍数列。
-- **详情**:玻璃返回/分享圆钮 → **[iter3]** 图标 + 专名(苹方 Semibold)+ 上架时间 → 一句话作宋体 Bold 大标题(28/36)→ artifact 卡(大倍数 + 柱图)→ **对话**:用户气泡「它为什么突然涨?」→ 宋体回答 why + 引用芯片(来源)→ 用户气泡「它是做什么的?」→ 宋体回答 what → 操作行 → 底部 composer「追问这个产品…」。
-- **问一问**:spark + 宋体大问句 + 苹方副句(中线略上)→ 三条建议(白色设置组样式)→ composer → tab。
-- **我的**:宋体「我的」→ 登录卡(白 r18:宋体「登录」、副句、右侧墨黑圆钮)→ 设置组(带线条图标)→ 落款居于剩余空间的视觉中心。
-- **[iter3] 问一问**:大问句 38pt、行高 1.25(iter2 三行间距过大,像三句互不相干的话);建议组保持白色设置组,行首加 16pt 线条图标。
+- **Rankings**: kicker → Songti date + weekday → spark lede (Songti in ink, one sentence summarizing today and naming the top entry) → text segmented control → top-entry artifact card (icon + proper name + one-liner, large clay New York multiplier, start and end values, 14-bar chart) → the remaining entries as a hairline-separated list in descending order of multiplier: icon on the left; in the middle, "proper name (PingFang Semibold) / one-liner (Songti 15, secondary gray) / rationale (Songti 15, ink, 2 lines) / start and end values (PingFang 12)"; New York multiplier column on the right.
+- **Detail**: circular glass back and share buttons → icon + proper name (PingFang Semibold) + release date → the one-liner as a large Songti Bold headline (28/36) → artifact card (large multiplier + bar chart) → **conversation**: user bubble "Why did it suddenly take off?" → Songti answer (the why) + citation chips (sources) → user bubble "What does it do?" → Songti answer (the what) → action row → bottom composer with the placeholder "Ask a follow-up about this product…".
+- **Ask**: spark + large Songti question + PingFang subline (slightly above center) → three suggestions (styled as a white settings group) → composer → tab bar.
+- **Profile**: Songti screen title → sign-in card (white, r18: "Sign in" in Songti, a subline, and a circular ink-black button on the right) → settings group (with line icons) → colophon at the optical center of the remaining space.
+- **Ask, refinements**: the large question is 38pt with a line height of 1.25 (looser spacing makes three lines read as three unrelated sentences); the suggestion group stays a white settings group, with a 16pt line icon leading each row.
 
-## 7. 不要
+## 7. Don'ts
 
-- 不要渐变、彩色卡、饱和底色;不要系统蓝。
-- 不要 clay 出现在 spark 与它指向的东西之外。
-- 不要两个墨黑实心块同屏。
-- 不要每条都包卡片;不要通用导航条。
-- 不要在宋体没加载时出图。
-- **[iter3]** 不要把专名和描述放进同一种字体;不要在窄于 200pt 的地方画图;不要让正文从浮层底下透出。
+- No gradients, colored cards, or saturated backgrounds; no system blue.
+- No clay anywhere other than the spark and the thing it points to.
+- No two solid ink-black blocks on the same screen.
+- Don't wrap every item in a card; don't use a generic navigation bar.
+- Don't capture or ship screens while Songti has not loaded.
+- Don't set the proper name and the description in the same typeface; don't draw charts in spaces narrower than 200pt; don't let body text show through beneath floating layers.
 
-## 8. iter3 截图后仍未解决(留给下一轮)
+## 8. Open Issues (for the next revision)
 
-- 详情页第二段回答和操作行落在首屏以下(被 composer 盖住);如果首屏必须露出「回答结束」的信号,artifact 卡可以压到 ~150pt 高。
-- 问一问页 spark 上方仍有约 15% 的空;可以把大问句再下移,或让建议组上移、与问句成组。
-- Tab 图标用的是 SF Symbols 线条图标,不是 Claude 自绘的那套;登录卡的人形头像占位也偏通用。
-- 正式包:Songti 是模拟器 / 系统附加字体,上线要内置中文衬线(思源宋体 / Noto Serif SC),并重新校行高。
-- 深色外观没有定义也没有拍图(本规范以浅色象牙为准)。
+- On the detail screen, the second answer and the action row fall below the first viewport (covered by the composer). If the first viewport must show an "end of answer" signal, the artifact card can be compressed to ~150pt high.
+- On the Ask screen, about 15% of empty space remains above the spark. Move the large question further down, or move the suggestion group up so that it groups with the question.
+- The tab icons are SF Symbols line icons, not Claude's own custom-drawn set; the person-silhouette avatar placeholder on the sign-in card is also rather generic.
+- Production build: Songti is a simulator / supplemental system font. Shipping requires a bundled Chinese serif (Source Han Serif / Noto Serif SC) and a fresh pass on line heights.
+- Dark appearance has been neither defined nor captured (this spec treats light ivory as canonical).

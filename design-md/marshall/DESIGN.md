@@ -1,72 +1,72 @@
-# Marshall-inspired · 设计语言 v2(iter3 · 定稿)
+# Marshall-inspired · Design Language v2 (Final)
 
-> 独立设计语言研究,inspired by Marshall 的音箱/功放工业设计。不使用 Marshall 字标、商标、官方摄影或商业字体文件。
+> An independent design language study, inspired by the industrial design of Marshall speakers and amplifiers. It uses no Marshall wordmark, trademarks, official photography, or commercial font files.
 
-## 灵魂
-一台立在舞台边的黑色功放:荔枝纹黑皮包着整机,上面一条拉丝黄铜面板,刻着黑色大写字,一排 0–10 的旋钮。
-遮掉 Logo 仍认得出,靠的是 **黑皮 + 黄铜面板 + 刻字 + 旋钮 + 奶油滚边** 同时在场——但每样只出现在它该在的地方。
+## Soul
+A black amplifier standing at the edge of the stage: pebble-grain black vinyl wraps the whole cabinet, a strip of brushed brass runs across the top, engraved with black capitals, and a row of knobs reads 0–10.
+Cover the logo and you still know what it is, because **black vinyl + brass panel + engraved lettering + knobs + cream piping** are all present at once — but each appears only where it belongs.
 
-## iter1 → iter2 学到的
-- **黄铜是面板,不是油漆。** iter1 把按钮、标签、面板全刷成金,成了「黑金奢侈品 App」。Marshall 的黄铜在整机上只是一条窄带。
-  规则:**每屏只有一块黄铜面板 + 若干旋钮**;按钮改奶油色实心或黑底奶油滚边;小标签改灰色刻字,黄铜色文字只留给页首日期一处。
-- **拉丝要细、要平。** 强烈的亮暗条带看起来像木纹。黄铜用低对比的上亮下暗渐变 + 极细(0.5pt)低透明拉丝。
-- **格栅布要密。** 3pt 节距的编织像迷宫;改 2pt 节距、黑底、少量暖灰丝,远看是纯黑面料、近看才有织纹。
-- **小旋钮在 34pt 时读不出差别**(×10 和 ×11 一样)。行内改用「音量标尺」:0–10 刻度条,黄铜填到对应格。旋钮只做大号(≥54pt)。
-- 大格栅面不能空半截:内容要占满音箱面,或者把面板压矮。
+## Lessons from the first revision
+- **Brass is a panel, not paint.** The first pass coated buttons, labels, and panels in gold, and the result was a "black-and-gold luxury app." On a real amplifier, brass is only a narrow band across the cabinet.
+  Rule: **one brass panel per screen, plus a few knobs.** Buttons become solid cream, or black with cream piping. Small labels become gray engraved text. Brass-colored text is reserved for one place only: the date in the page header.
+- **Brushing must be fine and flat.** Strong light-and-dark banding reads as wood grain. Brass uses a low-contrast gradient, lighter at the top and darker at the bottom, plus ultra-fine (0.5pt) low-opacity brush lines.
+- **Grille cloth must be dense.** A weave at 3pt pitch looks like a maze. Use a 2pt pitch on a black ground with a few warm-gray threads: pure black fabric from a distance, a visible weave only up close.
+- **Small knobs are unreadable at 34pt** (×10 and ×11 look identical). Inline, use a "volume scale" instead: a 0–10 tick bar, filled with brass up to the current value. Knobs are large only (≥54pt).
+- A large grille face must never sit half empty: content fills the speaker face, or the panel gets shorter.
 
-## iter2 → iter3 学到的
-- **整屏是一台机器,不是一页滚动文章。** ask / me 的下半截空白暴露了「网页式堆叠」。规则:非列表页不滚动,
-  用弹性布局让音箱面(格栅)或铭牌吃掉剩余高度,建议 + 输入贴底,像功放的面板与底座。
-- **标尺要像丝印,不像噪点。** 行内音量标尺用 Canvas 画:一条 1pt 暗轨 + 黄铜实线填到当前值 + 11 根等距刻度(0/5/10 加长),
-  左右 0 / 10 两个刻字。等距是硬要求。
-- **序号进标签行。** 「01 · GOOGLE PLAY」做成名字上方的灰色刻字,不再悬在图标下面。
-- **底栏是机身下沿。** 顶部一道奶油滚边细线(20% 透明);选中项奶油色粗体 + 上方 2pt 黄铜短条(像频道指示),不用 iOS 式圆点。
-- **数据要有坐标。** 电平柱下方标「14 天前 / 今日」,今日那根黄铜。
-- 格栅布上黄铜点再少一点(像旧面料里的金线,不是亮片)。
+## Lessons from the second revision
+- **The screen is one machine, not a scrolling article.** Empty lower halves on the ask and me screens exposed "web-style stacking." Rule: non-list screens do not scroll.
+  Use flexible layout so the speaker face (grille) or the nameplate absorbs the remaining height, with suggestions and input pinned to the bottom, like an amplifier's panel and base.
+- **The scale should read as silkscreen, not noise.** Draw the inline volume scale with Canvas: a 1pt dark track + a solid brass line filled to the current value + 11 evenly spaced ticks (0/5/10 are longer),
+  with engraved 0 and 10 at the left and right ends. Even spacing is a hard requirement.
+- **The index moves into the label row.** "01 · GOOGLE PLAY" becomes gray engraved text above the name, no longer hanging beneath the icon.
+- **The tab bar is the lower edge of the cabinet.** A thin cream piping line runs along its top (20% opacity). The selected item is bold cream with a short 2pt brass bar above it, like a channel indicator. No iOS-style dots.
+- **Data needs coordinates.** Label the level bars underneath with "14 days ago / Today"; the bar for today is brass.
+- Use even fewer brass dots on the grille cloth: gold thread in old fabric, not sequins.
 
-## 色彩
-| token | hex | 用途 |
+## Color
+| token | hex | Usage |
 |---|---|---|
-| tolex | #0F0E0D | 底:暖黑皮(不是 #000),压细颗粒 |
-| tolex-hi | #1A1816 | 面:凸起的皮面、输入框 |
-| cream | #EDE5D3 | 字 & 滚边:奶油白 |
-| ash | #8A8377 | 次级字、刻度、标签 |
-| brass | #C6A867 | 强调:拉丝黄铜(面板、旋钮、标尺填充) |
-| engrave | #17130C | 黄铜上的刻字 |
-| jewel | #D2402A | 指示灯红宝石,每屏最多一颗 |
+| tolex | #0F0E0D | Background: warm black vinyl (not #000), with a fine grain overlay |
+| tolex-hi | #1A1816 | Surface: raised vinyl, input fields |
+| cream | #EDE5D3 | Text and piping: cream white |
+| ash | #8A8377 | Secondary text, ticks, labels |
+| brass | #C6A867 | Accent: brushed brass (panel, knobs, scale fill) |
+| engrave | #17130C | Engraved lettering on brass |
+| jewel | #D2402A | Ruby indicator light; at most one per screen |
 
-## 材质
-- **黑皮颗粒**:底色上随机 1px 点(亮 3.5% / 暗 45%),远看是纯色。
-- **拉丝黄铜**:#DCC48E → #C6A867 → #A88A4C 竖向轻渐变 + 0.5pt 横向拉丝(透明度 ≤6%);上沿 1px 高光、下沿 1px 暗边、投影。
-- **奶油滚边**:1.2pt 奶油细线,圆角内缩描框,只给「音箱面」(格栅区)用。
-- **格栅布**:2pt 节距编织,黑底暖灰丝,偶有黄铜色点。
+## Materials
+- **Black vinyl grain**: random 1px dots over the base color (light 3.5% / dark 45%); reads as a solid color from a distance.
+- **Brushed brass**: a gentle vertical gradient #DCC48E → #C6A867 → #A88A4C + 0.5pt horizontal brush lines (opacity ≤6%); a 1px highlight on the top edge, a 1px dark line on the bottom edge, and a drop shadow.
+- **Cream piping**: a 1.2pt thin cream line, stroked as an inset rounded frame. Used only on the "speaker face" (the grille area).
+- **Grille cloth**: a 2pt-pitch weave, warm-gray threads on a black ground, with an occasional brass-colored dot.
 
-## 字体
-- 中文:PingFang SC。标题 Heavy,正文 Regular,不用细体。
-- 西文刻字:系统 Sans `.width(.condensed)` Bold,全大写,字距 +1.5~2,只在面板与小标签。
-- 数字:系统 Sans Black `.width(.compressed)`,倍数与读数——这就是「响度」。
-- 开源替代:Oswald / Barlow Condensed(刻字、数字)、Noto Sans SC(中文)。
+## Typography
+- Chinese: PingFang SC. Heavy for titles, Regular for body. No light weights.
+- Latin engraved lettering: system Sans `.width(.condensed)` Bold, all caps, tracking +1.5~2. Used only on panels and small labels.
+- Numerals: system Sans Black `.width(.compressed)`, for multipliers and readouts — this is the "loudness."
+- Open-source alternatives: Oswald / Barlow Condensed (engraved lettering, numerals), Noto Sans SC (Chinese).
 
-## 标志性组件
-1. **控制面板**:拉丝黄铜条,黑色刻字(英文大写小字 + 中文主标签),每屏一块,承担导航或关键读数。
-2. **旋钮**:黄铜滚花裙边 + 圆顶 + 黑指针,外圈 0–10;倍数按对数映射(×1 = 0,×1000 = 10)。只做大号。
-3. **音量标尺**:11 根刻度 + 两端 0 / 10,黄铜色填到当前值;用于列表行。
-4. **输入插孔**:六角螺母 + 黄铜环 + 黑心,做「建议」的行首。
-5. **指示灯**:红宝石 + 辉光,表示「在线」。
-6. **奶油按钮**:奶油实心、黑字、6pt 圆角(像功放上的奶油色拨杆帽);次按钮黑底奶油滚边。
+## Signature Components
+1. **Control panel**: a strip of brushed brass with black engraved lettering (a small uppercase English caption + a primary label). One per screen, carrying navigation or key readouts.
+2. **Knob**: a knurled brass skirt + a domed cap + a black pointer, with 0–10 around the outer ring. Multipliers map logarithmically (×1 = 0, ×1000 = 10). Large only.
+3. **Volume scale**: 11 ticks + 0 / 10 at the two ends, filled with brass up to the current value. Used in list rows.
+4. **Input jack**: a hex nut + a brass ring + a black center. Leads each "suggestion" row.
+5. **Indicator light**: a ruby with a glow, meaning "online."
+6. **Cream button**: solid cream, black text, 6pt corner radius (like the cream switch caps on an amplifier). The secondary button is black with cream piping.
 
-## 版式
-- 边距 20pt;分隔靠 1pt 细线 #2A2622;不用卡片网格。
-- 页首:黄铜日期小字 → 奶油超粗标题;区块标签用灰色刻字(中文 + 英文大写)。
+## Layout
+- 20pt margins. Separation comes from 1pt hairlines in #2A2622. No card grids.
+- Page header: small brass date → extra-heavy cream title. Section labels use gray engraved text (a primary label + an uppercase English caption).
 
-## 四页
-- boards:页首(黄铜日期 + 红宝石 ON)→ 黄铜频道面板(5 分类,CH1–CH5 刻字)→「今日最响」格栅音箱面(×489 + 0–10 大旋钮)→ 列表行:图标 / 「01 · GOOGLE PLAY」刻字 / 产品名 + 右侧大号倍数 / 一句话 / 为什么涨 / 丝印音量标尺 + 起止读数。
-- detail:返回 → 产品名超粗 + 一句话 → 黄铜三钮面板(昨日 / 今日 / 倍数)→ 14 天分段电平柱(最后一根黄铜,带「14 天前 / 今日」坐标)→ 为什么涨 / 是什么 → 上架 → 奶油按钮贴底。
-- ask:不滚动。格栅音箱面弹性吃满上半屏(红宝石 + 标题在内,底部刻「3000+ 产品已入库」读数)→ 三个插孔建议 → 黑皮输入条 + 黄铜圆钮发送 → 底栏。
-- me:不滚动。黄铜铭牌(四角螺丝)→ STANDBY 指示灯 + 登录(奶油按钮)→ 设置行 → 弹性空隙 → 页脚刻字贴底。
+## Four Screens
+- boards: page header (brass date + ruby ON) → brass channel panel (5 categories, engraved CH1–CH5) → the "Loudest Today" grille speaker face (×489 + a large 0–10 knob) → list rows: icon / engraved "01 · GOOGLE PLAY" label / product name + a large multiplier on the right / one-line summary / why it is rising / silkscreen volume scale + start and end readouts.
+- detail: back → extra-heavy product name + one-line summary → brass three-knob panel (Yesterday / Today / Multiplier) → 14-day segmented level bars (the last bar is brass, with "14 days ago / Today" coordinates) → why it is rising / what it is → listing info → cream button pinned to the bottom.
+- ask: does not scroll. The grille speaker face flexes to fill the upper half of the screen (ruby + title inside, with an engraved readout such as "3000+ PRODUCTS INDEXED" at the bottom) → three jack suggestions → black vinyl input bar + round brass send button → tab bar.
+- me: does not scroll. Brass nameplate (a screw in each of the four corners) → STANDBY indicator light + sign-in (cream button) → settings rows → flexible spacer → engraved footer text pinned to the bottom.
 
-## iter3 看图后的遗留(下一轮从这里开始)
-- ask 的格栅音箱面中段偏空:可以在面板中心放一枚很小的奶油色铭牌(App 名,不是任何品牌字标),或把三个插孔建议搬进格栅下沿,做成真正的「前面板」。
-- me 设置行与页脚之间仍有约 1/6 屏留白:可以把铭牌加高,加一行背板式规格(「24 条 / 今日 · 6 个来源」)。
-- detail 底部奶油按钮的底座会盖住最后一行「上架」:滚动内容底部留白要 ≥ 按钮底座高度。
-- 「Chrome 插件」在频道面板里比别的分类长,选中时可能挤压;正式实现时面板可以横向滚动或缩成「插件」。
+## Open Issues from the Latest Visual Review (Start Here Next Round)
+- The middle of the grille speaker face on ask feels empty. Either place a very small cream nameplate at the center of the panel (the app name, not any brand wordmark), or move the three jack suggestions onto the lower edge of the grille to make it a true "front panel."
+- On me, about 1/6 of the screen is still blank between the settings rows and the footer. Make the nameplate taller and add a line of back-panel-style specs (for example, "24 ITEMS / TODAY · 6 SOURCES").
+- On detail, the base of the bottom cream button covers the last row, the listing info. The bottom padding of the scrolling content must be ≥ the height of the button base.
+- A longer category name in the channel panel can get squeezed when selected. In production, let the panel scroll horizontally or use a shorter label.

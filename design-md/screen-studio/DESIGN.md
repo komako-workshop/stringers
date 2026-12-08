@@ -2,30 +2,30 @@
 brand: Screen Studio
 slug: screen-studio
 version: v2
-mode: dark                    # dark-only;浅色不是这套语言的一部分
-source: "Screen Studio macOS 编辑器本体(预览舞台 / 右侧检查器 / 底部时间轴)与官网首屏,不是营销插画"
+mode: dark                    # dark-only; a light theme is not part of this language
+source: "The Screen Studio macOS editor itself (preview stage / right-hand inspector / bottom timeline) and the website's hero section — not marketing illustration"
 colors:
-  canvas: "#0B0A10"           # 带一点紫的近黑,不是纯黑,也不是中性灰
-  surface-1: "#16151C"        # 暗玻璃面板的实色回退
-  surface-2: "#211F2A"        # 轨道槽、输入槽、按压态
-  surface-3: "#2C2A37"        # 滑杆轨道、分段控件选中底
-  hairline: "#FFFFFF14"       # 8% 白,面板描边
-  hairline-strong: "#FFFFFF24"  # 14% 白,面板顶边高光
+  canvas: "#0B0A10"           # near-black with a trace of violet; not pure black, not neutral gray
+  surface-1: "#16151C"        # solid fallback for dark-glass panels
+  surface-2: "#211F2A"        # track wells, input wells, pressed state
+  surface-3: "#2C2A37"        # slider tracks, selected segment fill
+  hairline: "#FFFFFF14"       # 8% white, panel stroke
+  hairline-strong: "#FFFFFF24"  # 14% white, panel top-edge highlight
   ink: "#F4F3F8"
   ink-2: "#A9A6B8"
   ink-3: "#6F6C80"
-  accent: "#7C5CFF"           # Studio 紫:缩放块、主按钮、选中
-  accent-ink: "#B5A4FF"       # 紫在暗底上的文字 / 图标色
-  accent-deep: "#4B32C3"      # 紫块的底边与按压态
-  glow-blue: "#4F8BFF"        # 壁纸光晕 · 冷端
-  glow-pink: "#FF7AC6"        # 壁纸光晕 · 暖端
-  clip: "#E9A557"             # 时间轴里「素材本体」那一条的琥珀色
+  accent: "#7C5CFF"           # Studio violet: zoom blocks, primary button, selection
+  accent-ink: "#B5A4FF"       # violet for text / icons on dark surfaces
+  accent-deep: "#4B32C3"      # bottom edge and pressed state of violet blocks
+  glow-blue: "#4F8BFF"        # wallpaper glow · cool end
+  glow-pink: "#FF7AC6"        # wallpaper glow · warm end
+  clip: "#E9A557"             # amber for the "source clip" bar on the timeline
   ok: "#4ADE9A"
   danger: "#FF5F6D"
 typography:
-  latin: "SF Pro Text / SF Pro Display(开源替代 Inter)"
-  cjk: "PingFang SC(开源替代 Noto Sans SC)"
-  mono: "SF Mono(开源替代 JetBrains Mono),只排时间码与轴刻度"
+  latin: "SF Pro Text / SF Pro Display (open-source substitute: Inter)"
+  cjk: "PingFang SC (open-source substitute: Noto Sans SC)"
+  mono: "SF Mono (open-source substitute: JetBrains Mono), for timecodes and ruler ticks only"
   display: "30/36 · semibold 600 · tracking -0.6"
   title: "20/26 · semibold 600 · tracking -0.3"
   headline: "15/20 · semibold 600"
@@ -33,144 +33,144 @@ typography:
   meta: "12.5/18 · medium 500 · ink-2"
   label: "11/14 · medium 500 · tracking +0.2 · ink-3"
   timecode: "mono 10–11 · medium 500 · tabular"
-  stat: "34–40 · semibold 600 · tabular · 每屏至多一个"
+  stat: "34–40 · semibold 600 · tabular · at most one per screen"
 radii: { chip: 8, block: 10, control: 12, thumb: 14, window: 18, panel: 22, sheet: 28, tabbar: 999 }
 spacing: { unit: 4, gutter: 16, panel-pad: 14, row-v: 12, group-gap: 24, track-h: 36, track-gap: 6, tabbar-bottom: 26 }
 ---
 
-# Screen Studio · 移动端设计规范(v2)
+# Screen Studio · Mobile Design Specification (v2)
 
-> 独立设计语言研究,提炼自 Screen Studio 的产品界面。不含其商标、图标与任何商业字体文件。
+> An independent design-language study, distilled from Screen Studio's product interface. It includes none of the brand's trademarks, icons, or commercial font files.
 
-**适合**:以「一段时间」为主角的工具型 App——日程、行程、训练、播客剪辑、睡眠、观测计划;以及任何希望显得「像一款精修过的 Mac 原生应用」的深色产品。**不适合**:信息密度极高的后台表格、以白底长文阅读为主的内容产品、需要强烈促销情绪的电商。
+**Good for**: utility apps where a span of time is the protagonist — schedules, itineraries, training, podcast editing, sleep, observation planning — and any dark product that wants to feel like a meticulously finished native Mac app. **Not for**: data-dense admin tables, content products built around long-form reading on white, or e-commerce that needs loud promotional energy.
 
-## 1. 灵魂
+## 1. Soul
 
-**一块柔光壁纸,一扇浮在上面的窗,一条让你看见时间的轨道。**
+**A softly lit wallpaper, a window floating above it, and a track that lets you see time.**
 
-Screen Studio 的画面可以拆成三层,遮掉 Logo 也认得出来:
+A Screen Studio frame breaks down into three layers, recognizable even with the logo covered:
 
-1. **壁纸舞台**:最底下是一片紫 → 蓝 → 粉的柔和渐变光晕,像 macOS 桌面被打了柔光。它不是装饰,是「舞台灯」——内容因为它才有了前后景。
-2. **悬浮窗**:主内容永远装在一扇大圆角、带真实投影的窗里,窗与壁纸之间留出一圈呼吸的边距(官方把它叫 padding,默认值大得奢侈)。**内容不贴边,是这套语言最贵的一个决定。**
-3. **时间轴**:屏幕下半是一组暗玻璃轨道,上面躺着圆角色块——琥珀色的一整条是素材本体,紫色的短块是「此处推近」。一根白色播放头贯穿所有轨道。时间不是一行数字,是一段可以摸到的长度。
+1. **Wallpaper stage**: at the very bottom sits a soft violet → blue → pink gradient glow, like a macOS desktop under diffused light. It is not decoration; it is stage lighting — it is what gives the content a foreground and a background.
+2. **Floating window**: the main content always lives in a window with large corner radii and a real drop shadow, with a breathing margin between the window and the wallpaper (the product calls it padding, and the default is lavishly large). **Content never touches the edge — the most expensive decision in this language.**
+3. **Timeline**: the lower half of the screen is a set of dark-glass tracks carrying rounded color blocks — the full-length amber bar is the source clip, and the short violet blocks mean "zoom in here." A single white playhead runs through every track. Time is not a line of digits; it is a length you can touch.
 
-它的高级感不来自元素多,而来自**每一处都被「柔化」过**:角是圆的,阴影是散的,运动是带弹簧和运动模糊的,连光标都被平滑过。做移动端时,先问一句:这一屏的壁纸、窗、轨道分别是什么?答不上来,就只是一个普通的深色 App。
+Its sense of quality comes not from having many elements but from the fact that **every detail has been softened**: corners are rounded, shadows are diffuse, motion carries springs and motion blur, and even the cursor is smoothed. When designing for mobile, ask first: what are this screen's wallpaper, window, and track? If you can't answer, it is just another dark app.
 
-## 2. 三条原则
+## 2. Three Principles
 
-1. **内容住在窗里,窗浮在光上。**每屏选一个最值得看的对象(一张图、一条曲线、一段预览),给它一扇窗和一圈壁纸边距。其余信息退到暗玻璃面板里。全屏只能有一扇窗——两扇窗并排,舞台就成了货架。
-2. **时间用长度表达,不用文字表达。**凡是有起止的东西(一个时段、一次任务、一段窗口期),先画成轨道上的圆角块,再在块里写名字;块的左右边缘就是开始与结束,**不再另起一列写「18:30–22:00」**。数字只在播放头手柄和选中摘要里出现一次。
-3. **柔,但不糊。**渐变、模糊、投影都只发生在「窗外」和「面板背后」;窗内与面板内的文字、图标、色块边缘必须锐利。壁纸可以浓,UI 必须静——检查器里没有一个发光的按钮。
+1. **Content lives in the window; the window floats on light.** For each screen, pick the single object most worth looking at (an image, a curve, a preview) and give it a window and a margin of wallpaper. All other information retreats into dark-glass panels. One window per screen, no more — put two side by side and the stage becomes a shelf.
+2. **Express time as length, not as text.** Anything with a start and an end (a time slot, a task, a window of opportunity) is first drawn as a rounded block on a track, then named inside the block. The block's left and right edges are the start and the end; **do not add a separate column reading "18:30–22:00."** Numbers appear only once, in the playhead handle and the selection summary.
+3. **Soft, but never blurry.** Gradients, blur, and drop shadows occur only outside the window and behind panels; text, icons, and block edges inside the window and panels must be sharp. The wallpaper may be rich, but the UI must be quiet — there is not a single glowing button in the inspector.
 
-## 3. 色彩
+## 3. Color
 
-| 角色 | 值 | 用在哪 | 不许用在哪 |
+| Role | Value | Use for | Never use for |
 |---|---|---|---|
-| `canvas` | `#0B0A10` | 全屏底色;壁纸渐隐后落到它 | 不许换成纯黑 `#000`(紫色光晕会发脏、断层) |
-| `surface-1` | `#16151C` | 暗玻璃面板(72–78% 不透明度 + 背景模糊) | 不做列表行的独立卡片 |
-| `surface-2` | `#211F2A` | 轨道槽、输入槽、图标底 | — |
-| `surface-3` | `#2C2A37` | 滑杆轨道、分段控件选中底 | — |
-| `ink / ink-2 / ink-3` | `#F4F3F8 / #A9A6B8 / #6F6C80` | 主文字 / 次级 / 刻度与标签 | ink-3 不排正文(对比不足 4.5:1) |
-| `accent` | `#7C5CFF` | **紫色块、唯一的主按钮、选中态、滑杆已填充段** | 不做大面积背景;不做正文文字色 |
-| `accent-ink` | `#B5A4FF` | 紫色调玻璃块里的文字、选中图标 | 不做填充 |
-| `glow-blue / glow-pink` | `#4F8BFF / #FF7AC6` | 壁纸光晕;时间轴上「第二类 / 特殊事件」块 | 不出现在按钮、开关、文字里 |
-| `clip` | `#E9A557` | 时间轴里代表「整体 / 本体」的那一条,或昏晨、日照一类暖色语义 | 每屏至多一条;不做警告色 |
-| `ok / danger` | `#4ADE9A / #FF5F6D` | ≤ 8pt 的状态点、进度完成的一瞬 | 不做整块底色 |
+| `canvas` | `#0B0A10` | Full-screen background; the wallpaper fades out into it | Never swap for pure black `#000` (the violet glow turns muddy and bands) |
+| `surface-1` | `#16151C` | Dark-glass panels (72–78% opacity + background blur) | Standalone cards for list rows |
+| `surface-2` | `#211F2A` | Track wells, input wells, icon tiles | — |
+| `surface-3` | `#2C2A37` | Slider tracks, selected segment fill | — |
+| `ink / ink-2 / ink-3` | `#F4F3F8 / #A9A6B8 / #6F6C80` | Primary text / secondary / ticks and labels | ink-3 is not for body text (contrast falls short of 4.5:1) |
+| `accent` | `#7C5CFF` | **Violet blocks, the single primary button, selected states, the filled portion of sliders** | Large background areas; body text color |
+| `accent-ink` | `#B5A4FF` | Text inside violet tinted-glass blocks, selected icons | Fills |
+| `glow-blue / glow-pink` | `#4F8BFF / #FF7AC6` | Wallpaper glow; "secondary category / special event" blocks on the timeline | Buttons, toggles, text |
+| `clip` | `#E9A557` | The one timeline bar that represents "the whole / the source," or warm semantics such as dusk, dawn, and daylight | More than one per screen; warning color |
+| `ok / danger` | `#4ADE9A / #FF5F6D` | Status dots ≤ 8pt, the instant a progress bar completes | Full-block fills |
 
-**使用禁区与配比**
+**Restrictions and proportions**
 
-- 一屏的色彩预算:**壁纸光晕占 15–25% 面积,紫色实心填充 ≤ 6%**。紫色实心同时出现不超过 3 处(一个主按钮 + 一个选中块 + 一处选中 Tab 的淡紫胶囊算满)。
-- 时间轴色块最多三种色相,各管一类:紫 = 主类且可选中;蓝 = 第二类;粉紫渐变 = 特殊事件(一屏一条)。未选中的块一律是「色调玻璃」(该色 20–24% 填充 + 同色 26% 描边 + `accent-ink` 文字),**只有被选中的那一块是实心紫**。
-- 壁纸光晕只在屏幕上半部,向下 45–100% 区间渐隐到 `canvas`。底部 40% 必须是安静的近黑,Tab Bar 才立得住。
-- 语义不靠红绿:好坏用「紫的多少」或一个分数表达;红色只留给破坏性操作。
+- Color budget per screen: **wallpaper glow covers 15–25% of the area; solid violet fill ≤ 6%**. Solid violet appears in no more than 3 places at once (one primary button + one selected block + one pale-violet capsule on the selected tab is the limit).
+- Timeline blocks use at most three hues, one per category: violet = primary category and selectable; blue = secondary category; pink-violet gradient = special event (one per screen). Unselected blocks are always "tinted glass" (20–24% fill of the hue + a 26% stroke of the same hue + `accent-ink` text); **only the selected block is solid violet**.
+- The wallpaper glow stays in the upper half of the screen, fading into `canvas` across the 45–100% range downward. The bottom 40% must be a quiet near-black, or the tab bar has nothing to stand on.
+- Meaning does not rely on red and green: express good and bad through "how much violet" or a score; red is reserved for destructive actions.
 
-## 4. 字体与数字
+## 4. Typography and Numerals
 
-- **拉丁与数字用 SF Pro(替代 Inter),中文用 PingFang SC(替代 Noto Sans SC)。**字重只用 400 / 500 / 600 三档;**禁用 700 以上**——Screen Studio 的界面字是「轻声说话」的,粗黑标题会立刻把它拉回海报感。
-- 层级(pt):页标题 30 semibold(字距 −0.6)· 区块标题 20 semibold · 条目名 15 semibold · 正文 15 regular 行高 22 · 元信息 12.5 medium `ink-2` · 小标签 11 medium `ink-3`。
-- **一屏一个大数字**(34–40 semibold),它旁边必须紧跟单位与一句解释;其余数字 ≤ 17pt。
-- **等宽数字规则**:
-  - 所有会纵向对齐或会跳动的数字(时刻、时长、百分比、分数)开 `tabular-nums`,字体仍是 SF Pro / Inter——**不要因为是数字就换成打字机体**。
-  - `mono`(SF Mono / JetBrains Mono)只给两处:时间轴标尺刻度(10pt `ink-3`)与播放头手柄里的时间码(11pt)。它是「设备读数」的口音,出现在正文或按钮里就过了。
-  - mono 绝不排中文;中文串里的数字跟随正文字体。
-  - 时刻统一 24 小时制 `21:30`;时长写「5 小时 30 分」/ `5h 30m`,不写 `05:30:00`(容易和时刻混)。
-- 块内文字 12.5–13pt semibold,左对齐、距块左缘 10pt;块宽 < 84pt 时只留名称,删掉右侧附注,**宁可删也不许省略号**。
+- **Latin text and numerals use SF Pro (substitute: Inter); Chinese uses PingFang SC (substitute: Noto Sans SC).** Use only three weights, 400 / 500 / 600; **700 and above are prohibited** — Screen Studio's interface type speaks softly, and a heavy black headline drags it straight back into poster territory.
+- Hierarchy (pt): page title 30 semibold (tracking −0.6) · section title 20 semibold · item name 15 semibold · body 15 regular, line height 22 · meta 12.5 medium `ink-2` · small label 11 medium `ink-3`.
+- **One big number per screen** (34–40 semibold), immediately followed by its unit and a one-line explanation; all other numbers ≤ 17pt.
+- **Tabular numeral rules**:
+  - Every number that aligns vertically or changes in place (times of day, durations, percentages, scores) turns on `tabular-nums`, and the typeface remains SF Pro / Inter — **do not switch to a typewriter face just because it is a number**.
+  - `mono` (SF Mono / JetBrains Mono) is used in exactly two places: timeline ruler ticks (10pt `ink-3`) and the timecode in the playhead handle (11pt). It is the accent of an instrument readout; in body text or buttons it is too much.
+  - Mono never sets Chinese; numerals inside a Chinese string follow the body typeface.
+  - Times of day always use the 24-hour format `21:30`; durations are written "5 hr 30 min" / `5h 30m`, never `05:30:00` (too easily confused with a time of day).
+- Text inside blocks is 12.5–13pt semibold, left-aligned, 10pt from the block's left edge; when a block is narrower than 84pt, keep only the name and drop the right-hand note. **Delete rather than truncate with an ellipsis.**
 
-## 5. 形状、边框、材质与阴影
+## 5. Shape, Borders, Materials, and Shadows
 
-- **圆角阶梯**:chip 8 · 轨道块 10 · 控件 12 · 缩略图 14 · 悬浮窗 18 · 面板 22 · 底部抽屉 28 · Tab Bar 全胶囊。嵌套时内圆角 = 外圆角 − 内边距(面板 22、内边距 14 → 内部轨道槽 10)。iOS 上全部用连续曲率(`.continuous`)。
-- **暗玻璃面板**:`surface-1` 72–78% + 背景模糊 28pt + 饱和度 ×1.5;描边不用实线边框,用两道内阴影——整圈 1px `hairline`(8% 白)+ 顶边 1px `hairline-strong`(14% 白)。光从上方来,所以只有顶边亮。
-- **悬浮窗**:1px 12% 白内描边 + 两层投影(近:`0 2 6 rgba(0,0,0,.35)`;远:`0 28 60 -12 rgba(0,0,0,.65)`)。窗的四周至少留 16pt 壁纸。窗内不再套卡片。
-- **阴影只给「浮起来」的三样东西**:悬浮窗、面板、Tab Bar。列表行、块、chip 一律无阴影;块的立体感靠顶边 1px 白 22% 内高光 + 底边 1px `accent-deep`。
-- **分隔**:面板内部用 1px `hairline`,左右各缩进 14pt;面板之间靠 12pt 间距,不画线。
-- **图标**:1.6pt 线宽、圆头圆角的线性图标(SF Symbols regular);不用填充图标,选中态靠颜色而不是换字形。
-- 噪点:壁纸上允许 2–3% 的细颗粒防色带;面板内不加噪点。
+- **Radius scale**: chip 8 · track block 10 · control 12 · thumbnail 14 · floating window 18 · panel 22 · bottom sheet 28 · tab bar full capsule. When nesting, inner radius = outer radius − padding (panel 22, padding 14 → inner track well 10). On iOS, use continuous curvature (`.continuous`) throughout.
+- **Dark-glass panel**: `surface-1` at 72–78% + 28pt background blur + saturation ×1.5. The stroke is not a solid border but two inner shadows — a full-perimeter 1px `hairline` (8% white) + a 1px `hairline-strong` (14% white) along the top edge. Light comes from above, so only the top edge is bright.
+- **Floating window**: 1px 12% white inner stroke + two drop shadows (near: `0 2 6 rgba(0,0,0,.35)`; far: `0 28 60 -12 rgba(0,0,0,.65)`). Leave at least 16pt of wallpaper on all four sides. No cards nested inside the window.
+- **Shadows belong only to the three things that float**: the floating window, panels, and the tab bar. List rows, blocks, and chips never carry shadows; a block gets its dimensionality from a 1px 22% white inner highlight on the top edge + a 1px `accent-deep` bottom edge.
+- **Separators**: inside a panel, use 1px `hairline`, inset 14pt on the left and right; between panels, rely on 12pt of spacing and draw no lines.
+- **Icons**: linear icons with a 1.6pt stroke and rounded caps and joins (SF Symbols regular); no filled icons — the selected state is carried by color, not by a change of glyph.
+- Grain: a fine 2–3% grain is allowed on the wallpaper to prevent banding; no grain inside panels.
 
-## 6. 标志性组件
+## 6. Signature Components
 
-### 6.1 壁纸舞台 + 悬浮窗(每屏至多一扇)
-舞台 = 三团大半径模糊光斑(紫在左上、蓝在右上、粉在中部偏下),模糊半径 ≥ 60pt,绝不出现可辨认的形状或硬边。窗 = 圆角 18 的内容容器,宽 = 屏宽 − 32。窗上可以叠一个「取景框」(1px 白 70% 圆角 10 的线框 + 四角短标)表示关注区域——这是自动推近的静态写法。窗的左上角允许一枚 chip 说明这是什么,右下角允许一枚极小的读数;除此之外窗上不放控件。
+### 6.1 Wallpaper Stage + Floating Window (at most one per screen)
+Stage = three large-radius blurred light blobs (violet at top left, blue at top right, pink slightly below center), blur radius ≥ 60pt, never with a recognizable shape or a hard edge. Window = a content container with radius 18, width = screen width − 32. The window may carry a "viewfinder" overlay (a 1px 70% white outline with radius 10 + short corner marks) to indicate the area of focus — the static form of auto-zoom. One chip is allowed in the window's top-left corner to say what this is, and one very small readout in the bottom-right corner; beyond these, no controls sit on the window.
 
-### 6.2 时间轴(全套语言的主角)
-- **结构**:面板标题行 → 标尺(每小时一根 4pt 刻度、每 2 小时一个 mono 标签)→ 若干轨道槽 → 选中摘要行。
-- **轨道槽**:高 36、间距 6、圆角 10、`surface-2` 40% 填充;槽永远整宽,哪怕块只占一小段——空槽就是「这段时间没有它」。
-- **块**:高度撑满槽(上下各留 0),圆角 10;左缘 = 开始,右缘 = 结束。块内左侧名称,右侧可选一条附注(峰值、强度)。相邻块之间留 2pt 缝,不重叠。
-- **整体条**:如果存在「本体」(一整段素材、一整夜、一整天),放在标尺正下方做一条 6pt 高的细渐变带(用 `clip` 琥珀与冷色过渡),而不是再占一条完整轨道。
-- **播放头**:1.5pt 白线贯穿标尺到最后一条轨道,顶端一枚白底深字的胶囊手柄(高 20、圆角 10、mono 11 时间码)。白线外侧加 6pt 的 12% 白柔光,让它「浮」在块上。全屏只有一根。
-- **选中摘要**:面板底部,hairline 之上:缩略图 40 r12 + 名称 15 semibold + 一行元信息 + 右侧紫色主按钮。时间轴上选了谁,这里就说谁——时间轴负责「何时」,摘要负责「是什么」。
-- **密度**:一屏 5–8 条轨道。少于 4 条显得空,请把槽加高到 44;多于 8 条请折叠成「其余 N 项」。
+### 6.2 Timeline (the protagonist of the whole language)
+- **Structure**: panel title row → ruler (one 4pt tick per hour, one mono label every 2 hours) → a number of track wells → selection summary row.
+- **Track well**: height 36, gap 6, radius 10, `surface-2` at 40% fill. A well always spans the full width, even when its block covers only a short stretch — an empty well means "it isn't present during this time."
+- **Block**: fills the full height of the well (0 inset top and bottom), radius 10; left edge = start, right edge = end. The name sits at the left inside the block, with an optional note at the right (peak, intensity). Leave a 2pt gap between adjacent blocks; no overlap.
+- **Overall bar**: if there is a "source" (a whole clip, a whole night, a whole day), place it directly under the ruler as a thin 6pt-high gradient band (transitioning between `clip` amber and cool tones) rather than letting it occupy another full track.
+- **Playhead**: a 1.5pt white line running from the ruler to the last track, topped by a capsule handle with dark text on white (height 20, radius 10, mono 11 timecode). Add a 6pt soft glow of 12% white outside the line so it floats above the blocks. One per screen.
+- **Selection summary**: at the bottom of the panel, above a hairline: thumbnail 40 r12 + name 15 semibold + one line of meta + a violet primary button at the right. Whatever is selected on the timeline is what this row describes — the timeline answers "when," the summary answers "what."
+- **Density**: 5–8 tracks per screen. Fewer than 4 looks empty — raise the well height to 44; more than 8, collapse the rest into "N more."
 
-### 6.3 检查器行与滑杆
-设置项是一行「图标底 30 r9 + 名称 + 右侧值」。连续量用滑杆:轨道高 4、`surface-3`;已填充段是紫;滑块是 18pt 的白色圆,带 `0 2 6` 投影——**滑块是全套 UI 里唯一的纯白实心圆**,所以它一定是可拖的东西。开关沿用系统形态,开启色 = `accent`。
+### 6.3 Inspector Rows and Sliders
+A setting is one row: icon tile 30 r9 + name + value at the right. Continuous values use a slider: track height 4, `surface-3`; the filled portion is violet; the thumb is an 18pt white circle with a `0 2 6` drop shadow — **the thumb is the only solid pure-white circle in the entire UI**, so it is always something draggable. Toggles keep the system form, with on color = `accent`.
 
-### 6.4 分段控件
-`surface-2` 的槽(高 32、圆角 10、内边距 2),选中段是 `surface-3` + 顶边高光 + `ink` 字;未选中 `ink-2`。**不用紫色做分段选中**:分段是「视图切换」,不是「主操作」。
+### 6.4 Segmented Control
+A `surface-2` well (height 32, radius 10, padding 2); the selected segment is `surface-3` + top-edge highlight + `ink` text; unselected segments are `ink-2`. **Never use violet for the selected segment**: a segmented control switches views; it is not a primary action.
 
-### 6.5 主按钮
-每屏至多一个实心紫按钮:高 36(行内)或 50(整宽),圆角 = 高度的 1/3(12 / 16),竖向渐变 `#8B6DFF → #6C4BF4`,顶边 1px 白 30% 内高光,底部一圈 `0 6 16 rgba(124,92,255,.35)` 的同色柔光——这是唯一允许发光的控件。次级按钮 = 暗玻璃 + hairline,无光。
+### 6.5 Primary Button
+At most one solid violet button per screen: height 36 (inline) or 50 (full width), radius = 1/3 of the height (12 / 16), vertical gradient `#8B6DFF → #6C4BF4`, a 1px 30% white inner highlight on the top edge, and a same-hue soft glow of `0 6 16 rgba(124,92,255,.35)` beneath — this is the only control permitted to glow. Secondary button = dark glass + hairline, no glow.
 
-### 6.6 数据图
-曲线用 1.75pt 圆头线,主段 `accent-ink`、非重点段 `ink-3`;重点区间在曲线下铺一层紫 28% → 0% 的竖向渐隐。参考线是 1px 虚线(2 实 4 空)`hairline-strong`。极值点 = 4pt 白色实心 + 3pt 紫描边,与播放头对齐。**不画网格**,只留地平线与一条阈值线。
+### 6.6 Charts
+Curves use a 1.75pt round-capped line, `accent-ink` for the primary segment and `ink-3` for de-emphasized segments; a highlighted range gets a vertical violet fade of 28% → 0% beneath the curve. Reference lines are 1px dashed (2 on, 4 off) in `hairline-strong`. Extreme points = 4pt solid white + 3pt violet stroke, aligned with the playhead. **No grid** — keep only the horizon line and one threshold line.
 
-### 6.7 进度与导出
-长任务用一条整宽细条(高 4、圆角 2),已完成段是紫 → 蓝的横向渐变,右侧 mono 百分比;完成的一瞬整条变 `ok` 并在 0.4s 内褪回。点阵式进度(收集、打卡)用 9pt 圆点 + 6pt 间距:已得 = 紫实心,计划中 = 粉色 1.5pt 环,未得 = 10% 白。
+### 6.7 Progress and Export
+Long tasks use a thin full-width bar (height 4, radius 2); the completed portion is a horizontal violet → blue gradient, with a mono percentage at the right. At the instant of completion the whole bar turns `ok`, then fades back within 0.4s. Dot-matrix progress (collections, check-ins) uses 9pt dots + 6pt spacing: earned = solid violet, planned = 1.5pt pink ring, not earned = 10% white.
 
-### 6.8 悬浮玻璃 Tab Bar
-居中胶囊,宽 ≈ 屏宽 − 72,高 62,距底 26;材质同面板但模糊更强(30pt)。4 个 Tab,图标 22 + 10.5pt 文字。选中 = 淡紫胶囊(`accent` 22% 填充 + `accent-ink` 22% 内描边)+ 白字白图标;未选中 `ink-3`。Tab Bar 上方 12pt 内不放任何内容。
+### 6.8 Floating Glass Tab Bar
+A centered capsule, width ≈ screen width − 72, height 62, 26 from the bottom; same material as panels but with stronger blur (30pt). 4 tabs, icon 22 + 10.5pt label. Selected = pale-violet capsule (`accent` 22% fill + `accent-ink` 22% inner stroke) + white label and white icon; unselected is `ink-3`. Nothing is placed within 12pt above the tab bar.
 
-## 7. 动效气质
+## 7. Motion
 
-Screen Studio 把「运动」当作产品本身,动效是这套语言的第四种材质。
+Screen Studio treats motion as the product itself; motion is this language's fourth material.
 
-- **弹簧,不是缓动曲线。**所有位置与尺寸变化用弹簧:常规 `response 0.42 / damping 0.82`(几乎不过冲);推近与展开 `response 0.6 / damping 0.74`(一次轻微过冲后落定)。禁用线性与生硬的 ease-in。
-- **推近(auto-zoom)**:点开一个对象 = 从它在列表里的位置连续放大到窗里(matched geometry),同时壁纸反向缓移 8–12pt 形成视差。时长由弹簧决定,约 0.55s。**不许用淡入淡出代替推近。**
-- **运动模糊的替代**:移动端不做真模糊,用「位移中降低 8% 不透明度 + 落定后 1 帧内恢复」模拟;拖动播放头时手柄放大到 1.08 倍,松手弹回。
-- **播放头吸附**:拖到块的边缘 ±6pt 内吸附并给一次 light 触感反馈;经过块的中点不反馈。
-- **壁纸呼吸**:三团光斑以 18–24s 为周期做 ±12pt 的缓慢漂移,幅度小到用户说不出它在动,但静帧截图不会显得死。开启「减弱动态效果」时停掉漂移与视差,弹簧退化为 0.2s 的淡变。
-- **点击反馈**:按压缩到 0.97,松手弹回;主按钮按下时同色柔光收拢到 0。
+- **Springs, not easing curves.** All changes of position and size use springs: standard `response 0.42 / damping 0.82` (almost no overshoot); zoom-in and expansion `response 0.6 / damping 0.74` (one slight overshoot, then settle). Linear timing and harsh ease-in are prohibited.
+- **Auto-zoom**: opening an object = scaling it continuously from its position in the list into the window (matched geometry), while the wallpaper drifts 8–12pt in the opposite direction to create parallax. Duration is determined by the spring, about 0.55s. **Never substitute a fade for the zoom.**
+- **Stand-in for motion blur**: mobile does not do true blur; simulate it by lowering opacity by 8% during displacement and restoring it within 1 frame of settling. While the playhead is dragged, the handle scales up to 1.08×, springing back on release.
+- **Playhead snapping**: within ±6pt of a block's edge, the playhead snaps and fires one light haptic; passing a block's midpoint gives no feedback.
+- **Wallpaper breathing**: the three light blobs drift slowly by ±12pt on an 18–24s cycle — subtle enough that users can't tell it is moving, yet enough that a still screenshot never looks dead. With Reduce Motion on, stop the drift and the parallax, and let springs degrade to a 0.2s fade.
+- **Tap feedback**: scale down to 0.97 on press, spring back on release; when the primary button is pressed, its same-hue glow contracts to 0.
 
-## 8. 页面骨架(通用)
+## 8. Page Skeletons (General)
 
-- **总览页**:页标题(小字日期 / 场景 + 30pt 标题)→ 一块状态面板(一个分数或结论 + 3–4 个小读数)→ **时间轴面板占屏高 50% 以上** → 悬浮 Tab Bar。
-- **详情页**:返回圆键 → **壁纸舞台 + 悬浮窗** → 名称与 3 枚属性 chip → 一块数据图面板(曲线 + 单条轨道,把「何时」再讲一遍)→ 三格读数。
-- **记录页**:标题 → 一块累计面板(大数字 + 点阵进度)→ 条目卡(缩略图 14 圆角 + 名称 + **一条迷你轨道**当作这次记录的「指纹」)。
-- **个人页**:头像与身份浮在壁纸上(不进面板)→ 三格统计 → 一条横向的周期条(未来几天 / 几期)→ 检查器式的设置面板。
-- 任意页面:Tab Bar 之上留 ≥ 12pt;中段不许出现 > 96pt 的空带——空间多了就加高时间轴的轨道,而不是垫一段说明文字。
+- **Overview**: page title (small date / context line + 30pt title) → one status panel (a score or a conclusion + 3–4 small readouts) → **timeline panel taking 50% or more of the screen height** → floating tab bar.
+- **Detail**: round back button → **wallpaper stage + floating window** → name and 3 attribute chips → one chart panel (curve + a single track, telling "when" once more) → three readout cells.
+- **Log**: title → one cumulative panel (big number + dot-matrix progress) → entry cards (thumbnail with radius 14 + name + **a mini track** serving as that entry's fingerprint).
+- **Profile**: avatar and identity float on the wallpaper (not inside a panel) → three stat cells → one horizontal cycle strip (the next few days / periods) → an inspector-style settings panel.
+- Any page: leave ≥ 12pt above the tab bar; no empty band > 96pt in the middle of the page — when there is room to spare, raise the height of the timeline tracks rather than padding with explanatory text.
 
 ## 9. Never
 
-- 纯黑底、中性灰底;浅色模式硬套这套组件。
-- 壁纸光晕铺满全屏、铺到 Tab Bar 背后;光晕里出现硬边、条纹、可辨认图形。
-- 一屏两扇悬浮窗;窗贴屏幕边;窗里再套卡片。
-- 把时段写成「开始–结束」文字表格而不画块;两根播放头;块之间互相重叠。
-- 紫色做正文字色、做大面积背景、做分段控件选中;一屏超过 3 处实心紫。
-- 除主按钮外任何发光、描边发光、霓虹文字;渐变文字。
-- 字重 700+;mono 排中文或排正文数字;块内省略号。
-- 列表行各自带阴影的卡片;实线边框面板(必须是内阴影描边 + 顶边高光)。
-- 填充式图标、emoji、拟物插画;红绿涨跌徽章。
-- 线性动画、纯淡入淡出的页面切换、> 0.8s 的转场。
-- 方角(圆角 < 8)的任何容器;胶囊按钮与方角块混用在同一行。
+- Pure black or neutral gray backgrounds; forcing these components into a light mode.
+- Wallpaper glow that fills the whole screen or runs behind the tab bar; hard edges, stripes, or recognizable shapes in the glow.
+- Two floating windows on one screen; a window touching the screen edge; cards nested inside the window.
+- Writing time spans as a "start–end" text table instead of drawing blocks; two playheads; overlapping blocks.
+- Violet as body text color, as a large background, or as the selected segment; more than 3 solid-violet elements on one screen.
+- Any glow other than the primary button's — glowing strokes, neon text; gradient text.
+- Weight 700+; mono setting Chinese or body-text numerals; ellipses inside blocks.
+- List rows as individually shadowed cards; solid-border panels (it must be an inner-shadow stroke + top-edge highlight).
+- Filled icons, emoji, skeuomorphic illustration; red/green up-down badges.
+- Linear animation, pure-fade page transitions, transitions > 0.8s.
+- Any square-cornered container (radius < 8); capsule buttons mixed with square-cornered blocks in the same row.
 
 ---
 
-落地自检(交给 AI 生成界面后逐条对照):① 这一屏的「壁纸 / 窗或面板 / 轨道」三层是否都在;② 实心紫是否 ≤ 3 处、主按钮是否唯一;③ 所有时段是否都是块;④ 是否只有一根播放头、一扇窗、一个大数字;⑤ 底部 40% 是否足够暗、Tab Bar 是否悬浮居中;⑥ 有没有任何 700 字重、省略号、实线边框。
+Implementation checklist (run through it item by item after an AI generates the interface): ① Are all three layers — wallpaper / window or panel / track — present on this screen? ② Is solid violet used in ≤ 3 places, and is there exactly one primary button? ③ Is every time span a block? ④ Is there only one playhead, one window, and one big number? ⑤ Is the bottom 40% dark enough, and is the tab bar floating and centered? ⑥ Is there any weight 700, any ellipsis, or any solid border?

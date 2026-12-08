@@ -1,119 +1,119 @@
 ---
 name: airbnb-v2
-version: iter3
-source: "Airbnb iOS 产品本体(2025 夏季大改版:维度感 3D 图标、阴影与渐变回归;listing 页、愿望单、Profile、价格直方图),不是营销页"
+version: "3"
+source: "The Airbnb iOS product itself (summer 2025 redesign: dimensional 3D icons, the return of shadows and gradients; listing page, wishlists, Profile, price histogram), not the marketing site"
 appearance: light-only
 colors:
   canvas: "#FFFFFF"
-  ink: "#222222"           # Airbnb 的「黑」从来不是纯黑
+  ink: "#222222"           # Airbnb's "black" has never been pure black
   ink-2: "#6A6A6A"
   ink-3: "#929292"
   hairline: "#EBEBEB"
   border: "#DDDDDD"
-  wash: "#F7F7F7"          # 只给:搜索/提问这种「模态」的底、输入框、图表轨道
+  wash: "#F7F7F7"          # Only for: the backdrop of "modal" surfaces such as search/ask, input fields, chart tracks
   rausch: "#FF385C"
-  reserve-gradient: ["#E61E4D", "#E31C5F", "#D70466"]   # 只给一屏一个的主按钮
+  reserve-gradient: ["#E61E4D", "#E31C5F", "#D70466"]   # Only for the primary button, one per screen
 type:
   display: "PingFang/SF 30 · semibold · tracking -0.6"
   section: "22 · semibold · tracking -0.3"
   title: "16 · semibold"
-  body: "15 · regular · 行距 +5"
+  body: "15 · regular · line spacing +5"
   meta: "14 · regular · ink-2"
   micro: "12 · semibold"
 radius: { photo: 20, card: 16, pill: 999, button: 10 }
 shadow:
-  float: "0 6 16 · black 12%"     # 搜索胶囊、浮起卡片
-  pill: "0 2 8 · black 18%"       # 照片上的白色小徽章与圆按钮
+  float: "0 6 16 · black 12%"     # Search pill, floating cards
+  pill: "0 2 8 · black 18%"       # Small white badges and round buttons on photos
 spacing: { gutter: 24, card-gap: 16, section-gap: 36 }
 ---
 
-# Airbnb · 移动端设计规范(iter3)
+# Airbnb · Mobile Design Specification
 
-## 1. 灵魂
+## 1. Soul
 
-Airbnb 的高级感来自三件事:**大面积纯白 + 一张张圆角照片 + 只在一个地方出现的 Rausch 粉**。
-文字永远是 #222 的温和黑,半粗体,很少超过 3 个字号;阴影柔而大,让卡片像放在桌上的实物。
-2025 年改版之后又多了一层:**维度感**——3D 小图标、渐变按钮、照片上浮着白色小胶囊。
+Airbnb's sense of quality comes from three things: **expanses of pure white, rounded-corner photos one after another, and Rausch pink appearing in exactly one place**.
+Text is always the soft black of #222, set in semibold, and rarely spans more than 3 type sizes. Shadows are soft and large, so cards read as physical objects resting on a table.
+The 2025 redesign added one more layer: **dimensionality**. Small 3D icons, gradient buttons, and little white pills floating on photos.
 
-我们的 App 没有照片,只有一个 132px 的 App 图标和一串数字。规则是:
-**把每个产品的图标当成那套房子的「照片」来摆**——放大、放进一块由图标自身颜色晕开的色场里,
-让它像 listing 卡片上那张占满卡片上半部的照片。
+Our app has no photos, only a 132px app icon and a string of numbers. The rule:
+**Treat each product's icon as that home's "photo."** Enlarge it and set it in a color field diffused from the icon's own colors,
+so it reads like the photo that fills the top half of a listing card.
 
-## 2. 结构规则
+## 2. Structural Rules
 
-1. 首页 = 搜索胶囊 + 带 3D 图标的分类 tab + **若干主题不同的横滑 listing 区块**(区块标题后带 ›)。
-   **同一个产品在一屏里只许出现一次。**(iter1 教训:「涨得最快」横滑 + 「全部 24 条」竖排把同 6 条摆了两遍,一眼就是偷懒。)
-   区块要像 Airbnb 的「首尔热门房源 / 东京下个月可订」那样按**主题**切:例如「刚上架就起量」(上架 ≤30 天)和「老产品翻红」。
-2. 卡片 = 上半部「照片」+ 三行文字:名称(semibold)/ 一句是什么(ink-2,1 行)/ 数字行。卡宽 ≈ 屏宽 0.42,露出第三张的边——
-   横滑要「看得出还能滑」。
-3. 照片左上角白色小胶囊徽章**只给真有资格的卡**(当天倍数第一 = 「今日最猛」;上架 ≤30 天 = 「新上架」),右上角描边心形。
-4. 详情页 = 顶部照片 + 居中标题 + 桂冠徽章条 + **直方图紧跟在徽章条下面**(数据是这个 App 的「房源照片」,必须进首屏)
-   + 「为什么涨」「是什么」 + 底部固定预订栏。
-5. 底部 tab bar:白底、顶部 hairline、灰色描边图标,选中项 Rausch 实心。
+1. Home = search pill + category tabs with 3D icons + **several horizontally scrolling listing sections, each with a different theme** (section titles end with ›).
+   **A given product may appear only once per screen.** (Lesson learned: pairing a "fastest rising" horizontal row with a vertical "all 24 items" list showed the same 6 items twice, which reads instantly as lazy.)
+   Divide sections by **theme**, the way Airbnb does with "Popular homes in Seoul / Available next month in Tokyo": for example, "Taking off at launch" (listed ≤30 days ago) and "Back in the spotlight."
+2. Card = a "photo" on the top half + three lines of text: name (semibold) / a one-line description of what it is (ink-2, 1 line) / a numbers row. Card width ≈ 0.42 of the screen width, leaving the edge of a third card exposed.
+   A horizontal row must visibly signal that it scrolls further.
+3. The small white pill badge at the photo's top-left goes **only to cards that have earned it** (highest multiplier of the day = "Today's Top Mover"; listed ≤30 days ago = "New"). An outlined heart sits at the top-right.
+4. Detail page = top photo + centered title + laurel badge bar + **a histogram directly beneath the badge bar** (data is this app's "listing photo" and must appear above the fold)
+   + "Why it's rising" and "What it is" + a fixed reserve bar at the bottom.
+5. Bottom tab bar: white background, hairline on top, gray outlined icons, with the selected item in solid Rausch.
 
-## 2.1 「照片」怎么做(iter1 教训)
+## 2.1 How to Make the "Photo" (lessons learned)
 
-- App 图标只有 132px:**放大不超过 96pt**,并用高质量插值;128pt 会糊。
-- 照片 = 图标自身放大模糊成的色场(饱和度 ~1.3,盖 ~20% 白)+ 图标 + **图标下方一块椭圆接触阴影**——
-  让图标像 Airbnb 3D 图标那样「立在桌面上」的实物,而不是贴在色块上的贴纸。
-- 浅色图标会得到很淡的色场:接受,但必须靠接触阴影和图标投影把「物体感」撑起来。
-- iter2 教训:饱和度 1.7 时,绿色、红色图标的色场像糖果色块在喊叫,一排卡片里只看得见颜色。Airbnb 的照片是**自然光**,
-  色场要「像照片的环境光」,不能比图标本身还艳。
+- The app icon is only 132px: **never enlarge it beyond 96pt**, and use high-quality interpolation. At 128pt it blurs.
+- Photo = a color field made by enlarging and blurring the icon itself (saturation ~1.3, with a ~20% white overlay) + the icon + **an elliptical contact shadow beneath the icon**.
+  The icon should read as a physical object "standing on a tabletop," like Airbnb's 3D icons, not a sticker pasted on a color block.
+- Light-colored icons produce very pale color fields. Accept this, but the contact shadow and the icon's drop shadow must carry the sense of objecthood.
+- Lesson learned: at saturation 1.7, the color fields of green and red icons shout like candy-colored blocks, and a row of cards becomes nothing but color. Airbnb's photos are lit by **natural light**.
+  The color field should feel like "the ambient light of a photo" and must never be more vivid than the icon itself.
 
-## 3. 色彩
+## 3. Color
 
-- 页面只有白。灰底(wash)只给输入框和图表轨道。
-- **Rausch 一屏最多两处**:选中 tab + 一个主按钮(用 reserve 渐变)。
-- 数字不着色;涨幅大小靠字重与字号,不靠红绿。
+- The page is white, and only white. The gray wash is reserved for input fields and chart tracks.
+- **Rausch appears at most twice per screen**: the selected tab + one primary button (using the reserve gradient).
+- Numbers are never colored. The magnitude of a gain is expressed through weight and size, not red and green.
 
-## 4. 字体
+## 4. Typography
 
-- 中文用 PingFang,数字用 SF Pro;标题 semibold,不用 bold/heavy。
-- 价格式写法:把核心数字写成「**2,935** 单日安装」——数字 semibold,单位 regular。
+- PingFang for Chinese text, SF Pro for numerals. Headings are semibold, never bold/heavy.
+- Price-style notation: write the key figure as "**2,935** daily installs," with the number in semibold and the unit in regular.
 
-## 5. 标志性瞬间
+## 5. Signature Moments
 
-- **桂冠徽章条(Guest favorite)**:描边圆角条,左边两片桂叶夹两字短标签,右边用竖线隔出两列「大数字 + 小注」
-  (Airbnb 是「4.92 ★ | 120 条评价」,我们是「×10 涨幅 | 31 单日安装」)。
-  桂叶 ≥ 40pt、细笔画,夹着的两个字 15 semibold——桂冠是这一条的视觉锚点,不能比旁边数字小。
-  **标签必须属实**:不是当天第一就不许叫「黑马」,统一用「今日上榜」;条里不放长句(iter1 把 why 塞进去,和下面正文重复)。
-- **价格直方图 + 地图价格标签**:Airbnb 筛选器的价格分布柱图(细柱、圆角、下方滑轨 + 两颗白色圆钮)。
-  14 天安装曲线:只有今天那根 Rausch,其余 #DDDDDD(iter2 的 30% 粉柱发虚、像没加载完)。
-  **柱顶浮 Airbnb 地图上的价格标签**:起点一颗白底黑字胶囊(前一天的值),今天一颗黑底白字胶囊(选中态)——
-  图自己会说「3 → 31」,不再靠下面的文字解释。这是全 App 最「Airbnb」的一个数据瞬间。
-- **Reserve 渐变按钮**:每屏只有一个。
-- **维度感 3D 图标**:符号 + 上亮下暗渐变 + 顶部高光 + 有色投影 + 地面椭圆阴影。纯色方块(iter1 的「App」蓝方块)禁止——
-  必须是能认出的物体(手机、立方体、拼图、地球、火焰)。
+- **Laurel badge bar (Guest favorite)**: an outlined, rounded bar. On the left, two laurel leaves flank a short label. On the right, vertical dividers set off two columns of "large number + small caption"
+  (Airbnb's is "4.92 ★ | 120 reviews"; ours is "×10 growth | 31 daily installs").
+  Laurel leaves ≥ 40pt with fine strokes, and the label between them at 15 semibold. The laurel is the visual anchor of this bar and must not be smaller than the numbers beside it.
+  **The label must be truthful**: unless an item is first for the day, it may not be called a "Dark Horse." Use "Charting Today" throughout. No long sentences inside the bar (an earlier version put the "why" copy here, duplicating the body text below).
+- **Price histogram + map price tags**: the price-distribution bar chart from Airbnb's filters (thin bars, rounded corners, a slider track beneath + two white round knobs).
+  For the 14-day install curve, only today's bar is Rausch. The rest are #DDDDDD (bars in 30% pink looked washed out, as if they had not finished loading).
+  **Float Airbnb's map price tags above the bars**: a white pill with black text at the starting point (the previous day's value), and a black pill with white text for today (the selected state).
+  The chart itself says "3 → 31" and no longer depends on text below to explain it. This is the most "Airbnb" data moment in the entire app.
+- **Reserve gradient button**: only one per screen.
+- **Dimensional 3D icons**: symbol + light-to-dark top-down gradient + top highlight + tinted drop shadow + elliptical ground shadow. Solid-color squares (such as a plain blue "App" square) are prohibited.
+  Each icon must be a recognizable object (phone, cube, puzzle piece, globe, flame).
 
-## 6. 各页
+## 6. Screens
 
-- boards:搜索胶囊 → 5 个分类 3D 图标,选中项下 2pt 黑线 → 日期小字 → 区块「刚上架就起量 ›」→ 区块「老产品翻红 ›」,各自横滑,6 条各出现一次。
-- detail:照片(≈320pt)→ 居中标题 / 一句话 / 来源 · 上架时间 → 桂冠条 → 安装趋势直方图 → 为什么涨 → 是什么 → 预订栏
-  (预订栏只占安全区上方 ~76pt,下方不许再留一截空白)。
-- ask:**照搬 Airbnb 搜索模态,不做 AI 聊天模板**。wash 灰底;一张白色大圆角卡(askHeadline 当「去哪儿?」标题,
-  卡内一个描边输入框,下面「建议」列表:每条一个 56pt 浅色圆角方块里放 3D 图标 + 标题 + 副标题——
-  正是 Airbnb「推荐目的地」列表的样子)。**展开卡只包住内容,不许撑满留白**(iter2 卡里空了一大截)。
-  展开卡下面跟两张**收起的白卡**(Airbnb 的「何时 / 添加日期」「人数 / 添加人数」):左边灰色小标签,右边 semibold 值,
-  值来自 Fixture(看哪几类 = 5 类;带上今天 = 24 条)。最底一行直接落在灰底上:左边下划线「对话记录」,右边 Reserve 渐变按钮「问一问」。
-  iter3 教训:这一屏内容刚好塞满,SwiftUI 会先压缩多行标题——「直接问。」被截成「…」。**多行大标题一律锁定不压缩**,
-  空间不够时先缩建议方块(48pt)、收起卡高度(52pt)和间距,绝不动标题。
-- me:**未登录就照 Airbnb 的未登录 Profile 做,不假装有身份**(iter3 初版用了已登录的「身份卡 + 两张小卡」,
-  下半屏空了 180pt,而且「登录」字样在卡里像个名字)。结构:「我的」大标题 → 满宽身份卡(深色圆头像 +
-  一颗满宽 Reserve 渐变「登录」按钮 + 按钮下灰字「手机号 + 验证码」)→ 两张并排小卡(对话记录 / 关于 1.0.1,
-  3D 物体图标:对话气泡、书本)→「接进我的 agent」推广卡(像「成为房东」,60pt 3D 芯片)→ 页脚钉在 tab bar 上方。
-  这一屏 Rausch 只出现两次:登录按钮 + 选中的 tab;头像上不再加粉色「+」角标。
+- boards: search pill → 5 category 3D icons, with a 2pt black line under the selected item → small date text → section "Taking off at launch ›" → section "Back in the spotlight ›", each scrolling horizontally, with each of the 6 items appearing once.
+- detail: photo (≈320pt) → centered title / one-line description / source · listing date → laurel bar → install-trend histogram → Why it's rising → What it is → reserve bar
+  (the reserve bar occupies only ~76pt above the safe area, with no further blank strip left beneath it).
+- ask: **replicate Airbnb's search modal; do not build an AI chat template**. Gray wash background, with one large-radius white card (askHeadline serves as the "Where to?" title,
+  with one outlined input field inside the card and a "Suggestions" list below: each row is a 56pt light-colored rounded square holding a 3D icon + title + subtitle,
+  exactly the look of Airbnb's "Suggested destinations" list). **The expanded card wraps its content only and must not stretch to fill empty space** (an earlier version left a large void inside the card).
+  Below the expanded card sit two **collapsed white cards** (Airbnb's "When / Add dates" and "Who / Add guests"): a small gray label on the left and a semibold value on the right,
+  with values drawn from the app's data (categories to watch = 5 categories; include today = 24 items). The bottom row sits directly on the gray background: an underlined "Chat history" on the left and a Reserve gradient "Ask" button on the right.
+  Lesson learned: this screen's content fills the space exactly, and SwiftUI compresses multi-line titles first, so a headline such as "Just ask." gets truncated to "…". **Multi-line large titles are always locked against compression.**
+  When space runs short, shrink the suggestion squares (48pt), the collapsed card height (52pt), and the spacing first. Never touch the title.
+- me: **when logged out, follow Airbnb's logged-out Profile; do not pretend to have an identity** (a first draft used the logged-in "identity card + two small cards" layout,
+  which left 180pt empty on the lower half of the screen, and the "Log in" text inside the card read like a name). Structure: large "Me" title → full-width identity card (dark circular avatar +
+  one full-width Reserve gradient "Log in" button + gray text "Phone number + verification code" beneath the button) → two small side-by-side cards (Chat history / About 1.0.1,
+  with 3D object icons: speech bubble, book) → a "Connect to my agent" promo card (like "Become a host," with a 60pt 3D chip) → footer pinned above the tab bar.
+  Rausch appears only twice on this screen: the Log in button + the selected tab. The avatar no longer carries a pink "+" corner badge.
 
-## 7. 禁止
+## 7. Prohibited
 
-- 禁止深色、禁止渐变背景、禁止毛玻璃大面积铺底。
-- 禁止每行加分隔线以外的边框;卡片靠阴影或留白分开,不靠描边。
-- 禁止把 Rausch 用在文字链接以外的大面积文字上。
-- 禁止同一条数据在一屏里出现两次(列表重复、徽章条与正文重复、推广卡与设置行重复)。
-- 禁止给不属实的荣誉标签。
+- No dark colors, no gradient backgrounds, no large-area frosted-glass backdrops.
+- No borders other than row dividers. Cards are separated by shadow or whitespace, not by strokes.
+- No Rausch on large areas of text other than text links.
+- No piece of data may appear twice on one screen (duplicated lists, the badge bar repeating the body text, a promo card repeating a settings row).
+- No honorific labels that are not truthful.
 
-## 8. 仍未解决(留给下一轮)
+## 8. Still Unresolved (for the next round)
 
-- 浅色图标(如 희담필터 的白底 heedam)的「照片」色场很淡,详情页头图偏空;可以考虑给近白图标换成暖灰 wash 色场 + 更重的接触阴影。
-- 照片上的心形在浅色色场上是灰色实心,略脏;Airbnb 原版同样如此,但我们的色场比真实照片更亮,可以改为纯白描边 + 20% 黑底。
-- 只做了浅色;Airbnb 有深色模式,但品牌记忆点(白、粉、柔影)都在浅色,深色版要另起一份规范。
-- 分类 tab 只做了选中态,切到 App / GitHub 时的空状态(没有图标的 GitHub 仓库)没设计。
+- For light-colored icons (such as a white-background app icon), the "photo" color field is very pale and the detail page's hero image feels empty. Consider giving near-white icons a warm-gray wash color field + a heavier contact shadow.
+- The heart on the photo renders as solid gray on light color fields and looks slightly muddy. Airbnb's original behaves the same way, but our color fields are brighter than real photos, so it could change to a pure white outline + a 20% black backing.
+- Only the light appearance is built. Airbnb has a dark mode, but the brand's memorable traits (white, pink, soft shadows) all live in light, so a dark version needs a separate specification.
+- Category tabs have only a selected state. The empty state when switching to App / GitHub (GitHub repositories with no icon) has not been designed.

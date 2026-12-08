@@ -1,120 +1,120 @@
-# Polestar — 移动端设计语言(polestar-v2 · iter3 定稿)
+# Polestar — Mobile Design Language (polestar-v2 · final)
 
-> 独立设计语言研究,inspired by Polestar。不是官方规范,不附带任何商业字体文件,不使用官方摄影、Logo 或星标图形。
+> An independent design language study, inspired by Polestar. This is not an official specification. It ships no commercial font files and uses no official photography, logos, or star emblem.
 
-## 0. 一句话
+## 0. In one sentence
 
-**黑色展厅里亮着一件东西,下面是白纸上排好的事实。** 一种字重、黑白灰,强调色只在需要时出现,而且不能主导。
+**One object lit in a black showroom; beneath it, facts set in order on white paper.** One weight, black, white, and grey. An accent colour appears only when needed, and never leads.
 
-## 1. 品牌灵魂(遮掉 Logo 也认得出的东西)
+## 1. Brand soul (what you would recognise with the logo covered)
 
-依据:Polestar Journal 1(2018,Stockholm Design Lab 做的识别)、Lineto 为 Polestar 定制的 Unica77、polestar.com 产品页与配置器、实车细节(瑞典金卡钳与安全带、灯刃尾灯、无镀铬)。
+Sources: Polestar Journal 1 (2018, identity by Stockholm Design Lab), Unica77 as customised by Lineto for Polestar, the polestar.com product pages and configurator, and details of the cars themselves (Swedish gold calipers and seat belts, light-blade tail lamps, no chrome).
 
-1. **一种字号,一种字重。** 官方原话:典型的 Polestar 排印「只有一种字号和一种字重」。层级靠位置、留白和灰度,不靠加粗。
-2. **单色。** Polestar 白大面积使用(「纯净、明亮」),Polestar 黑是「优雅的终极信号」,中间一条灰阶。**故意没有品牌色。**
-3. **标注原则(marking principle)。** 来自法定原产地标签:Unica77 + 一根破折号「—」。只陈述事实:「just simple facts put in order」。
-4. **材料色和屏幕色分开。** 金色只属于实物(卡钳、安全带、气门帽)。屏幕上不把金色当 UI 色。
-5. **产品像展品。** 不做营销腔,产品「像艺术品一样站着」:polestar.com 产品页是全幅黑底,产品被一束光打亮。
-6. **性能参数。** 产品页的标志动作:一行三栏参数,大数字 + 小单位 + 细竖线分隔。
-7. **灯刃。** Polestar 3/4 的全宽分段尾灯:一条在黑暗里发光的细线。
+1. **One size, one weight.** In the brand's own words, typical Polestar typography has "only one size and one weight". Hierarchy comes from position, whitespace, and grey value, never from bolding.
+2. **Monochrome.** Polestar white is used across large areas ("pure, bright"), Polestar black is "the ultimate signal of elegance", and a single grey scale runs between them. **There is deliberately no brand colour.**
+3. **The marking principle.** Derived from statutory country-of-origin labels: Unica77 plus an em dash "—". It states facts only: "just simple facts put in order".
+4. **Material colour and screen colour are separate.** Gold belongs to physical objects only (calipers, seat belts, valve caps). On screen, gold is not a UI colour.
+5. **The product as an exhibit.** No marketing voice. The product "stands like a work of art": the polestar.com product page is full-bleed black, with the product picked out by a single beam of light.
+6. **Performance specs.** The signature move of the product page: one row of three spec columns, each a large numeral with a small unit, separated by thin vertical rules.
+7. **The light blade.** The full-width segmented tail lamp of the Polestar 3/4: a thin line glowing in the dark.
 
-## 2. 转译到「什么值得做」(无大图、纯中文文字与数据流)
+## 2. Translating to the app (no hero imagery; text and data only)
 
-**每屏 = 上半「黑色展厅」+ 下半「白色事实」。** 这是 polestar.com 黑白分区的手机版,也是 iter1 学到的最重要一课(见 §9)。
+**Every screen = a "black showroom" on top + "white facts" below.** This is the phone-sized version of polestar.com's black/white zoning, and the most important lesson of the first design round (see §9).
 
-| Polestar 实物 | App 里的对应 |
+| Polestar in the physical world | Its counterpart in the app |
 |---|---|
-| 黑色展厅里的产品 | 每屏顶部全幅 Polestar 黑展厅,只放这一屏的主角:头条倍数 / 产品参数 / 问题 / 登录 |
-| 灯刃尾灯 | 14 天走势 = 展厅底边一条**左右出血、贯穿全宽**的分段灯刃(像尾灯横贯整个车尾),亮度按**对数**归一,今天那格最亮并带柔光。灯刃只在黑底上出现,只表达数据,不做装饰 |
-| 三栏性能参数 | `×10 增长 | 31 现在 | 3 此前`,数字白、标签灰、竖向发丝线 |
-| 原产地标签 + 破折号 | 每屏一条标注行:`什么值得做 — 11 月 25 日 — 星期三` |
-| 配置器色板 | App 图标 = 圆形色板,一律带 0.5pt 细环(白色图标在白底上不会消失);展厅里的主角色板细环外移 4pt(配置器「已选中」) |
-| 配置器选项 | 分类切换 = 文字 + 1pt 下划线 |
-| 瑞典金卡钳 | 金色只作为**黑底上的一个小部件**(≤24pt),像黑轮毂后面的金卡钳;每屏 0–1 处,绝不做条、做边、做文字 |
+| The product in a black showroom | A full-bleed Polestar black showroom at the top of every screen, holding only that screen's hero: headline multiplier / product specs / a question / sign-in |
+| Light-blade tail lamp | The 14-day trend = a segmented light blade along the showroom's bottom edge, **bleeding off both sides and spanning the full width** (like a tail lamp running across the whole rear of the car). Brightness is normalised **logarithmically**; today's segment is the brightest and carries a soft glow. The light blade appears only on black, expresses only data, and is never decoration |
+| Three-column performance specs | `×10 Growth | 31 Now | 3 Before`, with white numerals, grey labels, and vertical hairlines |
+| Origin label + em dash | One marking line per screen: `App title — 25 November — Wednesday` |
+| Configurator swatches | App icon = a circular swatch, always with a 0.5pt thin ring (so a white icon never disappears on a white background); the hero swatch in the showroom has its ring offset outward by 4pt (the configurator's "selected" state) |
+| Configurator options | Category switcher = text + a 1pt underline |
+| Swedish gold caliper | Gold appears only as **one small part on black** (≤24pt), like a gold caliper behind a black wheel; 0–1 instances per screen, and never as a bar, a border, or text |
 
-## 3. 色彩
+## 3. Colour
 
-| token | hex | 用途 |
+| token | hex | Usage |
 |---|---|---|
-| space | #0E0E0E | 展厅底(Polestar 黑) |
-| space-rule | #2A2A2A | 展厅里的发丝线 |
-| snow | #FFFFFF | 事实区底(Polestar 白) |
-| rule | #DEDEDE | 白底发丝线 0.5pt |
-| ink | #101010 | 白底正文 |
-| ink-2 | #6B6B6B | 白底次要 |
-| ink-3 | #A3A3A3 | 白底标注 |
-| light | #F4F4F4 | 黑底正文 / 灯刃最亮 |
-| light-2 | #8C8C8C | 黑底次要 |
-| light-3 | #5A5A5A | 黑底标注 |
-| gold | #C9A24B | 瑞典金(近似值,非官方),只做黑底上的小部件 |
+| space | #0E0E0E | Showroom background (Polestar black) |
+| space-rule | #2A2A2A | Hairlines inside the showroom |
+| snow | #FFFFFF | Facts-area background (Polestar white) |
+| rule | #DEDEDE | Hairlines on white, 0.5pt |
+| ink | #101010 | Body text on white |
+| ink-2 | #6B6B6B | Secondary text on white |
+| ink-3 | #A3A3A3 | Marking text on white |
+| light | #F4F4F4 | Body text on black / brightest light-blade segment |
+| light-2 | #8C8C8C | Secondary text on black |
+| light-3 | #5A5A5A | Marking text on black |
+| gold | #C9A24B | Swedish gold (approximate, unofficial); small parts on black only |
 
-不做渐变、不做阴影、不做毛玻璃、不做卡片。唯一的「光」是灯刃今天那格的柔光。
+No gradients, no shadows, no frosted glass, no cards. The only "light" is the soft glow on today's segment of the light blade.
 
-## 4. 字体
+## 4. Typography
 
-- 品牌字:Unica77(Lineto,商业,**不附带**)。
-- iOS 系统替代:SF Pro Regular(字距收紧)+ 苹方 SC Regular。Helvetica 被 Polestar 自己否掉过(「太普通」),别用。
-- 开源替代:Inter / Inter Tight + Noto Sans SC。
-- **全站只用 Regular。** 字号三档:标注 12 / 正文 15 / 参数 34–88。层级靠灰度和位置。
-- 「×」是单位,不是脚注:**永远用灰色**(白底 ink-3 / 黑底 light-3)、和数字同一基线;展厅大数字里 × 为数字的 0.5 倍,22pt 以下的小数字里 × 为 0.8 倍。绝不做上标。数字字距 -2 到 -4。
-- 中文不加字距。
+- Brand typeface: Unica77 (Lineto, commercial, **not included**).
+- iOS system substitute: SF Pro Regular (with tightened tracking) + PingFang SC Regular. Polestar itself rejected Helvetica ("too ordinary"); do not use it.
+- Open-source substitute: Inter / Inter Tight + Noto Sans SC.
+- **Regular only, everywhere.** Three size tiers: marking 12 / body 15 / specs 34–88. Hierarchy comes from grey value and position.
+- "×" is a unit, not a footnote: **always grey** (ink-3 on white / light-3 on black) and on the same baseline as the numeral. In large showroom numerals, × is 0.5 times the numeral size; in small numerals below 22pt, × is 0.8 times. Never superscript. Numeral tracking is -2 to -4.
+- No added tracking on CJK text.
 
-## 5. 形状与布局
+## 5. Shape and layout
 
-- 圆角 0。无卡片:内容直接落在黑或白上,用发丝线分组。
-- 左右边距 20,内容左对齐。
-- 展厅占屏高 40–60%,里面只有一个主角。**主角压在展厅底部**(标注行在顶、主角在底,中间是空的黑):这是 polestar.com 产品首屏的构图,车停在展厅地面上,文字在左下。白色事实区紧凑排在下半屏,不留大块空白;如果白区内容少,让展厅长高,而不是让白区空着。
-- 按钮:黑底上用白键(白底黑字),白底上用黑键;高 56,直角,文字左、「→」右。
+- Corner radius 0. No cards: content sits directly on black or white, grouped by hairlines.
+- Left and right margins 20; content is left-aligned.
+- The showroom takes 40–60% of the screen height and holds a single hero. **The hero is anchored to the bottom of the showroom** (marking line at the top, hero at the bottom, empty black between). This is the composition of the polestar.com product hero: the car parked on the showroom floor, text at the lower left. The white facts area is packed tightly into the lower half of the screen, with no large blank areas; if the white area has little content, let the showroom grow taller rather than leaving the white area empty.
+- Buttons: a white button on black (white fill, black text), a black button on white; height 56, square corners, text on the left, "→" on the right.
 
-## 6. 组件
+## 6. Components
 
-- **标注行**:12pt,`A — B — C`。
-- **色板**:圆形 30–36pt,0.5pt 细环;主角色板细环外移 4pt。
-- **参数三栏**:数字 34 + 下方 12pt 标签,竖向发丝线。
-- **灯刃**:左右出血全宽,14 格等宽,高 3,格间 2;亮度 = log(v)/log(max) 映射到 0.14–1;今天格加 8pt 白色柔光;下方两端 12pt 标注「14 天前」「今天」仍对齐 20pt 边距。
-- **金卡钳**:黑键里的「→」或展厅里一个 5pt 方点,只能二选一。
-- **底栏**:白底,三段文字,当前项上方一条 18×1 黑线。
+- **Marking line**: 12pt, `A — B — C`.
+- **Swatch**: circular, 30–36pt, 0.5pt thin ring; the hero swatch's ring is offset outward by 4pt.
+- **Three-column specs**: numeral at 34 + a 12pt label beneath, separated by vertical hairlines.
+- **Light blade**: full width, bleeding off both sides; 14 equal-width segments, height 3, gap 2; brightness = log(v)/log(max) mapped to 0.14–1; today's segment adds an 8pt white soft glow; the 12pt labels beneath each end, "14 days ago" and "Today", still align to the 20pt margins.
+- **Gold caliper**: either the "→" inside a black button or a single 5pt square dot in the showroom. One or the other, never both.
+- **Bottom bar**: white background, three text items, an 18×1 black line above the current item.
 
-## 7. 四个页面
+## 7. The four screens
 
-- **榜单**:展厅(标注行 → 留空 → `01 — Google Play` + 选中色板 → ×489(112pt)→ `单日安装 6 → 2,935` → 全宽灯刃 → 名字与一句话)→ 白区(分类选项 → 发丝线列表:序号 / 色板 / 名字 + 一句话 / 灰× + 数字)。
-- **详情**:展厅(← 榜单 → 标注 → 名字 + 一句话 → 参数三栏 → 灯刃)→ 白区(为什么涨 / 是什么 → 事实表,不重复参数里已有的数)→ 底部黑键,上方留白与发丝线隔开。
-- **问一问**:展厅自适应长高(标注在顶,大标题 + 副标题压在底部)→ 白区(三个编号选项 → 直角输入条 + 黑色发送键,金色「→」),白区不留空。
-- **我的**:展厅自适应长高(标注在顶,「登录」+ 白键压在底部)→ 白区(设置行 → 页脚标注)。只用 Fixture 里的文案,不自编口号;只有可进入的行才带「→」,纯信息行(版本号)不带。
+- **Rankings**: showroom (marking line → empty space → `01 — Google Play` + selected swatch → ×489 (112pt) → `Daily installs 6 → 2,935` → full-width light blade → name and one-line description) → white area (category options → hairline list: index / swatch / name + one-line description / grey × + numeral).
+- **Detail**: showroom (← Rankings → marking line → name + one-line description → three-column specs → light blade) → white area (why it is growing / what it is → a facts table that does not repeat figures already shown in the specs) → a black button at the bottom, separated from the content above by whitespace and a hairline.
+- **Ask**: the showroom grows to fit (marking line at the top, large title + subtitle anchored to the bottom) → white area (three numbered options → a square-cornered input bar + a black send button with a gold "→"); the white area is left with no empty space.
+- **Profile**: the showroom grows to fit (marking line at the top, "Sign in" + a white button anchored to the bottom) → white area (settings rows → footer marking line). Use only the copy supplied with the product; do not invent slogans. Only rows that navigate somewhere carry a "→"; purely informational rows (the version number) do not.
 
-## 8. 禁止
+## 8. Don't
 
-- 卡片、圆角、阴影、渐变背景、彩色强调条。
-- 粗体。
-- 金色做条 / 边 / 文字。
-- 自编营销文案。
+- Cards, rounded corners, shadows, gradient backgrounds, coloured accent bars.
+- Bold type.
+- Gold as a bar / border / text.
+- Invented marketing copy.
 
-## 9. 评审记录
+## 9. Review log
 
-### iter1 → iter2(看图后写回)
-- **像「瑞士极简模板」,不像 Polestar。** 白底黑字 + 发丝线 + 灰卡片,换成任何极简 App 都成立。缺的是 polestar.com 最有辨识度的东西:**全幅黑色展厅**和黑白分区。→ 每屏改为「黑展厅 + 白事实」。
-- **灰色卡片 + 金色左边条 = Notion 引用块。** 金色当成 UI 条完全不是安全带的感觉,反而廉价。→ 回到官方「金色只属实物」:金色只做黑底上的小部件(卡钳)。
-- **灯刃在白底上像加载进度条**;Loquelo 13 天都是 6,线性归一后只有最后一格有内容。→ 灯刃只放黑底,亮度改对数,今天格带柔光——这才是尾灯。
-- **×489 太笨重**:96pt 的「×」和数字一样大,像促销价。→ ×缩到 0.45、顶对齐。
-- **白色图标裁成圆后消失**(희담필터)。→ 色板外加细环(配置器选中态)。
-- **详情页重复**:上架、区间在参数和事实表里各出现一次;黑键压住最后一行。→ 事实表只放参数里没有的;黑键上方加留白和发丝线。
-- **问一问、我的下半屏空了 35–40%**;我的页口号是自编的。→ 展厅把上半屏的分量撑起来;只用 Fixture 文案。
+### Round 1 → Round 2 (written back after reviewing the renders)
+- **It looked like a "Swiss minimalist template", not like Polestar.** Black text on white + hairlines + grey cards would hold up for any minimalist app. What was missing is the most recognisable thing about polestar.com: the **full-bleed black showroom** and the black/white zoning. → Every screen became "black showroom + white facts".
+- **Grey card + gold left bar = a Notion quote block.** Gold used as a UI bar feels nothing like a seat belt, and reads as cheap instead. → Back to the brand's own rule that gold belongs to physical objects only: gold appears solely as a small part on black (the caliper).
+- **On white, the light blade looked like a loading progress bar.** One sample app sat at 6 for 13 straight days, so with linear normalisation only the last segment showed anything. → The light blade sits on black only, brightness is logarithmic, and today's segment carries a soft glow. That is what makes it a tail lamp.
+- **×489 was too heavy**: at 96pt the "×" was as large as the numeral and read like a sale price. → × reduced to 0.45 and top-aligned.
+- **A white app icon disappeared once cropped to a circle.** → A thin ring was added around the swatch (the configurator's selected state).
+- **The Detail screen repeated itself**: launch date and range each appeared once in the specs and again in the facts table, and the black button covered the last row. → The facts table holds only what the specs do not; whitespace and a hairline were added above the black button.
+- **The lower 35–40% of the Ask and Profile screens was empty**, and the slogan on the Profile screen was invented. → The showroom carries the weight of the upper half of the screen; only supplied copy is used.
 
-### iter2 → iter3(看图后写回)
-- **黑展厅成立了**:四屏一眼是 polestar.com 的黑白分区,金色「→」像黑轮毂后的卡钳,是全套最「贵」的一个细节。保留。
-- **小号倍数的「×」变成了上标**:列表里「ˣ48」像脚注或排版错误。→ × 是单位:永远灰色、同基线、小字号里 0.8 倍,绝不上标。
-- **展厅上下空、内容浮在中间**:榜单标注行和头条之间有 90pt 无意义的空,问一问 / 我的白区下半屏仍空 25–45%。→ 主角压到展厅底部(产品首屏构图),展厅自适应长高吃掉多余高度,白区紧凑。
-- **灯刃还是「图表」不是「尾灯」**:缩在 20pt 边距里、4pt 粗,像进度条。→ 灯刃左右出血贯穿全宽、3pt 细,今天格柔光加大。
-- **白色图标在白底列表里仍消失**(희담필터)。→ 所有色板一律带细环。
-- **头条数字还可以更大**:88pt 在黑展厅里显得拘谨。→ 112pt。
-- **「关于 1.0.1 →」**:纯信息行不该有箭头。
+### Round 2 → Round 3 (written back after reviewing the renders)
+- **The black showroom works**: all four screens read at a glance as polestar.com's black/white zoning, and the gold "→" looks like a caliper behind a black wheel, the single most "expensive" detail in the whole set. Kept.
+- **The "×" on small multipliers had become a superscript**: "ˣ48" in the list looked like a footnote or a typesetting error. → × is a unit: always grey, on the baseline, 0.8 times at small sizes, never superscript.
+- **The showroom was empty above and below, with content floating in the middle**: there was 90pt of meaningless space between the marking line and the headline on Rankings, and the lower half of the white area on Ask / Profile was still 25–45% empty. → The hero is anchored to the bottom of the showroom (the product-hero composition), the showroom grows to absorb the spare height, and the white area stays compact.
+- **The light blade was still a "chart", not a "tail lamp"**: confined within the 20pt margins and 4pt thick, it looked like a progress bar. → The light blade bleeds off both sides across the full width, thins to 3pt, and the glow on today's segment is enlarged.
+- **A white app icon still disappeared in the white-background list.** → Every swatch now carries the thin ring, without exception.
+- **The headline numeral could go larger**: 88pt looked timid in the black showroom. → 112pt.
+- **"About 1.0.1 →"**: a purely informational row should not carry an arrow.
 
-### iter3 结果(定稿)
-- **成立的**:四屏是同一套系统:顶部黑展厅里只有一个主角,下半屏是白纸上的事实。全宽灯刃在榜单和详情里像一条点亮的尾灯,今天那格的柔光落在屏幕右缘。灰色「×」终于读成单位:列表里的 `×48` 和展厅里的 `×489` 是同一个排印规则。金色只出现在黑键 / 发送键的「→」上。全站只用一种字重。
-- **问一问**的构图最像 polestar.com 首屏:上面 40% 是空的黑,标题停在展厅地面上。
+### Round 3 result (final)
+- **What works**: the four screens are one system. The black showroom at the top holds a single hero, and the lower half of the screen is facts on white paper. On Rankings and Detail, the full-width light blade reads as a lit tail lamp, with the soft glow of today's segment falling on the right edge of the screen. The grey "×" finally reads as a unit: `×48` in the list and `×489` in the showroom follow the same typographic rule. Gold appears only on the "→" of the black button / send button. One weight is used throughout.
+- **Ask** has the composition closest to the polestar.com hero: the top 40% is empty black, and the title rests on the showroom floor.
 
-## 10. 仍未解决(留给下一轮)
-- **我的**:展厅里只有「登录」两个字,上面 60% 的空黑不像问一问那样有分量。可以考虑登录后把用户自己的数据(问过几次、收藏几条)作为主角放进展厅;未登录态的展厅可以矮一些。
-- **SF Pro 仍偏 iOS 原生**:Unica77 字身更紧、更方,系统字体模仿不到。正式产品建议内置开源 Inter Tight,或者购买 Unica77 授权。
-- **彩色图标**在黑白系统里仍然是唯一的杂色。现在只靠色板细环约束;是否在列表里去色,要等真实用户测过再定。
-- **没有做浅色展厅版本**(白色版 Polestar 3 那样的「Snow」主题),也没有做灯刃的点亮动画。
+## 10. Still unresolved (for the next round)
+- **Profile**: the showroom holds only the words "Sign in", and the 60% of empty black above them lacks the weight it has on Ask. Once signed in, the user's own data (questions asked, items saved) could become the hero in the showroom; the signed-out showroom could be shorter.
+- **SF Pro still leans iOS-native**: Unica77 is tighter and squarer in its letterforms, and a system font cannot imitate it. For a shipping product, bundle the open-source Inter Tight or license Unica77.
+- **Colourful app icons** remain the only stray colour in a black-and-white system. For now they are constrained only by the swatch ring; whether to desaturate them in the list should wait for testing with real users.
+- **No light showroom variant was built** (a "Snow" theme, like a white Polestar 3), and neither was a light-up animation for the light blade.

@@ -1,89 +1,86 @@
-# Braun v2 — 「仪器面板」:暖白机身、炭黑读数窗、一把黄色等号键
+# Braun v2 — "The Instrument Panel": A Warm-White Body, a Charcoal Display Window, and One Yellow Equals Key
 
-> 独立设计语言研究,inspired by Braun(Rams / Lubs 时代的工业设计与今日 Braun 品牌)。不含任何商业字体文件,不使用 Braun 商标。
-> 版本:v3 final(iter1、iter2、iter3 首拍看图后修订;v2 改动标 ⟲,v3 改动标 ⟳)
+> An independent design-language study inspired by Braun (the industrial design of the Rams / Lubs era and the Braun brand today). Contains no commercial font files and does not use Braun trademarks.
+> Version: v3 final, revised after three rounds of on-device review.
 
-**适合**:以数字、排行、指标为主的工具型 App(数据日报、监控、财务、健康读数),希望显得精确、可信、经久,而不是热闹。**不适合**:以图片/情绪为主的内容社区、儿童产品。
+**Good for**: utility apps built around numbers, rankings, and metrics (daily data digests, monitoring, finance, health readouts) that want to feel precise, trustworthy, and durable rather than lively. **Not for**: image-led or mood-led content communities, or products for children.
 
-## 0. 一句话灵魂
+## 0. The Soul, in One Sentence
 
-**App 不是一张网页,是一台仪器。** 屏幕是一块暖白的机身面板;最重要的那个数字住在一扇炭黑的读数窗里;整屏只有一个颜色——一把黄色的「等号键」——告诉你此刻最该看/按哪里。其余一切都是灰阶、刻度、发丝线和精确的小号标注。
+**The app is not a web page. It is an instrument.** The screen is a warm-white body panel. The single most important number lives in a charcoal display window. There is exactly one color on the whole screen — a yellow "equals key" — and it tells you where to look or press right now. Everything else is grayscale, tick marks, hairlines, and precise small-size labels.
 
-遮掉 Logo 也认得出 Braun 的三个来源:
-1. **ET66 计算器**:界面靠键帽颜色分工——黑/褐为常规,绿为功能,**唯一一颗黄色的「=」键**吸引视线。
-2. **AB 1 / BN 系列钟表**:白表盘、细黑刻度、**一根黄色秒针**。刻度是信息,黄色是「现在」。
-3. **T3 / SK 4 / T 1000 音频**:暖白机身、规则圆孔栅格、调谐刻度尺、**一排波段按键(按下的那颗下沉)**、印在机身上的小号无衬线标注。
+Three sources that make Braun recognizable even with the logo covered:
+1. **The ET66 calculator**: the interface divides its labor by keycap color — black and brown for routine keys, green for functions, and **a single yellow "=" key** that draws the eye.
+2. **The AB 1 / BN series clocks and watches**: a white dial, fine black tick marks, and **one yellow second hand**. The ticks are the information; the yellow is "now".
+3. **T3 / SK 4 / T 1000 audio**: a warm-white body, a regular grid of round perforations, a tuning scale, **a row of band keys (the pressed one sits lower)**, and small sans-serif labels printed directly on the body.
 
-⟲ **反面教材(iter1 自查)**:「暖灰底 + 一张大深色 widget 卡 + 普通列表」只是换皮。Braun 感不来自颜色,来自**每个元素都像被加工出来的零件**:有尺寸、有公差、有刻度、对齐到同一条线。
+**Anti-pattern (found in the first build)**: "warm gray background + one large dark widget card + an ordinary list" is only a reskin. The Braun quality does not come from color. It comes from **every element looking like a machined part**: it has dimensions, tolerances, and graduations, and it aligns to a shared line.
 
-## 1. 色彩(灰阶是主体,颜色是信号)
+## 1. Color (Grayscale Is the Body, Color Is the Signal)
 
-| token | 值 | 用途 |
+| token | Value | Usage |
 |---|---|---|
-| `shell` | `#EFEDE8` | 机身底色,全屏铺满(暖白,不是纯白) |
-| `panel` | `#F8F7F4` | 抬起的面板 / 键帽 |
-| `groove` | `#E3E0D9` | 凹槽:输入槽、开关轨道、被按下的键 |
-| `hairline` | `#D9D6CF` | 发丝线、面板描边 0.5pt |
-| `ink` | `#222221` | 主文字、炭黑控件 |
-| `graphite` | `#5C5B57` | 次级文字(≥5:1 于 shell) |
-| `mute` | `#8E8C86` | 刻度、单位、编号,仅辅助 |
-| `window` | `#262624` | 读数窗 |
-| `windowText` / `windowMute` | `#F2F0EA` / `#8F8D86` | 窗内主读数 / 刻度标注 |
-| `signal` | `#F2B300` | **黄色等号键**:每屏一处实心填充,上放 ink 字 |
-| `power` | `#3C8F5A` | 绿色指示灯,只做 6pt 圆点 |
+| `shell` | `#EFEDE8` | Body color, full-bleed across the screen (warm white, not pure white) |
+| `panel` | `#F8F7F4` | Raised panels / keycaps |
+| `groove` | `#E3E0D9` | Recesses: input slots, switch tracks, pressed keys |
+| `hairline` | `#D9D6CF` | Hairlines, 0.5pt panel strokes |
+| `ink` | `#222221` | Primary text, charcoal controls |
+| `graphite` | `#5C5B57` | Secondary text (≥5:1 against shell) |
+| `mute` | `#8E8C86` | Tick marks, units, index numbers; supporting use only |
+| `window` | `#262624` | Display window |
+| `windowText` / `windowMute` | `#F2F0EA` / `#8F8D86` | Primary readout inside the window / scale labels |
+| `signal` | `#F2B300` | **The yellow equals key**: one solid fill per screen, with ink text on top |
+| `power` | `#3C8F5A` | Green indicator light, used only as a 6pt dot |
 
-- 黄色只做**填充**(键帽、秒针),不做文字色。⟳ **每屏只有一个黄色「陈述」**:要么一颗黄键,要么一扇读数窗里的秒针(同一扇窗里的黄键+秒针算同一句话)。列表行的微刻度**永远不用黄**——iter2 五根黄秒针并列,黄色立刻从「信号」降级为「装饰」。
-- App icon 是唯一允许的外来彩色:缩小、加 0.5pt 描边,像嵌进机身的铭牌。
+- Yellow is a **fill** only (keycaps, the second hand), never a text color. **Each screen makes exactly one yellow "statement"**: either one yellow key, or the second hand inside one display window (a yellow key and a second hand in the same window count as one sentence). Micro scales in list rows are **never yellow** — five yellow second hands in a column instantly demote yellow from "signal" to "decoration".
+- App icons are the only outside color allowed: scaled down, with a 0.5pt stroke, like a nameplate set into the body.
 
-## 2. 字体
+## 2. Typography
 
-- 拉丁与数字:**Helvetica Neue**(iOS 自带;Braun 前任企业字体即 Neue Helvetica,现任为定制的 Braun Linear——一款笔画几乎无粗细变化的人文无衬线)。开源替代:Inter / Nimbus Sans。读数与右对齐数字列用等宽数字(混排见下)。
-- ⟲ **数字只用 Light / Regular,禁止 Thin / UltraLight**。Thin 是 iOS 锁屏的语气;Braun 的数字是印刷在表盘上的,笔画要有实在的厚度。
-- 中文:**PingFang SC**(开源替代 Noto Sans SC / 思源黑体)。标题 Medium;禁止 Heavy/Black。
-- ⟳ **中文串里的数字也是 Helvetica。**「11 月 25 日」「今日 24 条」「2026 年 7 月」这类混排,数字/拉丁段切到 Helvetica Neue,汉字留 PingFang(按字符段拼接 Text)。PingFang 的数字偏圆偏宽,一出现就破坏「表盘印刷」的气质。正文长句不强求。
-- ⟳ **混排用比例数字,读数用等宽数字。** Helvetica Neue 默认等宽数字,「1」两侧空得像缺字(iter3 首拍「11␣␣月」);日期、标题、铭牌值里打开 proportional figures,只有读数窗大数字和右对齐倍数列保持等宽。汉字与字母/数字相接处补 1/6 em 间隙(「修图 App」),标点处不补。
-- 层级(pt):窗内读数 52–60 Light;页标题 30 Medium;条目标题 17 Medium;正文 16 Regular 行距 +7;**标注 11 Medium、字距 +0.6、graphite**——印在机身上的那行小字。
+- Latin and numerals: **Helvetica Neue** (ships with iOS; Braun's former corporate typeface was Neue Helvetica, and its current one is the custom Braun Linear — a humanist sans-serif with almost no stroke contrast). Open-source alternatives: Inter / Nimbus Sans. Readouts and right-aligned number columns use tabular figures (see the mixed-script rules below).
+- **Numerals use Light / Regular only. Thin / UltraLight are forbidden.** Thin is the voice of the iOS Lock Screen; Braun's numerals are printed on a dial, and their strokes need real substance.
+- Chinese text: **PingFang SC** (open-source alternatives: Noto Sans SC / Source Han Sans). Titles in Medium; Heavy / Black are forbidden.
+- **Numerals inside Chinese strings are also Helvetica.** In mixed-script strings such as dates, month headings, and item counts ("24 items today"), set the numeral and Latin runs in Helvetica Neue and leave the Han characters in PingFang, concatenating `Text` by character run. PingFang's numerals are rounder and wider, and they break the "printed on a dial" character the moment they appear. Long body sentences are exempt.
+- **Proportional figures for mixed text, tabular figures for readouts.** Helvetica Neue defaults to tabular figures, which leaves so much space around a "1" that a date like "11" appears to be missing a character. Turn on proportional figures in dates, titles, and type-plate values; only the large display-window numerals and the right-aligned multiplier column stay tabular. Where a Han character meets a letter or numeral, add a 1/6 em gap; add none at punctuation.
+- Hierarchy (pt): window readout 52–60 Light; page title 30 Medium; item title 17 Medium; body 16 Regular with line spacing +7; **label 11 Medium, tracking +0.6, graphite** — the line of small type printed on the body.
 
-## 3. 形状与深度
+## 3. Shape and Depth
 
-- 圆角:面板 18,键 12 或正圆,图标 11(44pt),读数窗 16。
-- ⟲ **哑光,不反光。** 键帽只允许「顶边 1px 高光 + 底边 1px 暗线」表达凸起;禁止整面高光渐变(iter1 的黄键像金色糖果,底部长键像玻璃)。凹面(槽、窗)用顶部 1px 内暗线。
-- 禁止大投影;最多 1pt 接触阴影。
-- 网格 8pt;边距 20;文字左对齐,数字列右对齐成一条竖线。
+- Corner radii: panels 18, keys 12 or fully circular, icons 11 (at 44pt), display window 16.
+- **Matte, never glossy.** A keycap may express its raised form only with a 1px top highlight and a 1px bottom shadow line. Full-surface highlight gradients are forbidden: they turn the yellow key into a piece of gold candy and a long bottom key into glass. Recessed surfaces (grooves, windows) take a 1px inner shadow line along the top.
+- No large drop shadows; at most a 1pt contact shadow.
+- 8pt grid; 20 margins; text is left-aligned, and number columns are right-aligned into a single vertical line.
 
-## 4. 标志性组件
+## 4. Signature Components
 
-1. **读数窗 Display Window** ⟲:炭黑、凹进(顶部内暗线)。**紧凑**:高度 ≤ 190pt,内部不留死黑——大读数与刻度尺并排或紧贴。每屏最多一扇。
-2. **刻度尺 Scale**:时间序列画成等距竖刻度(调谐刻度/分钟刻度),下方一排细小副刻度;最新一格是黄色秒针。⟲ 同一组件出现在三个尺度:窗内大刻度、列表行内 **微刻度**、详情窗。重复一个零件,而不是发明多个。
-   ⟳ 微刻度:14 格 × 16pt,ink 色,**每格最低 35% 高**(否则平坦段缩成点,读成虚线引导符),最新一格加粗 2 倍;外加一条 0.5pt 基线,读起来是「梳齿」而非「省略号」。
-3. **键 Key**:哑光圆形/圆角方形;主操作唯一黄键;次操作 ink 键(像 ET66 的黑键)或 panel 键。
-4. **滑动开关 Slide Switch** ⟲:凹槽轨道 + 炭黑滑块;**每段按内容宽度,绝不换行**(iter1「Chrome 插件」断成两行)。
-5. **波段键底栏 Band Keys** ⟲:底栏不用 SF 图标,做成 T 1000 式的一排按键,只有文字;选中的键「按下」(groove 底 + ink 字 + 顶部内暗线),其余为平面 graphite 字。
-6. **指示灯 LED**:6pt 绿点 + 一行标注。
-7. **栅格 Grille** ⟲⟳:孔是**孔**——graphite 而非纯黑、直径 4pt、节距 8pt,放在一块略凹的场里,孔下缘一丝高光;iter2 的纯黑实心点像盲文/点阵打印。全 App 只出现一次(问一问),而且要**大**:它是 AI 的「扬声器」,是该页的英雄零件。
-8. **铭牌 Type Plate** ⟲:规格参数不用 iOS 设置分组,做成机身背面的铭牌:发丝线框、小号标注 + 等宽值,两列网格。⟳ 只写读数窗里**没有**的事实,重复的格子删掉。
+1. **Display Window**: charcoal and recessed (inner shadow line along the top). **Compact**: height ≤ 190pt, with no dead black inside — the large readout and the scale sit side by side or directly against each other. At most one per screen.
+2. **Scale**: a time series drawn as evenly spaced vertical ticks (a tuning scale / minute scale), with a row of fine minor ticks beneath; the latest tick is the yellow second hand. The same component appears at three sizes: the large scale in the window, the **micro scale** inside list rows, and the detail window. Repeat one part rather than inventing several.
+   Micro scale: 14 ticks × 16pt, in ink, **each tick at least 35% height** (otherwise flat stretches shrink to dots and read as a dotted leader), with the latest tick 2× as thick; add a 0.5pt baseline so it reads as "comb teeth" rather than an "ellipsis".
+3. **Key**: a matte circle or rounded square. The primary action is the only yellow key; secondary actions are ink keys (like the black keys on the ET66) or panel keys.
+4. **Slide Switch**: a groove track with a charcoal thumb. **Each segment is sized to its content and never wraps** — a label like "Chrome extension" must not break onto two lines.
+5. **Band Keys (bottom bar)**: the bottom bar uses no SF Symbols. It is a row of keys in the manner of the T 1000, text only; the selected key is "pressed" (groove fill + ink text + inner shadow line along the top), and the rest are flat graphite text.
+6. **LED**: a 6pt green dot plus one line of label text.
+7. **Grille**: the holes are **holes** — graphite rather than pure black, 4pt in diameter, on an 8pt pitch, set in a slightly recessed field, with a trace of highlight on each hole's lower edge. Solid pure-black dots read as braille or dot-matrix print. It appears exactly once in the whole app (on the Ask screen), and it must be **large**: it is the AI's "speaker", the hero part of that screen.
+8. **Type Plate**: specifications do not use iOS grouped-settings styling. They are a nameplate from the back of the device: a hairline frame, small labels + tabular values, in a two-column grid. Include only facts that are **not** already in the display window; delete any duplicate cells.
 
-## 4.5 构图 ⟳
+## 4.5 Composition
 
-- 读数窗、铭牌里**不允许省略号截断**:放不下就删掉次要文字,而不是「…」。
-- **屏幕中段不允许出现 >120pt 的死空带。** 空白只能有两种去处:被英雄零件(读数窗、扬声器)放大吸收,或者自然沉到页面底部(自上而下阅读的终点)。不要把页脚钉在底部、在中间留个洞(iter2「我的」)。
-- 每页有且只有一个英雄零件:榜单=读数窗,详情=读数窗+黄键,问一问=扬声器,我的=登录键面板。
+- **No ellipsis truncation** in the display window or the type plate: if it does not fit, delete the secondary text rather than showing "…".
+- **No dead band taller than 120pt in the middle of the screen.** Empty space has only two places to go: absorbed by enlarging the hero part (display window, speaker), or settling naturally at the bottom of the page (the end of a top-to-bottom read). Do not pin a footer to the bottom and leave a hole in the middle.
+- Each screen has exactly one hero part: Rankings = the display window; Detail = the display window + yellow key; Ask = the speaker; Profile = the sign-in key panel.
 
-## 5. 页面骨架(给「什么值得做」)
+## 5. Screen Skeletons (for a Sample Rankings App)
 
-- **榜单**:机身抬头(标注 + 日期 + LED);滑动开关;第一名进紧凑读数窗(左大倍数、右刻度尺、下方铭牌行);其余编号行:`02` / 图标 / 名称+副题 / **微刻度** / 右对齐倍数。
-- **详情**:哑光返回圆键 + 来源标注;名称大标题;读数窗:`3 → 31` + 哑光黄色 `×10` 键 + 刻度尺;`01 为什么涨` `02 是什么`;铭牌;底部 ink 长键 + panel 方键。
-- **问一问** ⟲⟳:顶部整宽**大**扬声器面板(约 200pt 高:栅格 + 右侧「3000+ 研究过的产品」读数 + LED「就绪」),标题 + 副题,建议做成**一块键盘矩阵面板**(三行发丝线分隔,行首编号,行尾小圆键),底部凹槽输入 + 黄色发送键。不留中段空洞。
-- **我的** ⟲⟳:登录面板(凹槽头像 + 黄色前进键);设置行面板;**铭牌紧跟其后**(产品 / 版本 / 今日),空白自然沉到底部。
-- 底栏:波段键。
+- **Rankings**: body header (label + date + LED); slide switch; the first-place item goes in a compact display window (large multiplier on the left, scale on the right, a type-plate row beneath); the remaining items are numbered rows: `02` / icon / name + subtitle / **micro scale** / right-aligned multiplier.
+- **Detail**: matte circular back key + source label; large name title; display window: `3 → 31` + matte yellow `×10` key + scale; `01 Why it's rising` `02 What it is`; type plate; at the bottom, a long ink key + a square panel key.
+- **Ask**: a full-width, **large** speaker panel at the top (about 200pt tall: grille + a "3000+ products researched" readout on the right + a "Ready" LED), then title + subtitle. Suggestions form **a single key-matrix panel** (three rows separated by hairlines, an index number at the start of each row, a small circular key at the end). At the bottom, a groove input + yellow send key. No hole in the middle.
+- **Profile**: sign-in panel (groove avatar + yellow forward key); settings-row panel; **the type plate follows immediately** (product / version / today), and empty space settles naturally at the bottom.
+- Bottom bar: band keys.
 
-## 5.5 暗色(推导,未实拍)
+## 5.5 Dark Mode (Derived, Not Yet Validated in a Build)
 
-shell `#1C1C1B`、panel `#262625`、groove `#151514`、ink `#EDEBE6`、graphite `#A9A7A1`;读数窗反转为更深的 `#0F0F0E` 并加 0.5pt `#3A3936` 描边;黄色与绿色不变。像 Braun 的黑色款(ET66 黑、BN 黑表盘):同一套零件,换一种机身颜色。
+shell `#1C1C1B`, panel `#262625`, groove `#151514`, ink `#EDEBE6`, graphite `#A9A7A1`; the display window inverts to a deeper `#0F0F0E` with a 0.5pt `#3A3936` stroke; yellow and green are unchanged. Think of Braun's black editions (the black ET66, the black-dial BN): the same set of parts in a different body color.
 
-## 6. 永远不要
+## 6. Never
 
-第二个强调色;黄色大面积;整面高光渐变;毛玻璃;emoji;粗黑中文标题;Thin 数字;大投影;通用 SF 图标底栏;iOS 设置分组样式的参数表;折线/面积图;装饰性插画;任何会换行的分段;⟳ 读数窗里的省略号;列表里的黄色;纯黑实心点阵;中段死空带。
-
----
-实拍参照:`projects/stringers-ui-skill/brands/stringers-test/braun-v2/`(iter1→iter3 与最终 `App.swift`);演化记录见同目录 `evolution.md`。
+A second accent color; large areas of yellow; full-surface highlight gradients; frosted glass; emoji; heavy black Chinese titles; Thin numerals; large drop shadows; a generic SF Symbols tab bar; specification tables styled as iOS grouped settings; line or area charts; decorative illustration; any segment that wraps; ellipses in the display window; yellow in lists; pure-black solid dot matrices; a dead band in the middle of the screen.

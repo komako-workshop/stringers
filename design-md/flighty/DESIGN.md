@@ -1,104 +1,94 @@
 ---
 name: flighty-v2
-version: iter3
-source: "Flighty iOS 产品本体(ADA 2023 Interaction;创始人 Ryan Jones 在 Apple『Behind the Design』的原话),不是营销页"
+version: 3
+source: "The Flighty iOS product itself (ADA 2023 Interaction; founder Ryan Jones's own words in Apple's 'Behind the Design'), not the marketing site"
 appearance: dark-only
 colors:
-  canvas: "#000000"     # 纯黑,OLED 上卡片像浮在夜里
+  canvas: "#000000"     # Pure black; on OLED, cards appear to float in the night
   card: "#131417"
-  card-2: "#1D1F23"     # 翻牌格、未选中胶囊
+  card-2: "#1D1F23"     # Flap cells, unselected pills
   hairline: "#FFFFFF14"
   ink: "#FFFFFF"
   ink-2: "#9A9CA3"
   ink-3: "#5E6067"
-  flighty-blue: "#0099FF"  # 只给「可操作」:发送、主按钮、选中
-  go: "#34D27B"       # 起量 < ×20
-  surge: "#FFB534"    # 暴涨 ×20–×99
-  blast: "#FF5A4F"    # 离谱 ≥ ×100
+  flighty-blue: "#0099FF"  # Reserved for the actionable: send, primary buttons, selection
+  go: "#34D27B"       # Rising: < ×20
+  surge: "#FFB534"    # Surging: ×20–×99
+  blast: "#FF5A4F"    # Breakout: ≥ ×100
 type:
   page-title: "34 bold"
   hero-num: "56–64 bold · monospacedDigit · tracking -1.5"
   row-num: "20 bold · monospacedDigit"
-  flap: "SF Pro bold + monospacedDigit(禁 SF Mono:斜杠 0 是代码味),每字符一格,上半格亮 4%、正中一道黑缝"
+  flap: "SF Pro bold + monospacedDigit (no SF Mono: the slashed 0 reads as code), one cell per character, top half 4% lighter, one black seam through the center"
   title: "17 semibold"
-  body: "15–16 regular · 行距 +4"
-  label: "11 semibold · ink-3(相当于信息板列头)"
+  body: "15–16 regular · line spacing +4"
+  label: "11 semibold · ink-3 (the equivalent of a departure-board column header)"
 radius: { card: 24, flap: 5, icon: 22.5% }
 ---
 
-# Flighty · 移动端设计规范(iter3)
+# Flighty · Mobile Design Specification
 
-## 1. 灵魂
+## 1. Soul
 
-Flighty 的原型不是地图、不是飞机,而是**机场出发信息板**。Ryan Jones:「那块板一行一个航班,
-50 年里它早就想清楚了什么重要」「我们要它好用到**无聊地显而易见**」「信息一直在那儿,让人安心」。
+Flighty's archetype is not the map and not the airplane. It is the **airport departure board**. Ryan Jones: "That board gives one line to each flight; over 50 years it has worked out exactly what matters." "We want it to work so well it's **boringly obvious**." "The information is always there, and that is reassuring."
 
-高级感来自四件事:
-1. **一行一班**:列表是信息板,不是卡片墙。一屏要能扫完今天全部条目。
-2. **下一班最大**:Flighty 首页只把「下一趟航班」放大成一张卡,其余收成紧凑行。主次是结构,不是字号游戏。
-3. **颜色就是状态**:绿/黄/红只出现在「状态」上(倍数、今天那根柱、时间线的终点)。任何装饰性用色都是违规。
-4. **数字是主角,标签是列头**:数字粗、大、等宽;标签 11pt 灰,在数字**上方**,像信息板的列头和登机牌的 GATE / SEAT。
+The sense of quality comes from four things:
+1. **One row, one flight.** The list is a departure board, not a wall of cards. One screen should let you scan every entry for the day.
+2. **The next flight is the largest.** Flighty's home screen enlarges only the next flight into a card; everything else collapses into compact rows. Hierarchy is structural, not a game of font sizes.
+3. **Color is status.** Green, amber, and red appear only on status (the multiplier, today's bar, the end point of the timeline). Any decorative use of color is a violation.
+4. **Numbers lead; labels are column headers.** Numbers are bold, large, and monospaced. Labels are 11pt gray and sit **above** the number, like the column headers on a departure board or the GATE / SEAT fields on a boarding pass.
 
-## 2. 把「什么值得做」翻译成航班
+## 2. Mapping Your App's Data to a Flight
 
-| 航班 | 什么值得做 |
+| Flight | Your app's data |
 |---|---|
-| 航空公司 | `source` |
-| 航班号 | 产品名(`title` 冒号前);冒号后是副标题 |
-| 出发 → 到达 | `from` → `to`(`label`,单日安装) |
-| 状态 On Time / Delayed | `mult`,按热度分级上色 + 一个两字状态词(起量/暴涨/离谱) |
-| 航程 | `series`:**出发数和到达数之间的那段,就画 series 柱条**——航程本身就是数据 |
-| 时间线 | 上架(`born`)→ 触发(`why`,取其中的日期)→ 今天(`to`) |
+| Airline | `source` |
+| Flight number | Product name (the part of `title` before the colon); the part after the colon is the subtitle |
+| Departure → Arrival | `from` → `to` (`label`: daily installs) |
+| Status: On Time / Delayed | `mult`, colored by heat tier, plus a one-word status label (Rising / Surging / Breakout) |
+| Route | `series`: **the stretch between the departure number and the arrival number is drawn as the series bars**. The route itself is the data |
+| Timeline | Launch (`born`) → trigger (`why`, using the date it contains) → today (`to`) |
 
-## 3. 标志性瞬间(每屏最多一个)
+## 3. Signature Moments (at most one per screen)
 
-- **翻牌格 Flap**:倍数用 SF Pro 粗体等宽数字,每个字符一格;格子**上下两半明度不同**(上半 #24262B,下半 #1B1D21),
-  正中 1pt 纯黑缝——这才像真的翻牌板,而不是「深灰方块里打字」。字符格宽 ≈ 0.78×字号,高 ≈ 1.3×字号。
-  **只给最重要的一个数**:榜单 hero 的倍数、详情页的倍数、护照的主数字;问一问的编号可用小号。行内不用。
-- **航程柱条**:hero 与详情的「from ▁▁▂▁█ to」。**柱条必须撑满两数之间的全部宽度**,柱宽自适应、柱间距 3;
-  底下一条 hairline 当跑道;接近 0 的值画成 2pt 高的短刻度(ink-3 40%),**不许画成圆点**(圆点串=加载动画)。
-  最后一根(今天)用状态色,其余 ink-3 55%。
-- **状态辉光**:hero 卡与详情头部的顶部,铺一层状态色 → 透明的竖向渐变(起点不透明度 0.16,在 55% 高度处消失)。
-  这就是 Flighty 卡片「正在飞」的气息。它表达的是状态,不是装饰;**只给 hero / 详情头部**,列表行不用。
+- **Flap cells**: The multiplier is set in SF Pro bold with monospaced digits, one cell per character. The **top and bottom halves of each cell differ in lightness** (top half #24262B, bottom half #1B1D21), with a 1pt pure-black seam through the center. That is what makes it read as a real split-flap board rather than "text typed into a dark gray box." Cell width ≈ 0.78× the font size; height ≈ 1.3× the font size.
+  **Reserve it for the single most important number**: the multiplier on the rankings hero, the multiplier on the detail screen, the primary number on the passport. Index numbers on the Ask screen may use a small size. Never use it inline in rows.
+- **Route bars**: The "from ▁▁▂▁█ to" on the hero and the detail screen. **The bars must fill the entire width between the two numbers**; bar width is adaptive, bar spacing is 3. A hairline underneath serves as the runway. Values near 0 are drawn as short 2pt-high ticks (ink-3 at 40%) and **must never be drawn as dots** (a string of dots reads as a loading animation). The last bar (today) takes the status color; the rest use ink-3 at 55%.
+- **Status glow**: Across the top of the hero card and the detail header, lay a vertical gradient from the status color to transparent (starting opacity 0.16, fading out at 55% of the height). This is what gives a Flighty card its "in flight" presence. It expresses status, not decoration; **use it only on the hero and the detail header**, never on list rows.
 
-## 4. 页面结构
+## 4. Screen Structure
 
-- **榜单**:日期灰字 → 大标题 → 分段胶囊 → **hero 卡**(feed[0]):状态行(色点 + 状态词 + 「单日安装」)、
-  右上翻牌倍数、巨大 from/to + 中间航程柱条、底部三栏登机牌信息(来源 / 上架 / 来自哪)。
-  → 小标题「还在涨 n」→ **信息板列表**:一行一个产品,图标 32 · 名字 + 副标题 · 右侧 **「from → to」**
-  (from 13pt ink-3、箭头 ink-3、to 20pt 白粗)+ 下方彩色「状态词 倍数」。每一行都要能读出「出发 → 到达 + 状态」,
-  这才是信息板。行间 hairline 从文字起始处开始,整块一个卡片底;列头「产品 / 单日安装」11pt ink-3。
-- **详情**:图标 + 名字 + 副标题 → 状态横幅(彩色状态词 + 翻牌倍数)→ 大航程(from、柱条、to,底下「n 天前 / 今天」)
-  → 三栏登机牌信息(无卡片,竖细线分隔)→ **时间线**(左列短日期、中间点与竖线、右列事件,终点用状态色)→ 这是什么。
-  时间线左列**必须单行**:「2026 年 7 月」「11 月 17 日」「11-22」「今天」;括号里的补充(如「8 天」)挪到右列正文。
-- **问一问**:大标题 + 副标题;建议做成信息板行(左边小号翻牌编号 01/02/03);底部玻璃输入框 + 蓝色发送。
-  **构图**:标题块贴上、建议块贴下(紧挨输入框上方),中间留白是呼吸,不是空洞——像登机口的屏幕:上面是航班,下面是操作。
-- **我的**:**护照登机牌**:深色卡(不是亮蓝渐变),上半是「今日 24 条」大翻牌数字,
-  中间一条打孔虚线(两侧半圆缺口),下半是今天 6 个产品图标像护照印章一排;再下面是登录主行(蓝色按钮)和设置组。
+- **Rankings**: Gray date line → large title → segmented pills → **hero card** (feed[0]): a status line (color dot + status label + "daily installs"), the flap multiplier at top right, oversized from/to with the route bars between them, and a three-column strip of boarding-pass fields along the bottom (source / launched / origin).
+  → Section header "Still rising n" → **departure-board list**: one product per row, with a 32 icon · name + subtitle · **"from → to"** on the right (from at 13pt ink-3, arrow in ink-3, to at 20pt white bold) and a colored "status label + multiplier" beneath it. Every row must read as "departure → arrival + status"; that is what makes it a departure board. Hairlines between rows start at the leading edge of the text, and the whole block sits on a single card background. Column headers "Product / Daily installs" are 11pt ink-3.
+- **Detail**: Icon + name + subtitle → status banner (colored status label + flap multiplier) → large route (from, bars, to, with "n days ago / Today" beneath) → three-column boarding-pass fields (no card, separated by thin vertical rules) → **timeline** (short dates in the left column, dots and a vertical line in the middle, events in the right column, end point in the status color) → an "About" section.
+  The timeline's left column **must stay on a single line**: "Jul 2026", "Nov 17", "11-22", "Today". Parenthetical additions (such as "8 days") move into the body text of the right column.
+- **Ask**: Large title + subtitle. Suggestions are rendered as departure-board rows (a small flap index on the left: 01/02/03). A glass input field with a blue send button sits at the bottom.
+  **Composition**: The title block hugs the top and the suggestions block hugs the bottom (directly above the input field). The space between is breathing room, not a void. Think of a gate display: the flight above, the action below.
+- **Me**: A **passport boarding pass**: a dark card (not a bright blue gradient). The top half carries a large flap number, "24 today"; across the middle runs a perforated dashed line (with a semicircular notch at each edge); the bottom half shows today's 6 product icons in a row, like passport stamps. Below that come the primary sign-in row (blue button) and the settings group.
 
-## 5. 节奏与对齐
+## 5. Rhythm and Alignment
 
-- **成对的数字必须同一基线**(from/to、护照左右两个数):用 `alignment: .lastTextBaseline` 或同高标签。
-- 页面水平边距 16(卡片)/ 20(无卡片正文);卡片内 18;区块之间 28;标签与数字间 3–6。
-- 一屏只能有一个最大的数(hero 的 to 或详情的 to),其余数字至少小一档。
+- **Paired numbers must share a baseline** (from/to, the passport's left and right numbers): use `alignment: .lastTextBaseline` or labels of equal height.
+- Horizontal page margins: 16 (cards) / 20 (body content without a card). Card padding: 18. Spacing between sections: 28. Spacing between a label and its number: 3–6.
+- A screen may have only one largest number (the hero's to, or the detail screen's to). Every other number sits at least one size step smaller.
 
-## 6. iter1 → iter2 → iter3 的教训(禁止)
+## 6. Lessons from Earlier Iterations (Don'ts)
 
-- **禁止每条都画航线/飞机**:重复的装饰=噪音;小飞机图标是对「航班 App」的 cosplay,不是 Flighty 的灵魂。
-- **禁止胖卡片墙**:一屏只有 2.5 条=违背「一行一班」。
-- **禁止信息重复**:同一个数字在一屏出现两次就删一处。
-- **禁止装饰色**:黄色铃铛、彩色小标题都不行;状态色只给状态,蓝色只给可操作。
-- **禁止亮色渐变大卡**:那是金融 App 的模板味;Flighty 的卡是黑里透一点灰。
-- **禁止 SF Mono 做展示数字**:斜杠 0、等宽拉丁会把信息板变成终端。
-- **禁止圆点串**表示小值或基线。
-- **禁止只给到达不给出发**:列表行少了 from,就只剩「一个数」,不再是航班。
-- 不用阴影;不用彩色图标底。
+- **Don't draw a route line or an airplane on every item.** Repeated decoration is noise. Small airplane icons are a cosplay of "a flight app," not the soul of Flighty.
+- **Don't build a wall of fat cards.** A screen that fits only 2.5 items violates "one row, one flight."
+- **Don't repeat information.** If the same number appears twice on a screen, delete one.
+- **Don't use decorative color.** No yellow bells, no colored section headers. Status colors are for status only; blue is for the actionable only.
+- **Don't use large bright-gradient cards.** That is the stock look of a finance app. A Flighty card is black with a hint of gray showing through.
+- **Don't use SF Mono for display numbers.** The slashed 0 and monospaced Latin letters turn a departure board into a terminal.
+- **Don't use a string of dots** to represent small values or a baseline.
+- **Don't show the arrival without the departure.** A list row without its from is just "a number," no longer a flight.
+- No shadows. No colored icon backgrounds.
 
-## 7. iter3 实拍复盘(留给下一轮)
+## 7. Review of the Latest Build (notes for the next iteration)
 
-- 做到了:翻牌倍数、撑满的航程柱条 + 跑道线、每行「from → to + 彩色状态词」、详情顶部状态辉光、单行时间线、登机牌护照。
-- 还不够:
-  - 信息板行的 from → to 挤占了副标题宽度(Kiku 副标题被截断)。副标题宁可换到第二行全宽,也不要让数字列变窄。
-  - 问一问中段留白偏大;如果后端能给「最近被问最多的问题」,中段应放一块「今日热门问题」信息板,否则就把标题下移到黄金分割位。
-  - 榜单 hero 的翻牌格(20pt)在大数字旁边略弱,可升到 24pt。
-  - 护照登机牌的上半区仍是两个孤立的数,可以加一行三栏登机牌信息(研究库 3000+ / 来源 5 类 / 日期)。
+- Achieved: the flap multiplier, full-width route bars with a runway line, "from → to + colored status label" on every row, the status glow on the detail header, the single-line timeline, and the boarding-pass passport.
+- Still falling short:
+  - On departure-board rows, from → to crowds the subtitle (long subtitles get truncated). Let the subtitle wrap to a full-width second line rather than narrowing the number column.
+  - The Ask screen has too much empty space in the middle. If the backend can supply the most frequently asked recent questions, place a "Today's top questions" departure board there; otherwise, move the title down to the golden-ratio position.
+  - The flap cells on the rankings hero (20pt) look slightly weak beside the large numbers; consider raising them to 24pt.
+  - The top half of the passport boarding pass still holds two isolated numbers; consider adding a three-column row of boarding-pass fields (research library 3000+ / 5 source types / date).

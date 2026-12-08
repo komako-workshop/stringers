@@ -1,69 +1,69 @@
-# Analogue v2 — 移动端设计规范(iter3 · v3 定稿)
+# Analogue v2 — Mobile Design Specification (v3 Final)
 
-> 独立设计语言研究,inspired by Analogue(复古主机硬件厂商)。不含任何 Analogue 标志、字标、官方摄影或商业字体文件;只写字体族与开源 / 系统替代。
+> An independent design-language study, inspired by Analogue (the retro console hardware maker). Contains no Analogue logos, wordmarks, official photography, or commercial font files; only font family names and their open-source / system substitutes are specified.
 
-## 0. 观察(真实来源)
+## 0. Observations (Primary Sources)
 
-- **官网 CSS**(2026-12-06 抓取 analogue.co):`--background:#fff`,正文 `font-family: circular`(开 `ss08`),另有 `unicaMono`(Unica77 Mono)和 `neueBit`(像素字)。灰阶全是中性灰:`#f3f3f3 #efefef #d9d9d9 #b3b3b3 #686868 #595959 #242424`,一枚暖灰 `#989692`。版本色只在产品上出现:Glow 绿 `#94ff88`、红 `#d42422`、黄 `#f4cd01`。
-- **参数**:「Technical Specification」成组罗列,先放一张技术线稿,再按 Pocket / Dock / Adapter 分组;单位紧贴数字("4300mAh"、"615ppi"),句子是短断句("3.5" LCD. 1600x1440 resolution. 615ppi.");配件代号 `AP_01…AP_04`;页底 10–12 条编号脚注。
-- **语气**:短句加句号,"No Emulation."、"Plug in. Power On. Play."、"You don't have to hope it's right. It is."
-- **产品**:Pocket 的屏是 Game Boy 160×144 的整 10 倍(1600×1440,10:9),机身大圆角、屏玻璃小圆角;配色只有黑 / 白,外加限量版(Glow、Transparent、Aluminum)。
+- **Website CSS** (captured from analogue.co on 2026-12-06): `--background:#fff`; body copy is `font-family: circular` (with `ss08` enabled), alongside `unicaMono` (Unica77 Mono) and `neueBit` (a pixel face). The gray scale is entirely neutral: `#f3f3f3 #efefef #d9d9d9 #b3b3b3 #686868 #595959 #242424`, plus a single warm gray, `#989692`. Edition colors appear only on the products themselves: Glow green `#94ff88`, red `#d42422`, yellow `#f4cd01`.
+- **Specifications**: The "Technical Specification" is listed in groups — a technical line drawing first, then sections for Pocket / Dock / Adapter. Units sit tight against the numbers ("4300mAh", "615ppi"), and sentences are short fragments ("3.5" LCD. 1600x1440 resolution. 615ppi."). Accessories carry codes `AP_01…AP_04`. The page closes with 10–12 numbered footnotes.
+- **Voice**: Short sentences, full stops. "No Emulation." "Plug in. Power On. Play." "You don't have to hope it's right. It is."
+- **Product**: The Pocket's display is exactly 10× the Game Boy's 160×144 (1600×1440, 10:9). The body has large corner radii; the screen glass has small ones. Colorways are black and white only, plus limited editions (Glow, Transparent, Aluminum).
 
-## 1. 灵魂
+## 1. Soul
 
-**一份放在白色无影棚里的技术规格书。** 物件(App 图标)像产品照一样单独摆在浅灰无影台上;数字装进一块 10:9 的黑色像素屏;其余一切都是细线分隔的「标签 | 数值」参数格。没有渐变色块,没有插画,没有 emoji,颜色只来自物件本身。
+**A technical spec sheet, set in a white shadowless studio.** The object (the app icon) sits alone on a light-gray sweep, like a product photograph. Numbers live inside a black 10:9 pixel display. Everything else is a hairline-ruled grid of "label | value" specifications. No gradient blocks, no illustration, no emoji — color comes only from the object itself.
 
-## 2. 色彩
+## 2. Color
 
-| token | hex | 用途 |
+| token | hex | Usage |
 |---|---|---|
-| paper | `#FFFFFF` | 页面底(官网同款纯白) |
-| sweep | `#F3F3F3` | 无影台 / 面板底 |
-| rule | `#D9D9D9` | 0.5pt 细线、参数格分隔 |
-| mute | `#B3B3B3` | 未选中、禁用 |
-| sub | `#686868` | 标签、次级文字 |
-| ink | `#242424` | 正文与标题 |
-| screen | `#0A0A0A` | 像素屏玻璃 |
-| glow | `#94FF88` | 唯一强调:像素屏上的电源 LED / 当前值。每屏 ≤ 2 处 |
+| paper | `#FFFFFF` | Page background (the same pure white as the website) |
+| sweep | `#F3F3F3` | Studio sweep / panel background |
+| rule | `#D9D9D9` | 0.5pt hairlines, spec grid dividers |
+| mute | `#B3B3B3` | Unselected, disabled |
+| sub | `#686868` | Labels, secondary text |
+| ink | `#242424` | Body copy and headings |
+| screen | `#0A0A0A` | Pixel display glass |
+| glow | `#94FF88` | The only accent: the power LED / current value on the pixel display. ≤ 2 instances per screen |
 
-规则:界面本身只有黑白灰;唯一彩色来自 App 图标(= 产品照片)和 glow LED。
+Rule: the interface itself is strictly black, white, and gray. The only color comes from the app icon (= the product photograph) and the glow LED.
 
-## 3. 字体
+## 3. Typography
 
-- **标题 / 正文**:Circular 族 → iOS 用 `Avenir Next`(Medium / Demi Bold),中文自动回落 PingFang SC。开源替代 Figtree / Plus Jakarta Sans。标题字距收紧 −2%。
-- **参数 / 标签**:Unica77 Mono → `SF Mono`(`.monospaced`),9–11pt,拉丁大写,tracking +0.6;配件式代号 `Q_01`。开源替代 IBM Plex Mono / JetBrains Mono。**mono 只排拉丁字母与数字**:中文进 mono 会被撑成「11 月 25 日」这种散字(iter1 教训),中文标签一律 PingFang 11pt。
-- **像素数字**:NeueBit → 不用字体文件,代码里画 5×7 点阵(0–9、×、逗号、点、+)。开源替代 Departure Mono / Silkscreen。**像素只活在玻璃后面**:点阵数字只能出现在黑色像素屏里;白纸上的点阵像廉价针式打印(iter1 列表与 me 统计的教训)。白纸上的数字用 Avenir Next Demi Bold 等宽数字;× 用 sub 灰、字号 70%、上移到数字的视觉中线(iter2 里贴基线的小 × 像杂点)。
-- **中文标题**:PingFang Medium(不是 Bold),字距 −0.04em。Analogue 的标题是安静的中粗体,不靠粗黑抢眼,靠留白与尺寸。
+- **Headings / body**: Circular family → on iOS, use `Avenir Next` (Medium / Demi Bold); CJK text falls back automatically to PingFang SC. Open-source substitutes: Figtree / Plus Jakarta Sans. Heading tracking tightened by −2%.
+- **Specs / labels**: Unica77 Mono → `SF Mono` (`.monospaced`), 9–11pt, Latin uppercase, tracking +0.6; accessory-style codes such as `Q_01`. Open-source substitutes: IBM Plex Mono / JetBrains Mono. **Mono sets Latin letters and numerals only**: CJK text set in mono is stretched into loose, scattered glyphs — a date string breaks apart into isolated characters. CJK labels are always set in PingFang at 11pt.
+- **Pixel numerals**: NeueBit → no font file; draw a 5×7 dot matrix in code (0–9, ×, comma, period, +). Open-source substitutes: Departure Mono / Silkscreen. **Pixels live only behind glass**: dot-matrix numerals may appear only inside the black pixel display. On white paper, a dot matrix reads like a cheap dot-matrix printout — a lesson learned from early list rows and profile stats. Numbers on white paper use Avenir Next Demi Bold with monospaced figures; the × is set in sub gray at 70% of the numeral size, raised to the numerals' optical centerline (a small × sitting on the baseline reads as a stray speck).
+- **CJK headings**: PingFang Medium (not Bold), tracking −0.04em. Analogue's headings are a quiet medium weight; they command attention through whitespace and scale, not heavy black type.
 
-## 4. 版式
+## 4. Layout
 
-- 边距 20pt;模块间距 32pt;参数行高 ≥ 44pt。
-- 圆角:机身 / 卡 24pt,屏玻璃 6pt,图标 22% 连续圆角,按钮全胶囊。
-- 无阴影,唯一例外:无影台上物件底部一圈很淡的接触阴影。
-- 每屏结构 = 小号 mono 眉题 → 一个主物件(像素屏或产品照)→ 参数格 → 脚注。
+- Margins 20pt; spacing between modules 32pt; spec row height ≥ 44pt.
+- Corner radii: body / card 24pt, screen glass 6pt, icons 22% continuous corners, buttons fully pill-shaped.
+- No shadows, with one exception: a very faint contact shadow beneath the object on the sweep.
+- Every screen follows the same structure: small mono eyebrow → one hero object (pixel display or product photograph) → spec grid → footnotes.
 
-## 5. 标志性组件
+## 5. Signature Components
 
-1. **像素屏(Display Module)**:黑玻璃 + 内缩 10pt 的未点亮像素网格(#141414);左上一颗 glow LED。**屏里不许有死区**:内容按「状态行 / 巨数 + 右侧读数列 / 柱图 / 名牌行」四层排满,巨数右边放 mono 读数列(FROM / TO / DAYS),不留半屏黑。柱图一律 **log10 刻度**(线性刻度下 6→2,935 只会亮最后一根)。首页屏保持 10:9(Pocket 屏比例),其它页按内容定高。
-2. **参数格(Spec Grid)**:左列 mono 标签(sub 色),右列数值(ink),行间 0.5pt rule,整宽。
-3. **无影台 + 技术线稿(Studio Sweep / Fig.)**:棚是**灰棚**不是白棚——墙 #EFEFEF → 台面 #DEDEDE,接缝处一条看得见的柔和过渡;白色物件因此能从背景里站出来(iter2 白图标在白棚里糊成一片)。物件 ≤ 96pt(源图 132px),放在接缝上,接触阴影 22%。物件上方画一根**尺寸线**(两端竖挡 + 细线 + 居中 mono 读数「132 PX」),左下角 mono 图注「FIG. 01」,右下角写物件名——Analogue 产品页先给技术线稿再给参数,这是它的身份,不是装饰。
-4. **代号**:选项、分组用 `Q_01` 这种下划线代号。
-5. **脚注**:正文里的出处 / 说明折成 ¹ ² 编号脚注,放在页底小号灰字。
-6. **胶囊黑按钮**:黑底白字,全圆角,文字 16pt Medium。浮在页底时,身后垫一段白色渐隐,不压参数。
-7. **铭牌(Rating Plate)**:机器底部那张规格贴纸——0.75pt ink 细框分成 2×2 小格(每格固定 64pt 高,竖分隔线不得撑高格子,iter2 布局事故),每格上 mono 小标签、下数值;最后一行是一条由版本号生成的**条形码** + mono 编码。用于 me 页的型号 / 版本 / 序列号 / 天数,是「把个人页当成机身背面」。
-9. **读数条(Readout Strip)**:矮的横向像素屏(高 ≈ 96pt),三格点阵读数并排,格间 1px #222 竖线;用于 me 页把「观测 / 今日 / 最高」放回玻璃后面。点阵格边长按最宽读数反推:`cell ≤ (格宽 − 内边距) / 点阵列数`,iPhone 17 Pro 上取 3.4pt——像素永远不得越过玻璃边(iter3 首拍 ×489 溢出右缘)。
-8. **开机屏(Boot Screen)**:ask 页的像素屏只显示 `3000+` 与一个闪烁方块光标,像主机开机后等待输入;它填掉 ask 的中段空白。
+1. **Pixel Display (Display Module)**: Black glass with a grid of unlit pixels (#141414) inset by 10pt; one glow LED at top left. **No dead zones inside the display**: content fills four layers — status row / hero number + readout column on the right / bar chart / nameplate row. A mono readout column (FROM / TO / DAYS) sits to the right of the hero number; never leave half the screen black. Bar charts always use a **log10 scale** (on a linear scale, a 6→2,935 range lights only the final bar). The home screen display holds 10:9 (the Pocket's screen ratio); on other pages, height follows content.
+2. **Spec Grid**: Mono labels in the left column (sub), values in the right column (ink), 0.5pt rule between rows, full width.
+3. **Studio Sweep + Technical Drawing (Studio Sweep / Fig.)**: The studio is a **gray studio**, not a white one — wall #EFEFEF → tabletop #DEDEDE, with a visible, soft transition at the seam. This lets white objects stand out from the background (a white-background app icon dissolves into a white studio). The object is ≤ 96pt (source image 132px), placed on the seam, with a contact shadow at 22%. Above the object, draw a **dimension line** (vertical end stops + a hairline + a centered mono readout, "132 PX"); a mono caption "FIG. 01" sits at bottom left, and the object's name at bottom right. Analogue's product pages show the technical drawing first and the specifications second — this is identity, not decoration.
+4. **Codes**: Options and groups use underscore codes in the style of `Q_01`.
+5. **Footnotes**: Sources and explanatory notes in body copy collapse into numbered footnotes (¹ ²), set in small gray type at the bottom of the page.
+6. **Black Pill Button**: Black fill, white text, fully rounded, label at 16pt Medium. When floating at the bottom of the page, it sits on a white fade-out so it never crowds the spec grid.
+7. **Rating Plate**: The spec sticker on the underside of the machine — a 0.75pt ink hairline frame divided into a 2×2 grid (each cell a fixed 64pt tall; the vertical divider must never stretch cell height). Each cell carries a small mono label above and a value below. The final row is a **barcode** generated from the version number, plus a mono code. Used on the profile page for model / version / serial number / day count — treating the personal page as the back of the device.
+8. **Readout Strip**: A short, horizontal pixel display (height ≈ 96pt) with three dot-matrix readouts side by side, separated by 1px #222 vertical lines. Used on the profile page to put "tracked / today / peak" back behind glass. Dot-matrix cell size is derived from the widest readout: `cell ≤ (segment width − padding) / dot-matrix columns`, which resolves to 3.4pt on iPhone 17 Pro. Pixels must never cross the edge of the glass (a first pass let ×489 overflow the right edge).
+9. **Boot Screen**: On the ask page, the pixel display shows only `3000+` and a blinking block cursor, like a console that has powered on and is waiting for input. It fills the empty middle of the ask page.
 
-## 6. 四页(v3)
+## 6. The Four Pages (v3)
 
-- **boards**:日期眉题 → 官网式短句标题「Loquelo.」+ 灰色第二句「单日安装 ×489。」(名字 + 句号,Analogue 文案节奏)→ 浅灰机身里的 10:9 像素屏(满屏四层)→ 文字分段 → 排行参数格(mono 序号 / 图标 / 名称 + 一句话 / Avenir 倍数)。
-- **detail**:返回 + 来源 → 灰棚产品照(尺寸线 + FIG. 图注)→ 名称 + 一句话 → 像素屏(巨数 + 右侧读数列 + log 柱图)→ 技术参数格 → 为什么涨¹ / 它是什么 → 脚注 → 白色渐隐垫底的黑胶囊「问 AI · 这条打法能不能抄」。
-- **ask**:眉题 → 标题三行(Medium)→ 副题 → 开机屏 → `Q_01–Q_03` 代号起点 → 输入条 + 黑圆发送键。
-- **me**:「我的」→ 铭牌(2×2 + 条形码)→ 黑胶囊登录 → 读数条(观测 24 / 今日 06 / 最高 ×489)→ 参数格列表 → 页脚。
+- **boards**: Date eyebrow → a short, website-style headline — the app name set as a sentence ("Name.") — followed by a gray second sentence ("×489 installs in a day."). Name plus full stop: the rhythm of Analogue copy. → A 10:9 pixel display inside a light-gray body (all four layers filled) → text segmented control → ranked spec grid (mono index / icon / name + one-line description / multiplier in Avenir).
+- **detail**: Back + source → gray-studio product photograph (dimension line + FIG. caption) → name + one-line description → pixel display (hero number + right-hand readout column + log bar chart) → technical spec grid → "Why it's rising"¹ / "What it is" → footnotes → black pill button on a white fade-out: "Ask AI · Can this playbook be copied".
+- **ask**: Eyebrow → three-line headline (Medium) → subhead → boot screen → coded starting points `Q_01–Q_03` → input bar + round black send button.
+- **me**: "Me" → rating plate (2×2 + barcode) → black pill sign-in button → readout strip (tracked 24 / today 06 / peak ×489) → spec grid list → footer.
 
-## 7. 迭代记录
+## 7. Revision Notes
 
-- **文案标点**:我们自己写的中文文案一律全角(,。·),不出现半角冒号接中文(iter2 的「问 AI:这条…」);Fixture 原文保持原样不改。
-- **v1 → v2**:像素只活在玻璃后面;mono 不排中文;屏内无死区 + log 柱图;无影台加地平线、物件缩到 104pt;标题从 Bold 降到 Medium;新增铭牌与开机屏两个组件,解决 me / ask 的空洞与模板感。
-- Tab 栏:白底顶部细线,三项纯文字,选中为 ink + 下方 4pt 方块。
-- **v2 → v3**:同轮收尾修正读数条点阵溢出(cell 4 → 3.4)。灰棚取代白棚,加尺寸线与 FIG. 图注(技术线稿身份);铭牌修正格高并加条形码;me 新增读数条;纸面 × 改为 70% 居中;自写文案改全角标点;boards 第二句缩短。
+- **Copy punctuation**: CJK copy written for the interface uses full-width punctuation throughout; never place a half-width colon directly against CJK text. Source content supplied by data is left exactly as provided.
+- **v1 → v2**: Pixels live only behind glass; mono never sets CJK text; no dead zones inside the display, plus log bar charts; the sweep gains a horizon line and the object shrinks to 104pt; headings step down from Bold to Medium; two new components — the rating plate and the boot screen — resolve the emptiness and templated feel of the me / ask pages.
+- Tab bar: white background with a hairline along the top; three text-only items; the selected item is ink with a 4pt square beneath it.
+- **v2 → v3**: A closing fix in the same round corrects the readout strip's dot-matrix overflow (cell 4 → 3.4). The gray studio replaces the white studio, with a dimension line and FIG. caption added (the technical-drawing identity); the rating plate gets corrected cell heights and a barcode; the me page gains the readout strip; the × on paper moves to 70% size, optically centered; self-written CJK copy switches to full-width punctuation; the second sentence on boards is shortened.

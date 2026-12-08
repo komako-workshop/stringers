@@ -1,105 +1,105 @@
-# Grand Seiko · 雪面与蓝钢 —— 移动端设计规范 v3
+# Grand Seiko · Snow and Blued Steel — Mobile Design Specification v3
 
-> 独立设计语言研究,inspired by Grand Seiko。不含任何商业字体文件、官方摄影、Logo 或狮子徽记;只转译其工业美学。
-> 版本:v3(iter1、iter2 两轮真机复盘后修订;v2 修订标 ◆,v3 修订标 ★)
+> An independent design-language study, inspired by Grand Seiko. It contains no commercial font files, official photography, logos, or lion emblem; it translates the industrial aesthetic only.
+> Version: v3 (revised after two rounds of on-device review; v2 revisions are marked ◆, v3 revisions are marked ★)
 
-## 0. 灵魂(一句话)
+## 0. Soul (in one sentence)
 
-**一块冬日清晨的雪花表盘:大面积有肌理的白,一根热回火的蓝钢秒针,其余一切都是被镜面抛光过的克制。**
+**A snowflake dial on a winter morning: a broad expanse of textured white, one heat-blued steel seconds hand, and everything else held to mirror-polished restraint.**
 
-遮掉 Logo 也认得出 Grand Seiko 的,不是「黑金奢华」,而是这三件事:
-1. **雪面**——不是纯白,是被风吹过、成片起伏的细密银白颗粒(雪花表盘 80 道工序的手工肌理)。
-2. **蓝钢秒针**——全表唯一的颜色,一根极细、会「滑行」不「跳」的蓝。
-3. **Zaratsu 镜面刻面**——刻度、指针都是多面切削的实心金属条:亮面与暗面并存,边缘锐利。
+What makes Grand Seiko recognizable with the logo covered is not "black-and-gold luxury" but three things:
+1. **The snow surface** — not pure white, but fine silver-white grain that looks wind-blown and drifts in patches (the hand-worked texture of the snowflake dial, produced in 80 steps).
+2. **The blued steel seconds hand** — the only color on the entire watch: one very thin line of blue that glides rather than ticks.
+3. **Zaratsu mirror facets** — indices and hands are solid metal bars cut with multiple facets: bright and dark faces side by side, with sharp edges.
 
-## 1. Grammar of Design → 界面语法
+## 1. Grammar of Design → Interface Grammar
 
-| 腕表原则 | 界面转译 |
+| Watch principle | Interface translation |
 |---|---|
-| 平面与二维曲面 | 不用卡片阴影、不用毛玻璃;层级只靠 0.5pt 发丝线与留白。圆角 ≤ 2pt(图标除外)。 |
-| 尽量宽的平面 | 每屏只有 1 个主体量(大数字、表盘或证书),四周大片雪面。左右边距 28pt。 |
-| 无畸变镜面 | 刻面金属只出现在「刻度」「龙头」「表圈」上,用硬切分渐变(亮→暗在 50% 处一刀切)。 |
+| Flat planes and two-dimensional curves | No card shadows, no frosted glass; hierarchy comes only from 0.5pt hairlines and whitespace. Corner radius ≤ 2pt (icons excepted). |
+| Planes as wide as possible | Each screen has exactly 1 primary mass (a large numeral, a dial, or a certificate), surrounded by open snow surface. Left and right margins are 28pt. |
+| Distortion-free mirror finish | Faceted metal appears only on indices, the crown, and the bezel, drawn with a hard-split gradient (light → dark, cut cleanly at 50%). |
 
-## 2. 色彩
+## 2. Color
 
-| 角色 | 名 | Hex | 用法 |
+| Role | Name | Hex | Usage |
 |---|---|---|---|
-| 底 | 雪面 Snow | `#F3F2EE` | 整屏背景,必须叠加雪花肌理 |
-| 面 | 银盘 Silver Well | `#E7E6E1` | 数据格、证书底纸外的凹面 |
-| 字 | 墨 Ink | `#15171A` | 标题、正文 |
-| 次级 | 钢灰 Steel | `#6E7278` | 说明、标签、发丝线(28% 透明) |
-| 强调 | 蓝钢 Blued Steel | `#2C4E9E` | **每屏只出现一次**,且只能是「线」的形态 |
+| Ground | Snow | `#F3F2EE` | Full-screen background; must always carry the snowflake texture |
+| Surface | Silver Well | `#E7E6E1` | Data cells; the recessed surface around the certificate paper |
+| Text | Ink | `#15171A` | Headings, body text |
+| Secondary | Steel | `#6E7278` | Captions, labels, hairlines (at 28% opacity) |
+| Accent | Blued Steel | `#2C4E9E` | **Appears only once per screen**, and only in the form of a line |
 
-◆ 蓝的形态放宽为「线性元素」:秒针、输入光标、签名线。仍然绝不填面、不做按钮底、不做文字色。
+◆ The permitted form of blue is widened to "linear elements": the seconds hand, the input cursor, the signature line. It still never fills an area, never backs a button, and is never a text color.
 
-## 3. 雪面肌理(◆ iter1 最大失败点,重写)
+## 3. Snow Texture (◆ the biggest failure of the first review round; rewritten)
 
-iter1 用同方向、等长、高对比的斜线,结果真机上像「雨打玻璃」或划痕,并且压在文字上显脏。正确做法:
-- **三层叠加**:①极细颗粒层(长 0.6–2pt,白 50–80% / 灰 ≤ 14%,★ 地面级灰以下方两级规则为准;密度 ≈ 30 / 1000pt²);②雪堆层——30–40 个随机「风堆」中心,颗粒在中心周围聚集,形成成片明暗起伏;③亮点层——极少量 1pt 白点,模拟银镀闪光。
-- **方向随位置缓慢变化**(正弦场 ±25°),而不是全屏一个角度。
-- **对比上限**:任何一根颗粒在 100% 缩放下都不应被单独看清;退后一步才看到「面」在起伏。
-- 文字区上方不加额外遮罩,靠低对比自身保证可读。
-- ★ **肌理分两级**(iter2 教训:全屏一律低对比后,真机上主底退化成普通米白纸,雪花识别度消失):
-  - **地面级**(整屏背景):颗粒灰 10–18%、白 55–90%,风堆明显一点——退后看得出「起伏」。
-  - **表盘级**(表盘、边缘表盘、背盖内圈):密度 ×1.6、灰 ×1.5,外加中心高光,是全屏质感最重的地方。
-  - 规则:「表盘级」每屏最多一处,它就是这一屏的视觉锚点。
+The first round used diagonal strokes of one direction, equal length, and high contrast. On a device they read as rain on glass, or as scratches, and they looked dirty over text. The correct approach:
+- **Three stacked layers**: ① a very fine grain layer (length 0.6–2pt, white 50–80% / gray ≤ 14%, ★ for ground-grade gray, the two-grade rule below takes precedence; density ≈ 30 / 1000pt²); ② a drift layer — 30–40 random "wind drift" centers, with grain clustering around each one to form patches of light and dark relief; ③ a highlight layer — a very small number of 1pt white dots, simulating the glint of silver plating.
+- **Direction varies slowly with position** (a sine field of ±25°), rather than one angle across the whole screen.
+- **Contrast ceiling**: no single grain should be individually discernible at 100% zoom; only on stepping back should the surface appear to undulate.
+- No extra scrim is added over text areas; legibility relies on the texture's own low contrast.
+- ★ **Two grades of texture** (lesson from the second review round: with uniformly low contrast across the whole screen, the main background degraded on device into ordinary off-white paper, and the snowflake identity disappeared):
+  - **Ground grade** (full-screen background): grain gray 10–18%, white 55–90%, with slightly more pronounced wind drifts — the relief is visible from a step back.
+  - **Dial grade** (dial, edge dial, inner disc of the caseback): density ×1.6, gray ×1.5, plus a center highlight. This is the most heavily textured area on the screen.
+  - Rule: at most one dial-grade area per screen. It is that screen's visual anchor.
 
-## 4. 字体
+## 4. Typography
 
-- **大标题**:Hiragino Mincho ProN W3(iOS 系统自带明朝体)。◆ iter1 真机验证:「什么值得做」「做什么、怎么拿到用户, 直接问。」「登录」全部正常渲染,笔锋清冷,是和风气质的最大来源。只用在 28pt 以上的一两处,不做正文。
-- **中文正文**:PingFang SC Regular/Light;条目名可用 Medium;禁止 Bold。
-- **数字与拉丁**:New York(`.serif`)UltraLight/Light。◆ 倍数的「×」必须缩小并上提,不然 × 比数字还重(iter1 瑕疵)。★ 比例随字号变:≥ 40pt 用 45%,< 40pt 用 62%(iter2 列表里 24pt 的 × 缩成 45% 后像一粒污点)。
-- **拉丁小标签**:全大写、字距 +2.4,9.5pt,钢灰。
+- **Display headings**: Hiragino Mincho ProN W3 (the Mincho typeface built into iOS). ◆ Verified on device in the first review round: the app title, a full-sentence prompt, and the sign-in label all rendered correctly. Its cool, crisp stroke endings are the main source of the Japanese character. Use it in only one or two places at 28pt and above, never for body text.
+- **Chinese body text**: PingFang SC Regular/Light; item names may use Medium; Bold is prohibited.
+- **Numerals and Latin**: New York (`.serif`) UltraLight/Light. ◆ The "×" in a multiplier must be scaled down and raised, otherwise the × is heavier than the digits (a first-round flaw). ★ The scale depends on font size: 45% at ≥ 40pt, 62% at < 40pt (in the second round, a 24pt × in a list scaled to 45% looked like a speck of dirt).
+- **Small Latin labels**: all caps, tracking +2.4, 9.5pt, Steel.
 
-## 5. 标志性组件
+## 5. Signature Components
 
-1. **刻面刻度 Index**:实心金属条,左亮右暗、50% 处硬切。第 1 名 = 12 点位双刻度。
-2. **蓝钢秒针 Hand**:◆ 必须有「针的完整解剖」:细长针身 + 圆形轴心 + 短尾配重;只有一根线不像针(iter1 boards 的蓝线读不出是针)。★ 轴心四周 10pt 内不得有文字(iter2 轴心压住了「今日」)。
-3. **刻度柱 Index Track** ◆:14 天数据画成一排**刻面金属条**(不是发丝线,iter1 的发丝线像条形码),高度按 √ 归一;今天由蓝针取代。
-4. **日历窗 Date Window**:白底银框小方窗。◆ 里面只放「今天的数」(如 detail 放当天安装量 31),不放无意义数字。
-5. **龙头 Crown** ◆:iter1 画成竖条方块,像暖气片。正确画法:侧视圆柱——两端圆角、上亮下暗的纵向明暗、沿轴向的细密横纹(侧视时滚花呈水平线)、左侧接一段细管(crown tube)贴到输入框边上。
-6. **保证书 Certificate** ◆ 新增:腕表随附的保证书——白纸、双线框、字段行。用于「我的」:把登录做成「持有人签名栏」,签名线是蓝钢色。
-7. **规格表 Spec Sheet** ◆ 新增:像机芯规格表那样「左标签钢灰 · 右数值衬线」的发丝线表格。用于 detail 的事实数据。
-8. **表圈 Bezel**:镜面角向渐变环,只用于表盘。★ 表圈内侧再加一道 0.8pt 亮白斜面线,才有 Zaratsu「刀口」的锐利感。
-9. ★ **边缘表盘 Edge Dial**(新增):一枚半径远大于屏宽的表盘,圆心在屏幕外,只露出一段分钟轨与刻度弧,蓝针从屏外伸进来扫过。用来「填」那种必须存在的大留白——留白变成表盘的一部分,而不是空。
-10. ★ **背盖 Caseback**:直径 ≥ 160pt,外圈是镜面角向渐变的金属环,内圈是表盘级雪面,环字全圆均匀排布;它是「我的」页底部的落款,不是装饰小图标。
+1. **Faceted Index**: a solid metal bar, light on the left and dark on the right, hard-split at 50%. Rank 1 = the double index at 12 o'clock.
+2. **Blued Steel Hand**: ◆ it must have the complete anatomy of a hand: a long, slender body + a circular pivot + a short counterweight tail. A bare line does not read as a hand (in the first round, the blue line on boards did not read as one). ★ No text within 10pt of the pivot on any side (in the second round, the pivot sat on top of the "Today" label).
+3. **Index Track** ◆: 14 days of data drawn as a row of **faceted metal bars** (not hairlines; the first round's hairlines looked like a barcode), with heights normalized by √. Today is replaced by the blue hand.
+4. **Date Window**: a small square window with a white ground and a silver frame. ◆ It holds only today's number (for example, on detail, the day's install count, 31), never a meaningless figure.
+5. **Crown** ◆: the first round drew it as a block of vertical bars, which looked like a radiator. The correct drawing is a cylinder in side view — rounded at both ends, shaded vertically from light at the top to dark at the bottom, with fine horizontal lines along the axis (in side view, knurling appears as horizontal lines), and a short, thin tube (the crown tube) on the left that meets the edge of the input field.
+6. **Certificate** ◆ new: the guarantee certificate that accompanies a watch — white paper, a double-rule frame, rows of fields. Used on the me page: sign-in becomes the "holder's signature" field, and the signature line is Blued Steel.
+7. **Spec Sheet** ◆ new: a hairline table in the manner of a movement specification sheet — Steel label on the left, serif value on the right. Used for factual data on detail.
+8. **Bezel**: a mirror-finish angular-gradient ring, used only on dials. ★ Add a 0.8pt bright white bevel line on the inside of the bezel; this is what gives it the sharpness of a Zaratsu knife edge.
+9. ★ **Edge Dial** (new): a dial whose radius is far larger than the screen width, with its center off-screen. Only an arc of minute track and indices is visible, and the blue hand reaches in from off-screen to sweep across it. Use it to fill large whitespace that has to exist — the whitespace becomes part of the dial instead of being empty.
+10. ★ **Caseback**: diameter ≥ 160pt. The outer ring is metal with a mirror-finish angular gradient, the inner disc is dial-grade snow surface, and the ring text is spaced evenly around the full circle. It is the closing signature at the bottom of the me page, not a small decorative icon.
 
-## 6. 页面方向
+## 6. Page Direction
 
-- **boards**:日期 + 日历窗 → 明朝体大标题 → 刻度式分段 → 第 1 名为主体(大倍数 + 刻度柱 + 蓝针)→ 其余条目发丝线列表。
-  ★ 首位的「大倍数」行必须左右平衡:左边倍数,右边是右对齐的两行小规格(单日安装 from → to / 上架时间),中间一根竖发丝线分隔,像表盘上 3 点位与 9 点位的对称。
-  ◆ 标题按「:」拆成「名字」与「一句话」两行,绝不截断成「…每…」。
-  ◆ tab 栏必须是实底雪面 + 顶部发丝线,不能半透明透出下面的列表。
-- **detail**:主体是「数据表盘」:14 天 = 14 枚刻度环绕,今天在 12 点位(双刻度),蓝针指 12 点。
-  ◆ 表盘文字一律放在下半盘(6 点位区域),蓝针只走上半盘,永不与文字相交。刻度长度用 √ 归一,让波动看得出。日历窗(3 点位)放今天的数。下方事实用规格表。
-- **ask**:◆ 构图改为「上明朝体问句 / 中段留白 / 下部建议 + 输入框成组贴底」。★ iter2 证明夹出来的留白仍然太空(≈ 150pt 的纯米白),所以中段放一枚**边缘表盘**:从右侧屏外切进来的分钟轨弧,蓝针从屏外指向 9 点位——「问」的时间在滑行。蓝给了这根针,光标改为墨色。
-- **me**:◆ 主体改为保证书:持有人(签名栏 = 登录)、方式(手机号 + 验证码)、版本;下面是发丝线菜单;底部背盖刻字(全圆均匀排布,只用一种文字)。★ 背盖放大到 ≥ 160pt 并在剩余空间中垂直居中,带镜面外环,补上 iter2 菜单下方的空洞。
+- **boards**: date + date window → Mincho display heading → index-style segmented control → rank 1 as the primary mass (large multiplier + index track + blue hand) → remaining items as a hairline list.
+  ★ The "large multiplier" row for rank 1 must be balanced left and right: the multiplier on the left, two right-aligned lines of small specs on the right (daily installs from → to / release date), separated by a vertical hairline — like the symmetry of 3 o'clock and 9 o'clock on a dial.
+  ◆ Split titles at the colon into two lines, a name and a one-line description; never truncate a title with an ellipsis.
+  ◆ The tab bar must be solid snow surface with a hairline along its top edge. It must not be translucent or let the list show through.
+- **detail**: the primary mass is a "data dial": 14 days = 14 indices around the ring, with today at 12 o'clock (double index) and the blue hand pointing to 12.
+  ◆ All dial text sits in the lower half of the dial (the 6 o'clock area). The blue hand travels only in the upper half and never crosses text. Index lengths are normalized by √ so that variation is visible. The date window (at 3 o'clock) holds today's number. The facts below use the spec sheet.
+- **ask**: ◆ the composition becomes "Mincho question at the top / whitespace in the middle / suggestions + input field grouped and anchored to the bottom". ★ The second review round showed that the whitespace in between was still too empty (≈ 150pt of plain off-white), so the middle section carries an **edge dial**: an arc of minute track cutting in from off-screen on the right, with the blue hand pointing from off-screen to 9 o'clock — the time of the asking, gliding. The blue is spent on this hand, so the cursor becomes Ink.
+- **me**: ◆ the primary mass becomes the certificate: holder (signature field = sign-in), method (phone number + verification code), version; below it, a hairline menu; at the bottom, the engraved caseback (text spaced evenly around the full circle, in a single script only). ★ The caseback is enlarged to ≥ 160pt and vertically centered in the remaining space, with a mirror-finish outer ring, filling the void below the menu seen in the second round.
 
-## 7. 禁区
+## 7. Off Limits
 
-- 黑金配色、仿皮革、仿木纹、霓虹、玻璃拟态。
-- 彩色标签/胶囊徽章。
-- SF Symbol 填充图标堆砌;图标只允许发丝线条或文字符号(‹ › →)。
-- ◆ 无意义的装饰物(iter1 me 页漂浮的龙头):每个金属件都必须对应一个动作或一个数据。
+- Black-and-gold palettes, faux leather, faux wood grain, neon, glassmorphism.
+- Colored tags or capsule badges.
+- Piles of filled SF Symbol icons; icons may only be hairline strokes or text glyphs (‹ › →).
+- ◆ Meaningless decoration (such as the crown floating on the me page in the first round): every metal part must correspond to an action or a piece of data.
 
-## 8. 演化记录
+## 8. Evolution Log
 
-- v1 → v2:重写肌理;蓝针补全解剖;刻度柱代替发丝线;新增保证书、规格表;tab 实底;表盘文字与指针分区。
-- v2 → v3:肌理分地面级 / 表盘级两档;× 比例随字号;轴心避让区;首位倍数行左右对称;新增边缘表盘填 ask 留白;背盖放大成金属落款;表圈加刀口亮线。
+- v1 → v2: texture rewritten; full anatomy added to the blue hand; index track replaces hairlines; certificate and spec sheet added; solid tab bar; dial text and hand assigned separate zones.
+- v2 → v3: texture split into ground grade and dial grade; × scale tied to font size; pivot exclusion zone; symmetric multiplier row for rank 1; edge dial added to fill the whitespace on ask; caseback enlarged into a metal signature; knife-edge highlight line added to the bezel.
 
-## 9. iter3 真机复盘(v3 已验证的与留给 v4 的)
+## 9. Third On-Device Review (what v3 has verified and what is left for v4)
 
-**已验证成立**(iter3 截图):detail 的数据表盘、me 的保证书 + 金属背盖、ask 的边缘表盘 + 屏外蓝针、boards 首位的左右对称倍数行。这四个画面是本规范的标准像。
+**Verified** (third-round screenshots): the data dial on detail, the certificate + metal caseback on me, the edge dial + off-screen blue hand on ask, and the symmetric multiplier row for rank 1 on boards. These four screens are the reference images for this specification.
 
-**留给 v4**:
-- 风堆的灰色阴影池(§3 第②层)在大面积米白上偶尔读成「污渍」:阴影池透明度应 ≤ 5%,或只保留白色高光池。
-- 刻度柱下方「今日」标签必须与蓝针轴心垂直对齐(iter3 偏左约 18pt);轴心避让区规则不变。
-- 边缘表盘的蓝针应精确落在 9 点位刻度上,或明确偏离一个完整分钟刻度(6°)——介于两者之间读起来像没对准。
+**Left for v4**:
+- The gray shadow pools of the wind drifts (§3, layer ②) occasionally read as stains on large off-white areas: shadow-pool opacity should be ≤ 5%, or only the white highlight pools should be kept.
+- The "Today" label below the index track must align vertically with the pivot of the blue hand (in the third round it sat about 18pt to the left); the pivot exclusion zone rule is unchanged.
+- The blue hand on the edge dial should land exactly on the 9 o'clock index, or be offset by exactly one full minute mark (6°) — anything in between reads as misaligned.
 
-## 10. 实现备忘(SwiftUI)
+## 10. Implementation Notes (SwiftUI)
 
-- 肌理用 `Canvas` + 固定种子 LCG,保证每次渲染一致;阴影/高光池用 `drawLayer` + `.blur`。
-- 刻面金属条 = `LinearGradient` 四个色标,在 0.49 / 0.5 处硬切;Canvas 里用 `.linearGradient` 画同一个渐变。
-- 指针绕轴心旋转:`rotationEffect(_, anchor: UnitPoint(x: 0.5, y: len / (len + tail)))`,再用 `.position` 把轴心放到圆心。
-- 倍数:`Text("×")` 缩小 + `baselineOffset`,和数字拼成一个 Text。
-- 浅色风格:根视图加 `.preferredColorScheme(.light)`。
+- Draw the texture with `Canvas` + a fixed-seed LCG so that every render is identical; draw the shadow and highlight pools with `drawLayer` + `.blur`.
+- Faceted metal bar = a `LinearGradient` with four color stops, hard-split at 0.49 / 0.5; inside Canvas, draw the same gradient with `.linearGradient`.
+- Rotate the hand around its pivot: `rotationEffect(_, anchor: UnitPoint(x: 0.5, y: len / (len + tail)))`, then use `.position` to place the pivot at the center of the dial.
+- Multiplier: scale down `Text("×")` + `baselineOffset`, and concatenate it with the digits into a single Text.
+- Light appearance: add `.preferredColorScheme(.light)` to the root view.

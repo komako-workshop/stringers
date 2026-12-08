@@ -1,78 +1,78 @@
-# Ramp-v2 · DESIGN.md(v3)
+# Ramp-v2 · DESIGN.md (v3)
 
-> 独立设计语言研究,inspired by Ramp。只描述设计语言;不附带任何商业字体文件,不使用 Ramp Logo、官方摄影或插画。
+> An independent design-language study, inspired by Ramp. It describes the design language only: no commercial font files are bundled, and no Ramp logo, official photography, or illustration is used.
 
-## 0. 取证
-- 2026-12-06 抓 ramp.com 线上 CSS 的设计 token:`--solar:#e4f222`(亮青柠黄)、`--text-primary:#0c0a08`(暖黑墨)、
-  `--text-hushed:#0c0a0899`(60% 墨)、底色 `#f4f2f0`(暖沙白)、`--border-primary:#d2cecb`、`--black:#1a1919`、
-  圆角 `4 / 6 / 8 / 12px`、字体 `Lausanne`(TWK Lausanne,Weltkern)+ `IBM Plex Mono`。
-- 观察:Ramp 是一家「财务软件」,它的视觉灵魂不是黄色本身,而是**对账单**——暖白纸面、黑墨、等宽数字、
-  密实而安静的表格;黄色只像会计手里那支荧光笔,划在「省下了多少」那个数字上。
+## 0. Evidence
+- Design tokens captured from the live ramp.com CSS on 2026-12-06: `--solar:#e4f222` (bright lime yellow), `--text-primary:#0c0a08` (warm black ink),
+  `--text-hushed:#0c0a0899` (60% ink), background `#f4f2f0` (warm sand white), `--border-primary:#d2cecb`, `--black:#1a1919`,
+  radii `4 / 6 / 8 / 12px`, typefaces `Lausanne` (TWK Lausanne, Weltkern) + `IBM Plex Mono`.
+- Observation: Ramp makes finance software, and its visual soul is not the yellow itself but **the statement**: warm white paper, black ink, monospaced figures,
+  and dense, quiet tables. The yellow behaves like the highlighter in an accountant's hand, drawn across the one number that says how much was saved.
 
-## 1. 灵魂一句话
-**一份写在暖沙白纸面上的机会对账单:黑墨、细线、等宽数字,整屏只有一个数被青柠荧光笔划过。**
+## 1. The Soul in One Sentence
+**An opportunity statement written on warm sand-white paper: black ink, hairlines, monospaced figures, and exactly one number per screen struck through with a lime highlighter.**
 
-## 2. 色彩
-| token | hex | 用途 |
+## 2. Color
+| token | hex | usage |
 |---|---|---|
-| sand | `#F4F2F0` | 页面底,永远不用纯白做底 |
-| paper | `#FFFFFF` | 表格卡 / 白面,浮在 sand 上 |
-| ink | `#0C0A08` | 标题、数字、黑卡 |
-| hushed | ink 60% | 次级字、表头、单位 |
-| rule | `#D2CECB` | 1px 细线、卡片描边 |
-| solar | `#E4F222` | 荧光笔、主按钮、黑卡上的数字;**一屏最多 2 处** |
+| sand | `#F4F2F0` | Page background; never use pure white as the page background |
+| paper | `#FFFFFF` | Table cards / white surfaces, floating on sand |
+| ink | `#0C0A08` | Headings, figures, the black card |
+| hushed | ink 60% | Secondary text, table headers, units |
+| rule | `#D2CECB` | 1px hairlines, card strokes |
+| solar | `#E4F222` | Highlighter, primary button, figures on the black card; **at most 2 instances per screen** |
 
-- solar 永远不作为浅底上的文字色(看不见);它只能是**面**(马克笔、按钮)或**黑底上的字**。
+- solar is never a text color on a light background (it is invisible there). It may only be a **surface** (marker stroke, button) or **text on black**.
 
-## 3. 字体
-- 西文/数字:Lausanne 的系统替代 = SF Pro(开源替代 Inter);数字一律等宽:SF Mono(开源替代 IBM Plex Mono)。
-- 中文:PingFang SC。标题 semibold,不用 heavy;字距收紧 −0.02em。
-- 元信息标签:Mono 11pt,hushed;**字距只给拉丁字母和数字**(`NO.24 · 2026.11.25`),中文标签不加字距、用 PingFang 12pt medium。
-- **大数字不用 Mono**(v2):SF Mono 的斜杠零让「×10」像终端输出。≥ 20pt 的数字一律 SF Pro + 等宽数字(`monospacedDigit`),
-  字重 medium、字距 −0.03em——这才是 Lausanne 那种冷静的财务 grotesk。Mono 只留给 ≤ 13pt 的表格数字和元信息。
+## 3. Typography
+- Latin text and numerals: the system substitute for Lausanne is SF Pro (open-source substitute: Inter). Numerals are always monospaced: SF Mono (open-source substitute: IBM Plex Mono).
+- CJK text: PingFang SC. Headings are semibold, never heavy; tracking tightened to −0.02em.
+- Metadata labels: Mono 11pt, hushed. **Tracking applies to Latin letters and numerals only** (`NO.24 · 2026.11.25`); CJK labels get no added tracking and use PingFang 12pt medium.
+- **Large numerals do not use Mono** (v2): SF Mono's slashed zero makes "×10" look like terminal output. Any numeral ≥ 20pt uses SF Pro with monospaced digits (`monospacedDigit`),
+  weight medium, tracking −0.03em. That is the composed financial grotesk Lausanne delivers. Mono is reserved for table figures ≤ 13pt and metadata.
 
-## 4. 招牌组件
-1. **荧光笔 Highlight**(v3 定稿):solar 条高 = 行高 30%,从字身中线划到**基线**为止(行框 50%–80%),绝不掉到基线下;
-   **左端与文字左边线对齐,只向右多出 3pt**——左边线是整页的脊柱,荧光笔不能破坏它。
-   v1 教训:55% 的黄块像便利贴;v2 教训:38% + 左右外扩仍显厚、还戳出左边线。
-2. **对账表 Ledger**(v2 重做):白表内第一行是表头(`#` · 产品 · 单日安装 · 涨幅,12pt hushed,底部 1px rule);
-   每行 = Mono 序号列(20pt 宽)| 图标 32 | 产品名 + **一行备注 memo(why,2 行截断)** | 右侧固定 76pt 宽数字列:
-   上 `×489`(SF Pro 17 medium 等宽数字)下 `6 → 2,935`(Mono 11 hushed)。数字列右对齐,像银行流水。
-   表内倍数一律 ink,不再上 solar——榜单页的两处 solar 已经给了刊头荧光笔和黑卡。
-   表头文字与列内容严格对应:右列表头写「涨幅」,不是「单日安装」。
-   **状态 pill**(v3):产品名后跟一枚 Ramp 式状态签——sand 底、1px rule 边、6pt 圆点 + 11pt 字,内容只取数据里有的
-   (上架天数「上架 8 天」;没有就不画)。这是 Ramp 表格最有辨识度的小零件。
-3. **黑卡 StatementCard**:ink 底、圆角 12,sand 小字,solar 大数字 + 走势柱;一屏只一张。
-   **走势柱用对数刻度**(v2):增长型数据常是「平 → 一根冲天」,线性柱会把前 13 天压成一排虚线。对数刻度并在角标写「对数」。
-4. **白表 Table**:paper 底 + 1px rule 描边 + 12 圆角;行高 ≥ 52。
-5. **会员卡 Card**(v3):ink 底、比例严格 1.586:1(信用卡),像一张激光雕刻的哑光黑卡:左上中文字标、右上 Mono 期号、
-   中部一条 1px 白 8% 的「签名条」细线、左下身份、右下 Mono `STRINGERS`。**卡上不放 solar**——
-   v2 的黄三角既粗糙又像在模仿品牌 Logo,删掉;这一页的 solar 只给登录按钮一处。
-6. **统计条 Stat strip**(v2):3 栏白表,上 Mono 标签、下 SF Pro 26 medium 数字,栏间 1px 竖线。用于「我的」与页首摘要。
-7. **图表**:白卡内,底部 1px ink 基线 + 两个日期刻度(Mono 10),虚线网格 1 条;最后一根 solar。
-8. **巨数 + 账目行**(v3):详情页的倍数不再和起止数字左右并排(会悬空错位);改为上下两层——
-   第一层 72pt 倍数(荧光笔),第二层一条账目行:`单日安装  3 → 31`,label hushed、起点 hushed、终点 ink,同一基线。
-9. **Tab 栏**(v3):去掉压在细线上的指示条;选中态 = 实心图标 + ink 字,未选 = 线性图标 + hushed。
-10. **按钮**:主按钮 solar 底 + ink 字,圆角 8,高 52;次按钮 1px ink 描边。
+## 4. Signature Components
+1. **Highlight** (final in v3): the solar bar is 30% of the line height, running from the midline of the glyphs down to the **baseline** and no further (50%–80% of the line box). It never drops below the baseline.
+   **Its left end aligns with the text's left edge, and it overshoots by 3pt on the right only.** The left edge is the spine of the whole page, and the highlighter must not break it.
+   Lesson from v1: a 55% yellow block looks like a sticky note. Lesson from v2: 38% with overshoot on both sides still reads as heavy, and it pokes past the left edge.
+2. **Ledger** (rebuilt in v2): the first row inside the white table is a header (`#` · Product · Daily installs · Growth, 12pt hushed, 1px rule along the bottom).
+   Each row = Mono index column (20pt wide) | icon 32 | product name + **a one-line memo (the why, truncated at 2 lines)** | a fixed 76pt-wide figure column on the right:
+   `×489` on top (SF Pro 17 medium, monospaced digits), `6 → 2,935` below (Mono 11 hushed). The figure column is right-aligned, like a bank statement.
+   Multipliers inside the table are always ink, never solar. The board page's two solar instances are already spent on the masthead highlighter and the black card.
+   Header text must correspond exactly to the column content: the right column header reads "Growth", not "Daily installs".
+   **Status pill** (v3): the product name is followed by a Ramp-style status tag: sand fill, 1px rule border, 6pt dot + 11pt text. Its content comes only from what the data contains
+   (days since listing, e.g. "Listed 8 days"; if there is no value, draw nothing). This is the most recognizable small part of a Ramp table.
+3. **StatementCard** (the black card): ink fill, radius 12, small sand text, large solar figure + trend bars. Only one per screen.
+   **Trend bars use a logarithmic scale** (v2): growth data often runs "flat → one bar through the roof", and linear bars flatten the first 13 days into a row of dashes. Use a log scale and label it "log" in the corner.
+4. **Table** (the white table): paper fill + 1px rule stroke + radius 12; row height ≥ 52.
+5. **Card** (the membership card, v3): ink fill, proportions strictly 1.586:1 (credit card), like a laser-engraved matte black card. Wordmark at top left, Mono issue number at top right,
+   a 1px "signature strip" hairline in white at 8% across the middle, identity at bottom left, the app name in Mono capitals at bottom right. **No solar on the card.**
+   The yellow triangle in v2 was both crude and too close to imitating a brand logo, so it was removed. On this page, solar goes to the sign-in button alone.
+6. **Stat strip** (v2): a 3-column white table with a Mono label on top and an SF Pro 26 medium figure below, with 1px vertical rules between columns. Used on the profile page and for page-top summaries.
+7. **Chart**: inside a white card, with a 1px ink baseline at the bottom + two date ticks (Mono 10) and a single dashed gridline. The last bar is solar.
+8. **Giant figure + ledger line** (v3): on the detail page, the multiplier no longer sits side by side with the start and end figures (they float and misalign). Stack them in two tiers instead:
+   tier one is the 72pt multiplier (highlighted); tier two is a single ledger line: `Daily installs  3 → 31`, with the label hushed, the start value hushed, the end value ink, all on one baseline.
+9. **Tab bar** (v3): the indicator bar that sat on top of the hairline is removed. Selected = filled icon + ink label; unselected = outline icon + hushed.
+10. **Buttons**: the primary button is solar fill + ink text, radius 8, height 52. The secondary button has a 1px ink stroke.
 
-## 5. 页面
-- boards:顶行(中文字标 + Mono `NO.24 · 2026.11.25`)→ 34pt 两行刊头「今天,/ 6 个方向在涨。」(荧光笔划「6 个方向」)
-  → 分类文字 tab(选中 2pt ink 下划线)→ 黑卡(当日倍数最大的条目,solar 60pt 倍数 + 对数走势)→ 对账表(带表头、序号、memo、状态 pill)。
-- detail:像一笔交易详情:导航(返回 · 「机会明细」· 分享)→ 图标 + 名称 + 来源 → 24pt 一句话定位 → 76pt 倍数(荧光笔)
-  → 上下细线夹住的账目行 → 走势白卡(浅墨柱 + 今天实墨柱、虚线最大值、日期刻度)→ 为什么涨 / 是什么 → 明细字段表 → 底栏收藏描边钮 + solar 主按钮。
-- ask(v3):上方 44pt 大标题(荧光笔只划「直接问。」),用字号本身撑起纸面;6 枚 feed 图标 22pt **并排不叠放**、间距 6,
-  像账单里的一排商户 logo,作为「翻过的产品」凭据;
-  建议白表**下沉到输入框正上方**(拇指区、对话语法),中间留白是刻意的「纸面」,不是空洞。
-- me(v2):1.586 黑卡 → solar 登录按钮 → 统计条(期号 / 今日方向 / 最大涨幅,全部从 Fixture 算)→ 设置白表 → 页脚。
+## 5. Pages
+- boards: top row (wordmark + Mono `NO.24 · 2026.11.25`) → a 34pt two-line masthead, "Today, / 6 directions are rising." (the highlighter strikes "6 directions")
+  → category text tabs (selected: 2pt ink underline) → black card (the entry with the day's largest multiplier, solar 60pt multiplier + log trend) → ledger (with header, index, memo, status pill).
+- detail: reads like a transaction detail. Navigation (back · "Opportunity details" · share) → icon + name + source → a 24pt one-line positioning statement → 76pt multiplier (highlighted)
+  → a ledger line held between hairlines above and below → trend white card (light-ink bars + a solid-ink bar for today, dashed maximum line, date ticks) → why it is rising / what it is → detail field table → bottom bar with an outlined save button + solar primary button.
+- ask (v3): a 44pt large title at the top (the highlighter strikes only "Just ask."), letting type size alone carry the page. Six feed icons at 22pt sit **side by side, never overlapping**, with spacing 6,
+  like a row of merchant logos on a statement, serving as proof of the products that have been reviewed.
+  The suggestions white table **drops to sit directly above the input field** (thumb zone, conversational grammar). The whitespace in between is deliberate "paper", not emptiness.
+- me (v2): 1.586 black card → solar sign-in button → stat strip (issue number / today's directions / largest gain, all computed from the underlying data) → settings white table → footer.
 
-## 5.5 出图自检(v2 新增)
-- 每屏 solar 不超过 2 处?中文有没有被加字距?大数字有没有斜杠零?有没有一排看不见的虚线柱?
-- (v3)荧光笔有没有戳出左边线 / 掉到基线下?有没有元素压在细线上?有没有为了凑元素而叠放、裁切图标?
+## 5.5 Pre-Ship Self-Check (new in v2)
+- No more than 2 solar instances per screen? Has tracking been added to any CJK text? Do any large numerals show a slashed zero? Is there a row of invisible dashed bars?
+- (v3) Does the highlighter poke past the left edge or drop below the baseline? Does any element sit on top of a hairline? Have icons been overlapped or cropped just to fit more elements in?
 
-## 5.6 已知取舍(v3)
-- ask 页中段留白:6.3 寸屏上标题区与建议区之间约 120pt 空。决定保留——Ramp 的纸面本来就敢空,且不为填满而编造内容。
-- 黑卡与「我的」统计条都会出现 `×489`:这是同一个当日事实在两个上下文里出现,不算重复装饰。
+## 5.6 Known Trade-offs (v3)
+- Mid-page whitespace on the ask page: on a 6.3-inch screen, roughly 120pt sits empty between the title area and the suggestions area. The decision is to keep it. Ramp's paper has always dared to be empty, and content is never invented just to fill space.
+- `×489` appears on both the black card and the profile stat strip. This is the same fact of the day appearing in two contexts, not repeated decoration.
 
-## 6. 禁忌
-- 不用渐变、玻璃、阴影堆叠;不用 emoji;不用彩色图标。
-- 不出现 Ramp 字样或 Logo。
+## 6. Don'ts
+- No gradients, glass, or stacked shadows. No emoji. No colored icons.
+- The Ramp name and logo never appear.

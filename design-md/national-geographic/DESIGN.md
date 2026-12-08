@@ -1,115 +1,115 @@
-# National Geographic v2 — 移动端设计语言(v3.1 定稿)
+# National Geographic v2 — Mobile Design Language (v3.1 Final)
 
-> 独立设计语言研究,inspired by National Geographic。不附带任何商业字体文件;不使用官方摄影、Logo 字标、黄框标识本身作为图标,也不使用任何角色。
-> 试验场:中文 App「什么值得做」(榜单 / 详情 / 问一问 / 我的),数据只来自 `styles/renders/stringers/Fixture.swift`。
-> 三轮真机闭环记录见 `brands/stringers-test/national-geographic-v2/evolution.md`;本文件第 9 节保留每轮写回的发现。
+> An independent design-language study, inspired by National Geographic. It ships no commercial font files. It does not use official photography, the logo wordmark, or the yellow-border mark itself as an icon, and it uses no characters or mascots.
+> Reference implementation: a four-screen discovery app (Boards / Detail / Ask / Me) driven entirely by fixture data.
+> The language was refined over three rounds of on-device review; Section 9 keeps the findings written back after each round.
 
-## 0. 灵魂
+## 0. Soul
 
-**一扇黄色的窗开在黑夜里,窗里是一张用数据测绘出来的地形图。**
+**A yellow window opens onto the night, and inside it is a terrain map surveyed from data.**
 
-遮掉 Logo 也能认出 National Geographic,靠的是三件事同时成立:
+Cover the logo and National Geographic is still recognizable, because three things hold at once:
 
-1. **黄框 = 取景框。** 1910 年起框住杂志封面的那条黄色矩形边。它是**框**,不是色块;框里永远是一幅被凝视的「画」。
-2. **纪实的权威。** 不卖萌、不渐变、不圆滚滚。像一份测量过的报告:数据有刻度,结论有出处,图片有图注。
-3. **制图学。** 杂志的折页地图与信息图:等高线、高程点、内框刻度、比例尺、图例。
+1. **The yellow border is a viewfinder.** It is the yellow rectangle that has framed the magazine's cover since 1910. It is a **frame**, not a block of color, and what sits inside it is always a "picture" being looked at.
+2. **Documentary authority.** Nothing cute, no gradients, nothing soft and rounded. It reads like a measured report: data has a scale, conclusions have a source, images have captions.
+3. **Cartography.** The magazine's fold-out maps and infographics: contour lines, spot elevations, neatline ticks, scale bars, legends.
 
-纯文字和数据流的 App 没有照片可放,所以本语言的核心转译是:**把数据画成地图,放进黄框,当作照片用。**
+An app made of text and data feeds has no photographs to show, so the core translation of this language is: **draw the data as a map, put it inside the yellow frame, and treat it as the photograph.**
 
-## 1. 色彩
+## 1. Color
 
-| 角色 | Hex | 用法 |
+| Role | Hex | Usage |
 |---|---|---|
-| 底 | `#000000` | 夜。整屏纯黑,像杂志的黑色跨页 |
-| 面 | `#111111` | 只给输入框和按下态。不做卡片、不做阴影卡 |
-| 字 | `#FFFFFF` | 标题、数字、正文 |
-| 次级 | `#9B9B9B` | 图注、说明、元数据、未选中项 |
-| 强调 | `#FFD51C` | 黄框、最高一圈等高线、中文眉题、选中指示条、框外唯一主按钮。约等于 PMS 115 C 的屏幕值(NG 没有公开色值,这是近似) |
+| Background | `#000000` | Night. The whole screen is pure black, like a black magazine spread |
+| Surface | `#111111` | Input fields and pressed states only. Never a card, never a shadowed card |
+| Text | `#FFFFFF` | Titles, numerals, body copy |
+| Secondary | `#9B9B9B` | Captions, explanations, metadata, unselected items |
+| Accent | `#FFD51C` | The yellow frame, the highest contour ring, eyebrows, the selection indicator bar, and the single primary button outside the frame. Roughly the screen value of PMS 115 C (NG publishes no official color values; this is an approximation) |
 
-- 发丝线 `#FFFFFF` 16%;第三级文字 `#5E5E5E`。
-- **黄色预算**:6pt 黄框 + 1 圈黄等高线 + 眉题 + 选中条;框外最多一个黄底主按钮(Ask 的发送键)。黄框里的按钮一律**白底黑字**。
-- 不用红绿表示涨跌,增长靠数字和地形的形状说话。
+- Hairline: `#FFFFFF` at 16%. Tertiary text: `#5E5E5E`.
+- **Yellow budget**: the 6pt yellow frame + 1 yellow contour ring + the eyebrow + the selection bar. Outside the frame, at most one yellow-filled primary button (the send button on Ask). Buttons inside the yellow frame are always **black text on white**.
+- Never use red and green for gains and losses. Growth is carried by the numbers and by the shape of the terrain.
 
-## 2. 字体
+## 2. Typography
 
-| 角色 | iOS 实现 | 开源 / 替代 | 说明 |
+| Role | iOS implementation | Open-source / alternative | Notes |
 |---|---|---|---|
-| 标签、数字、坐标 | `Futura-Medium` / `Futura-Bold` | Jost、League Spartan | 公开资料称 NG 品牌字 Geograph(Klim,2018)深受 Futura 影响;Futura 是系统自带的最近亲 |
-| 拉丁品名 | New York(`design: .serif`)Bold | Source Serif、Libre Caslon | 「Loquelo」「Kiku」这类品名用衬线,呼应杂志标题 |
-| 中文 | PingFang SC | 思源黑体 | iOS 26 没有简体中文衬线,中文一律用黑体;标题 Semibold,正文 Regular |
+| Labels, numerals, coordinates | `Futura-Medium` / `Futura-Bold` | Jost, League Spartan | Public sources describe NG's brand typeface Geograph (Klim, 2018) as heavily influenced by Futura; Futura is the closest relative that ships with the system |
+| Latin product names | New York (`design: .serif`) Bold | Source Serif, Libre Caslon | Product names (an app's name, for example) are set in serif, echoing magazine headlines |
+| CJK text | PingFang SC | Source Han Sans | iOS 26 has no Simplified Chinese serif, so all CJK text is set in sans-serif; titles Semibold, body Regular |
 
-- 标题在全角冒号「:」处拆开:**衬线品名** + 黑体题解。
-- 英文只出现在两类地方:标本标签(`GOOGLE PLAY`、`NO. 01 / 06`、`WED · 11.25`,Futura 大写,字距 1.5–2)和封面的 `COVER STORY`。眉题只写中文。
-- 字号阶梯:眉题 12 / 图注 11–13 / 正文 16(行距 +6)/ 品名 17–26 / 页标题 30 / 黄框里的巨数字 40–80。
+- Titles split at the colon: **serif product name** + sans-serif descriptor.
+- All-caps Latin labels appear in only two kinds of places: specimen labels (`GOOGLE PLAY`, `NO. 01 / 06`, `WED · 11.25`, in Futura uppercase with 1.5–2 tracking) and the cover's `COVER STORY`. Eyebrows are written in the app's primary language only, never bilingually.
+- Type scale: eyebrow 12 / caption 11–13 / body 16 (line spacing +6) / product name 17–26 / page title 30 / giant numerals inside the yellow frame 40–80.
 
-## 3. 形状与网格
+## 3. Shape and Grid
 
-- **全直角。** 黄框、按钮、输入框、选中条圆角都是 0。只有 App 图标保留 20% 连续圆角:它是被采集的「标本」,不属于界面。
-- 左右边距 20pt。区块之间用通栏发丝线,不用卡片背景。
-- 黄框描边 6pt,画面直接顶到框内沿(地图要满版,不留白边)。
+- **Square corners throughout.** The yellow frame, buttons, input fields, and selection bars all have a corner radius of 0. Only app icons keep a 20% continuous corner radius: an icon is a collected "specimen" and is not part of the interface.
+- Horizontal margins are 20pt. Sections are separated by full-width hairlines, never by card backgrounds.
+- The yellow frame has a 6pt stroke, and the image runs right up to its inner edge (the map is full-bleed, with no white margin).
 
-## 4. 招牌组件
+## 4. Signature Components
 
-### 4.1 黄框取景(Yellow Window)
-- **每屏只有 1 个**,框住这一屏唯一的主角:封面故事 / 详情地形 / 提问标题 / 会员证。
-- 框里是一幅画(地形图),文字**压在画上**,配 6–10pt 的黑色柔光,保证可读。这是杂志封面的结构:画 + 刊头 + 大标题。
+### 4.1 Yellow Window
+- **Exactly one per screen**, framing the screen's single subject: the cover story, the detail terrain, the question headline, or the membership card.
+- Inside the frame is a picture (the terrain map), with text set **directly on the picture** and backed by a 6–10pt soft black glow for legibility. This is the structure of a magazine cover: picture + masthead + headline.
 
-### 4.2 数据地形图(Data Topography),本语言的签名
-- `series` 每一天是一座山丘:横向位置 = 日期,高度 = `log10(值+1)`,宽度随高度变宽;纵向位置用确定性的正弦摆动,让山脊自然起伏。叠加成高度场,用 marching squares 描出 12 条等高线。
-- 首曲线(每第 4 条)1pt 白 85%;间曲线 0.5pt 白 42%;**最高一圈 1.4pt 黄**。
-- **线必须连续平滑。** 碎成短刺就是错的,属于验收项。
-- **高程点**:峰顶画白色实心 ▲,旁边只写数字(Futura Bold 12),数字底下垫纯黑挖空块。
-- **内框刻度**:四边内沿 5pt 短刻度;上下边的刻度与日期一一对应。
-- 多条目叠加(Ask)时降到 45% 亮度,不标高程点;未登录(Me)全部改成虚线。
+### 4.2 Data Topography (the signature of this language)
+- Each day in `series` is a hill: horizontal position = date, height = `log10(value+1)`, and width grows with height. Vertical position follows a deterministic sine wobble, so the ridgeline rises and falls naturally. The hills are summed into a height field, and marching squares traces 12 contour lines from it.
+- Index contours (every 4th line): 1pt white at 85%. Intermediate contours: 0.5pt white at 42%. **The highest ring: 1.4pt yellow.**
+- **Lines must be continuous and smooth.** Lines broken into short spurs are wrong; this is an acceptance criterion.
+- **Spot elevations**: a solid white ▲ at the summit with only the number beside it (Futura Bold 12), set on a pure-black knockout block.
+- **Neatline ticks**: 5pt ticks along the inner edge of all four sides. The ticks on the top and bottom edges correspond one-to-one with dates.
+- When several entries are overlaid (Ask), drop to 45% brightness and omit spot elevations. When signed out (Me), draw every line dashed.
 
-### 4.3 图注(Caption)
-- 第一句白色 Semibold 写数据(`单日安装 3 → 31。`),后面接灰色的说明。这是杂志图片说明的写法。
+### 4.3 Caption
+- The first sentence states the data in white Semibold (`Daily installs 3 → 31.`), followed by the explanation in gray. This is how a magazine writes a photo caption.
 
-### 4.4 图例(Legend)
-- 地图下方一行:线样 + 含义、黄圈「最高点」、▲「高程」。
-- **图例只列图上真有的东西**:没有高程点就不写 ▲,虚线图就只画虚线样例。
+### 4.4 Legend
+- One row beneath the map: line sample + meaning, a yellow ring for "highest point", and ▲ for "elevation".
+- **The legend lists only what is actually on the map.** If there are no spot elevations, omit the ▲. If the map is dashed, show only the dashed sample.
 
-### 4.5 剖面条(Cross-section)
-- 详情页地图下方的 44pt 剖面:对数刻度折线 + 3pt 水平影线填充;下方左右写起止日期,中间是黑白四段的比例尺 `14 天`。
-- 比例尺只表示真实的 series 天数,不能拿其他数字当比例尺。
+### 4.5 Cross-section
+- A 44pt cross-section beneath the map on the detail page: a log-scale line with a 3pt horizontal hatch fill. Below it, the start and end dates sit at left and right, with a four-segment black-and-white scale bar reading `14 days` in the middle.
+- The scale bar represents only the real number of days in the series. No other number may stand in as a scale.
 
-### 4.6 名录行(Field Index Row)
-- `02` Futura 编号 → 40pt 图标标本 → 衬线品名 + 灰色题解(各 1 行)→ 右侧 Futura Bold 倍数 + 46×12 对数小剖面。
-- 行与行之间用发丝线,不写来源(来源只在封面和详情出现一次)。
+### 4.6 Field Index Row
+- `02` Futura index number → 40pt icon specimen → serif product name + gray descriptor (1 line each) → on the right, a Futura Bold multiplier + a 46×12 log mini cross-section.
+- Rows are separated by hairlines and carry no source (the source appears once only, on the cover and in the detail page).
 
-### 4.7 路线(Route)
-- Ask 的建议做成一条竖向路线:直角空心方块是营地,用 1pt 白 50% 竖线串起来;第一站描黄。每站 ≥ 64pt。
+### 4.7 Route
+- Suggestions on Ask form a vertical route: square-cornered hollow squares are the camps, strung together by a 1pt vertical line in white at 50%. The first stop is stroked in yellow. Each stop is ≥ 64pt tall.
 
-## 5. 页面
+## 5. Screens
 
-- **boards**:刊头(`WED · 11.25` + 今日 24 条 / 「什么值得做」30pt)→ 分栏(选中项下面是 2pt 黄条)→ **封面黄框**(236pt):当日倍数最大的条目的地形图,左上 `封面故事 COVER STORY`,左下压 80pt `×489` 和 `单日安装 6 → 2,935`→ 框下日期坐标 `11-12 ← 14 天 → 11-25` → 衬线品名 + 题解 + 灰色「为什么」→「本期名录」按倍数排序。
-- **detail**(`feed[0]`):返回 + `NO. 01 / 06` → 标本标签(图标 + 品名 + 来源·上架)→ 22pt 一行大标题 → **黄框地形**(250pt,左上 `×10`,峰顶 ▲31)→ 图注 → 图例 → 剖面条 → 「为什么起量」「这是什么」→ 档案表。
-- **ask**:眉题 + `3,000+ 份档案` → **黄框**(350pt):6 个条目叠成的淡地形上压 34pt 三行大标题,底部副标题 → 图例 →「从哪儿出发」三站路线 → 直角输入框 + 黄色方形发送键。
-- **me**:「我的」→ **黄框会员证**(340pt):虚线地形 =「未测绘区域」,标题「你的地图还是空白」,白底黑字「登录」→ 图例(虚线 · 未测绘)→「目录」编号行 → 刊尾(24×3 黄色短条 + 什么值得做 · Stringers)。
+- **boards**: masthead (`WED · 11.25` + "24 entries today" / the app title at 30pt) → tabs (a 2pt yellow bar under the selected item) → **cover yellow frame** (236pt): the terrain map of the day's highest-multiplier entry, with the cover-story eyebrow and `COVER STORY` at top left, and an 80pt `×489` with `Daily installs 6 → 2,935` set over the image at bottom left → date coordinates beneath the frame, `11-12 ← 14 days → 11-25` → serif product name + descriptor + a gray "why" line → "In this issue" index, sorted by multiplier.
+- **detail** (`feed[0]`): back + `NO. 01 / 06` → specimen label (icon + product name + source · release date) → a 22pt single-line headline → **yellow-frame terrain** (250pt, `×10` at top left, ▲31 at the summit) → caption → legend → cross-section → "Why it's taking off" and "What it is" → record table.
+- **ask**: eyebrow + `3,000+ records` → **yellow frame** (350pt): a 34pt three-line headline set over a faint terrain built from 6 overlaid entries, with a subtitle at the bottom → legend → a three-stop "Where to start" route → a square-cornered input field + a yellow square send button.
+- **me**: "Me" title → **yellow-frame membership card** (340pt): dashed terrain = "unsurveyed territory", the headline "Your map is still blank", and a black-on-white "Sign in" button → legend (dashed · unsurveyed) → numbered "Contents" rows → colophon (a 24×3 yellow bar + the app name and publisher credit).
 
-## 6. 禁忌
+## 6. Don'ts
 
-- 不用渐变、毛玻璃、柔阴影卡片、胶囊按钮、圆角卡片。
-- 不放照片、动物剪影、官方字标;不把空心黄矩形当 Logo 图标使用。
-- 一屏不出现两个黄框;黄色不做大面积底色。
-- 不编造数据含义(例:`dayCount` 是「今日条数」,不是天数,也不是期号)。
-- 标题不允许末行只剩 ≤ 3 个字的孤字折行。
+- No gradients, frosted glass, soft-shadow cards, pill buttons, or rounded cards.
+- No photographs, animal silhouettes, or official wordmarks. Never use a hollow yellow rectangle as a logo icon.
+- Never two yellow frames on one screen. Yellow is never a large-area background fill.
+- Never invent a meaning for data (for example, `dayCount` is "entries today", not a number of days and not an issue number).
+- A headline may not wrap so that its last line is an orphan of ≤ 3 characters.
 
-## 7. 验收清单(拍图后逐条看)
+## 7. Acceptance Checklist (review each item against screenshots)
 
-1. 等高线连续、平滑、没有短刺。
-2. 每屏恰好一个黄框,黄色面积目测 ≤ 6%。
-3. 同一个数字一屏只当主角一次。
-4. 图例和地图一一对应。
-5. 底部空白 ≤ 80pt;所有文字落在 20pt 边距内。
-6. 遮住「什么值得做」字样,仍然能一眼认出 National Geographic 的气质。
+1. Contour lines are continuous and smooth, with no short spurs.
+2. Each screen has exactly one yellow frame, and yellow covers ≤ 6% of the screen by eye.
+3. Any given number is the hero only once per screen.
+4. The legend and the map correspond one-to-one.
+5. Bottom whitespace is ≤ 80pt, and all text sits within the 20pt margins.
+6. With the app title covered, the National Geographic character is still recognizable at a glance.
 
-## 8. 速记
+## 8. Shorthand
 
-黑夜 · 一扇 6pt 黄窗 · 窗里是数据测绘的等高线地形 · 白色 ▲ 高程点 · Futura 标签 · 衬线品名 · 杂志图注 · 图例 · 全直角。
+Night · one 6pt yellow window · contour terrain surveyed from data inside it · white ▲ spot elevations · Futura labels · serif product names · magazine captions · legend · square corners throughout.
 
-## 9. 演化记录(每轮写回的发现)
+## 9. Evolution Log (findings written back after each round)
 
-- **v1 → v2**(iter1 复盘):黄框里放的线性折线图有 80% 是空网格,像 Excel → 改成「数据地形图」;删掉刊头的空心黄矩形(照搬 Logo);眉题去掉双语;同一数字只说一次;用淡地形和虚线地形接住 Ask、Me 的空白;改正 `VOL. 24` 的误读。
-- **v2 → v3**(iter2 复盘):等高线碎成短刺 → 定下等高线验收标准;高程标注去掉重复的 ▲、加挖空底;标题降到 22pt 保持一行;引入图例组件;比例尺只表示真实天数;定下竖向节奏(黄框占首屏 30–40%,底部空白 ≤ 80pt)。
-- **v3 → v3.1**(iter3 复盘):Ask、Me 的图例列出了图上不存在的 ▲ → 定下「图例只列图上有的」;Me 会员证加高到 340pt,目录行加高,收掉底部空白。
+- **v1 → v2** (first-round review): the linear line chart inside the yellow frame was 80% empty grid and looked like a spreadsheet → replaced with Data Topography. Removed the hollow yellow rectangle from the masthead (a straight copy of the logo). Made eyebrows single-language. Each number is stated only once. Faint terrain and dashed terrain now fill the empty space on Ask and Me. Corrected the misreading behind `VOL. 24`.
+- **v2 → v3** (second-round review): contour lines broke into short spurs → set the contour acceptance standard. Removed the duplicate ▲ from elevation labels and added the knockout backing. Dropped the headline to 22pt to hold one line. Introduced the Legend component. The scale bar now represents real days only. Set the vertical rhythm (the yellow frame takes 30–40% of the first screen; bottom whitespace ≤ 80pt).
+- **v3 → v3.1** (third-round review): the legends on Ask and Me listed a ▲ that was not on the map → set the rule "the legend lists only what is on the map". Raised the Me membership card to 340pt and made the contents rows taller, closing up the bottom whitespace.

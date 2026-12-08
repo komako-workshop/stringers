@@ -1,119 +1,119 @@
-# Stripe · 移动端设计规范(stripe-v2 · iter3)
+# Stripe · Mobile Design Specification
 
-> 一句话:**把每一条数据当成一笔交易来对账。** 白纸、灰字、一种紫;数字是主角,标签退后一步;每个对象都有身份证(等宽 ID)、状态章(徽章)和来龙去脉(时间线)。
+> In one line: **reconcile every data point as if it were a transaction.** White paper, gray type, one purple. Numbers take the lead and labels step back. Every object carries an identity (a monospaced ID), a stamp of status (a badge), and a history (a timeline).
 
-## 0. 先认清:Stripe 的灵魂在产品里,不在官网
+## 0. First principle: Stripe's soul lives in the product, not the website
 
-Stripe 官网的流体网格渐变、Söhne 字体、深海军蓝,是**营销站**的;真正每天被几百万人盯着看的 Stripe Dashboard 与 iOS 端(Sail 设计系统)是另一回事:
+The fluid mesh gradients, the Söhne typeface, and the deep navy of stripe.com belong to the **marketing site**. The Stripe Dashboard and the iOS app (the Sail design system), which millions of people look at every day, are something else entirely:
 
-- **系统字体**(SF Pro / PingFang),不用定制字体;
-- **白底 + 极浅灰容器**,1px 发丝线分区,几乎没有投影;
-- **一种紫** `#625AFA`,只用于:交互(链接、选中、按钮)和「当前这条数据线」;
-- **数字比字大**:KPI 区永远是「灰色小标签在上 + 大号表格数字在下 + 一个变化徽章」;
-- **对象可审计**:等宽 ID、键值表、事件时间线——这是 Stripe「严肃金融软件」的质感来源;
-- **克制到近乎冷**:惊艳来自对齐、数字排版和一条漂亮的曲线,不来自装饰。
+- **System fonts** (SF Pro / PingFang), with no custom typeface;
+- **White backgrounds + very light gray containers**, divided by 1px hairlines, with almost no shadow;
+- **One purple**, `#625AFA`, used only for interaction (links, selection, buttons) and for "the current data line";
+- **Numbers are larger than words**: a KPI block is always "small gray label on top + large tabular number below + one change badge";
+- **Objects are auditable**: monospaced IDs, key-value tables, and event timelines are where Stripe's feel of "serious financial software" comes from;
+- **Restraint that borders on cold**: the delight comes from alignment, numeric typography, and one beautiful curve, never from decoration.
 
-所以对「什么值得做」这种**没有宣传大图、纯中文文字 + 数据流**的 App,Stripe 恰好是最合身的:把「单日安装从 3 涨到 31」读成一笔「交易」,用 Dashboard 的方式呈现。
+That makes Stripe the best fit for an app with **no hero imagery, only plain text and a stream of data**. Read "daily installs rose from 3 to 31" as a "transaction", and present it the way the Dashboard would.
 
-## 1. Token
+## 1. Tokens
 
-### 颜色(浅色为主)
-| 角色 | 值 | 用法 |
+### Color (light mode first)
+| Role | Value | Usage |
 |---|---|---|
-| page | `#FFFFFF` | **页面底就是白纸**(iter2 起) |
-| sunken | `#F6F8FA` | 只给「凹下去」的东西:输入框底、代码/ID 底、选中行 |
-| hairline | `#EBEEF1` | 分隔线、卡片描边 |
-| border | `#D5DBE1` | 输入框、次级按钮描边 |
-| ink | `#1A1B25` | 标题、关键数字 |
-| ink-2 | `#414552` | 正文 |
-| ink-3 | `#687385` | 标签、次要信息 |
-| ink-4 | `#A3ACBA` | 占位、轴刻度 |
-| accent | `#625AFA` | 链接、选中、主按钮、当前数据线 |
-| accent-tint | `#F2EBFF` | 选中底、图标底 |
-| success | 文字 `#05690D` / 底 `#D7F7C2` | 涨幅徽章 |
-| info | 文字 `#0570DE` / 底 `#CFF5F6` | 中性提示 |
-| attention | 文字 `#C84801` / 底 `#FCEDB9` | 存疑(如「触发点没查到」) |
+| page | `#FFFFFF` | **The page background is white paper** |
+| sunken | `#F6F8FA` | Only for things that are "recessed": input fills, code/ID fills, selected rows |
+| hairline | `#EBEEF1` | Dividers, card strokes |
+| border | `#D5DBE1` | Input and secondary button strokes |
+| ink | `#1A1B25` | Titles, key numbers |
+| ink-2 | `#414552` | Body text |
+| ink-3 | `#687385` | Labels, secondary information |
+| ink-4 | `#A3ACBA` | Placeholders, axis ticks |
+| accent | `#625AFA` | Links, selection, primary buttons, the current data line |
+| accent-tint | `#F2EBFF` | Selected fills, icon fills |
+| success | text `#05690D` / fill `#D7F7C2` | Growth badges |
+| info | text `#0570DE` / fill `#CFF5F6` | Neutral notices |
+| attention | text `#C84801` / fill `#FCEDB9` | Uncertain states (e.g. "trigger not found") |
 
-规则:**紫色出现的地方一屏不超过 3 处**;绿色只属于「涨」这个语义。
+Rule: **purple appears in no more than 3 places per screen**; green belongs only to the meaning "up".
 
-### 字体
-- 中文与数字:SF Pro / PingFang(系统),**数字一律 `monospacedDigit()`**。
-- 等宽:SF Mono,**只排 ASCII**(ID、轴刻度),永远不排中文。
-- 字号阶梯:11 / 12 / 13 / 15 / 17 / 20 / 28 / 44。
-  - KPI 大数:44 semibold,字距 -1;
-  - 页面标题:28 bold;
-  - 区块标题:17 semibold;
-  - 正文:15 regular,行高 +4;
-  - 标签:13 regular `ink-3`,**句首大写式的中文小标签,不用全大写、不加粗**。
+### Typography
+- Text and numerals: SF Pro / PingFang (system). **All numerals use `monospacedDigit()`.**
+- Monospace: SF Mono, **ASCII only** (IDs, axis ticks). Never set CJK text in it.
+- Type scale: 11 / 12 / 13 / 15 / 17 / 20 / 28 / 44.
+  - KPI number: 44 semibold, tracking -1;
+  - Page title: 28 bold;
+  - Section title: 17 semibold;
+  - Body: 15 regular, line height +4;
+  - Label: 13 regular `ink-3`, **a small sentence-case label, never all caps, never bold**.
 
-### 形状与空间
-- 间距:4 / 8 / 12 / 16 / 24 / 32;页面左右边距 20。
-- 圆角:徽章 4、图标 8(22%)、输入框 10、按钮 8;**不用胶囊大圆角卡片**。
-- 投影:只有「浮起的东西」(底部操作栏、输入框、图表气泡)用 `rgba(64,68,82,.08) 0 2 5` 一层,其余靠发丝线。
-- **结构靠发丝线和留白,不靠卡片**(iter2):白纸上用 1px `hairline` 把页面切成「段」,段与段之间 28–32pt。灰底 + 白圆角卡 = iOS 设置页,不是 Stripe。
+### Shape and space
+- Spacing: 4 / 8 / 12 / 16 / 24 / 32; horizontal page margin 20.
+- Corner radius: badge 4, icon 8 (22%), input 10, button 8; **no pill-like, heavily rounded cards**.
+- Shadow: only "floating" elements (the bottom action bar, inputs, chart callouts) get a single layer of `rgba(64,68,82,.08) 0 2 5`; everything else relies on hairlines.
+- **Structure comes from hairlines and whitespace, not cards**: on white paper, 1px `hairline` rules cut the page into "sections", with 28–32pt between sections. Gray background + white rounded cards = the iOS Settings page, not Stripe.
 
-## 2. 标志性瞬间(Signature moments)
+## 2. Signature moments
 
-1. **Today 图**:大数字 + 「前值」灰字 + 一条紫色曲线配淡紫面积渐隐、灰色虚线做对比基线。每个数据页的高潮。**图必须像仪器**(iter2):2–3 条横向网格线带刻度(SF Mono 10 `ink-4`),**刻度放在绘图区右侧 36pt 的独立槽里,绝不压在曲线上**(iter3),x 轴首尾日期 `11/12 … 11/25`(ASCII 等宽),末点画「气泡读数」(白底小浮签 `11/25 · 2,935`)+ 竖向虚线游标。没有刻度的曲线只是装饰。
-2. **状态徽章**:4pt 圆角小方章,浅绿底深绿字,带一个小箭头 `↑ ×489`(× 与数字之间不加空格)。
-7. **带计数的筛选 tab**(iter3):当前 tab 旁一个 4pt 圆角小计数章(`accent-tint` 底 + accent 字)`动态 24`——Stripe 支付页「All 24 / Succeeded …」的手机版。(iter2 的 KPI 条已删,见第 6 节。)
-8. **一事一处**(iter3):同一个事实一屏只出现一次。图例(`--- 前值 6`)贴在大数字下面,不漂在右上角;列表统一单位写进列表标题(`涨幅榜 · 单日安装`),行内不重复。
-3. **等宽 ID + 复制**:`googleplay-loquelo.app` 以 SF Mono 12 出现在详情页,旁边一个复制图标。
-4. **横向元数据条**:金额下方一行「标签/值」小列,用竖发丝线隔开(Stripe 支付详情页的招牌)。
-5. **事件时间线**:左侧竖线 + 小圆点,从「上架」到「触发」到「今天」。
-6. **紫色文字链接带箭头** `查看全部 →`。
+1. **Today chart**: a large number + a gray "previous value" + one purple curve with a fading light-purple area fill, and a gray dashed line as the comparison baseline. This is the high point of every data page. **The chart must read like an instrument**: 2–3 horizontal gridlines with tick labels (SF Mono 10 `ink-4`); **the ticks sit in a dedicated 36pt gutter to the right of the plot area and never overlap the curve**; the x-axis shows the first and last dates `11/12 … 11/25` (ASCII, monospaced); the final point gets a "callout readout" (a small floating white label, `11/25 · 2,935`) + a vertical dashed cursor. A curve without ticks is just decoration.
+2. **Status badge**: a small square stamp with a 4pt radius, dark green text on a light green fill, with a small arrow, `↑ ×489` (no space between × and the number).
+3. **Filter tabs with counts**: a small count chip with a 4pt radius (`accent-tint` fill + accent text) next to the current tab, `Activity 24`. It is the mobile version of "All 24 / Succeeded …" on Stripe's Payments page. (The earlier KPI strip has been removed; see section 6.)
+4. **One fact, one place**: the same fact appears only once per screen. The legend (`--- Previous 6`) sits directly under the large number instead of floating in the top-right corner; a unit shared by the whole list goes in the list title (`Top movers · Daily installs`) and is not repeated in the rows.
+5. **Monospaced ID + copy**: `googleplay-example.app` appears on the detail page in SF Mono 12, with a copy icon beside it.
+6. **Horizontal metadata strip**: a row of small "label/value" columns beneath the amount, separated by vertical hairlines (the hallmark of Stripe's payment detail page).
+7. **Event timeline**: a vertical line on the left + small dots, running from "Listed" to "Triggered" to "Today".
+8. **Purple text link with an arrow**: `View all →`.
 
-## 3. 组件
+## 3. Components
 
-- **指标卡**:灰标签 → 大数字 → 徽章 + 对比值 → 迷你曲线(紫,1.5pt)。
-- **表格行 = Stripe 支付列表行,数字打头**(iter2):图标 36 | 第一行「`2,935` 17 semibold 表格数字 + 徽章」(单位只写在列表标题里,iter3)| 第二行「**名称** `ink-2` medium · 副标题 `ink-3`」单行截断。行高 ≥ 68,通栏(左右各 20 内边距),发丝线从文字起始处开始。**不把名字放第一行、数字挤到右边**——那是通用列表;Stripe 的列表先读金额。
-- **Tabs**:文字 tab + 2pt 紫色下划线(页面级);当前项紫色,其余 `ink-3`。
-- **键值表**:左灰标签 13,右值 15 `ink`,每行发丝线。
-- **主按钮**:紫底白字 8 圆角,高 44;次按钮白底 + border 描边。
-- **输入框**:白底、1px border、8 圆角、浅投影;发送键紫色圆形。
-- **Tab bar**:系统 TabView(iOS 26 玻璃),选中色 accent。**详情页隐藏 tab bar**,换成底部玻璃操作栏(输入「问点什么…」+ 紫色发送键),对应 Stripe iOS 详情页底部的操作栏。
-- **元数据条**:上下各一条发丝线夹住,列间竖发丝线,标签 12 `ink-3` / 值 14 medium。
+- **Metric card**: gray label → large number → badge + comparison value → sparkline (purple, 1.5pt).
+- **Table row = a Stripe payments list row, number first**: icon 36 | line one "`2,935` in 17 semibold tabular numerals + badge" (the unit appears only in the list title) | line two "**name** in `ink-2` medium · subtitle in `ink-3`", truncated to a single line. Row height ≥ 68, full-bleed (20 padding on each side), with the hairline starting where the text starts. **Do not put the name on the first line and squeeze the number to the right**. That is a generic list; a Stripe list reads the amount first.
+- **Tabs**: text tabs + a 2pt purple underline (page level); the current item is purple, the rest `ink-3`.
+- **Key-value table**: gray label at 13 on the left, value at 15 `ink` on the right, a hairline under each row.
+- **Primary button**: white text on a purple fill, radius 8, height 44; the secondary button is a white fill + border stroke.
+- **Input**: white fill, 1px border, radius 8, light shadow; the send button is a purple circle.
+- **Tab bar**: the system TabView (iOS 26 glass), with accent as the selected color. **Detail pages hide the tab bar** and replace it with a glass bottom action bar (an "Ask anything…" input + a purple send button), matching the action bar at the bottom of Stripe's iOS detail pages.
+- **Metadata strip**: held between a hairline above and a hairline below, with vertical hairlines between columns; label 12 `ink-3` / value 14 medium.
 
-## 4. 本 App 四页的配方
+## 4. Recipes for the app's four screens
 
-- **boards(榜单 = Dashboard 首页)**:账号切换行(App 标 + 名称 + `⌄`)→ 标题「今天」+ 下面一行灰色日期 → 下划线 tabs(当前项带计数章 `24`)→ Today 图(涨幅第一的那条,无卡片;大数字 + 徽章,下面图例 `--- 前值 6`,刻度在右槽)→ 「涨幅榜 · 单日安装」通栏表格(数字打头)→ `查看全部 →`。全页白底。
-- **detail(= 支付详情页)**:返回栏 → **头部横排**:图标 52 + (来源小字 / 产品名 26)→ 副标题(全宽)→ **大数字行**「31 单日安装 ↑×10」→ 元数据条 → 曲线(无卡片,带刻度)→ 「时间线」(why 作为事件正文,事件时间从 why 里抽出的 `11-22` 以等宽 `11/22` 显示 → 今天 `11/25` 紫点;**上架已在元数据条里,不再进时间线**)→ 「详情」键值表(描述 = what、等宽 ID + 复制)。**why 只出现在时间线里一次,不再单独成段**。tab bar 隐藏,底部操作栏。
-- **ask(= Stripe Assistant)**:**上对齐构图**(iter3):标题两色(前半 ink、后半 accent)从顶部 ~40pt 开始;副标题里的数字「3000」用 `ink` semibold 表格数字点亮(数字是主角的习惯落到一句话里;不另造 KPI 文案);建议列表**紧跟在副标题下方 32pt**(不再沉底),通栏、带紫色 `→`;输入框贴 tab bar 上方——两者之间的留白就是「对话将出现的地方」,是有意义的空。
-- **me(= 账号设置)**:白底;账号区(头像 + 未登录 + 「手机号 + 验证码」+ 紫色主按钮);**开发者面板**(iter3):`sunken` 底 10 圆角的一块,图标 + 「接进我的 agent」+ 次按钮「安装 skill →」(白底 border);**面板标题行不再挂 `skill` 等宽小标签**(第 3 轮内小修:按钮已经说了 skill,一事一处)——Stripe Dashboard 里「Developers」入口那种工程味;「设置」小标题 + 通栏行(对话记录、关于 `1.0.1`);页脚锚在 tab bar 上方。
+- **boards (leaderboard = the Dashboard home)**: account switcher row (app icon + name + `⌄`) → the title "Today" + a line of gray date text below it → underline tabs (the current item carries a count chip, `24`) → Today chart (the top mover, no card; large number + badge, the legend `--- Previous 6` beneath, ticks in the right gutter) → the full-bleed "Top movers · Daily installs" table (number first) → `View all →`. White background throughout.
+- **detail (= the payment detail page)**: back bar → **horizontal header**: icon 52 + (small source text / product name at 26) → subtitle (full width) → **large number row** "31 daily installs ↑×10" → metadata strip → curve (no card, with ticks) → "Timeline" (the "why" is the event body; the event date extracted from it, `11-22`, is shown in monospace as `11/22` → today, `11/25`, with a purple dot; **the listing date already lives in the metadata strip and no longer enters the timeline**) → the "Details" key-value table (description = the "what", monospaced ID + copy). **The "why" appears once, in the timeline, and no longer gets its own section.** Tab bar hidden; bottom action bar.
+- **ask (= Stripe Assistant)**: **top-aligned composition**: a two-color title (first half ink, second half accent) starting ~40pt from the top; the number "3000" in the subtitle is lit up in `ink` semibold tabular numerals (the habit of making numbers the lead, carried into a single sentence; do not invent separate KPI copy); the suggestion list sits **32pt directly below the subtitle** (no longer sunk to the bottom), full-bleed, with a purple `→`; the input rests just above the tab bar. The whitespace between the two is "where the conversation will appear", so it is meaningful emptiness.
+- **me (= account settings)**: white background; account area (avatar + signed-out state + "phone number + verification code" + purple primary button); **developer panel**: a block with a `sunken` fill and radius 10, containing an icon + "Connect my agent" + a secondary button "Install skill →" (white fill, border); **the panel's title row no longer carries a small monospaced `skill` tag** (the button already says "skill"; one fact, one place). It has the engineering flavor of the "Developers" entry in the Stripe Dashboard; a small "Settings" heading + full-bleed rows (Conversation history, About `1.0.1`); the footer is anchored above the tab bar.
 
-## 5. 禁忌
-- 不用营销站网格渐变当背景;
-- 不让中文进 SF Mono;
-- 不用大面积紫色块;
-- 不做「卡片套卡片」;
-- 不用 emoji 和彩色插画。
+## 5. Don'ts
+- Don't use the marketing site's mesh gradient as a background;
+- Don't let CJK text into SF Mono;
+- Don't use large blocks of purple;
+- Don't nest cards inside cards;
+- Don't use emoji or colorful illustrations.
 
-## 6. 迭代发现
+## 6. Iteration findings
 
-### iter1 → iter2(看图后的狠批)
-- **最大问题:像 iOS 设置页换了紫色。** 灰底 + 白圆角卡在四页全部出现,一眼「分组表格模板」,而 Stripe 是白纸 + 发丝线。→ 页面底改白,禁卡片分组。
-- **Today 图 75% 是空白**:Loquelo 数据是 13 天平线 + 一根尖刺,没有刻度、没有日期,像装饰线。→ 图加网格刻度、首尾日期、末点气泡读数与游标,高度压到 ~110。
-- **列表是通用的「名字在左数字在右」**,6 个绿色徽章挤在右边成了一列绿豆。→ 改成 Stripe 支付列表的「数字打头」两行结构。
-- 详情页 why 在正文和时间线里重复两次;tab bar 压住时间线。→ why 只进时间线;详情页隐藏 tab bar、加底部操作栏。
-- 问一问中间 40% 空洞,建议卡 + 输入框 + tab bar 三层叠在底部,笨重。→ 标题下移、建议改通栏列表、副标题数字点亮。
-- 「我的」下半屏空、页脚漂在半空。
-- 徽章 `↑ × 489` 中间多了空格,和行内 `×489` 不一致。
+### First pass → second pass (a hard critique of the screens)
+- **The biggest problem: it looked like the iOS Settings page recolored purple.** Gray background + white rounded cards appeared on all four screens and read at a glance as a "grouped table template", whereas Stripe is white paper + hairlines. → Page background changed to white; card grouping banned.
+- **The Today chart was 75% empty**: the sample data was a flat line for 13 days + a single spike, with no ticks and no dates, so it read as a decorative line. → Added gridline ticks, first and last dates, and a callout readout and cursor on the final point; height reduced to ~110.
+- **The list was the generic "name on the left, number on the right"**, with 6 green badges crowded on the right into a column of green dots. → Changed to the two-line, "number first" structure of Stripe's payments list.
+- On the detail page, the "why" appeared twice, in the body and in the timeline; the tab bar covered the timeline. → The "why" goes only in the timeline; the detail page hides the tab bar and gains a bottom action bar.
+- On the ask screen, the middle 40% was hollow, and the suggestion card + input + tab bar stacked three layers deep at the bottom, which felt heavy. → Title moved down, suggestions changed to a full-bleed list, subtitle number lit up.
+- On the me screen, the lower half was empty and the footer floated in mid-air.
+- The badge `↑ × 489` had an extra space in the middle, inconsistent with the inline `×489`.
 
-### iter2 → iter3(看图后的狠批)
-- **跃升确认**:白纸 + 发丝线 + 数字打头的列表 + 带刻度气泡的曲线,第一次「一眼 Stripe」;详情页元数据条和气泡读数是全套最像 Dashboard 的地方。
-- **刻度压在曲线上**:`1,500`、`20` 被尖刺穿过,`40` 和图例「前值」撞在一起——仪器图最忌讳。→ 刻度移到右侧独立槽。
-- **×489 一屏出现三次**(KPI 条、Today 图徽章、列表第一行),`单日安装` 在列表里重复 6 次。→ 删 KPI 条;单位只写在列表标题;新增「一事一处」原则。计数 24 改为挂在当前 tab 上。
-- 「前值 6」漂在右侧和刻度挤成一团。→ 图例贴大数字下面。
-- 详情页头部四层左对齐堆叠(图标 / 来源 / 名称 / 副标题),白底的 heedam 图标像一块空瓷砖。→ 图标和名称横排;「上架」在元数据条和时间线里重复 → 时间线只留 why 与今天。
-- 问一问:中段 25% 死白,建议列表沉底和输入框贴在一起。→ 上对齐构图,空白挪到列表与输入框之间。
-- 「我的」:下半屏仍空,三行设置等权重,「接进我的 agent」这个最有个性的入口被埋。→ 提升为开发者面板。
+### Second pass → third pass (a hard critique of the screens)
+- **A confirmed leap**: white paper + hairlines + the number-first list + the curve with ticks and a callout read as "Stripe at a glance" for the first time; the detail page's metadata strip and callout readout are the most Dashboard-like parts of the whole set.
+- **Ticks overlapped the curve**: `1,500` and `20` were pierced by the spike, and `40` collided with the "Previous" legend, which is the worst thing that can happen to an instrument chart. → Ticks moved to a dedicated gutter on the right.
+- **×489 appeared three times on one screen** (the KPI strip, the Today chart badge, the first list row), and `Daily installs` repeated 6 times in the list. → KPI strip removed; the unit appears only in the list title; the "one fact, one place" principle added. The count 24 now hangs on the current tab.
+- "Previous 6" floated on the right and bunched up with the ticks. → Legend placed directly under the large number.
+- The detail page header stacked four left-aligned layers (icon / source / name / subtitle), and a white-background app icon looked like a blank tile. → Icon and name set side by side; the listing date was duplicated in the metadata strip and the timeline → the timeline keeps only the "why" and today.
+- Ask screen: the middle 25% was dead white, and the suggestion list sank to the bottom and stuck to the input. → Top-aligned composition, with the whitespace moved between the list and the input.
+- Me screen: the lower half was still empty, the three settings rows carried equal weight, and "Connect my agent", the entry with the most character, was buried. → Promoted to a developer panel.
 
-### iter3 结论与仍未解决
-- **成立的东西**:白纸 + 发丝线;数字打头的支付列表行;带右槽刻度、首尾日期、末点游标和气泡读数的「仪器图」;金额下的元数据条;等宽 ID;带计数的筛选 tab;`sunken` 开发者面板。这几样是本规范的骨架,换任何「纯中文 + 数据流」App 都能直接用。
-- **第 3 轮内小修**:开发者面板标题行的 `skill` 等宽标签与按钮「安装 skill」重复,删掉后重拍。
-- **仍未解决(留给下一版)**:
-  1. 问一问在建议列表和输入框之间仍有约 20% 的留白,目前当作「对话区」处理;真产品里应放最近一次对话的摘要。
-  2. 「我的」下半屏空,未登录态信息本来就少;登录后应出现账号 ID(等宽)和用量。
-  3. Loquelo 这类「13 天平线 + 一根尖刺」的数据在线性轴上依旧大面积空白,Stripe 不用对数轴,我们也没用;可以考虑只给最近 7 天。
-  4. 只做了浅色。Stripe 产品本身就以浅色为主,深色需另起一轮验证。
-  5. 白底图标(如 heedam)在白纸上发虚,目前只靠 0.5pt 描边兜底。
+### Third-pass conclusions and open issues
+- **What holds up**: white paper + hairlines; the number-first payments list row; the "instrument chart" with right-gutter ticks, first and last dates, a final-point cursor, and a callout readout; the metadata strip under the amount; monospaced IDs; filter tabs with counts; the `sunken` developer panel. These form the skeleton of this specification and transfer directly to any "plain text + data stream" app.
+- **A small fix within the third pass**: the monospaced `skill` tag in the developer panel's title row duplicated the "Install skill" button; it was removed and the screen recaptured.
+- **Still unresolved (left for the next version)**:
+  1. The ask screen still has roughly 20% whitespace between the suggestion list and the input, currently treated as the "conversation area"; a real product should place a summary of the most recent conversation there.
+  2. The lower half of the me screen is empty, since the signed-out state has little information to begin with; after sign-in, the account ID (monospaced) and usage should appear.
+  3. Data shaped like "a flat line for 13 days + a single spike" still leaves large empty areas on a linear axis. Stripe does not use a logarithmic axis, and neither do we; consider showing only the most recent 7 days.
+  4. Only light mode has been built. Stripe's own product is primarily light, and dark mode needs a separate round of validation.
+  5. White-background app icons look washed out on white paper, and for now only a 0.5pt stroke holds them in place.

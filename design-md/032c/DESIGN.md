@@ -1,89 +1,89 @@
-# 032c — 移动端设计规范 v3(iter2 评审后,终版)
+# 032c — Mobile Design Specification v3 (Final)
 
-> 独立设计语言研究,inspired by 032c(柏林,1999,Jörg Koch 创办;2007 起 Mike Meiré 改版)。
-> 不附带任何商业字体文件,不使用官方摄影、Logo 图形或受版权保护的形象。
+> An independent design-language study, inspired by 032c (Berlin, 1999, founded by Jörg Koch; redesigned by Mike Meiré from 2007).
+> Ships with no commercial font files and uses no official photography, logo artwork, or copyrighted imagery.
 
-## 0. 灵魂(一句话)
+## 0. Soul (in one sentence)
 
-**一张潘通色卡被做成了一本杂志:一块不讲道理的纯红方块,压在白纸黑字的冷静网格上。**
+**A Pantone chip turned into a magazine: one unapologetic block of pure red, pressed onto a cool grid of black type on white paper.**
 
-遮掉 Logo 也认得出 032c 的三件东西:
-1. **那块红**。刊名本身就是一个色号(Red 032 C)。第一期长得像一张色卡,封面是一块巨大的红方块。红不是点缀色,是**一块实物**:有边、有面积、平涂、无渐变无阴影。
-2. **被拉伸的字**。Meiré 把「字体横向/纵向拉伸」这件平面设计最后的禁忌当成版式本身(当年被称作 The New Ugly)。字被撑满栏宽、被拉高到填满一块面积,**字就是版面**。
-3. **档案式的编号**。`Issue #49`、`FALL/WINTER 25`、`75€`(货币符号放在数字后、不空格)。一切都被编号、被归档。
+Three things that identify 032c even with the logo covered:
+1. **That red.** The title is itself a color code (Red 032 C). The first issue looked like a swatch card, its cover a single enormous red square. Red is not an accent color; it is **a physical object**: it has edges and area, it is flat, and it carries no gradient and no shadow.
+2. **Stretched type.** Meiré took horizontal and vertical type distortion, the last taboo in graphic design, and made it the layout itself (it was labelled The New Ugly at the time). Type is pushed to the full column width or pulled tall to fill an area. **The type is the layout.**
+3. **Archival numbering.** `Issue #49`, `FALL/WINTER 25`, `75€` (currency symbol after the number, no space). Everything is numbered and filed.
 
-## 1. 色彩
+## 1. Color
 
-| 角色 | Hex | 用法 |
+| Role | Hex | Usage |
 |---|---|---|
-| 纸 bg | `#FFFFFF` | 纯白,冷,不做米色 |
-| 面 surface | `#EEEEEE` | 极少用:输入框、被按下的行 |
-| 墨 ink | `#000000` | 正文、粗线、选中态黑块;纯黑 |
-| 次级 meta | `#6B6B6B` | 编号、来源、日期等档案信息 |
-| 红 032 | `#EF3340` | 只以「块」出现 |
+| Paper (bg) | `#FFFFFF` | Pure white, cool; never cream |
+| Surface | `#EEEEEE` | Used sparingly: input fields, pressed rows |
+| Ink | `#000000` | Body text, heavy rules, black selected-state blocks; pure black |
+| Meta (secondary) | `#6B6B6B` | Archival information: numbers, sources, dates |
+| Red 032 | `#EF3340` | Appears only as a block |
 
-**红的配额(iter1 学到的)**:一屏 = **一块主红 + 最多一个回声**。
-- 主红:色卡块 / 整页红底,二选一。
-- 回声:图表最后一根柱、底栏不算——底栏选中态用黑块,不用红。
-- 列表里的倍数一律**黑字**。iter1 每行右侧的红色 `×48` 把主红稀释成了「强调色」,是最像普通模板的地方。
+**The red quota**: one screen = **one primary red + at most one echo**.
+- Primary red: either a swatch chip or a full-page red background, never both.
+- Echo: the last bar of a chart. The tab bar is not an echo; its selected state is a black block, not red.
+- Multiples in list rows are always set in **black**. A red `×48` at the right of every row dilutes the primary red into an "accent color", and is the fastest way to make the screen look like a generic template.
 
-不用阴影、渐变、毛玻璃、圆角。
+No shadows, gradients, frosted glass, or rounded corners.
 
-## 2. 字体
+## 2. Typography
 
-- **拉丁与数字**:Helvetica 家族。iOS 自带 `HelveticaNeue-CondensedBlack`(大数字、编号)、`HelveticaNeue-Bold`(大写标签)、`HelveticaNeue-Medium`。开源替代:Archivo Narrow Black / Inter Tight。
-- **中文**:PingFang SC(系统),标题 Semibold/Heavy(系统 heavy 会落到苹方最重档),正文 Regular。开源替代:思源黑体 Heavy/Regular。
-- 拉丁标签一律**大写 + 0.8pt 字距**。
+- **Latin and numerals**: the Helvetica family. iOS ships `HelveticaNeue-CondensedBlack` (large numerals, index numbers), `HelveticaNeue-Bold` (uppercase labels), and `HelveticaNeue-Medium`. Open-source alternatives: Archivo Narrow Black / Inter Tight.
+- **Chinese**: PingFang SC (system). Headings in Semibold/Heavy (the system heavy weight resolves to PingFang's heaviest available weight), body in Regular. Open-source alternative: Source Han Sans Heavy/Regular.
+- Latin labels are always **uppercase with 0.8pt tracking**.
 
-### 2.1 拉伸法则(Fit-Stretch)——本规范的核心
-iter1 的 `scaleEffect(y:1.25)` 太客气,只显得「字大」。iter2 起改为测量后撑满,iter3 又补了比例上限:
-- **撑满**:签名数字按**测量出的字宽**横向缩放、按**大写字高**纵向缩放,`sx`、`sy` 各自独立;字的上下沿贴住块的内边距,不留行距空白。
-- **只许变高,不许变胖**:`sx ≤ 1.0 × sy`。iter2 详情页的 `10` 被横向撑满 360pt,读起来是一个胖字体,不是「被拉伸」——拉伸感来自**比字体本来更瘦更高**。数字太短撑不满宽度时,把剩下的宽度让给一列从→到数据,而不是把字压扁。
-- **`×` 落在基线上**:`×` 不参与拉伸,用 Helvetica Bold 约 40pt,底部对齐数字基线,像 `#` 一样是前缀。iter2 把它悬在左上角,看上去就是一个「关闭」按钮——这是图标语义上的事故,不是风格。
-- **吃掉剩余高度**:Fit-Stretch 的高度可以等于「这一屏剩下的全部高度」。「我的」页底部的 `STRINGERS` 字标就这么做——空白不再是空白,而是一块被拉高的字。
-- **中文只纵向拉伸**(sy 1.4–1.9),逐行排,字号由最长一行撑满栏宽决定。用于问一问的大标题。
-- 每屏只允许一个 Fit-Stretch 元素。
+### 2.1 The Stretch Rule (Fit-Stretch): the core of this specification
+A fixed `scaleEffect(y:1.25)` is too polite; it only reads as "large type". Instead, measure the type, stretch it to fill, and cap the proportions:
+- **Fill the block**: the signature numeral is scaled horizontally by its **measured glyph width** and vertically by its **cap height**, with `sx` and `sy` independent of each other. The top and bottom edges of the glyphs sit flush against the block's inner padding, with no leading left over.
+- **Taller, never fatter**: `sx ≤ 1.0 × sy`. A `10` stretched horizontally to fill 360pt reads as a fat typeface, not as "stretched" type. The stretched look comes from being **narrower and taller than the typeface's natural proportions**. When a numeral is too short to fill the width, give the remaining width to a column of from → to data rather than flattening the glyphs.
+- **`×` sits on the baseline**: the `×` is not stretched. Set it in Helvetica Bold at roughly 40pt, bottom-aligned to the numeral's baseline, as a prefix in the same way as `#`. Floating it in the top-left corner makes it look like a close button, which is an icon-semantics error rather than a style choice.
+- **Consume the remaining height**: a Fit-Stretch element's height may equal all the height left on the screen. The app wordmark at the bottom of the Me screen does this, so the empty space becomes a block of tall type.
+- **Chinese text stretches vertically only** (sy 1.4–1.9), set line by line, with the font size determined by the longest line filling the column width. Used for the large headline on the Ask screen.
+- Only one Fit-Stretch element is allowed per screen.
 
-字号阶梯(pt):10–11 档案标签 / 15 正文 / 17 中文条目 / 20–30 中文标题 / Fit-Stretch 不设字号。
+Type scale (pt): 10–11 archival labels / 15 body / 17 Chinese list items / 20–30 Chinese headings / Fit-Stretch elements have no fixed size.
 
-## 3. 网格、线、空白
+## 3. Grid, Rules, and Whitespace
 
-- 边距 16pt,全部左对齐。
-- 分隔用线不用卡片:粗线 3pt(章节),细线 1pt(行)。
-- **空白必须有主人**:iter1 的「问一问」中段和「我的」中段都是没人负责的空白,显得像没做完。规则:一块空白要么是红色色面,要么被一个 Fit-Stretch 元素吃掉,要么内容上移、底部收口。
-- **头条不能吃掉整个首屏**:榜单首屏必须看到「刊头 + 色卡 + 至少 2 行档案」。刊头压到一行半。
-- App 图标直角,外加 1pt 黑框(白底图标在白纸上会消失,iter1 的 heedam 图标就是这样)。
-- 箭头一律用 SF Symbols `arrow.right` / `arrow.up`,`.black` 字重;iter1 的 Helvetica `→` 渲染成细线,和粗字打架。箭头与旁边数字**按基线/中线对齐**(iter2 色卡标签条里箭头飘在 FROM 那一行)。
-- **贴底组件的底色不许流进 Home 指示条区域**(iter2 底栏的黑色选中块一直延伸到屏幕最底,像漏墨)。SwiftUI 里 `.background(Color)` 会默认忽略安全区,要用 `Rectangle().fill()` 作为背景。
+- 16pt margins; everything left-aligned.
+- Separate with rules, not cards: heavy rule 3pt (sections), hairline 1pt (rows).
+- **Whitespace must have an owner**: unclaimed space in the middle of a screen looks unfinished. A block of empty space must either be a red color field, be consumed by a Fit-Stretch element, or be removed by moving content up and closing off the bottom.
+- **The lead item must not consume the whole first screen**: the first screen of the rankings must show the masthead, the swatch chip, and at least 2 index rows. Compress the masthead to one and a half lines.
+- App icons have square corners plus a 1pt black frame (a white-background app icon disappears on white paper without one).
+- Arrows always use SF Symbols `arrow.right` / `arrow.up` in the `.black` weight; a Helvetica `→` renders as a thin line and clashes with the heavy type. Align arrows with adjacent numerals **on the baseline or centerline**, so an arrow never drifts up to the label line above its numbers.
+- **The fill of a bottom-anchored component must not bleed into the Home indicator area.** A black selected block that runs to the very bottom of the screen looks like leaking ink. In SwiftUI, `.background(Color)` ignores the safe area by default; use `Rectangle().fill()` as the background instead.
 
-## 4. 标志性组件
+## 4. Signature Components
 
-- **色卡(Swatch Chip)**——取代 iter1 的「红方印」:上部纯红色面,下部白色标签条,1pt 黑框包住整张卡。红面左上是白色大写「色号」(`No.01 · 今日最大倍数`),主体是基线上的 `×` + Fit-Stretch 数字;数字撑不满时右侧放一列白色「从→到」。标签条放身份(图标+名字)或出处(来源+上架时间)。读起来像一张被撕下来的色卡。
-- **刊头(Masthead)**:一行半——左边 `#24` Condensed Black,右边「什么值得做」+ 日期星期,底部 3pt 线。
-- **档案行(Index Row)**:`02` 编号 + 框住的方图标 + 中文标题 + 大写来源 + 右侧黑色倍数。1pt 细线分隔。
-- **黑块选中态**:分段器、底栏选中都用黑底白字直角块。一套逻辑。
-- **底栏**:白底、顶部 3pt 黑线、三个中文标签,当前项为黑块。
-- **字标(Wordmark)**:「我的」页底部把 `STRINGERS` Fit-Stretch 撑满全宽,当封底。
+- **Swatch Chip**: a solid red field on top, a white label strip below, and a 1pt black frame around the whole card. The top-left of the red field carries a white uppercase "color code" (e.g. `No.01 · TODAY'S TOP MULTIPLE`). The body is a baseline-aligned `×` plus a Fit-Stretch numeral; when the numeral cannot fill the width, a white from → to column sits to its right. The label strip carries either identity (icon + name) or provenance (source + listing date). It should read like a swatch torn from a color book.
+- **Masthead**: one and a half lines, with `#24` in Condensed Black on the left, the app title plus date and weekday on the right, and a 3pt rule underneath.
+- **Index Row**: an `02` index number, a framed square icon, a list item title, an uppercase source, and a black multiple at the right. Rows are separated by 1pt hairlines.
+- **Black selected state**: the segmented control and the tab bar both mark selection with a square-cornered black block and white text. One logic throughout.
+- **Tab bar**: white background, a 3pt black rule along the top, three text labels, and the current item as a black block.
+- **Wordmark**: at the bottom of the Me screen, the app wordmark is Fit-Stretched to full width and acts as the back cover.
 
-## 5. 四个页面
+## 5. Four Screens
 
-- **boards**:刊头(1.5 行)→ 文字分段器 → 色卡(当天最大倍数)→ 编号档案列表(黑字倍数)。
-- **detail**:返回/档案号顶栏 → 来源 + 方图标 + 名称 → 中文副题 → 色卡(×倍数 变高;右侧白色 从→到;标签条写来源与上架时间)→ 编号章节 01 为什么现在 / 02 它是什么 / 03 曲线(黑柱,最后一根红,顶部标数值,底部 1pt 基线与起止标签)。只有第一个章节用 3pt 粗线,其余 1pt,避免「每节一根粗线」的模板节奏。
-- **ask**:整页红底;中文大标题逐行纵向拉伸吃掉中段;三条建议白细线分隔;黑色输入条,白色方形发送键。
-- **me**:版权页:登录黑块 → 编号条目 → 版本信息块(期号/日期/版本,来自现有数据)→ 红色小方块 + `STRINGERS` 字标,宽度撑满、高度吃掉剩余全部空间。
+- **boards**: masthead (1.5 lines) → text segmented control → swatch chip (the day's top multiple) → numbered index list (multiples in black).
+- **detail**: top bar with back and archive number → source + square icon + name → subtitle → swatch chip (× multiple, stretched tall; white from → to at the right; label strip with source and listing date) → numbered sections 01 Why Now / 02 What It Is / 03 Curve (black bars with the last one red, value labelled at the top, 1pt baseline and start/end labels at the bottom). Only the first section takes the 3pt heavy rule; the rest use 1pt, which avoids the template rhythm of a heavy rule on every section.
+- **ask**: full-page red background; a large headline, stretched vertically line by line, consumes the middle of the screen; three suggestions separated by white hairlines; a black input bar with a white square send button.
+- **me**: a colophon page: black sign-in block → numbered entries → version information block (issue number / date / version, drawn from existing data) → a small red square plus the app wordmark, filling the width and consuming all the remaining height.
 
-## 6. 禁止
+## 6. Prohibited
 
-- 卡片圆角、阴影、渐变、毛玻璃、emoji、插画。
-- 红色细字、红色描边、红色 tint。
-- 系统 Liquid Glass 标签栏(那是苹果的语言,不是 032c 的)。
+- Rounded cards, shadows, gradients, frosted glass, emoji, illustration.
+- Thin red type, red strokes, red tint.
+- The system Liquid Glass tab bar (that is Apple's language, not 032c's).
 
-## 7. 演化记录
-- v1 → v2:红从「每行都有」收为「一屏一块」;拉伸从 1.25 倍改为测量后撑满;引入色卡标签条;空白必须有主人;图标加框;箭头换粗符号。
-- v2 → v3:拉伸加比例上限(只许变高不许变胖);`×` 落基线(避免像关闭按钮);Fit-Stretch 可吃掉剩余高度(我的页字标);贴底底色不进安全区;标签条元素基线对齐;曲线标出最后一天的数值,底部加 1pt 基线。
+## 7. Revision History
+- v1 → v2: red reduced from "on every row" to "one block per screen"; stretching changed from a fixed 1.25× to measure-and-fill; swatch chip label strip introduced; whitespace must have an owner; icons gained frames; arrows switched to heavy symbols.
+- v2 → v3: proportion cap added to stretching (taller, never fatter); `×` moved to the baseline (so it does not read as a close button); Fit-Stretch may consume the remaining height (the Me screen wordmark); bottom-anchored fills stay out of the safe area; label strip elements align on the baseline; the curve labels the final day's value and gains a 1pt baseline at the bottom.
 
-## 8. iter3 终审:已知遗留(留给下一位接手者)
-- 详情页色卡标签条和红面右列重复了「从→到」,来源也出现两次;标签条应只留上架时间与一条出处。
-- `scaleEffect` 放大的是栅格化后的字形,超大拉伸字(`10`、问一问标题)边缘略软;量产时改为用 `CTFont` 路径或 `Canvas` 按最终尺寸绘制。
-- 榜单头条下那段 why 文字没有归属的线框,与色卡之间关系偏弱,可以收进标签条第二行。
-- 深色模式未定义:032c 的红在黑纸上会变成另一本杂志,不要简单反色。
+## 8. Known Issues (for the next maintainer)
+- On the detail screen, the swatch chip's label strip and the right-hand column of the red field both show from → to, and the source also appears twice. The label strip should keep only the listing date and a single provenance line.
+- `scaleEffect` scales rasterized glyphs, so very large stretched type (the `10`, the Ask screen headline) has slightly soft edges. For production, draw at final size with `CTFont` paths or `Canvas`.
+- The "why" paragraph beneath the lead item on the rankings has no enclosing frame and only a weak relationship to the swatch chip; it could move into a second line of the label strip.
+- Dark mode is undefined: 032c's red on black paper becomes a different magazine. Do not simply invert the colors.

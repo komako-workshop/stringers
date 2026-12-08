@@ -1,110 +1,110 @@
-# Teenage Engineering — 移动端设计规范 v2
+# Teenage Engineering — Mobile Design Specification v2
 
-> 版本:iter3 · 2026-12-06(iter1、iter2 真机截图批评后两次修订,见 §7)
-> 证据:teenage.engineering 线上 CSS(`root.css` 里的 `--te-*` 变量与 `@font-face`)、EP–133 / OP–1 field 产品页与 EP–133 用户手册的文字结构、实体产品(OP–1 field、EP–133 K.O. II、TX–6、TP–7)的工业细节。
+> Version: v2 · 2026-12-06 (revised twice after on-device screenshot critiques; see §7)
+> Evidence: the live CSS at teenage.engineering (the `--te-*` variables and `@font-face` rules in `root.css`), the copy structure of the EP–133 and OP–1 field product pages and the EP–133 user manual, and the industrial details of the physical products (OP–1 field, EP–133 K.O. II, TX–6, TP–7).
 
-## 0. 一句话
+## 0. In One Sentence
 
-**一台铝壳小仪器的说明书和它的屏幕。** 白和极浅灰的机身,细到几乎要断的 Univers 字,黑色小屏里亮着四种编码器颜色。没有阴影堆叠,没有渐变,没有粗体。层级只靠字号和留白。
+**The manual for a small aluminium instrument, and the screen built into it.** A body in white and very pale grey, Univers set so thin it nearly breaks, and a small black screen lit with four encoder colors. No stacked shadows, no gradients, no bold. Hierarchy comes from type size and whitespace alone.
 
-遮掉 logo 也认得出 TE 的,是这几件事:
+These are the things that make TE recognizable with the logo covered:
 
-1. **字重极轻**。官网只加载 Univers 的 Thin(100)和 Light(300)两档,中文回退是 Hiragino W1 / W3。TE 不用粗体喊话,靠**超大的细字**和**极小的细字**拉开层级。
-2. **型号即名字**。`EP–133 K.O. II`、`OP–1 field`、`TX–6 field mixer`:大写字母 + **en dash(–)** + 数字,后面跟一个小写英文单词。
-3. **双括号编号**。手册写 `((1)) hardware overview`、`((11)) effects`,产品页写 `((1)) mt 83352 laser engraved.`。这是 TE 文案里最独特的标点。
-4. **全小写、短句、有点冷幽默**。`if it feels thinner. it is.`
-5. **四色编码器**。OP–1 的四个旋钮是蓝 / 绿 / 白 / 橙,官网 CSS 里正好有 `--te-blue #0071bb`、`--te-green #006837`、`--te-orange #f05a24`,外加 `--te-yellow #fab413`、`--te-red #b81d13`。颜色只用在「点」上:旋钮、LED、屏幕里的图形,从不刷大面积背景。
-6. **黑色小屏**。机身是浅色的,唯一的深色是嵌进去的 OLED 屏,屏幕里才有等宽字、刻度和彩色矢量图形。
+1. **Extremely light type.** The website loads only two weights of Univers, Thin (100) and Light (300), with Hiragino W1 / W3 as the CJK fallback. TE never shouts in bold; it builds hierarchy from **very large thin type** and **very small thin type**.
+2. **The model number is the name.** `EP–133 K.O. II`, `OP–1 field`, `TX–6 field mixer`: capital letters + an **en dash (–)** + digits, followed by a lowercase English word.
+3. **Double-parenthesis numbering.** The manual writes `((1)) hardware overview` and `((11)) effects`; the product page writes `((1)) mt 83352 laser engraved.`. This is the most distinctive punctuation in TE copy.
+4. **All lowercase, short sentences, dry humor.** `if it feels thinner. it is.`
+5. **Four encoder colors.** The four knobs on the OP–1 are blue / green / white / orange, and the website CSS carries exactly `--te-blue #0071bb`, `--te-green #006837`, and `--te-orange #f05a24`, plus `--te-yellow #fab413` and `--te-red #b81d13`. Color is used only on "points": knobs, LEDs, and graphics inside the screen. It never fills a large background.
+6. **A small black screen.** The body is light; the only dark surface is the inset OLED screen. Monospaced type, tick marks, and colored vector graphics exist only inside it.
 
-## 1. 色彩(全部取自官网 CSS)
+## 1. Color (all values taken from the website CSS)
 
-| token | 值 | 用途 |
+| token | value | usage |
 |---|---|---|
-| `canvas` | `#FFFFFF` | 页面底 |
-| `body` | `#F5F5F5`(`--te-white`) | 机身块 / 产品底色 tile |
-| `rule` | `#E5E5E5`(`--te-grey-100`) | 发丝线 |
-| `key` | `#E5E5E5` 面 + `#CCCCCC` 下沿 | 按键 |
-| `ink` | `#0F0E12`(`--te-black`) | 正文、大数字 |
-| `ink-2` | `#767676`(`--te-grey-600`) | 次级说明 |
-| `ink-3` | `#B2B2B2`(`--te-grey-300`) | 标签、编号 |
-| `screen` | `#0F0E12` | 嵌入式小屏 |
-| `orange` | `#F05A24` | 唯一的「信号」色:倍数、发送、当前页 LED |
-| `blue` | `#0071BB` | 编码器 1 |
-| `green` | `#006837` | 编码器 2 |
-| `yellow` | `#FAB413` | 屏内高亮 |
+| `canvas` | `#FFFFFF` | Page background |
+| `body` | `#F5F5F5` (`--te-white`) | Body blocks / product background tiles |
+| `rule` | `#E5E5E5` (`--te-grey-100`) | Hairlines |
+| `key` | `#E5E5E5` face + `#CCCCCC` bottom edge | Keys |
+| `ink` | `#0F0E12` (`--te-black`) | Body text, large numerals |
+| `ink-2` | `#767676` (`--te-grey-600`) | Secondary descriptions |
+| `ink-3` | `#B2B2B2` (`--te-grey-300`) | Labels, index numbers |
+| `screen` | `#0F0E12` | Inset display |
+| `orange` | `#F05A24` | The only "signal" color: multiples, send, current-page LED |
+| `blue` | `#0071BB` | Encoder 1 |
+| `green` | `#006837` | Encoder 2 |
+| `yellow` | `#FAB413` | In-screen highlight |
 
-规则:一屏之内,橙色出现的**面积**不超过一颗按键。四色编码器只在屏幕里或作为直径 ≤ 14pt 的圆点出现。
+Rule: on any single screen, the total **area** of orange never exceeds one key. The four encoder colors appear only inside a display, or as dots with a diameter ≤ 14pt.
 
-## 2. 字体
+## 2. Typography
 
-iOS 没有 Univers,用同族新怪诞体替代,**只用细的档位**:
+iOS does not ship Univers. Substitute a neo-grotesque of the same lineage, and **use only the light weights**:
 
-- 拉丁与数字:`HelveticaNeue-Thin` / `HelveticaNeue-Light`(Univers TE20 Thin/Light 的替身)。大数字一律 Thin。
-- 中文:`PingFangSC-Light` 正文,`PingFangSC-Thin` 大标题,`PingFangSC-Regular` 只给 ≤ 13pt 的小字保证可读。**全 App 不出现 Medium / Semibold / Bold。**
-- 屏幕字:嵌入黑屏里的数字和标签用等宽(SF Mono,`.monospaced`),这是 TechnoType 屏幕字的替身。**等宽只活在屏幕里。**
-- 拉丁标签全小写;型号用 en dash `–`。
-- 产品名里有韩文 / 日文时,换成同样细的 CJK 字面(韩文 `AppleSDGothicNeo-Thin`,大字号;`-Light`,列表),否则系统会回退成 Regular,和 Helvetica Thin 并排时一粗一细很刺眼(iter2 的 희담필터)。
+- Latin and numerals: `HelveticaNeue-Thin` / `HelveticaNeue-Light` (stand-ins for Univers TE20 Thin/Light). Large numerals are always Thin.
+- Chinese: `PingFangSC-Light` for body text, `PingFangSC-Thin` for large titles, and `PingFangSC-Regular` only for small text ≤ 13pt, to keep it legible. **Medium / Semibold / Bold never appear anywhere in the app.**
+- Screen type: numerals and labels inside the black display are monospaced (SF Mono, `.monospaced`), standing in for TE's TechnoType screen face. **Monospace lives only inside the screen.**
+- Latin labels are all lowercase; model numbers use the en dash `–`.
+- When a product name contains Korean or Japanese, switch to an equally thin CJK face (for Korean, `AppleSDGothicNeo-Thin` at large sizes and `-Light` in lists). Otherwise the system falls back to Regular, and the mismatch in weight next to Helvetica Thin is jarring.
 
-字号梯度(pt):`10 标签 · 13 说明 · 16 正文 · 22 标题 · 34 页面主标题 · 88 巨型数字`。中间不加档。
+Type scale (pt): `10 label · 13 caption · 16 body · 22 title · 34 page title · 88 giant numeral`. No intermediate steps.
 
-## 3. 网格与形状
+## 3. Grid and Shape
 
-- 4pt 基础网格,页边距 20pt。
-- 圆角:tile 12pt(官网移动端 tile 圆角 ≈ 屏宽 2.55%),按键 8pt,屏幕 10pt,应用图标 8pt。没有胶囊形大按钮。
-- 无投影;按键只用 1.5pt 深一档的下沿表示「可按」。
-- **白键只放在灰色机身条上;放在白页上的按键一律用 `body` 灰键面。** 白键放白页,上沿会消失(iter2 detail 页的返回键只剩半个)。
-- **空白要有意图。** 页面中段不允许出现没有内容的大洞(iter2 的 ask、me 页中间各空了 1/3 屏)。需要填充时,首选再放一块小屏:TE 的机器上,屏幕就是「此刻状态」的位置。
-- 发丝线 0.5pt `rule`。
+- 4pt base grid, 20pt page margins.
+- Corner radii: tiles 12pt (the mobile website's tile radius is ≈ 2.55% of screen width), keys 8pt, displays 10pt, app icons 8pt. No large pill-shaped buttons.
+- No drop shadows. A key signals "pressable" only through a 1.5pt bottom edge one step darker than its face.
+- **White keys sit only on the grey body strip; any key placed on a white page uses the `body` grey face.** A white key on a white page loses its top edge, so a back key ends up looking half drawn.
+- **Whitespace must be intentional.** No large empty hole is allowed in the middle of a page; a third of the screen left blank reads as a missing component. When a page needs filling, the first choice is another small display: on a TE machine, the screen is where "current state" lives.
+- Hairlines are 0.5pt in `rule`.
 
-## 4. 标志性组件
+## 4. Signature Components
 
-1. **型号头**(每页顶部):左 `ST–1` 型号 + 小写词(`signal` / `ask` / `me`),右侧小字日期。像产品页页眉。
-2. **((n)) 编号**:分节与列表一律用 `((01))`,`ink-3`。**不单独占一列**,和来源一起排在名字上方那行小字里(iter1 单独占 34pt 一列,浪费宽度、读起来像行号)。
-3. **小屏 Display**:黑底 10pt 圆角,内部等宽字 + **点阵柱**:每根柱由 3pt 小方点组成(像 EP–133 / OP–1 的像素屏),不画粗白条(iter2 的横条柱像一摞砖)。没亮的点用 7% 白,做出屏幕的像素底纹。全 App 的数据可视化只在这里出现。点只用白,唯一被强调的那根用橙。
-4. **参数条 Encoder strip**(iter2 新增,TE 最核心的签名):OP–1 屏幕底部永远是四个彩色参数,与机身上四个蓝 / 绿 / 白 / 橙旋钮一一对应。凡是小屏,下沿都跟一条四格参数条:每格 = 彩色小圆(编码器)+ 小写标签 + 等宽数值。四色的**位置固定**:第 1 格蓝、第 2 格绿、第 3 格白、第 4 格橙。**橙格必须指向屏上那个橙色的东西**(boards:橙柱的编号;detail:倍数)。**参数条不重复页面上已经写成巨型数字的值**(iter2 的 ×489 写了两遍)。每一格都要有信息,不放凑数的格(iter2 的「来源 gp」)。
-   - 参数条也可以是**操作映射**:ask 页把三个建议 + 发送映射成蓝 / 绿 / 白 / 橙四格,下面的键带同色圆点。屏幕说明这四颗键各做什么,和 OP–1 屏幕标出四个旋钮的作用一样。
-   - **每格的值最多 5 个字符或 3 个汉字**;放不下就写编号(`01` / `02` / `↑`),把完整文字留给键面。四格之间没有分隔线,长中文一定会撞在一起(iter3 初版 ask 页「还没想好做什么已经有产品了」连成了一串)。
-5. **旋钮读数 Knob gauge**(iter2 新增):列表每行右侧一个 24pt 旋钮,刻度 270°,指针角度 = log(倍数) 的位置,和数字一起读。离群值(全榜最大倍数)指针为橙,其余为墨色。它让一列数字变成一排「拧到不同位置的旋钮」,比纯数字更像仪器。
-6. **按键 Key**:方键,1.5pt 深一档下沿。底部导航是一条 `body` 灰色机身条,条上三颗**白面**按键(白键落在浅灰机身上,才像 OP–1 field 的键);当前页按键左上角亮一颗 6pt 橙色 LED。键面只写中文 + 一个小写英文词,不写序号。
-7. **动作键**:页面级主动作 = 一颗**正方形**橙色键(只放一个箭头或一个字),旁边是写着动作文字的白键。不做通栏橙色 CTA(iter1 的通栏橙按钮一眼就是模板)。
-8. **规格表 Spec list**:小写标题 + 「标签 —— 值」逐行,发丝线分隔。模仿官网 `dimensions and weight` 区块。
-9. **应用图标**:放在 `body` 灰底 + 0.5pt `rule` 描边的 8pt 圆角小框里。产品图标经常是白底的,直接放白页上会消失(iter1 的 희담필터 图标就没了)。
+1. **Model header** (top of every page): on the left, the model number `ST–1` plus a lowercase word (`signal` / `ask` / `me`); on the right, the date in small type. It reads like a product page header.
+2. **((n)) numbering**: sections and lists always use `((01))` in `ink-3`. **It never takes a column of its own.** It sits with the source in the line of small type above the name. A dedicated 34pt column wastes width and reads like line numbers.
+3. **Display**: black background, 10pt radius, monospaced type inside, plus **dot-matrix bars**. Each bar is built from 3pt square dots, like the pixel screens of the EP–133 and OP–1; never draw thick solid white bars, which look like a stack of bricks. Unlit dots use 7% white, giving the screen its pixel texture. This is the only place data visualization appears in the app. Dots are white only; the single emphasized bar is orange.
+4. **Encoder strip** (TE's most essential signature): the bottom of the OP–1 screen always shows four colored parameters, mapped one-to-one to the blue / green / white / orange knobs on the body. Every display carries a four-cell parameter strip along its bottom edge. Each cell = a small colored circle (the encoder) + a lowercase label + a monospaced value. The four colors have **fixed positions**: cell 1 blue, cell 2 green, cell 3 white, cell 4 orange. **The orange cell must point to the orange thing on the screen** (boards: the index of the orange bar; detail: the multiple). **The strip never repeats a value already set as a giant numeral on the page**; a figure like ×489 is written once. Every cell must carry information. No filler cells, such as a cell that only restates the source.
+   - The strip can also be an **action map**: the ask page maps three suggestions + send onto the blue / green / white / orange cells, and the keys below carry dots in the matching colors. The screen explains what each of the four keys does, just as the OP–1 screen labels the function of its four knobs.
+   - **Each cell's value is at most 5 characters, or 3 CJK characters.** If it does not fit, write an index (`01` / `02` / `↑`) and leave the full text to the key face. There are no dividers between cells, so long labels will always collide and run together into a single string.
+5. **Knob gauge**: each list row has a 24pt knob on the right with a 270° scale. The pointer angle = the position of log(multiple), read together with the number. The outlier (the largest multiple on the board) gets an orange pointer; all others are ink. It turns a column of numbers into a row of "knobs turned to different positions", which reads more like an instrument than numbers alone.
+6. **Key**: a square key with a 1.5pt bottom edge one step darker. The bottom navigation is a `body` grey body strip carrying three **white-faced** keys (a white key only looks like an OP–1 field key when it sits on a pale grey body). The current page's key lights a 6pt orange LED in its top-left corner. A key face carries only a short native-language label + one lowercase English word, with no index number.
+7. **Action key**: the page-level primary action = one **square** orange key (holding only an arrow or a single character), next to a white key that spells out the action. Never build a full-width orange CTA; it reads as a template at first glance.
+8. **Spec list**: a lowercase heading, then "label — value" line by line, separated by hairlines. Modeled on the website's `dimensions and weight` block.
+9. **App icon**: placed in a small 8pt-radius frame with a `body` grey fill and a 0.5pt `rule` stroke. Product icons often have white backgrounds; placed directly on a white page, a white-background app icon simply disappears.
 
-## 5. 四个页面的组织
+## 5. Organizing the Four Pages
 
-- **boards**:型号头 → 巨型细数字「今日峰值倍数」+ 右侧产品名 → 小屏(6 根点阵柱 + 参数条:信号数 / 期数 / 中位倍数 / 峰值所在编号)→ 分段(小写文字 + 当前项下橙点,13pt)→ 列表。每行:左边图标框;中间是小字行 `((01))  google play`、名字(Helvetica Light 17)、中文说明一行、why 两行(`ink-2`);右边是旋钮加细体倍数。
-- **detail**:灰面返回键 + 页码 → 来源与图标 → 超大细名字 + 中文副名 → 小屏(14 天点阵柱 + 参数条:起 / 止 / 天数 / 倍数)→ `((1)) 为什么在涨`、`((2)) 是什么`、`((3)) 规格` → 机身条:白键「问一问这个方向」+ 橙色方键 →。
-- **ask**:超大细字标题 + 一行说明 → **小屏就是输入框**:左上角小字 `ready`,中间是占位文字和橙色光标,下沿参数条 `01 / 02 / 03 / ↑` 映射下面四颗键 → **2×2 打击垫**:三颗灰面键(蓝 / 绿 / 白圆点、细数字编号、中文标签一行、小字说明一行)+ 第四颗橙色「发送」键。中文标签必须一行放下,**不允许按字宽硬断行**(iter3 初版三颗窄垫把「已经有产品了」断成「已经有产 / 品了」)。
-- **me**:型号头 → 状态小屏(型号、版本、期数,以及大号的「未登录」状态;参数条:记录 / agent / 版本 / 登录)→ 一排键:橙色方形「登录」键 + 灰面宽键「手机号 + 验证码」→ `((1)) 设置` 规格表行(行首带与参数条同色的编码器圆点)→ `((2)) 本机` 规格表(型号 / 版本 / 期数 / 日期,模仿官网 `dimensions and weight`)→ 最底部一行刻字:`什么值得做 · Stringers` + 四色圆点。用规格表填满页面,不留空洞,也不再做一块单独的铭牌卡。
+- **boards**: model header → giant thin numeral for today's peak multiple + the product name to its right → display (6 dot-matrix bars + encoder strip: signal count / issue number / median multiple / index of the peak) → segmented control (lowercase text + an orange dot under the current item, 13pt) → list. Each row: icon frame on the left; in the middle, the small-type line `((01))  google play`, the name (Helvetica Light 17), a one-line localized description, and two lines of why (`ink-2`); on the right, the knob plus the multiple in thin type.
+- **detail**: grey-faced back key + page number → source and icon → oversized thin name + localized secondary name → display (14-day dot-matrix bars + encoder strip: start / end / days / multiple) → `((1)) why it's rising`, `((2)) what it is`, `((3)) specs` → body strip: a white key reading "ask about this direction" + a square orange key →.
+- **ask**: oversized thin title + one line of description → **the display is the input field**: small `ready` text in the top-left corner, placeholder text and an orange cursor in the middle, and an encoder strip `01 / 02 / 03 / ↑` along the bottom edge mapping the four keys below → **2×2 pad grid**: three grey-faced keys (blue / green / white dot, thin numeral index, a one-line label, a one-line caption in small type) + a fourth orange "send" key. The label must fit on one line; **never hard-wrap a label by character width**. Narrow pads will otherwise break a short phrase in the middle of a word.
+- **me**: model header → status display (model, version, issue number, and a large "signed out" state; encoder strip: records / agent / version / sign-in) → a row of keys: a square orange "sign in" key + a wide grey-faced key reading "phone number + code" → `((1)) settings` spec list rows (each row starts with an encoder dot in the same color as its strip cell) → `((2)) this device` spec list (model / version / issue number / date, modeled on the website's `dimensions and weight`) → a single engraved line at the very bottom: `app name · maker` + four colored dots. Fill the page with spec lists, leave no holes, and do not build a separate nameplate card.
 
-## 6. 禁止
+## 6. Don't
 
-- 粗体、渐变、毛玻璃、大面积彩色底、emoji、SF Symbols 填充风大图标。
-- 卡片投影。
-- 把橙色当主题色刷满按钮和标题。
-- 大写英文标签(TE 是小写)。
+- Bold type, gradients, frosted glass, large colored backgrounds, emoji, or large filled-style SF Symbols icons.
+- Card shadows.
+- Orange as a theme color, flooding buttons and headings.
+- Uppercase English labels (TE is lowercase).
 
-## 7. 迭代记录(审美发现,写回规范的部分)
+## 7. Revision Notes (visual findings folded back into the spec)
 
-### iter1 → iter2
-- **对**:Thin 大数字(×489 88pt)、PingFang Thin 大标题、黑色小屏,已经有 TE 官网那种「轻」。
-- **错 1:只剩黑白橙,像 Nothing 不像 TE。** TE 的辨识度一半来自四色编码器的「玩心」,iter1 只在 me 页角落出现一次。→ 新增 §4.4 参数条、§4.5 旋钮读数。
-- **错 2:列表太密、左侧编号列浪费宽度。** → 编号并入小字行。
-- **错 3:白图标在白页上消失。** → §4.9 图标框。
-- **错 4:底栏灰键像系统按钮,通栏橙色 CTA 像模板。** → §4.6 机身条 + 白键,§4.7 方形橙键。
-- **错 5:ask 页三张宽灰卡像普通列表,下面空一大片。** → 改成三颗方形打击垫。
-- **错 6:me 页铭牌是一张描边圆角卡,和任何 App 的卡片没区别。** → 改成刻字标签。
+### First revision
+- **What worked**: large Thin numerals (×489 at 88pt), PingFang Thin large titles, and the small black screen already carried the "lightness" of the TE website.
+- **Problem 1: only black, white, and orange remained, which reads as Nothing, not TE.** Half of TE's recognizability comes from the playfulness of the four encoder colors, and they appeared only once, in a corner of the me page. → Added the §4.4 encoder strip and the §4.5 knob gauge.
+- **Problem 2: the list was too dense, and the index column on the left wasted width.** → The index moved into the small-type line.
+- **Problem 3: white icons disappeared on the white page.** → §4.9 icon frame.
+- **Problem 4: grey keys in the bottom bar looked like system buttons, and the full-width orange CTA looked like a template.** → §4.6 body strip + white keys, §4.7 square orange key.
+- **Problem 5: three wide grey cards on the ask page looked like an ordinary list, with a large empty area below.** → Replaced with three square pads.
+- **Problem 6: the nameplate on the me page was a stroked rounded card, no different from a card in any other app.** → Replaced with an engraved label.
 
-### iter2 → iter3
-- **对**:参数条一上,屏幕立刻像 OP–1;旋钮读数让列表变成一排拧到不同位置的旋钮,是全 App 最容易被截图的细节。白键落在灰机身条上,底栏终于像一台机器的下半身。
-- **错 1:白键放在白页上,上沿消失。** → §3 白键只上机身条。
-- **错 2:×489 在大字和参数条里各写一遍,「来源 gp」凑数。** → §4.4 参数条不重复、橙格指向橙柱。
-- **错 3:粗横条柱像一摞砖。** → §4.3 点阵柱。
-- **错 4:ask、me 页中间各空了 1/3 屏。** → §3 空白要有意图,ask 的小屏兼做输入框,me 加一块状态小屏。
-- **错 5:韩文名回退成 Regular,一粗一细。** → §2 CJK 名字用细字面。
+### Second revision
+- **What worked**: once the encoder strip went in, the screen immediately looked like an OP–1. The knob gauge turned the list into a row of knobs turned to different positions, the most screenshot-worthy detail in the app. With white keys sitting on the grey body strip, the bottom bar finally looked like the lower half of a machine.
+- **Problem 1: a white key placed on a white page lost its top edge.** → §3 white keys only on the body strip.
+- **Problem 2: ×489 was written twice, once as the giant numeral and once in the encoder strip, and a "source" cell was pure filler.** → §4.4 the strip never repeats, and the orange cell points to the orange bar.
+- **Problem 3: thick horizontal bars looked like a stack of bricks.** → §4.3 dot-matrix bars.
+- **Problem 4: the ask and me pages each had a third of the screen empty in the middle.** → §3 whitespace must be intentional; the ask display doubles as the input field, and the me page gains a status display.
+- **Problem 5: a Korean product name fell back to Regular, leaving one heavy and one thin face side by side.** → §2 thin faces for CJK names.
 
-### iter3 自审补丁(同一轮内修可见瑕疵,重拍 iter3)
-- **对**:点阵屏是全套最「TE」的一笔,boards 与 detail 两屏放进 TE 官网也不违和;韩文细字面让 희담필터 和 Helvetica Thin 同一个字重。me 页「未登录」状态屏 + 橙色方键,像机器开机后的第一屏。
-- **错 1:ask 参数条长中文撞成一串。** → §4.4 每格值的长度上限。
-- **错 2:三颗窄打击垫把中文硬断行。** → ask 改 2×2 打击垫,第四颗是橙色发送键,和参数条四色一一对应。
-- **错 3:me 页设置下方仍有空洞。** → 加 `((2)) 本机` 规格表,铭牌简化为一行刻字。
+### Final polish pass (visible flaws fixed within the same round)
+- **What worked**: the dot-matrix screen is the most "TE" stroke in the whole set, and the boards and detail screens would not look out of place on the TE website. The thin Korean face brings a Korean product name to the same weight as Helvetica Thin. On the me page, the "signed out" status display + the square orange key look like the first screen after a machine powers on.
+- **Problem 1: long labels in the ask encoder strip ran together into one string.** → §4.4 length limit on each cell's value.
+- **Problem 2: three narrow pads hard-wrapped their labels.** → The ask page moved to a 2×2 pad grid; the fourth pad is the orange send key, matching the strip's four colors one-to-one.
+- **Problem 3: the me page still had a hole below settings.** → Added the `((2)) this device` spec list and reduced the nameplate to a single engraved line.

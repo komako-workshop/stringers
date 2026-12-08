@@ -1,98 +1,98 @@
-# Rapha v2 — 移动端设计语言(inspired by Rapha)
+# Rapha v2 — Mobile Design Language (inspired by Rapha)
 
-> 版本:iter3(定稿) · 独立设计语言研究,非 Rapha 官方规范。不含任何商业字体文件、官方 Logo 或官方摄影。
+> Version: v2 (final) · An independent design-language study, not an official Rapha specification. Contains no commercial font files, official logos, or official photography.
 
-## 0. 灵魂(一句话)
+## 0. Soul (in one sentence)
 
-**一件黑色骑行服的左袖:白臂章上一截偏橙的高亮粉——其余一切,是一张赛段路书。**
+**The left sleeve of a black cycling jersey: a white armband carrying a short block of orange-leaning hi-vis pink. Everything else is a stage road book.**
 
-遮掉 Logo 还能一秒认出 Rapha,靠的不是「粉色」,而是三件事同时在场:
-1. **黑底上的白臂章**:一条横向的白带,上面一截粉——它是 Rapha 最古老的识别物(源自 1962 环意粉衫的臂章)。
-2. **赛事票据(ephemera)**:号码布、赛段剖面图、路书卡、俱乐部会员卡——2025 年 Six Frost 改版就是从老骑行票据里长出来的字体体系(Sans / Serif / Mono / Semi-Mono)。
-3. **纪实而克制**:像一本骑行纪实刊——大量黑、窄而硬的大写标签、偶尔一句斜体衬线的旁白。从不撒满粉。
+Cover the logo and Rapha is still recognizable within a second. That is not down to "pink"; it comes from three things being present at once:
+1. **A white armband on black**: a horizontal white band with a short block of pink. It is Rapha's oldest identifier, descended from the armband on the pink jersey of the 1962 Giro d'Italia.
+2. **Race ephemera**: bib numbers, stage profiles, road-book cards, club membership cards. The 2025 Six Frost rebrand grew its type system (Sans / Serif / Mono / Semi-Mono) directly out of old cycling ephemera.
+3. **Documentary restraint**: it reads like a cycling documentary journal, with a great deal of black, narrow hard-edged uppercase labels, and the occasional line of italic serif narration. Pink is never scattered.
 
-## 1. 色彩
+## 1. Color
 
-| Token | Hex | 角色 |
+| Token | Hex | Role |
 |---|---|---|
-| `jersey` | `#111111` | 底:骑行服黑(不是纯黑,带一点布料的灰) |
-| `kit` | `#1C1C1C` | 面:卡片、输入框——黑布叠黑布 |
-| `chalk` | `#F2EFEA` | 字 / 臂章白:主文字、臂章、号码布底 |
-| `grit` | `#8A8783` | 次级:路面灰,标签、说明、坐标 |
-| `pink` | `#EE5873` | 强调:Rapha 高亮粉(偏一丝橙,不甜;iter2 从 #F0567E 往橙偏) |
+| `jersey` | `#111111` | Background: jersey black (not pure black; it carries a trace of fabric grey) |
+| `kit` | `#1C1C1C` | Surface: cards and input fields, black cloth layered on black cloth |
+| `chalk` | `#F2EFEA` | Text / armband white: primary text, the armband, the bib background |
+| `grit` | `#8A8783` | Secondary: road-surface grey for labels, captions, coordinates |
+| `pink` | `#EE5873` | Accent: Rapha hi-vis pink (leaning slightly orange, never sweet; shifted toward orange from an earlier `#F0567E`) |
 
-规则:
-- 粉**只出现在臂章那一截、倍数、当前选中和唯一主动作**上。一屏粉色面积 ≤ 3%。
-- 白臂章是**唯一的大面积亮色**。号码布用 `chalk` 底 + `jersey` 黑字。
-- 无渐变、无阴影、无毛玻璃。层级只靠黑的深浅(`jersey` / `kit`)与发丝线(`chalk` 12%)。
+Rules:
+- Pink appears **only on the armband block, the multiplier, the current selection, and the single primary action**. Pink covers ≤ 3% of any screen.
+- The white armband is the **only large bright area**. Bibs use a `chalk` background with `jersey` black text.
+- No gradients, no shadows, no frosted glass. Hierarchy comes only from the two depths of black (`jersey` / `kit`) and hairlines (`chalk` at 12%).
 
-## 2. 字体(系统替代)
+## 2. Typography (system substitutes)
 
-| 角色 | 品牌参照 | iOS 替代 |
+| Role | Brand reference | iOS substitute |
 |---|---|---|
-| 号码 / 大数字 | 老赛事号码布的窄粗无衬线 | `Futura-CondensedExtraBold` |
-| 大写标签 / 坐标 | Rapha Mono / Semi-Mono | SF Mono(`.monospaced`),大写 + 字距 1.5 |
-| 期号 / 编辑腔 | Rapha Serif 斜体 | New York Italic(`.system(design: .serif).italic()`);iOS 无宋体,中文不做衬线 |
-| 中文标题 | — | PingFang SC Semibold |
-| 中文正文 | — | PingFang SC Regular,行距 1.5 |
+| Numbers / large numerals | The condensed bold sans of vintage race bibs | `Futura-CondensedExtraBold` |
+| Uppercase labels / coordinates | Rapha Mono / Semi-Mono | SF Mono (`.monospaced`), uppercase + tracking 1.5 |
+| Issue number / editorial voice | Rapha Serif Italic | New York Italic (`.system(design: .serif).italic()`); iOS ships no CJK serif face, so CJK text is never set in serif |
+| CJK headlines | — | PingFang SC Semibold |
+| CJK body | — | PingFang SC Regular, line height 1.5 |
 
-- 中文标题 22–30pt,Semibold,不用 Heavy;中文正文 15pt。
-- 拉丁/数字标签永远 **大写 + 等宽 + 疏字距**,像号码布底部的赛事名小字。
-- **字距只给拉丁**:中文一律 tracking 0。iter2 把「单日安装 · 一夜」「从这里出发」也拉开了字距,中文被拉散后像廉价海报——Mono 标签里的中文要拆出来单独排、不加字距。
-- 衬线只做「期号」:boards 标题右侧 New York 斜体 `Nº 24`,像纪实刊封面的期号。不写英文口号(那是在冒充品牌文案)。
+- CJK headlines are 22–30pt, Semibold, never Heavy. CJK body is 15pt.
+- Latin and numeric labels are always **uppercase + monospaced + widely tracked**, like the small event name printed along the bottom of a bib.
+- **Tracking is for Latin only**: CJK text always uses tracking 0. Tracked-out CJK characters drift apart and read like a cheap poster. When a Mono label contains CJK text, split that text out, set it separately, and apply no tracking.
+- Serif is reserved for the issue number: on the boards screen, a New York Italic `Nº 24` sits to the right of the headline, like the issue number on a documentary journal's cover. Do not write English slogans; that would be impersonating brand copy.
 
-## 3. 标志性组件
+## 3. Signature Components
 
-1. **臂章 Armband(iter2 重定义,iter3 收窄)**:26pt 高的 `chalk` 印字带,左起 20pt(对齐内容边距)后一截 **24pt** 粉(iter2 的 44pt 像一块色卡/标签页,太重),带内用 `jersey` 黑色 Mono 大写印眉题(`STAGE 24 · 11.25 · 星期三`)。
-   - iter1 教训:10pt 的白条贴在状态栏下 = 进度条/加载条,完全不像衣服。**臂章必须带字**,像印在袖口上的织带,才读得出「这是一件衣服的细节」。
-   - 每屏只出现一次作为页眉;另允许横穿会员证一次。
-   - 黑色臂章(`jersey` 带)只能放在白底上;放在卡片底边会和黑页面融成一片、让卡片像被切掉一角(iter2 me 页瑕疵)——所以会员证上的黑臂章**横穿卡片中段**,上下都是白。
-2. **号码布 Bib**:`chalk` 圆角 3pt 矩形,四角 3pt 别针孔,Futura 窄粗黑字号码。列表 36×28;detail 页放大为**整幅号码布页眉**(全宽 × 132pt:上沿 Mono 赛事小字、左侧巨号、右侧名称与来源)。
-3. **赛段剖面 Stage Profile(iter2 重做)**:
-   - 用**对数纵轴,下限取 1**(在角落用 Mono 注 `LOG`),让平路段抬到 20–30% 高度,读得出「谷底公路」。
-   - 若数据是「平路 + 一夜之间的墙」(如 ×489),上方的空不要留着:**把 Futura 巨号倍数直接排进剖面左上的空白里**,墙在右、字在左,构成一张赛段海报。
-   - **按坡度上色**:每一段按斜率分三档——缓 `#3A3A3A`、陡 `grit`、最陡的一段 `pink`(环赛路书剖面图就是这么标坡度的)。顶线 `chalk` 1.5pt。
-   - 实现:先画**一整块**连续的 `#2E2E2E` 底填充,再只在陡段上叠梯形。iter2 逐段画梯形,相邻梯形之间出现抗锯齿竖缝,平路像一排砖。
-   - `LOG` 刻度标注放在横轴文字行里(`D-13 · D-6 · D0 · LOG`),不要压在图形上(iter2 压在粉色墙上)。
-   - 起点、终点各注一个 Mono 数值(像海拔标注),终点顶上插粉色小旗;旗上的字放在旗杆**正上方**,不放旁边。
-   - 竖向点状 km 线:D-13 / D-6 / D0 三条 `chalk` 10% 虚线。
-4. **爬坡等级 Climb Cat**:×≥100 `HC`、≥30 `CAT 1`、≥10 `CAT 2`、≥5 `CAT 3`、其余 `CAT 4`。必须带 `CAT` 前缀(iter1 只写「1」「2」没人看得懂)。
-5. **路书 Route Sheet(替代卡片堆)**:问一问的建议不再是三张圆角卡,而是一条竖向路线:左侧 1pt `chalk` 线串起三个航点(起点实心粉,其余空心),右侧中文主句 + grit 副句,行尾细箭头 `→`(iter2 行尾的 A/B/C 没有信息量,删)。
-6. **会员证 Licence**:`chalk` 白卡(黑底页面上唯一的大白块,像赛事执照),黑字,四角别针孔同号码布;Mono 抬头 → 中文名 → **横穿中段的黑臂章** → Futura `No. 0000`(浅灰 = 未领取)+「登录后领取号码」。
-7. **织标 Care Label(iter3)**:页脚不是一行居中灰字,而是一枚 1pt `grit` 描边的小矩形织标,内排 Mono 两行(`什么值得做 · STRINGERS` / `VER 1.0.1 · MADE FOR MAKERS`),像缝在衣服内侧的洗标。
+1. **Armband**: a 26pt-tall `chalk` printed band. Starting 20pt from the left (aligned to the content margin) sits a **24pt** block of pink; a 44pt block reads as a color swatch or tab marker and is too heavy. Inside the band, the eyebrow is printed in `jersey` black Mono uppercase (`STAGE 24 · 11.25 · WED`).
+   - A 10pt white strip under the status bar reads as a progress or loading bar and looks nothing like clothing. **The armband must carry text**, like a woven tape printed on a cuff, before it reads as a garment detail.
+   - It appears once per screen, as the page header. It may additionally cross the licence card once.
+   - A black armband (a `jersey` band) may only sit on a white ground. Placed along a card's bottom edge, it merges with the black page and makes the card look as if a corner has been cut off. On the licence, the black armband therefore **crosses the middle of the card**, with white above and below.
+2. **Bib**: a `chalk` rectangle with a 3pt corner radius, 3pt pin holes at the four corners, and a number in Futura condensed bold black. In lists it measures 36×28. On the detail screen it scales up into a **full-width bib header** (full width × 132pt: small Mono event text along the top edge, a giant number on the left, name and source on the right).
+3. **Stage Profile**:
+   - Use a **logarithmic vertical axis with a floor of 1** (annotated `LOG` in Mono in the corner), so flat sections rise to 20–30% of the height and read as a valley road.
+   - When the data is "a flat road, then an overnight wall" (e.g. ×489), do not leave the space above empty: **set the giant Futura multiplier directly into the blank upper-left of the profile**. Wall on the right, type on the left, and the result is a stage poster.
+   - **Color by gradient**: each segment falls into one of three tiers by slope: gentle `#3A3A3A`, steep `grit`, and the single steepest segment `pink` (this is how grand-tour road-book profiles mark gradient). The top line is `chalk` at 1.5pt.
+   - Implementation: first draw **one continuous** `#2E2E2E` base fill, then overlay trapezoids on the steep segments only. Drawing a trapezoid per segment leaves anti-aliased vertical seams between neighbors, and the flat road looks like a row of bricks.
+   - Put the `LOG` scale annotation in the x-axis text row (`D-13 · D-6 · D0 · LOG`). Never overlay it on the graphic, and never on the pink wall.
+   - Annotate the start and the finish with one Mono value each, like elevation markers. Plant a small pink flag at the top of the finish; the flag's label sits **directly above** the flagpole, not beside it.
+   - Vertical dotted km lines: three dashed lines at D-13 / D-6 / D0 in `chalk` at 10%.
+4. **Climb Cat**: ×≥100 `HC`, ≥30 `CAT 1`, ≥10 `CAT 2`, ≥5 `CAT 3`, everything else `CAT 4`. The `CAT` prefix is mandatory; a bare "1" or "2" means nothing to anyone.
+5. **Route Sheet (replaces card stacks)**: suggestions on the ask screen are not three rounded cards but a single vertical route. On the left, a 1pt `chalk` line threads three waypoints (the start is solid pink, the others hollow). On the right, a primary line with a `grit` secondary line, ending in a thin arrow `→`. Do not end rows with A/B/C markers; they carry no information.
+6. **Licence**: a `chalk` white card, the only large white block on a black page, like a racing licence. Black text, with pin holes at the four corners as on the bib. Mono header → member name → **black armband crossing the middle** → Futura `No. 0000` (light grey = unclaimed) with the caption "Sign in to claim your number".
+7. **Care Label**: the footer is not a line of centered grey text but a small woven label, a rectangle with a 1pt `grit` stroke holding two lines of Mono (`APP NAME · STUDIO NAME` / `VER 1.0.1 · MADE FOR MAKERS`), like the care label sewn inside a garment.
 
-## 3.1 标题拆分法(iter2)
+## 3.1 Splitting Titles
 
-Fixture 标题都是「名字:中文说明」。**永远在冒号处拆开**:名字用 PingFang Semibold 作标题,说明用 Regular 作副题换行。这样不会出现 iter1 的「Renomate:帮DIY装修者…」截断,名字也像号码布上的车手名一样立得住。
+List item titles typically arrive as "Name: description". **Always split at the colon**: the name is set in PingFang Semibold as the title, and the description wraps to a new line in Regular as the subtitle. This prevents titles from truncating mid-description, and lets the name stand on its own like a rider's name on a bib.
 
-## 3.2 纪实旁白
+## 3.2 Documentary Narration
 
-每屏允许一句「纪实」文字,用左侧 2pt `chalk` 竖线引出(像图片说明/片尾字幕):boards 放榜首的 `why`;detail 放 `why` 作为导语。不写英文旁白(见 §2:衬线只用于期号)。
+Each screen may carry one line of "documentary" text, introduced by a 2pt `chalk` vertical rule on the left, like a photo caption or a closing credit. On boards, it is the top entry's `why`; on detail, the `why` serves as the lede. Do not write English narration (see §2: serif is reserved for the issue number).
 
-## 4. 版式
+## 4. Layout
 
-- 边距 20pt;节奏 8 的倍数。
-- 每屏结构:臂章(带眉题)→ 中文大标题 → 内容。
-- **空白要有理由**(iter3 补充:ask 的问题标题放大到 40pt,让三行标题本身成为海报,3,000+ 紧贴其下;路书与输入框成为底部一组):iter1 的 ask / me 下半屏是被动的空。大空白必须被一个数据大字(Futura 64)或路线占住,或者把内容压到底部靠近输入框。
-- 固定底部按钮后面必须有 `jersey` 实底条 + 顶部发丝线,不允许正文从按钮下透出来(iter1 detail 的瑕疵)。
-- 分隔用发丝线,不用卡片堆叠;卡片只在路书卡与输入框出现。
-- 底部 Tab 栏:`jersey` 底 + 顶发丝线,三项文字标签(榜单 / 问一问 / 我的),选中项下方一截 2pt 粉。
+- Margins are 20pt; rhythm runs in multiples of 8.
+- Structure of every screen: armband (with eyebrow) → large headline → content.
+- **Whitespace needs a reason**: passive emptiness in the lower half of a screen is a defect. Large whitespace must be occupied by a data numeral (Futura 64) or a route, or the content must be pushed to the bottom, close to the input field. On the ask screen, the question headline is enlarged to 40pt so the three-line headline becomes a poster in itself, with `3,000+` set tight beneath it; the route sheet and the input field form a single group at the bottom.
+- A fixed bottom button must sit on a solid `jersey` bar with a hairline along its top. Body text must never show through beneath the button.
+- Separate with hairlines, not stacked cards. Cards appear only for the route-sheet card and the input field.
+- Bottom tab bar: `jersey` background with a top hairline and three text labels (Boards / Ask / Me); the selected item has a 2pt block of pink beneath it.
 
-## 5. 页面要点(iter3 定稿)
+## 5. Screen Notes (final)
 
-- **boards**:臂章 `STAGE 24 · 11.25 · 星期三`;大标题「今日值得做」+ 右侧 New York 斜体 `Nº 24`;grit 小字「按单日安装倍数排名 · 共 6 位」;分段 tab(选中下划粉);榜首块 = 号码布 01 + 名字/说明 + 实心 `HC` 标 + 对数坡度剖面(左上空白排 Futura 64 粉 `×489` 与「单日安装 6 → 2,935」)+ 竖线导语(why);其余号码布行(号码布 + 18pt 图标 + 名字 / 说明 + 右侧 Futura 倍数 + Mono CAT)。
-- **detail**:返回行(右侧 Mono `NO.05 / 06`);整幅号码布页眉(上沿赛事小字、左 Futura 84 巨号、竖分隔、名字与说明、下沿图标 + `GOOGLE PLAY · 2026 年 7 月上架`);竖线导语(why);剖面图;四格数据带(起 / 今 / 倍数粉 / 坡度 CAT 2);「01 它是什么」正文;底部实底条上的臂章按钮。
-- **ask**:臂章;40pt 三行大标题;副句;Futura 64 `3,000+` + Mono `PRODUCTS RESEARCHED`;底部一组:`ROUTE` + 路书三航点 + 输入框(方角、粉色方形发送键)。
-- **me**:臂章;白色会员证(黑臂章横穿);登录行(粉箭头);设置行;「本季」三格数据(期数 24 / 今日上榜 6 / 研究过 3,000+);织标页脚。
+- **boards**: armband `STAGE 24 · 11.25 · WED`; a large headline (the app's daily title) with a New York Italic `Nº 24` to its right; a small `grit` line, "Ranked by single-day install multiplier · 6 entries"; segmented tabs (pink underline on the selected one); the top-entry block = bib 01 + name/description + solid `HC` tag + logarithmic gradient profile (the upper-left blank holds a Futura 64 pink `×489` and "Single-day installs 6 → 2,935") + ruled lede (why); the remaining bib rows (bib + 18pt icon + name / description + Futura multiplier on the right + Mono CAT).
+- **detail**: back row (Mono `NO.05 / 06` on the right); full-width bib header (small event text along the top edge, giant Futura 84 number on the left, vertical divider, name and description, and along the bottom edge an icon + `GOOGLE PLAY · RELEASED JULY 2026`); ruled lede (why); the profile; a four-cell data strip (start / today / multiplier in pink / gradient `CAT 2`); the "01 What it is" body text; the armband button on the solid bottom bar.
+- **ask**: armband; 40pt three-line headline; secondary line; Futura 64 `3,000+` + Mono `PRODUCTS RESEARCHED`; the bottom group: `ROUTE` + three route-sheet waypoints + the input field (square corners, pink square send button).
+- **me**: armband; white licence (crossed by the black armband); sign-in row (pink arrow); settings rows; a three-cell "This season" data strip (issues 24 / on today's board 6 / researched 3,000+); care-label footer.
 
-## 6. 禁忌
+## 6. Don'ts
 
-- 不撒粉、不用粉色大底、不用粉色渐变。
-- 不用圆润的 iOS 默认卡片(大圆角 + 阴影)。
-- 不用 emoji、不用 SF Symbols 填充风图标,只用细线箭头。
-- 不放任何骑手照片、官方 Logo 或剪影。
+- Don't scatter pink, don't use large pink backgrounds, don't use pink gradients.
+- Don't use soft default iOS cards (large radii + shadows).
+- Don't use emoji or filled SF Symbols-style icons; use thin-line arrows only.
+- Don't include rider photography, official logos, or silhouettes.
 
-## 7. iter3 验收与待解
+## 7. Acceptance and Open Issues
 
-- 成立:臂章读得出是袖口织带;号码布页眉 + 别针孔一眼是赛事票据;对数坡度剖面 + 巨号倍数排进空白,是全 App 最「想截图」的一块;会员证黑臂章横穿后卡片完整;织标页脚让「我的」有了衣服内侧的温度。
-- 待解(下一版):ask 页 `3,000+` 与路书之间仍有约 60pt 被动空白,可让路书改为两列或把副句并入数字行;detail 正文短时与底部按钮之间偏空,可把「01 它是什么」后接一条同类榜单的迷你剖面带;数据带第 4 格 `CAT 2` 比数字宽,可改用 Mono 小字。
+- Holding up: the armband reads as a woven cuff tape; the bib header with its pin holes is race ephemera at a glance; the logarithmic gradient profile with the giant multiplier set into its blank space is the most screenshot-worthy block in the app; with the black armband crossing its middle, the licence card reads as whole; the care-label footer gives the me screen the warmth of a garment's inside.
+- Open (next version): on the ask screen, roughly 60pt of passive whitespace remains between `3,000+` and the route sheet; the route sheet could become two columns, or the secondary line could merge into the numeral row. On detail, when the body text is short, the gap above the bottom button feels empty; "01 What it is" could be followed by a mini profile strip of comparable entries. In the data strip, the fourth cell's `CAT 2` is wider than the numerals and could be set in small Mono instead.

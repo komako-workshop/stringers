@@ -1,150 +1,150 @@
-# Figma — 移动端设计规范 v2(独立设计语言研究,inspired by Figma)
+# Figma — Mobile Design Specification v2 (an independent design-language study, inspired by Figma)
 
-> 版本:iter3 · 2026-12-06(iter1、iter2 真机截图批评后两次修订,见 §8)
-> 证据:figma.com 首页线上 HTML/CSS(`--fig-*` 变量、`figmaSans` / `figmaMono` 字体栈、Logo 与产品图标 SVG 的填色)、Figma 官方博客《The story of creating Figma Sans》(2024-09)、Figma 编辑器 UI3 的界面惯例。
-> 合规:这是一份独立的设计语言研究。只写字体族名和系统 / 开源替代,不附任何商业字体文件;不画、不拼 Figma 的 Logo 和字标;不在产品里出现「Fig」字样。
+> Version: Revision 3 · 2026-12-06 (revised twice after on-device screenshot critiques of Revisions 1 and 2; see §8)
+> Evidence: the live HTML/CSS of the figma.com homepage (`--fig-*` variables, the `figmaSans` / `figmaMono` font stacks, fill colors of the logo and product-icon SVGs), the official Figma blog post "The story of creating Figma Sans" (2024-09), and the interface conventions of the Figma editor's UI3.
+> Compliance: this is an independent design-language study. It names font families and their system / open-source substitutes only, and ships no commercial font files. It does not draw or reassemble the Figma logo or wordmark, and the string "Fig" never appears in the product.
 
-## 0. 一句话
+## 0. In one sentence
 
-**一张白色的协作画布:黑字、几块平涂的糖果色,还有一个正在被别人选中的东西。**
+**A white collaborative canvas: black type, a few flat blocks of candy color, and one thing that someone else is selecting right now.**
 
-把 Logo 遮掉也能认出 Figma,靠的是这几件事:
+Cover the logo and Figma is still recognizable. These are the reasons:
 
-1. **画布语法**。蓝色选框和四个白色方形手柄,选框下方一枚蓝色尺寸标签(`1440 × 900`),画框左上角一行灰色小字的框名。全世界的设计师每天盯着它看八小时,这是 Figma 最强的视觉记忆,比 Logo 还强。
-2. **多人光标**。一支彩色箭头,尾巴上挂一枚同色名牌。它表示「有人在场」:Figma 把协作画成了图形。
-3. **五个几何原件的颜色**。红 `#FF3737`、橙 `#FF7237`、紫 `#874FFF`、蓝 `#00B6FF`、绿 `#24CB71`(取自官网 Logo SVG)。五色**并列使用**,每种只占一小块。
-4. **产品图标块**。浅色圆角方块里放一个同色系的饱和图形:蓝 `#E5F4FF / #0D99FF`、紫 `#F1E5FF / #9747FF`、粉 `#FFE0FC / #FF24BD`、绿 `#CFF7D3 / #14AE5C`、橙 `#FFDFCC / #FF5C16`、靛 `#EBEBFF / #4D49FC`、石板 `#E3ECF2 / #252D41`。
-5. **黑色胶囊按钮 + 白底黑字**。官网的主色就是黑白,彩色只是点缀。
-6. **当代 grotesque,偏轻**。官网正文 wght 330、wdth 98,强调只到 540 / 550,大标题 ≈ 400 加负字距。Figma 不靠粗体说话。
+1. **Canvas grammar.** A blue selection box with four white square handles, a blue dimension label beneath it (`1440 × 900`), and a small gray frame name at the frame's top-left corner. Designers around the world look at this for eight hours a day. It is Figma's strongest visual memory, stronger than the logo.
+2. **Multiplayer cursors.** A colored arrow with a name tag of the same color hanging off its tail. It means "someone is here": Figma turned collaboration into a graphic.
+3. **The colors of the five geometric primitives.** Red `#FF3737`, orange `#FF7237`, purple `#874FFF`, blue `#00B6FF`, green `#24CB71` (taken from the logo SVG on the official site). The five colors are used **side by side**, each occupying only a small area.
+4. **Product tiles.** A light rounded square holding a saturated shape from the same hue family: blue `#E5F4FF / #0D99FF`, purple `#F1E5FF / #9747FF`, pink `#FFE0FC / #FF24BD`, green `#CFF7D3 / #14AE5C`, orange `#FFDFCC / #FF5C16`, indigo `#EBEBFF / #4D49FC`, slate `#E3ECF2 / #252D41`.
+5. **Black pill button + black type on white.** The site's primary palette is black and white; color is only an accent.
+6. **A contemporary grotesque, on the light side.** Body text on the site is wght 330, wdth 98; emphasis only reaches 540 / 550; large headlines sit at ≈ 400 with negative tracking. Figma does not speak in bold.
 
-**iter1 的教训**:画布语法要**精确地**用在一个对象上(一段文字、一个数),才像 Figma;把整张卡片框起来,就成了「蓝色描边卡片」。
+**Lesson from Revision 1**: canvas grammar only reads as Figma when it is applied **precisely** to a single object (a line of text, a number). Wrap a whole card in it and you get "a card with a blue stroke."
 
-**iter2 的教训**:Figma 的结构是「**画布 + 检查器**」。主角放在点阵画布上,解释性的东西(字段、评论、设置)在白色面板里。内容少的页面不要硬塞,让画布铺满:**空着的画布本身就是 Figma 的样子**,而空着的白页只是空。
+**Lesson from Revision 2**: Figma's structure is "**canvas + inspector**." The hero sits on the dotted canvas; explanatory material (fields, comments, settings) lives in white panels. Don't pad out a page that has little content. Let the canvas fill it: **an empty canvas already looks like Figma**, while an empty white page is just empty.
 
-## 1. 色彩
+## 1. Color
 
-| token | 值 | 用途 |
+| token | Value | Usage |
 |---|---|---|
-| `canvas` | `#FFFFFF` | 页面底 |
-| `board` | `#F5F5F5` | 画布带(§4.8)、输入框、属性字段底 |
-| `dot` | `#D4D4D4` | 画布点阵 |
-| `rule` | `#E6E6E6` | 发丝线(官网卡片描边) |
-| `ink` | `#000000` | 正文、大数字、主按钮 |
-| `ink-2` | `#5E5E5E` | 次级说明(白底对比 ≥ 6:1) |
-| `ink-3` | `#9A9A9A` | 框名、标签 |
-| `select` | `#0D99FF` | 选框、尺寸标签、当前工具、被选中的锚点 |
-| `select-tint` | `#E5F4FF` | 选中行底色 |
-| `measure` | `#FF3737` | 红色测距线(两数之间的差) |
-| `lime` | `#E4FF97` | 官网 focus 色,唯一允许大面积平涂的亮色 |
-| 五原件 | 红 `#FF3737` · 橙 `#FF7237` · 紫 `#874FFF` · 蓝 `#00B6FF` · 绿 `#24CB71` | 多人光标、名牌、排名 |
+| `canvas` | `#FFFFFF` | Page background |
+| `board` | `#F5F5F5` | Canvas band (§4.8), input fields, property-field background |
+| `dot` | `#D4D4D4` | Canvas dot grid |
+| `rule` | `#E6E6E6` | Hairlines (card strokes on the official site) |
+| `ink` | `#000000` | Body text, large numerals, primary button |
+| `ink-2` | `#5E5E5E` | Secondary text (contrast on white ≥ 6:1) |
+| `ink-3` | `#9A9A9A` | Frame labels, tags |
+| `select` | `#0D99FF` | Selection box, dimension label, current tool, selected anchor point |
+| `select-tint` | `#E5F4FF` | Selected-row background |
+| `measure` | `#FF3737` | Red measurement line (the difference between two values) |
+| `lime` | `#E4FF97` | The site's focus color; the only bright color allowed as a large flat fill |
+| Five primitives | Red `#FF3737` · Orange `#FF7237` · Purple `#874FFF` · Blue `#00B6FF` · Green `#24CB71` | Multiplayer cursors, name tags, ranking |
 
-规则:
-- 黑白是主体。彩色只出现在**点**上:光标、名牌、选框、图标块。
-- 名牌上的字:红、紫底配白字;橙、蓝、绿底配黑字(对比度)。
-- **排名色**按 Logo 原件自上而下的顺序:红 → 橙 → 紫 → 蓝 → 绿。颜色有顺序,才不是随手的彩虹。
-- 不用渐变,不用玻璃拟态,不用彩色阴影。
+Rules:
+- Black and white carry the design. Color appears only at **points**: cursors, name tags, the selection box, product tiles.
+- Name-tag text: white on red and purple; black on orange, blue, and green (for contrast).
+- **Ranking colors** follow the logo's primitives from top to bottom: red → orange → purple → blue → green. The colors have an order, which is what keeps them from being an arbitrary rainbow.
+- No gradients, no glassmorphism, no colored shadows.
 
-## 2. 字体
+## 2. Typography
 
-- Figma 自用 **Figma Sans**(Grilli Type 定制,当代 grotesque,变宽变粗,有 Text / Display / Condensed / Mono 五个家族)。我们不使用、不附带它。
-- iOS 替代:**SF Pro**(拉丁、数字),**SF Mono**(尺寸标签、数值),**PingFang SC**(中文,系统自动回退),韩文回退 Apple SD Gothic Neo。
-- 开源替代(Web / Android):Inter Display + Inter、Geist Mono;中文 Noto Sans SC / 思源黑体。
-- 字重(iter2 修订):
-  - **中文 ≥ 34pt 一律 Light**。PingFang Regular 在 40pt 时视觉重量接近 Figma Sans 的 550,太黑(iter1 的 ask 标题、me 页「我的」都像粗体)。Light 才对得上官网 400 的展示字。
-  - 拉丁巨型数字 Regular(SF 的 Regular 和 Figma Sans Display 400 接近)。
-  - 中文正文 Regular;Medium 只给 ≤ 17pt 的名字和按钮。**全 App 不用 Semibold 以上。**
-- 大字负字距:≥ 34pt 时字距约 -2% ~ -3%。
-- **SF Mono 只给数字和拉丁**(尺寸标签、测距标签);含中文的字符串不用等宽,PingFang 会被拉宽,标点两边空得不自然(iter3 首拍的 me 页脚)。
-- 字号梯度(pt):`11 框名 / 标签 · 13 说明 · 15 正文 · 17 小标题 · 22 标题 · 34–40 页标题 · 80–96 巨型数字`。
+- Figma uses **Figma Sans** (custom-made by Grilli Type; a contemporary grotesque, variable in width and weight, in five families spanning Text / Display / Condensed / Mono). We do not use it or bundle it.
+- iOS substitutes: **SF Pro** (Latin, numerals), **SF Mono** (dimension labels, values), **PingFang SC** (Chinese, automatic system fallback), with Apple SD Gothic Neo as the Korean fallback.
+- Open-source substitutes (Web / Android): Inter Display + Inter, Geist Mono; Noto Sans SC / Source Han Sans for Chinese.
+- Weights (revised in Revision 2):
+  - **Chinese text ≥ 34pt is always Light.** At 40pt, PingFang Regular carries roughly the visual weight of Figma Sans at 550, which is too dark (in Revision 1, the ask headline and the me-page title both looked bold). Light is what matches the 400 display type on the official site.
+  - Giant Latin numerals are Regular (SF Regular is close to Figma Sans Display 400).
+  - Chinese body text is Regular; Medium is reserved for names and buttons at ≤ 17pt. **Nothing in the app goes above Medium; Semibold and heavier are never used.**
+- Negative tracking on large type: at ≥ 34pt, tracking is roughly -2% to -3%.
+- **SF Mono is for numerals and Latin only** (dimension labels, measurement labels). Strings containing Chinese are never set in monospace: PingFang gets stretched wide and the gaps around punctuation look unnatural (seen in the me-page footer on the first Revision 3 capture).
+- Type scale (pt): `11 frame label / tag · 13 caption · 15 body · 17 subheading · 22 heading · 34–40 page title · 80–96 giant numeral`.
 
-## 3. 网格与形状
+## 3. Grid and shape
 
-- 4pt 网格,页边距 20pt。
-- 圆角(官网 `--fig-radius-*`):字段 / 尺寸标签 4–5,分段控件 8,图标块 = 边长 × 0.25,卡片 16,浮动面板 16–26,按钮 full。
-- 阴影:只给浮在画布上的东西(工具栏、输入框、评论卡、画布上的画框),`0 2 8 rgba(0,0,0,.08)` + `0 0 0.5 rgba(0,0,0,.2)`。
-- 浮动元素(工具栏、底部 CTA)下面必须垫一层白色渐隐,内容不能从按钮下面穿出来(iter1 的 detail 页 CTA 压在正文上)。
-- **文案不重复**:框名、标题、按钮不能是同一个词(iter1 的 me 页「登录」出现了三次)。
-- **固定高度的卡片要写死高度**,不要靠 Spacer 撑(iter1 的 ask 页建议卡被撑到 1100px 高)。
+- 4pt grid, 20pt page margins.
+- Corner radii (the site's `--fig-radius-*`): fields / dimension labels 4–5, segmented control 8, product tile = side length × 0.25, cards 16, floating panels 16–26, buttons full.
+- Shadows: only for things that float on the canvas (toolbar, input field, comment card, frames on the canvas), `0 2 8 rgba(0,0,0,.08)` + `0 0 0.5 rgba(0,0,0,.2)`.
+- Floating elements (toolbar, bottom CTA) must sit on a white fade so content never shows through beneath a button (in Revision 1, the detail-page CTA sat on top of body text).
+- **No repeated copy**: a frame label, a title, and a button must never be the same word (in Revision 1, "Sign in" appeared three times on the me page).
+- **Fixed-height cards get a hard-coded height**; never let a Spacer stretch them (in Revision 1, the suggestion cards on the ask page were stretched to 1100px tall).
 
-## 4. 标志性组件
+## 4. Signature components
 
-### 4.1 选框(Selection)— 选一个「图层」
-选框**紧贴**被选中的对象,通常是一屏最重要的那一个数或一行字,就像在 Figma 里点中一个文字图层:1.5pt `select` 描边,外扩 6pt;四角 7pt 白色方手柄(1pt 蓝描边);下边中点挂尺寸标签:`select` 底、白色 11pt SF Mono、圆角 3、左右内边距 5pt。尺寸标签写这个对象的「尺寸」,比如起止值 `6 → 2,935`。**一屏最多一个选框**,不框整张卡片。
+### 4.1 Selection — selecting one "layer"
+The selection box **hugs** the selected object, usually the single most important number or line of text on the screen, exactly like clicking a text layer in Figma: a 1.5pt `select` stroke, offset outward by 6pt; 7pt white square handles at the four corners (1pt blue stroke); a dimension label hanging from the midpoint of the bottom edge: `select` fill, white 11pt SF Mono, radius 3, 5pt horizontal padding. The dimension label states the object's "dimensions," such as a start and end value: `6 → 2,935`. **One selection box per screen at most**, and it never frames a whole card.
 
-### 4.2 多人光标(Cursor)
-18pt 彩色箭头(白描边 1.5pt)+ 尾部名牌(同色底,圆角 4,13pt Medium)。**光标必须贴着它关注的东西**:箭头尖落在对象的边上或末尾。浮在空白处的光标是贴纸,不是协作。一屏最多一支。
+### 4.2 Multiplayer cursor
+An 18pt colored arrow (1.5pt white stroke) + a name tag at its tail (same-color fill, radius 4, 13pt Medium). **A cursor must touch the thing it is attending to**: the arrow tip lands on the object's edge or its end. A cursor floating in empty space is a sticker, not collaboration. One per screen at most.
 
-### 4.3 名牌标签(Name tag)
-光标的名牌单独使用:列表里的倍数用名牌,13pt Medium SF,按排名色上色。
+### 4.3 Name tag
+The cursor's name tag used on its own: multipliers in a list are shown as name tags, 13pt Medium SF, colored by ranking color.
 
-### 4.4 图标块(Product tile)
-浅色方块 + 同色系 SF Symbol,圆角 = 边长 × 0.25。用在设置项、建议卡、分类入口。
+### 4.4 Product tile
+A light square + an SF Symbol from the same hue family, radius = side length × 0.25. Used for settings rows, suggestion cards, and category entry points.
 
-### 4.5 框名(Frame label)
-区块左上角一行 11pt `ink-3` 的小字,就是 Figma 画布上的框名。区块不需要大标题。
+### 4.5 Frame label
+A single line of small 11pt `ink-3` text at the top-left corner of a section, just like a frame name on the Figma canvas. Sections don't need large headings.
 
-### 4.6 浮动工具栏(UI3 Toolbar)
-底部居中的白色浮动条,圆角 16,阴影;图标格 44×40,当前项是 `select` 蓝底白图标(圆角 8)。没有文字标签。
+### 4.6 Floating toolbar (UI3 Toolbar)
+A white floating bar centered at the bottom, radius 16, with shadow; icon cells are 44×40, and the current item is a white icon on a `select` blue fill (radius 8). No text labels.
 
-### 4.7 黑色胶囊按钮
-主行动:黑底白字 15pt Medium,高 48,圆角 full。一屏一个。
+### 4.7 Black pill button
+The primary action: white 15pt Medium text on black, height 48, radius full. One per screen.
 
-### 4.8 画布带(Canvas band)— iter2 新增
-通栏 `board` 灰底 + 16pt 间距的 1.2pt `dot` 点阵(FigJam / 编辑器画布)。白色「画框」放在上面(无描边、浅阴影、圆角 12),框名写在画框左上方。**一屏最多一条画布带,只放这一屏的主角**;其余内容在白页上。灰色画布让白画框浮起来,蓝色选框也才有地方「落」。
+### 4.8 Canvas band — added in Revision 2
+A full-bleed `board` gray background + a grid of 1.2pt `dot` dots at 16pt spacing (the FigJam / editor canvas). White "frames" sit on top (no stroke, light shadow, radius 12), with the frame name written above the frame's top-left corner. **One canvas band per screen at most, holding only that screen's hero**; everything else lives on the white page. The gray canvas makes the white frames float, and it gives the blue selection box somewhere to land.
 
-iter3 补充,画布带有两种用法:
-- **带状**(boards、detail):上下有白页,画布带里放主角(头条画框 / 被检查的数字和图表)。带高 ≤ 屏高 45%,否则列表露不出来(iter2 的 boards 一屏只露 2 行)。
-- **铺满**(ask、me):内容少的页面,画布从标题下一直铺到屏幕底,工具栏、输入框直接浮在画布上。这时**不加白色渐隐**,浮动元素的阴影就够了。白色渐隐只用在白页上。
-- 铺满画布上如果是一组**并列的对象**(ask 的便利贴),这一组在可用区域里**垂直居中**,就像在 Figma 里按 Shift+1「缩放到适合内容」;如果是**有先后的面板**(me 的登录、设置),从上往下排。
+Added in Revision 3, the canvas band has two modes:
+- **Band** (boards, detail): white page above and below, with the hero inside the band (the headline frame / the inspected number and chart). Band height ≤ 45% of screen height, otherwise the list can't show (in Revision 2, the boards screen revealed only 2 rows).
+- **Full-bleed** (ask, me): on pages with little content, the canvas runs from below the title all the way to the bottom of the screen, and the toolbar and input field float directly on it. In this mode, **do not add the white fade**; the shadows of the floating elements are enough. The white fade is used only on white pages.
+- If a full-bleed canvas holds a group of **parallel objects** (the stickies on ask), the group is **vertically centered** in the available area, as if you had pressed Shift+1 in Figma to "zoom to fit"; if it holds **sequential panels** (sign-in and settings on me), they stack from the top down.
 
-### 4.9 矢量路径图(Vector path)— iter2 新增
-曲线用 Figma 钢笔工具的样子画:1.5pt 黑线,每个数据点是 5pt 白色圆形锚点(1pt 黑描边),最后一个锚点是 `select` 蓝色实心、外加白描边,表示「选中的锚点」。数据平、最后一天暴涨时,这种画法比柱图好:平的那段是一串整齐的锚点,然后一笔直上。
+### 4.9 Vector path chart — added in Revision 2
+Curves are drawn the way Figma's pen tool draws them: a 1.5pt black line, each data point a 5pt white circular anchor (1pt black stroke), and the final anchor a solid `select` blue with an added white stroke, marking "the selected anchor point." When the data is flat and then spikes on the last day, this beats a bar chart: the flat stretch is a tidy row of anchors, followed by a single stroke straight up.
 
-### 4.10 红色测距线(Redline)
-起点值处一条红色虚线基准,终点值处一条红色虚线,中间一根红色实线,线中点挂红底白字 SF Mono 标签。**标签写两数的差**(`+28`),不重复写倍数,倍数已经是页面上最大的字。
+### 4.10 Redline
+A red dashed baseline at the start value, a red dashed line at the end value, a solid red line between them, and a white-on-red SF Mono label at the line's midpoint. **The label states the difference between the two values** (`+28`); it does not repeat the multiplier, which is already the largest type on the page.
 
-### 4.11 头像叠(Facepile)— iter2 新增
-Figma 文件右上角的在线协作者头像叠。在这里:今天在涨的前 3 个 App 图标,做成 28pt 圆形、白色 2pt 描边 + 内侧 0.5pt `rule` 细线(白底图标不加细线会散掉,iter2 的 Loquelo)、互相压 8pt,后面跟一个 `board` 灰底计数圆(`24`,当天条数)。它回答「今天有谁在这张画布上」。
+### 4.11 Facepile — added in Revision 2
+The stack of online collaborators' avatars in the top-right corner of a Figma file. Here: the icons of the top 3 apps rising today, rendered as 28pt circles with a 2pt white stroke + an inner 0.5pt `rule` hairline (without the hairline, a white-background app icon dissolves into the page, as one did in Revision 2), overlapping each other by 8pt, followed by a `board` gray count circle (`24`, the number of entries that day). It answers the question "who is on this canvas today."
 
-### 4.12 分段控件(UI3 Segmented)— iter2 新增
-`board` 灰色轨道(圆角 8,内边距 2),选中项是白色块(圆角 6,浅阴影),13pt;未选中项 `ink-2`。替代 iter1 的灰胶囊,灰胶囊是通用模板。
-**每段宽度按文字长度分配,绝不截断**(iter2 把「Chrome 插件」截成了「Chrome…」)。
+### 4.12 Segmented control (UI3 Segmented) — added in Revision 2
+A `board` gray track (radius 8, padding 2); the selected item is a white block (radius 6, light shadow), 13pt; unselected items are `ink-2`. It replaces the gray pills of Revision 1, which were a generic template.
+**Each segment's width is allotted by the length of its text, and text is never truncated** (Revision 2 cut "Chrome extension" down to "Chrome…").
 
-### 4.13 评论卡(Comment)
-左边一枚评论图钉(三个圆角一个直角的白色水滴,里面是彩色头像),右边是作者名 + 灰色副标 + 正文。用来放「为什么在涨」这类有出处的解释。
+### 4.13 Comment card
+On the left, a comment pin (a white teardrop with three rounded corners and one square corner, holding a colored avatar); on the right, the author's name + a gray subtitle + body text. Used for sourced explanations, such as "why it's rising."
 
-### 4.14 便利贴(Sticky)— iter3 新增
-FigJam 的便利贴:平涂浅色(用 §0 的图标块浅色),**圆角只有 4**,阴影 `0 1 3 rgba(0,0,0,.12)`,里面左上是饱和色图标,下方是 15pt Medium 标题 + 12pt 说明。只能放在画布上。圆角 16 的大色卡是网页模板,圆角 4 的才是便利贴。
+### 4.14 Sticky — added in Revision 3
+The FigJam sticky note: a flat light fill (use the light product-tile colors from §0), **a corner radius of only 4**, shadow `0 1 3 rgba(0,0,0,.12)`, with a saturated-color icon at the top left and, below it, a 15pt Medium title + a 12pt caption. It may only be placed on the canvas. A big color card with radius 16 is a web template; radius 4 is what makes it a sticky.
 
-### 4.15 节奏
-- 尺寸标签下沿到下一个元素 ≥ 28pt(标签不能撞到东西),≤ 36pt(iter2 的 boards 这里空了 50pt)。
-- 框名到画框 6pt,画框到下一个框名 24pt。
+### 4.15 Rhythm
+- From the bottom edge of the dimension label to the next element: ≥ 28pt (the label must not collide with anything), ≤ 36pt (in Revision 2, the boards screen left 50pt here).
+- Frame label to frame: 6pt. Frame to the next frame label: 24pt.
 
-## 5. 页面
+## 5. Screens
 
-- **boards**:顶栏(应用名 + 头像叠)→ 框名式日期行 + 巨型日期(Light)→ UI3 分段 → **画布带**(≤ 45% 屏高):白画框里放头条 App,巨型倍数被选中(选框 + 尺寸标签),「线人」紫色光标指着它,下方是矢量路径图 → 白页上的名牌倍数列表 → 浮动工具栏。
-- **detail**:文件名式面包屑 → 名字 → **画布带**:巨型倍数(被选中,标签是起止值)+ 带红色测距线的柱图(标签是差值),框名是指标名 → 白色「检查器」:两个属性字段(图标前缀)、评论卡、「这是什么」→ 白色渐隐上的黑色胶囊 CTA。
-- **ask**:巨型问句(Light)+ 副标在白页上 → **铺满的画布**:三张便利贴(两张一行,第三张在左下),右下空位里停着「AI」光标指向便利贴 → 浮动输入框直接浮在画布上 → 工具栏。
-- **me**:标题(Light)→ **铺满的画布**:「未登录」画框(虚线头像 + 说明 + 黑色胶囊,被「你」的光标指着)、「设置」画框(图标块行)→ 页脚印在画布底部。
+- **boards**: top bar (app name + facepile) → a date row styled as a frame label + a giant date (Light) → UI3 segmented control → **canvas band** (≤ 45% of screen height): a white frame holding the headline app, its giant multiplier selected (selection box + dimension label), a purple collaborator cursor pointing at it, and a vector path chart below → a list of name-tag multipliers on the white page → floating toolbar.
+- **detail**: a breadcrumb styled as a file name → name → **canvas band**: the giant multiplier (selected; the label is the start and end values) + a bar chart with a redline (the label is the difference), with the metric name as the frame label → a white "inspector": two property fields (icon-prefixed), a comment card, "What is this" → a black pill CTA on a white fade.
+- **ask**: a giant question (Light) + a subtitle on the white page → **full-bleed canvas**: three stickies (two in a row, the third at the bottom left), with an "AI" cursor parked in the empty bottom-right slot and pointing at a sticky → a floating input field directly on the canvas → toolbar.
+- **me**: title (Light) → **full-bleed canvas**: a "Signed out" frame (dashed avatar + caption + black pill, pointed at by the "You" cursor) and a "Settings" frame (product-tile rows) → a footer printed at the bottom of the canvas.
 
-## 6. 禁止
+## 6. Don't
 
-- 把 Figma 编辑器整个搬进来(图层面板 + 属性面板 + 标尺同时出现)。画布语法是调味,不是主菜。
-- 五色同时大面积出现;彩色渐变背景;粗体大标题。
-- 选框框住整张卡片;光标漂在空白处。
-- 白页上大块没有意图的空白(用画布代替);分段文字被截断。
-- 拼出 Figma Logo(五个原件按 2×3 排列)。
+- Don't import the Figma editor wholesale (layers panel + properties panel + rulers all at once). Canvas grammar is seasoning, not the main course.
+- Don't use all five colors over large areas at once; no colored gradient backgrounds; no bold headlines.
+- Don't put a selection box around a whole card; don't leave a cursor drifting in empty space.
+- Don't leave large, purposeless blank areas on a white page (use the canvas instead); don't truncate segment text.
+- Don't assemble the Figma logo (the five primitives in a 2×3 arrangement).
 
-## 7. 检查表(每次出图后)
+## 7. Checklist (after every render)
 
-1. 遮掉顶栏,能不能认出是 Figma?(看选框、光标、点阵、名牌)
-2. 选框贴的是对象,还是卡片?
-3. 有没有同一个词出现两次?
-4. 中段有没有没有意图的空白?
-5. 中文大字是不是太黑?
+1. With the top bar covered, is it still recognizable as Figma? (Look for the selection box, cursor, dot grid, name tags.)
+2. Is the selection box hugging an object, or a card?
+3. Does any word appear twice?
+4. Is there purposeless blank space in the middle of the screen?
+5. Is large Chinese type too dark?
 
-## 8. 演化
+## 8. Evolution
 
-- **iter3 同轮补丁**:首拍后自审,写回两条(§4.8 铺满画布上并列对象垂直居中、§2 等宽字不排中文),重拍覆盖 iter3 的 4 张图。
-- **iter2 → iter3**:确立「画布 + 检查器」结构;画布带分「带状 / 铺满」两种用法(§4.8),ask、me 改为铺满画布,detail 的数字和图表搬进画布带;新增便利贴(§4.14)与节奏规则(§4.15);分段按文字分宽;头像叠加内侧细线。
-- **iter1 → iter2**:选框从「整张卡」改为「巨型数字这个图层」;新增画布带(§4.8)、矢量路径图(§4.9)、头像叠(§4.11)、UI3 分段(§4.12);测距线标签改写差值;中文大字改 Light;浮动元素加白色渐隐;文案去重;建议卡写死高度。
+- **Revision 3, same-round patch**: a self-review after the first capture wrote back two rules (§4.8: parallel objects on a full-bleed canvas are vertically centered; §2: monospace is never used for Chinese), and all 4 Revision 3 screens were re-captured.
+- **Revision 2 → Revision 3**: established the "canvas + inspector" structure; split the canvas band into two modes, "band / full-bleed" (§4.8), moved ask and me to a full-bleed canvas, and moved detail's number and chart into the canvas band; added the sticky (§4.14) and rhythm rules (§4.15); segment widths now follow text length; the facepile gained an inner hairline.
+- **Revision 1 → Revision 2**: the selection box moved from "the whole card" to "the giant numeral as a layer"; added the canvas band (§4.8), vector path chart (§4.9), facepile (§4.11), and UI3 segmented control (§4.12); the redline label now states the difference; large Chinese type switched to Light; floating elements gained a white fade; copy was de-duplicated; suggestion cards got a hard-coded height.

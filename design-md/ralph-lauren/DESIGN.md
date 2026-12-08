@@ -1,98 +1,98 @@
-# Ralph Lauren v2 · 移动端设计语言(inspired by Ralph Lauren)
+# Ralph Lauren v2 · Mobile Design Language (inspired by Ralph Lauren)
 
-> 版本:iter3(定稿) · 独立设计语言研究,非官方规范。不含任何商业字体文件、商标图形(马球手、Polo Bear、官方 Logo)或官方摄影。
+> Version: final · An independent design-language study, not an official specification. Contains no commercial font files, trademark graphics (the polo player, the Polo Bear, official logos), or official photography.
 
-## 0. 灵魂一句话
+## 0. The Soul in One Sentence
 
-**一本深海蓝布面精装的会员名册:暖米纸、藏青墨、一道细金线,每个数字都像刻在俱乐部荣誉榜上。**
+**A members' register bound in deep navy cloth: warm cream paper, navy ink, a single fine gold rule, and every number set as if engraved on a club honours board.**
 
-遮掉 Logo 还能认出 Ralph Lauren 的,不是"藏青 + 米色"两块色,而是这套**东海岸老钱的仪式感**:
-- 俱乐部与学院:荣誉榜、会员卡、领带上的斜条纹(regimental / repp stripe)、校徽式的圆章;
-- 裁缝与织物:织唛(衣领上那块藏青小布标)、挂牌、粗花呢的细格、丝线的金;
-- 出版物:目录册与画报的居中刊头、双线分隔、罗马数字编号、衬线大数字、大量留白。
+Cover the logo and what still reads as Ralph Lauren is not two swatches of navy and cream. It is the **ceremony of East Coast old money**:
+- Club and college: honours boards, membership cards, the diagonal stripe of a tie (regimental / repp stripe), crest-like roundels.
+- Tailoring and cloth: the woven label (the small navy tag inside a collar), hang tags, the fine check of tweed, the gold of silk thread.
+- Print: the centered masthead of a catalogue or magazine, double rules, Roman numerals, large serif figures, generous white space.
 
-把它转进一个**没有大图、只有中文和数据**的 App:照片的位置交给**排版、细线、织唛和数字**。数字就是这份画报的"模特"。
+Now carry that into an app with **no hero photography, only text and data**. The place a photograph would occupy goes to **typography, hairlines, woven labels, and numbers**. The numbers are the models in this editorial.
 
-## 1. 色彩(五色,纸 → 面 → 墨 → 次 → 点)
+## 1. Color (five colors: paper → surface → ink → secondary → accent)
 
-| 角色 | 名 | Hex | 用法 |
+| Role | Name | Hex | Usage |
 |---|---|---|---|
-| 底 | Oxford Cream 牛津米 | `#F3EDE0` | 全局纸面。暖,不是黄;不得换成纯白 |
-| 面 | Vellum 羊皮纸 | `#FBF8F1` | 卡片、名册栏;比底亮一级,靠细线框出来而不是靠阴影 |
-| 墨 | Polo Navy 藏青 | `#0E2340` | 所有标题、正文主色、主按钮、问一问整页底色 |
-| 次 | Tweed Grey 呢灰 | `#5D584D` | 次级文字(在米底 ≥ 5:1) |
-| 点 | Club Claret 俱乐部酒红 | `#7A1F2B` | 只给"涨了多少倍"和极少的当前态;一屏 ≤ 3 处 |
+| Paper | Oxford Cream | `#F3EDE0` | The global page ground. Warm, not yellow. Never swap it for pure white |
+| Surface | Vellum | `#FBF8F1` | Cards and register rows. One step lighter than the paper, defined by hairlines rather than shadows |
+| Ink | Polo Navy | `#0E2340` | All headings, primary body text, primary buttons, and the full-page ground of the Ask screen |
+| Secondary | Tweed Grey | `#5D584D` | Secondary text (≥ 5:1 on the cream ground) |
+| Accent | Club Claret | `#7A1F2B` | Reserved for the growth multiple and the rare current state. ≤ 3 instances per screen |
 
-辅色(不进五色):**Crest Gold 徽金 `#A88A4A`**,只做 0.5–1 pt 细线、圆章描边、条纹里的一条。金**永远不当文字色**(米底上对比不够)。
+Auxiliary color (outside the five): **Crest Gold `#A88A4A`**, used only for 0.5–1 pt hairlines, roundel strokes, and a single line within the stripe. Gold is **never a text color** (insufficient contrast on cream).
 
-禁:渐变、玻璃拟态、彩色阴影、第六种颜色、饱和蓝。
+Prohibited: gradients, glassmorphism, colored shadows, a sixth color, saturated blue.
 
-## 2. 字体(只写族名与系统替代)
+## 2. Typography (family names and system substitutes only)
 
-| 用途 | 品牌气质 | iOS 系统可用替代 |
+| Use | Brand character | Available iOS system substitute |
 |---|---|---|
-| 大数字、英文刊头 | 古典 Didone / 现代衬线 | **Bodoni 72**(`BodoniSvtyTwoITCTT-Book/-Bold`) |
-| 英文小型大写标签 | 刻版小型大写 | **Bodoni 72 Smallcaps**(`BodoniSvtyTwoSCITCTT-Book`),字距 +2~3 |
-| 英文斜体旁注 | 书信体斜体 | **Baskerville Italic** |
-| 中文 | 宋体最佳,但 iOS 模拟器不带宋体 | **PingFang SC**:标题 Semibold,正文 Regular,不用 Heavy |
+| Large numerals, Latin mastheads | Classical Didone / modern serif | **Bodoni 72** (`BodoniSvtyTwoITCTT-Book/-Bold`) |
+| Latin small-cap labels | Engraved small capitals | **Bodoni 72 Smallcaps** (`BodoniSvtyTwoSCITCTT-Book`), tracking +2~3 |
+| Latin italic asides | Epistolary italic | **Baskerville Italic** |
+| Chinese (CJK) text | A Songti-style serif is ideal, but the iOS Simulator does not ship one | **PingFang SC**: Semibold for headings, Regular for body, never Heavy |
 
-开源替代建议(做 Web/安卓时):Libre Bodoni、Libre Baskerville、思源宋体 / Noto Serif SC。
+Suggested open-source substitutes (for web and Android): Libre Bodoni, Libre Baskerville, Source Han Serif / Noto Serif SC.
 
-规则:
-- 中文标题字号 ≤ 30pt,行距 1.3;正文中文不加字距。**刊头式中文(刊名、页名,≤ 5 字、居中)用 Medium + 字距 +4**——Semibold 不加字距在米纸上发"粗黑报头",不是目录册。(iter1 发现)
-- 英文小标签一律小型大写 + 字距,永远配一个中文主语,不单独承担信息。
-- 数字一律 Bodoni,等宽数字不需要——Bodoni 的粗细对比本身就是装饰。
+Rules:
+- CJK headings ≤ 30pt with a line height of 1.3. CJK body text takes no added tracking. **Masthead-style CJK titles (publication name, page name; ≤ 5 characters, centered) use Medium + tracking +4.** Semibold with no tracking reads on cream paper as a heavy black newspaper banner, not a catalogue.
+- Latin micro-labels are always small caps with tracking, and always accompany a primary-language label. They never carry information on their own.
+- Numerals are always Bodoni. Tabular figures are unnecessary: Bodoni's stroke contrast is the ornament.
 
-## 3. 标志性组件(这几个出现,就"是它")
+## 3. Signature Components (when these appear, it *is* the brand)
 
-1. **刊头 Masthead**:居中。上一行英文小型大写("THE STRINGERS REGISTER"),中间中文刊名,下面日期与期号,再下一道**牛津双线**(上粗 1.5pt 下细 0.5pt,间距 2pt,藏青)。
-2. **斜纹缎带 Repp Stripe**:藏青底 + 一组"条纹组"(酒红宽条 6pt,两侧各一道 1pt 金线,组间藏青留 ≥ 24pt),45° 斜纹,高 10pt。全 App 只出现 1–2 次。
-   - iter1 教训:组距 22pt、单金线 → 像施工警示胶带/条形码。领带的斜纹是**稀疏、成组、有呼吸**的。
-   - 不贴满屏宽:放在边距内,左右各缩 22pt,像一条系好的缎带;任何描边框不得压过缎带。
-   - **iter2 结论:斜纹只活在藏青面上**(会员卡饰带)。在米纸上做成横条,无论多稀疏都读成"施工警示带";在藏青卡面上斜挎才读成领带丝绸。
-   - 斜挎饰带几何:宽 ≥ 150pt、高 20–24pt、45°,中心落在卡片右上角内 40pt 处,被卡边裁切;饰带要**完整穿过角**,只露碎片 = 像渲染错误(iter2 硬伤)。
-   - **饰带底色必须和卡面拉开**:藏青卡上用**酒红底**饰带,上下缘各一道金线,里面的藏青细斜纹按饰带自身坐标画(旋转后仍是斜纹)。iter3 初拍直接把藏青底斜纹带转 45°,底色与卡面融成一片,只剩几段漂浮的横线——看着像贴图错位。
-9. **丝带书签 Ribbon Marker**(iter3 新增):首页头条卡顶边垂下一条酒红丝带,下端燕尾剪口(与 Rosette 飘带同一几何),宽 14pt、长 40pt,像精装书里的书签。它取代了首页的斜纹横条,也是首页唯一的"仪式件"。
-3. **织唛 Woven Label**:藏青小方块、米色小型大写字,两端各一针金色"缝线"点。用于指标名("单日安装")与来源。
-4. **罗马编号 No. I**:榜单名次一律 `No. I / II / III…`,Bodoni,不用阿拉伯数字。
-5. **框裱图标 Framed Plate**:App 图标放在 1pt 藏青外框 + 3pt 留白 + 内图的"裱框"里,直角或 2pt 微圆角——像画廊里裱起来的小肖像。
-6. **圆章 Roundel**:细金线双圈 + 中间罗马数字/中文一字。只在"我的"和页脚出现。
-7. **细条纹柱 Pinstripe Chart**(iter2 新增,替代折线):走势一律画成等距细竖柱(柱宽 2–3pt,像西装细条纹),**对数刻度**,最后一根酒红、其余藏青。iter1 的线性折线在 6→2,935 这种数据上是一条贴地直线 + 末端一根针,头条卡里留下 80pt 空白。
-8. **奖章 Rosette**(iter2 新增,来自马术绶带):详情页的倍数放进酒红圆章 + 两条燕尾飘带,米色 Bodoni 数字。全 App 只此一处。飘带下缘与下方内容留 ≥ 16pt(iter2 飘带差点戳进走势柱)。
+1. **Masthead**: Centered. A line of Latin small caps on top (e.g. "THE DAILY REGISTER"), the publication title in the middle, date and issue number below, then an **Oxford double rule** (upper rule 1.5pt, lower rule 0.5pt, 2pt gap, navy).
+2. **Repp Stripe**: A navy ground carrying "stripe groups" (a 6pt claret band flanked by a 1pt gold line on each side, with ≥ 24pt of navy between groups), at a 45° diagonal, 10pt high. It appears only 1–2 times in the entire app.
+   - Lesson learned: a 22pt group spacing with a single gold line reads as hazard tape or a barcode. A tie's stripe is **sparse, grouped, and given room to breathe**.
+   - Never run it full-bleed. Keep it inside the margins, inset 22pt on each side, like a neatly tied ribbon. No stroked frame may overlap the ribbon.
+   - **The diagonal stripe lives only on navy surfaces** (the membership card sash). Laid as a horizontal band on cream paper, it reads as hazard tape however sparse it is. Slung diagonally across a navy card, it reads as tie silk.
+   - Sash geometry: width ≥ 150pt, height 20–24pt, 45°, centered 40pt inside the card's top-right corner and clipped by the card edge. The sash must **cross the corner completely**. Showing only a fragment looks like a rendering error.
+   - **The sash ground must separate from the card face**: on a navy card, use a **claret-ground** sash with a gold line along its top and bottom edges, and draw the fine navy diagonal stripes inside it in the sash's own coordinate space (so they remain diagonal after rotation). Rotating a navy-ground striped band by 45° merges the ground into the card and leaves only a few floating horizontal lines, which looks like a misaligned texture.
+3. **Woven Label**: A small navy block with cream small-cap lettering and a single gold "stitch" dot at each end. Used for metric names (e.g. "Daily Installs") and sources.
+4. **Roman Numbering, No. I**: Leaderboard ranks are always `No. I / II / III…`, set in Bodoni. Never Arabic numerals.
+5. **Framed Plate**: The app icon sits inside a "mount": a 1pt navy outer frame + 3pt of white space + the image. Square corners or a 2pt micro-radius, like a small portrait framed in a gallery.
+6. **Roundel**: A double ring of fine gold line with a Roman numeral or a single character at the center. Appears only on the Me screen and in the footer.
+7. **Pinstripe Chart** (replaces the line chart): Trends are always drawn as evenly spaced thin vertical bars (bar width 2–3pt, like suit pinstripes) on a **logarithmic scale**, the last bar claret and the rest navy. A linear line chart on data such as 6→2,935 is a flat line hugging the floor with a needle at the end, leaving 80pt of dead space in the headline card.
+8. **Rosette** (borrowed from equestrian ribbons): On the detail screen, the multiple sits inside a claret roundel with two swallowtail streamers, its numerals in cream Bodoni. It appears exactly once in the app. Leave ≥ 16pt between the lower edge of the streamers and the content below, so the streamers never stab into the pinstripe chart.
+9. **Ribbon Marker**: A claret ribbon hangs from the top edge of the home screen's headline card, ending in a swallowtail cut (the same geometry as the Rosette streamers), 14pt wide and 40pt long, like the bookmark in a hardbound book. It replaces the horizontal stripe band on the home screen and is the home screen's only ceremonial element.
 
-## 4. 版式与比例
+## 4. Layout and Proportion
 
-- 页面左右边距 22pt;目录式**居中刊头**,内容区左对齐。
-- 层级靠**字号与细线**,不靠卡片阴影。阴影全局禁用。
-- 卡片直角(0–2pt 圆角)。圆角大于 4pt = 不是 Ralph Lauren。
-- 每屏一个"主角数字",字号 56–76pt Bodoni;其余数字 ≤ 22pt。Bodoni 大字号自带很高的行盒,主角数字上下各收 -8pt,否则数字与下方图表之间会空出一截(iter1/2 头条卡的毛病)。
-- 细线:分隔用 0.5pt 藏青 20% 透明;强调用 1pt 藏青;装饰用 0.75pt 金。
+- Horizontal page margins of 22pt. A catalogue-style **centered masthead**, with the content area left-aligned.
+- Hierarchy comes from **type size and hairlines**, not card shadows. Shadows are disabled globally.
+- Cards are square-cornered (0–2pt radius). A radius greater than 4pt is not Ralph Lauren.
+- One "hero number" per screen, set at 56–76pt Bodoni. All other numbers ≤ 22pt. Bodoni carries a very tall line box at large sizes, so tighten the hero number by -8pt above and below. Otherwise a gap opens between the number and the chart beneath it.
+- Rules: dividers are 0.5pt navy at 20% opacity, emphasis is 1pt navy, ornament is 0.75pt gold.
 
-## 5. 四个页面
+## 5. Four Screens
 
-### boards 榜单
-刊头 → 分类栏(居中小型大写式中文,当前项下划藏青细线)→ **No. I 头条卡**(倍数最高的一条:顶边垂丝带书签、织唛、主角数字 ×489、14 日细条纹柱、标题、"为什么"一句)→ **名册列表** No. II–VI(罗马编号 / 裱框图标 / 标题与来源 / 右侧 Bodoni 倍数)。
+### boards (Leaderboard)
+Masthead → category bar (centered, small-cap-style labels, with the current item underlined by a fine navy rule) → **No. I headline card** (the entry with the highest multiple: a Ribbon Marker hanging from the top edge, a Woven Label, the hero number ×489, a 14-day Pinstripe Chart, the title, and a one-line "why") → **register list** No. II–VI (Roman numeral / Framed Plate icon / title and source / Bodoni multiple at right).
 
-### detail 详情
-顶栏"‹ 榜单"+ 居中小型大写。头部:裱框大图标 + 来源织唛 + 名称(冒号前)大字 + 副题(冒号后)。**紧接一条三栏"吊牌规格条"**(来源 / 上架 / 指标,竖细线分栏,小型大写英文 + 中文值)——iter1 把事实表放在最底,被主按钮挡住只露一行。主角:`3 → 31` 左对齐大数字,右侧奖章 Rosette `×10`(不再孤零零居中漂着)。细条纹柱走势。两段正文用"缘起 / Why now"、"何物 / What it is"做双语小标。底部藏青主按钮。
+### detail (Detail)
+Top bar with "‹ Boards" and a centered small-cap title. Header: a large Framed Plate icon + source Woven Label + the name (the text before the colon) in large type + the subtitle (the text after the colon). **Immediately below sits a three-column "hang-tag spec strip"** (source / listed / metric, separated by thin vertical rules, with Latin small-cap labels above their values). A fact table at the very bottom of the page gets covered by the primary button, leaving only one row visible. Hero: `3 → 31` as a large left-aligned number, with the Rosette `×10` at its right (not floating alone in the center). A Pinstripe Chart for the trend. Two body paragraphs, each with a paired subhead: "Origin / Why now" and "Object / What it is". A navy primary button at the bottom.
 
-### ask 问一问
-**整页藏青**,像打开精装书的布面封面。**状态栏必须切成浅色字**(iter1 硬伤:黑字压在藏青上)。标题放进"藏书票 Ex Libris"金双线框里,**居中排**(藏书票是对称的仪式物件,iter2 左对齐像普通卡片);建议**不用描边方框**(iter1 发现:三个描边框 = 通用暗色模板),改成名册行:金色罗马编号 + 米色中文 + 金细线分隔。**建议名册贴着输入条放在下半屏拇指区**;藏书票在顶栏与名册之间**垂直居中**,空白上下均分(iter2 空白堆在名册下,iter3 初拍又整块堆在藏书票下,都是死区)。底部米色输入条。金色在藏青上可以做大号数字/编号(≥ 18pt,对比 ≈ 4.6:1),仍不做正文。
+### ask (Ask)
+**The entire page is navy**, like opening the cloth cover of a hardbound book. **The status bar must switch to light content** (black text on navy is a hard failure). The title sits inside an "Ex Libris" bookplate frame of double gold rules, **centered**: a bookplate is a symmetrical ceremonial object, and left-aligned it reads as an ordinary card. Suggestions **do not use stroked boxes** (three outlined boxes make a generic dark-mode template). Set them as register rows instead: a gold Roman numeral + cream text + a fine gold divider. **The suggestion register sits directly above the input bar, in the thumb zone of the lower half of the screen.** The bookplate is **vertically centered** between the top bar and the register, with the empty space split evenly above and below. Space pooled beneath the register, or pooled entirely beneath the bookplate, is a dead zone either way. A cream input bar sits at the bottom. On navy, gold may be used for large numerals and numbering (≥ 18pt, contrast ≈ 4.6:1), but still never for body text.
 
-### me 我的
-**会员卡**:藏青卡面、金细线框、**右上角斜挎一条斜纹饰带(sash,被卡边裁切)**、圆章、"会员 · 尚未登录"、登录按钮。iter1 的顶部横条被金框压线、卡面中部空 70pt,改为:饰带斜挎角落,圆章左上,信息紧凑,卡高 ≤ 190。**不编造会员号**("No. 0000"是假数据,iter3 删),只留 "Since MMXXVI"。页脚不再重复圆章(卡上已有),只用一道短金线 + 刊名 + Est.。下面名册式设置行。页脚圆章 + "什么值得做 · Stringers"。
+### me (Me)
+**Membership card**: a navy card face, a fine gold frame, **a striped sash slung across the top-right corner (clipped by the card edge)**, a Roundel, "Member · Not signed in", and a sign-in button. A horizontal band across the top gets overrun by the gold frame and leaves 70pt of emptiness in the middle of the card. Instead, sling the sash across the corner, place the Roundel at top left, keep the information compact, and hold the card height ≤ 190. **Never fabricate a membership number** ("No. 0000" is fake data). Keep only "Since MMXXVI". Register-style settings rows follow below. The footer does not repeat the Roundel (the card already has one). It uses only a short gold rule + the app title + Est.
 
-## 6. 动效与触感(说明性)
-翻页式淡入 0.25s;按下时卡片底色从 Vellum 变成 Cream,不缩放、不弹跳。老钱不蹦。
+## 6. Motion and Touch (descriptive)
+A page-turn fade-in of 0.25s. On press, the card ground shifts from Vellum to Cream, with no scaling and no bounce. Old money doesn't bounce.
 
-## 7. 反模式
-- ❌ 把马球手、熊、官方 Logo 放进界面。
-- ❌ 大圆角白卡 + 阴影(这是通用 AI 模板)。
-- ❌ 金色文字、金色渐变、"奢华黑金"。
-- ❌ 满屏斜纹——斜纹是领带,不是桌布。米纸上的横向斜纹带也不要(像警示胶带)。
-- ❌ 同一屏重复同一个仪式件(两个圆章、两条丝带)。仪式件每屏最多一个主、一个辅。
-- ❌ emoji、SF Symbol 彩色填充图标。
+## 7. Anti-Patterns
+- ❌ Placing the polo player, the bear, or official logos in the interface.
+- ❌ Large-radius white cards with shadows (the generic AI template).
+- ❌ Gold text, gold gradients, "luxury black and gold".
+- ❌ Stripes across the full screen. The stripe is a tie, not a tablecloth. No horizontal striped bands on cream paper either (they read as hazard tape).
+- ❌ Repeating the same ceremonial element on one screen (two roundels, two ribbons). Each screen gets at most one primary and one supporting ceremonial element.
+- ❌ Emoji, or SF Symbols with multicolor fills.
 
-## 8. 演化记录
-- **iter1 → iter2**:刊头中文改 Medium + 字距;斜纹改"稀疏条纹组";走势改对数细条纹柱;新增奖章 Rosette;详情事实表上移为吊牌规格条;ask 状态栏浅色 + 名册行代替描边卡 + 藏书票框;会员卡改斜挎饰带。
-- **iter2 → iter3**:斜纹退出米纸页面,只留在藏青会员卡上并修正斜挎几何;首页新增丝带书签;主角数字收行盒;Rosette 留白;ask 藏书票居中、建议下沉到拇指区;会员卡删假会员号、页脚去重复圆章。iter3 初拍复核后再补两条(饰带改酒红底、藏书票垂直居中),重拍 iter3 定稿。
+## 8. Evolution Notes
+- **First refinement**: the masthead title moved to Medium with tracking; the stripe became sparse stripe groups; the trend became a logarithmic Pinstripe Chart; the Rosette was added; the detail fact table moved up to become the hang-tag spec strip; the Ask screen gained a light status bar, register rows in place of outlined cards, and the bookplate frame; the membership card adopted the corner sash.
+- **Second refinement**: the stripe left the cream pages, remaining only on the navy membership card with corrected sash geometry; the home screen gained the Ribbon Marker; the hero number's line box was tightened; the Rosette was given clearance; the Ask bookplate was centered and the suggestions moved down into the thumb zone; the membership card dropped the fake member number and the footer dropped the duplicate Roundel. A final review added two more corrections (the claret-ground sash and the vertically centered bookplate) before the specification was finalized.

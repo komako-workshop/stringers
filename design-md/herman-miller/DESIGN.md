@@ -1,86 +1,112 @@
-# Herman Miller v2 —「工程图谱」:象牙纸、哈珀红、一座球钟
+# Herman Miller — "The Engineering Catalog": Ivory Paper, Harper Red, One Ball Clock
 
-> 独立设计语言研究,inspired by Herman Miller(Irving Harper / George Nelson / Eames / Girard 的中世纪现代主义,以及 2024 年 Order 主导的品牌标准)。不含商业字体文件,不用 Herman Miller 商标、Logo、官方摄影或任何家具产品图。
-> 版本:v3 final(iter1、iter2、iter3 首拍看图后修订;v2 改动标 ⟲,v3 改动标 ⟳,v3 final 补丁标 ✦)
+> An independent design-language study inspired by Herman Miller: the mid-century modernism of Irving Harper, George Nelson, the Eameses, and Alexander Girard, together with the 2024 brand standards led by Order. It contains no commercial font files and uses no Herman Miller trademarks, logos, official photography, or furniture product imagery.
 
-**适合**:数字、排行、增长曲线为主,又想显得「有设计史、有文化、经久」的工具/资讯 App。**不适合**:要求热闹、促销感的电商;儿童产品(圆盘彩色很容易滑向玩具)。
+**Good for**: utility and news apps built around numbers, rankings, and growth curves that also want to feel designed, cultured, and built to last. **Not for**: e-commerce that needs a lively, promotional feel; children's products (colored discs slide easily into toy territory).
 
-## 0. 一句话灵魂
+## 0. The Soul in One Sentence
 
-**App 是一本 1950 年代的家具图谱:象牙色纸面上,每个数字都被画成一张带尺寸线的工程图,每屏只有一颗哈珀红。**
+**The app is a 1950s furniture catalog: on ivory paper, every number is drawn as an engineering figure with dimension lines, and every screen carries exactly one spot of Harper red.**
 
-遮掉 Logo 也认得出 Herman Miller 的来源:
-1. **Irving Harper 1946 的红色 M**:一个大胆、几何、红色的单字形,旁边配 Bodoni Ultra Bold。红是品牌的「首要值」——所以它必须是主角,而不是到处撒的提示色。
-2. **George Nelson 球钟(1949)**:辐条 + 圆球,把时间画成几何。
-3. **Eames 图解 / 专利图 / Hang-It-All**:尺寸线、引线、编号圈、「FIG. 1」;一根线上挂一排圆球。
-4. **Nelson / Girard 海报与织物**:大块平涂的圆、半圆,饱和的中世纪色(赭黄、钢蓝、橄榄、胡桃)。
-5. **2024 Order 品牌标准**:Söhne 式怪诞体、大量留白、严格网格、编号索引、红黑白为主。
+Cover the logo and the Herman Miller lineage is still recognizable:
+1. **Irving Harper's red M (1946)**: a bold, geometric, red single glyph, set beside Bodoni Ultra Bold. Red is the brand's primary value, so it must be the protagonist, not an accent color scattered everywhere.
+2. **George Nelson's Ball Clock (1949)**: spokes and spheres, drawing time as geometry.
+3. **Eames diagrams, patent drawings, and the Hang-It-All**: dimension lines, leader lines, numbered circles, "FIG. 1"; a row of balls hanging from a single line.
+4. **Nelson and Girard posters and textiles**: large flat-color circles and semicircles in saturated mid-century hues (ochre, steel blue, olive, walnut).
+5. **The 2024 Order brand standards**: a Söhne-style grotesque, generous white space, a strict grid, numbered indexing, and a palette led by red, black, and white.
 
-⟲ **反面教材(iter1 自查)**:
-- 「象牙底 + 四色圆点到处撒」= 调色板 / 色盲测试图 / 某搜索引擎的四色点,不是 Herman Miller。中世纪辅色必须**被关进一个几何主角里**,而且要么编码数据、要么就是那张海报本身。
-- 「红点做分段指示 + 红 Tab + 红 CTA + 红读数」= 红色贬值。Harper 的 M 只有一个。
-- 浮着的编号圈不是工程图,是贴纸。编号圈必须有引线连到它指的东西。
-- ⟳ **iter2 自查**:「几个大色块随手一放」是 Bauhaus 海报模板,不是 Herman Miller。Nelson / Eames 的几何是**被构造出来的**:圆与圆相切、圆心有十字中心标、旁边有半径尺寸线。**大胆几何 + 工程标注 = 这套语言的签名**,缺一半就塌成别人家的风格。
-- ⟳ 空心小圆串成一排 = 串珠 / 省略号;14 个数据点在 70pt 里画圆,一定糊。小尺度下用「柄 + 球」(Hang-It-All 的木柄),不用一排空心圈。
+**Anti-patterns**:
+- "Ivory ground with four-color dots scattered everywhere" reads as a color palette, a color-blindness test plate, or a certain search engine's four dots. It is not Herman Miller. The mid-century secondary colors must be **confined inside a single hero geometry**, and they must either encode data or be the poster itself.
+- "Red dot as segment indicator + red tab + red CTA + red readout" devalues the red. Harper's M exists only once.
+- A floating numbered circle is a sticker, not an engineering drawing. Every numbered circle needs a leader line connecting it to the thing it refers to.
+- "A few big color blocks placed casually" is a Bauhaus poster template, not Herman Miller. Nelson and Eames geometry is **constructed**: circles are tangent to circles, centers carry a cross center mark, and a radius dimension line sits alongside. **Bold geometry + engineering annotation = the signature of this language.** Drop either half and it collapses into someone else's style.
+- A row of small hollow circles reads as a string of beads or an ellipsis, and 14 data points drawn as circles within 70pt will always smear. At small scale, use "peg + ball" (the wooden pegs of the Hang-It-All), never a row of hollow rings.
 
-## 1. 色彩
+## 1. Color
 
-| token | 值 | 用途 |
+| token | Value | Usage |
 |---|---|---|
-| `paper` | `#F3F0E8` | 象牙图纸,全屏底 |
-| `sheet` | `#FBFAF6` | 图版(比纸亮一档) |
-| `rule` | `#D9D4C9` | 发丝线、网格 |
-| `ink` | `#1B1A18` | 主文字、尺寸线、所有次要操作 |
-| `graphite` | `#5D5952` | 次级文字 |
-| `mute` | `#9E988D` | 编号、单位、标注 |
-| `red` | `#D3291F` | 哈珀红 |
-| `ochre` `steel` `olive` `walnut` | `#DFA42A` `#2F6A88` `#7A873A` `#6B4A31` | 中世纪辅色 |
+| `paper` | `#F3F0E8` | Ivory drafting paper; full-screen background |
+| `sheet` | `#FBFAF6` | Plate (one step lighter than the paper) |
+| `rule` | `#D9D4C9` | Hairlines, grid |
+| `ink` | `#1B1A18` | Primary text, dimension lines, all secondary actions |
+| `graphite` | `#5D5952` | Secondary text |
+| `mute` | `#9E988D` | Index numbers, units, annotations |
+| `red` | `#D3291F` | Harper red |
+| `ochre` `steel` `olive` `walnut` | `#DFA42A` `#2F6A88` `#7A873A` `#6B4A31` | Mid-century secondary colors |
 
-⟲ 规则:
-1. **每屏只有一个红色陈述**,而且它就是这一屏的主角:榜单 = 球钟里「今天」那颗球 + 同一图版里的 Bodoni 倍数;详情 = 红色倍数圆盘;问一问 = 海报里的红圆;我的 = 登录键。主按钮、发送键、Tab 选中态一律用 **ink**。
-2. **辅色只能住在主角几何里**(球钟的球、海报)。列表、按钮、标签、编号圈里不出现辅色。辅色在球钟里按固定顺序循环(赭黄 → 钢蓝 → 橄榄 → 胡桃),是「天」的节拍,不是随机。
-3. 无数据的页(问一问)才允许出现「海报几何」;有数据的页,几何必须是数据图。
+Rules:
+1. **One red statement per screen**, and it is that screen's protagonist: Rankings = the "today" ball in the Ball Clock plus the Bodoni multiplier on the same plate; Detail = the red multiplier disc; Ask = the red circle in the poster; Profile = the sign-in button. Primary buttons, the send button, and the selected tab state always use **ink**.
+2. **Secondary colors live only inside the hero geometry** (the Ball Clock's balls, the poster). They never appear in lists, buttons, labels, or numbered circles. Within the Ball Clock they cycle in a fixed order (ochre → steel → olive → walnut). This is the rhythm of the days, not randomness.
+3. Only screens without data (Ask) may use "poster geometry." On screens with data, the geometry must be a data graphic.
 
-## 2. 字体
+## 2. Typography
 
-- 拉丁与数字:Söhne 的系统替代 **Helvetica Neue**(开源替代 Inter)。数字 Medium,禁止 Thin。
-- ⟲ **两种声音,各司其职**:
-  - **Bodoni 72 Bold**(Harper 时代 M 旁的 Bodoni Ultra 的系统替代;开源替代 Libre Bodoni)——只做两件事:每屏最大的那个数字(`×10`),和工程图的图号「Fig. 1」(Bodoni Book Italic)。
-  - **Helvetica Neue / PingFang SC**——其余一切。
-- 中文:PingFang SC(开源替代 Noto Sans SC);标题 Semibold,禁止 Heavy。
-- 标注:11pt Medium 拉丁大写,字距 +1.0;⟲ 中文标注不加字距(iter1「今 日 2 4 条」被拉散)。
-- ⟲ 列表、读数里**不允许省略号**:副标题放不下就换两行,或换更短的字段。
+- Latin and numerals: **Helvetica Neue** as the system substitute for Söhne (open-source substitute: Inter). Numerals in Medium; Thin is prohibited.
+- **Two voices, each with its own job**:
+  - **Bodoni 72 Bold** (system substitute for the Bodoni Ultra that sat beside the M in Harper's era; open-source substitute: Libre Bodoni) does exactly two things: the largest number on each screen (`×10`), and the engineering figure number "Fig. 1" (Bodoni Book Italic).
+  - **Helvetica Neue / PingFang SC** handles everything else.
+- Chinese text: PingFang SC (open-source substitute: Noto Sans SC). Headings in Semibold; Heavy is prohibited.
+- Annotations: 11pt Medium Latin uppercase, tracking +1.0. CJK annotations take no added tracking, because tracking pulls the characters apart into isolated glyphs.
+- **No ellipses** in lists or readouts: if a subtitle does not fit, wrap it to two lines or switch to a shorter field.
 
-## 3. 形状与深度
+## 3. Shape and Depth
 
-- 圆形是第一形状(球、盘、编号圈、Tab 球);矩形只做图版与标题栏。
-- ⟳ **构造线**:主角几何旁可以出现 0.75pt ink 的十字中心标(`+`,臂长 6)、虚线构造圆(dash 2/3)、带短竖端的半径/尺寸线和小号标注(`R`、`Ø`、`14 日`)。它们是「工程图谱」的另一半,只跟着主角几何出现,不进列表。
-- ⟳ App 图标一律加 0.5pt rule 描边——白底图标在象牙纸上会消失成一块空白。
-- ⟲ 图版圆角 2(纸是裁出来的),图标 10,按钮是胶囊或正圆。
-- 无投影;图版 0.5pt rule 描边。
-- 网格 8pt,边距 20。
-- ⟲ 底部固定条(Tab、详情操作条)必须有 paper 底 + 顶部 0.5pt rule,滚动内容从它下面消失,而不是被截半露出。
+- The circle is the primary shape (balls, discs, numbered circles, tab balls). Rectangles are used only for plates and title blocks.
+- **Construction lines**: beside the hero geometry you may draw, in 0.75pt ink, a cross center mark (`+`, arm length 6), a dashed construction circle (dash 2/3), and radius or dimension lines with short vertical end ticks and small annotations (`R`, `Ø`, `14 DAYS`). They are the other half of the "engineering catalog." They appear only alongside the hero geometry and never enter lists.
+- Every app icon gets a 0.5pt rule stroke, because a white-background app icon would otherwise disappear into the ivory paper as a blank patch.
+- Plate corner radius 2 (paper is cut, not molded); icons 10; buttons are capsules or perfect circles.
+- No shadows. Plates get a 0.5pt rule stroke.
+- 8pt grid, 20 margins.
+- Fixed bottom bars (tab bar, detail action bar) must have a paper background and a 0.5pt rule along the top edge. Scrolling content disappears beneath the bar and is never left half-cropped and peeking out.
 
-## 4. 标志性组件
+## 4. Signature Components
 
-1. **球钟 Ball Clock**(榜单主角):14 根辐条 = 14 天,球径 ∝ √数值;球按辅色固定循环;**今天那颗为红**,⟲ 加一根 ink 指针从中心指向它(钟有指针才是钟);D1 与「今天」各有一个小标注。
-2. **尺寸线 Dimension**:两端短竖线 + 居中数字,用于「3 → 31」「14 日」。
-3. **编号圈 + 引线 Callout** ⟲:ink 细圈编号,0.75pt 引线必须落到所指的柱/点上;下文段落用同一编号圈开头,图与文一一对应。
-4. **标题栏 Title Block**:工程图右下角的格子框,规格只放这里;外框 1pt、内格 0.5pt,标注 mute。
-5. **挂钩底栏 Hang-It-All** ⟲:一根 ink 横线,三根短柄**直接连到**球;选中球 ink 实心并放大,其余 ink 空心;无红无辅色。
-6. **挂钩柄 Peg Row** ⟳✦(取代 iter2 的空心球轨):每天一根 1pt 的柄从基线升起;✦ **柄高按对数** `log(v+1)/log(max+1)`(增长数据几乎都是「长期平 + 最后暴涨」,线性比例会把 13 根柄压成基线上的一团灰);✦ **只有今天那根带球**(ink、柄 1.5pt、球半径 3.4pt),其余是 graphite 55% 的光柄——iter3 首拍里 13 颗小球挤在一起又读成了串珠。宽 64 × 高 24,首尾各留出最大球半径,**绝不裁球**。不足 14 天的序列靠右对齐(今天永远在最右),左侧空位画 0.5pt 基线。同一零件三种尺度:球钟(主角)、挂钩柄(列表)、Tab(导航)。
-7. **海报几何 Poster** ⟲⟳:问一问页的主角——大红圆 + ink 半圆 + 赭黄四分之一圆,平涂、**彼此相切**、只从左右两侧出血;⟳ 顶部不出血、不压状态栏(iter2 红圆把电池图标染红)。红圆圆心有十字中心标,一条半径尺寸线从圆心伸出标 `R`;✦ 跨越两种底色的中心标(半圆圆心正落在直边上)用 mute `#9E988D`,它在 ink 和象牙纸上都看得见——iter3 首拍用纸色,只剩半个「⌐」;ink 半圆外有一圈虚线构造圆。底边一根 1pt ink 地平线。
+1. **Ball Clock** (the Rankings hero): 14 spokes = 14 days; ball diameter ∝ √value; balls cycle through the secondary colors in fixed order; **today's ball is red**, with an ink hand pointing to it from the center (a clock is only a clock with a hand); D1 and "today" each carry a small annotation.
+2. **Dimension**: short vertical ticks at both ends with a centered number; used for "3 → 31" and "14 DAYS".
+3. **Callout (numbered circle + leader line)**: a thin ink circle with a number; the 0.75pt leader line must land on the bar or point it refers to. The paragraph below opens with the same numbered circle, so figure and text correspond one to one.
+4. **Title Block**: the gridded box in the lower-right corner of an engineering drawing; specifications live only here. Outer frame 1pt, inner cells 0.5pt, annotations in mute.
+5. **Hang-It-All tab bar**: one horizontal ink line with three short pegs **connected directly** to the balls. The selected ball is solid ink and enlarged; the others are hollow ink. No red, no secondary colors.
+6. **Peg Row** (replaces the hollow ball track):
+   - Each day is a 1pt peg rising from the baseline.
+   - **Peg height is logarithmic**: `log(v+1)/log(max+1)`. Growth data is almost always "flat for a long time, then a final spike," and a linear scale crushes 13 pegs into a gray smudge on the baseline.
+   - **Only today's peg carries a ball** (ink, peg 1.5pt, ball radius 3.4pt). The rest are bare pegs in graphite 55%, because thirteen small balls crowded together read as a string of beads.
+   - Size is 64 wide × 24 high, with the maximum ball radius reserved at each end. **Never clip the ball.**
+   - Series shorter than 14 days are right-aligned (today is always rightmost), with a 0.5pt baseline drawn across the empty slots on the left.
+   - The same part appears at three scales: Ball Clock (hero), Peg Row (list), tab bar (navigation).
+7. **Poster** (the Ask screen hero):
+   - A large red circle, an ink semicircle, and an ochre quarter circle, in flat color and **mutually tangent**.
+   - The shapes bleed only off the left and right edges. They never bleed off the top or run under the status bar, where a red circle would tint the battery icon red.
+   - The red circle's center carries a cross center mark, and a radius dimension line extends from the center, labeled `R`.
+   - A center mark that straddles two ground colors (the semicircle's center sits exactly on its straight edge) uses mute `#9E988D`, which stays visible on both ink and ivory paper. Drawn in the paper color, only half of the mark would survive.
+   - A dashed construction circle surrounds the ink semicircle.
+   - A 1pt ink horizon line runs along the bottom edge.
 
-## 5. 构图
+## 5. Composition
 
-- ⟲ 屏幕中段不允许 >120pt 的死空带;空白要么被主角吸收,要么沉到页底。
-- 每屏只有一个主角(见 §1 规则 1)。
-- 段落与图版之间 24;同组元素 8–12。
-- ⟳ **不许孤字行**:中文副标题折行后第二行少于 4 个字,说明列宽给错了——先压缩右侧栏(数字栏 ≤64pt)换宽度,而不是缩字号。
+- No dead band taller than >120pt in the middle of the screen. White space is either absorbed by the hero or sinks to the bottom of the page.
+- One hero per screen (see §1, Rule 1).
+- 24 between paragraphs and plates; 8–12 between elements in the same group.
+- **No orphan lines**: if a wrapped CJK subtitle leaves fewer than 4 characters on its second line, the column width is wrong. Reclaim width by compressing the right-hand column (numeric column ≤64pt) before reducing the font size.
 
-## 6. 页面骨架(给「什么值得做」)
+## 6. Screen Skeletons (for a reference app)
 
-- **榜单**:标注抬头(INDEX · 日期);大标题;分段(选中 = ink 实心点 + Semibold);第一名图版(球钟 + 虚线构造圆 + Bodoni 红倍数 + 尺寸线读数 + 名称 + 原因);其余编号行:`02` / 描边图标 / 名称 + 副题 / 右侧 64pt 栏:倍数在上、挂钩柄在下。
-- **详情**:返回圈 + 来源 + 编号;图标 + 名称 + 副题;**Fig. 1 工程图**(柱 + 两条尺寸线 + 引线编号圈①指向暴涨那一天),图版右上角压一枚红色倍数圆盘(Bodoni 白字;⟳ 圆盘与上方文字至少留 24pt,图版内顶部留白收紧,让圆盘压住的是图而不是空白);① 为什么涨 ② 是什么;标题栏;底部 ink 胶囊主按钮 + 空心圆收藏键。
-- **问一问**:海报几何占顶部约 1/3 并出血;大标题 + 副题;编号圈建议行;底部输入胶囊 + ink 发送圆键。
-- **我的**:登录图版(红色前进圆键是唯一红;⟳ 头像位不用通用人形图标,画成工程图里「待装配」的空位:圆 + 十字中心标 + 虚线构造圆);编号设置行;**版权页 Colophon**(Bodoni 斜体标题 + 标题栏:版本 / 今日 / 日期)紧随其后,空白沉底。
+- **Rankings**:
+  - Annotation header (INDEX · date), then a large title.
+  - Segmented control (selected = solid ink dot + Semibold).
+  - First-place plate: Ball Clock + dashed construction circle + red Bodoni multiplier + dimension-line readout + name + reason.
+  - Remaining numbered rows: `02` / stroked icon / name + subtitle / right-hand 64pt column with the multiplier on top and the Peg Row beneath.
+- **Detail**:
+  - Back circle + source + index number; then icon + name + subtitle.
+  - **Fig. 1 engineering drawing**: bars + two dimension lines + a leader-line callout ① pointing at the day of the spike.
+  - A red multiplier disc (white Bodoni numerals) overlaps the plate's upper-right corner. Keep at least 24pt between the disc and the text above it, and tighten the plate's top padding so the disc overlaps the drawing, not empty space.
+  - ① Why it rose, ② What it is; then the Title Block.
+  - At the bottom, an ink capsule primary button and a hollow circular save button.
+- **Ask**:
+  - Poster geometry fills roughly the top 1/3 and bleeds off the edges.
+  - Large title + subtitle, then suggestion rows with numbered circles.
+  - At the bottom, an input capsule and a circular ink send button.
+- **Profile**:
+  - Sign-in plate: the red circular forward button is the only red. The avatar slot does not use a generic person glyph; it is drawn as an "awaiting assembly" position in an engineering drawing (circle + cross center mark + dashed construction circle).
+  - Numbered settings rows.
+  - The **Colophon** follows immediately (Bodoni Italic heading + Title Block: version / today / date), and white space sinks to the bottom.

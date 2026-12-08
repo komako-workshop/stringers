@@ -1,88 +1,88 @@
-# Lufthansa · 移动端设计规范(lufthansa-v2)
+# Lufthansa · Mobile Design Specification (lufthansa-v2)
 
-> 独立设计语言研究,inspired by Lufthansa。不含任何商业字体文件、官方摄影、Logo(鹤标)复刻;只描述字体族与系统/开源替代。
-> 版本:v3.1(iter2 复盘后修订 v3;iter3 首版复盘后补 v3.1,最终版)
+> An independent design-language study, inspired by Lufthansa. It reproduces no commercial font files, official photography, or logo (the crane); it describes only type families and their system or open-source substitutes.
+> Version: v3.1 (final; revised over two rounds of build review)
 
-## 0. 灵魂
+## 0. Soul
 
-**深蓝的机尾,白色的机身,一枚黄色信号。** 汉莎从 1962 年 Otl Aicher / Ulm 设计学院的系统起,就是德国功能主义的航空版:
-严格网格、无衬线、圆形徽记、蓝与黄。2018 年改版把蓝调深到近乎午夜的 Lufthansa Blue,把黄色从主色降为「信号」。
-把「什么值得做」当成一座机场的出发系统:每个产品是一班正在爬升的航班,数据是航迹,详情页是一张登机牌。
+**A deep-blue tail, a white fuselage, one yellow signal.** Ever since the 1962 system by Otl Aicher and the Ulm School of Design, Lufthansa has been German functionalism in airline form:
+a strict grid, sans-serif type, a circular emblem, blue and yellow. The 2018 redesign deepened the blue to a near-midnight Lufthansa Blue and demoted yellow from primary color to "signal."
+Treat the app as an airport departure system: every item is a flight on the climb, its data is a flight track, and its detail page is a boarding pass.
 
-遮掉 Logo 仍能认出汉莎的五件事:
+Five things that still read as Lufthansa with the logo covered:
 
-1. **午夜深蓝 + 纯白**,大面积的蓝像机尾,白像机身。
-2. **圆中有环的徽记**——实心圆 + 一圈细内环。这是汉莎最强的几何记忆,我们只借几何,不借鹤:圆心放「值」字或数字。
-3. **黄色只出现一次**——每屏一个,像登机口那块黄色指示牌。
-4. **纤细而大的拉丁数字**:Head 字族的 Thin/Light 做大数字,优雅而不吵。
-5. **航空信息导视**:出发板的定宽列、登机牌的栏位、从 A 到 B 的航线。
+1. **Midnight blue + pure white.** Large fields of blue act as the tail, white as the fuselage.
+2. **The ring-in-circle emblem**: a solid circle with one fine inner ring. This is Lufthansa's strongest geometric memory. We borrow the geometry only, never the crane: the center holds a single character (the app's monogram) or a numeral.
+3. **Yellow appears once**: one instance per screen, like the yellow sign at a gate.
+4. **Large, slender Latin numerals**: the Thin/Light weights of the Head family set big numbers that are elegant rather than loud.
+5. **Aviation wayfinding**: the fixed-width columns of a departure board, the fields of a boarding pass, the route from A to B.
 
-## 1. 色彩
+## 1. Color
 
-| Token | Hex | 用途 |
+| Token | Hex | Usage |
 |---|---|---|
-| `blue` | `#05164D` | 机尾带、标题字、主按钮、图表线 |
-| `paper` | `#FFFFFF` | 机身白:页面主体、卡片 |
-| `mist` | `#F2F3F6` | 停机坪灰:承托白卡的页面底、输入框 |
-| `slate` | `#5D6789` | 次级字(带蓝的灰) |
-| `hair` | `#DCDFE7` | 发丝线 |
-| `yellow` | `#FFAD00` | 唯一信号:每屏只出现一处 |
+| `blue` | `#05164D` | Tail band, heading text, primary button, chart lines |
+| `paper` | `#FFFFFF` | Fuselage white: page body, cards |
+| `mist` | `#F2F3F6` | Apron gray: page background beneath white cards, input fields |
+| `slate` | `#5D6789` | Secondary text (a blue-tinted gray) |
+| `hair` | `#DCDFE7` | Hairlines |
+| `yellow` | `#FFAD00` | The sole signal: one instance per screen |
 
-- **v2 · 没有渐变、没有光泽。** iter1 会员卡用了蓝色渐变 + 描边,立刻像信用卡模板。汉莎的蓝是平涂的油漆面。
-- **v2 · 没有投影。** 白卡放在 `mist` 底上靠色差分层,或 0.5pt `hair` 描边;iter1 的大阴影是「通用 iOS 卡片」的味道。
+- **v2 · No gradients, no gloss.** A membership card with a blue gradient and a stroke instantly reads as a credit-card template. Lufthansa's blue is a flat coat of paint.
+- **v2 · No shadows.** White cards sit on a `mist` background and separate by color difference alone, or by a 0.5pt `hair` stroke. A heavy shadow reads as a generic iOS card.
 
-## 2. 字体
+## 2. Typography
 
-- 品牌字族:Lufthansa Head / Lufthansa Text(专有,2018 年起,不随附)。
-- iOS 替代:SF Pro(拉丁、数字)+ PingFang SC(中文)。开源替代:Inter + 思源黑体 / Noto Sans SC。
-- **v2 · Thin/Light 只给拉丁数字。** iter1 中文 38pt light「6 个产品 正在爬升」发虚、像占位文字。规则:≥ 40pt 的 Thin/Light 只用于数字与 `×`;
-  中文标题用 `.regular`(28–32pt)或 `.medium`;正文 `.regular` 15–16;栏位标签 11pt `.medium` 字距 +0.6。
-- 数字一律等宽数字(`monospacedDigit`),表格里对齐成列。
+- Brand families: Lufthansa Head / Lufthansa Text (proprietary, in use since 2018, not bundled).
+- iOS substitutes: SF Pro (Latin, numerals) + PingFang SC (Chinese). Open-source substitutes: Inter + Source Han Sans / Noto Sans SC.
+- **v2 · Thin/Light is for Latin numerals only.** A CJK headline set at 38pt light looks washed out, like placeholder text. The rule: Thin/Light at ≥ 40pt is reserved for numerals and `×`;
+  CJK headings use `.regular` (28–32pt) or `.medium`; body is `.regular` 15–16; field labels are 11pt `.medium` with +0.6 tracking.
+- All numerals are monospaced (`monospacedDigit`) and align into columns in tables.
 
-## 3. 网格
+## 3. Grid
 
-- 左右边距 20pt;8pt 基础网格。
-- 圆角:卡片 12pt,按钮 6pt(汉莎按钮是克制的小圆角矩形,不是胶囊)。
-- **v2 · VStack 内的文字块一律 `frame(maxWidth: .infinity, alignment: .leading)`。** iter1 详情页正文因为没撑满被居中,和上面的栏位左缘错开 6pt。
-- **v2 · 不留死空。** > 64pt 的空白必须是刻意的;iter1 问一问中间空 270pt、我的页空 250pt,都要换成有信息的东西。
-- **v3 · 蓝带自己延伸进状态栏,不用整页固定高度的蓝底。** iter2 首页用 400pt 的蓝色 page background 垫在状态栏后面,结果出发板表头和第 01 行
-  落在蓝底上、深蓝字直接消失。规则:机尾带的 `.background` 是一个 `TailBand`——用 GeometryReader 把蓝色 + 超大徽记向上多画 140pt 再整体 `offset(y: -140)`,
-  只在这一层 `clipped()`;不要在机尾带内容本身上 `.clipped()`,否则徽记会在状态栏下缘被齐刷刷切一刀(iter2 三页都有这道切痕)。
-  在 ScrollView 里同样成立(首页、详情页都是这样延伸的)。
-- **v3 · 详情页一屏讲完。** iter2「这是什么」第二行被底部按钮条压住。登机牌票根改为 1 行 3 栏,航迹图高 52pt,文字卡内边距 14pt;
-  首屏必须看到正文最后一个字。
-- **v3.1 · 图标一律 0.5pt `hair` 描边。** 白底图标(희담필터、Loquelo)在白纸上没有边界,iter3 首版出发板第 01、05 行像漏了图。
-- **v3.1 · 输入框上方允许一段 ≤ 80pt 的呼吸。** 问一问的建议区之后、输入框之前留白是刻意的「柜台前的距离」,不再往里塞信息。
-- **v2 · 一个信息只说一次。** iter1 首页头条卡复述了「为什么涨」、详情栏位写成「上架:2026 年 7 月上架」。
+- Horizontal margins 20pt; 8pt base grid.
+- Corner radius: cards 12pt, buttons 6pt (a Lufthansa button is a restrained rectangle with small radii, not a capsule).
+- **v2 · Every text block inside a VStack gets `frame(maxWidth: .infinity, alignment: .leading)`.** Body copy on the detail page that doesn't fill the width gets centered, landing 6pt off the left edge of the fields above it.
+- **v2 · No dead space.** Any gap > 64pt must be deliberate. Empty stretches of 270pt in the middle of the Ask page, or 250pt on the Me page, must be replaced with something informative.
+- **v3 · The blue band extends itself into the status bar; never use a fixed-height blue background for the whole page.** A 400pt blue page background placed behind the status bar leaves the departure-board header and row 01
+  sitting on blue, where the deep-blue text simply disappears. The rule: the tail band's `.background` is a `TailBand`. Use GeometryReader to draw the blue and the oversized emblem 140pt taller, then shift the whole layer with `offset(y: -140)`,
+  and apply `clipped()` on that layer only. Do not apply `.clipped()` to the tail band's content itself, or the emblem is sliced in a hard line along the bottom edge of the status bar.
+  The same holds inside a ScrollView (both the home page and the detail page extend this way).
+- **v3 · The detail page tells the whole story in one screen.** The second line of the "What it is" section must not be covered by the bottom button bar. The boarding-pass stub is 1 row × 3 columns, the altitude chart is 52pt tall, and text cards have 14pt inner padding;
+  the last word of the body copy must be visible on the first screen.
+- **v3.1 · Every icon gets a 0.5pt `hair` stroke.** A white-background app icon has no edge on white paper; without the stroke, rows 01 and 05 of the departure board look like their images failed to load.
+- **v3.1 · A breathing space of ≤ 80pt is allowed above the input field.** On the Ask page, the gap after the suggestions and before the input field is a deliberate "distance from the counter." Do not fill it with more information.
+- **v2 · Say each thing once.** The home page must not restate the "Why it's climbing" copy in a headline card, and a detail field must not repeat its own label in its value (a "Listed" field that reads "Listed: listed July 2026").
 
-## 4. 标志性组件
+## 4. Signature Components
 
-1. **徽记(Roundel)**:实心圆 + 内缩 7% 的 1pt 细环。品牌行用白环版(蓝底上)+ 圆心「值」字;不画鹤、不做任何鸟形。
-2. **机尾超大徽记(Tail graphic)**:机尾带右上角放一枚直径 ~260pt、被裁切的徽记线稿(白 8% 透明)。它让蓝带像机尾而不只是色块。
-3. **出发板(Departure board)**:定宽列 `航班 02 | 图标 | 产品名 + 副标题 | 起→落 / 爬升`。全部 6 班同一种行,不再拆「头条卡」。
-   行高一致,右栏 76pt 右对齐:倍数(Light 22)在上,`3 → 31` 小字在下。
-4. **状态牌(Status)**:出发板里爬升最快那班(×489)的倍数放进黄色牌——这是首页唯一的黄。
-5. **登机牌(Boarding pass)**:`3 → 31` 像 `FRA → JFK`,中间点线航线 + 小飞机;撕口(两侧半圆缺口用页面底色 `mist`)+ 票根 1 行 3 栏
-   (指标 / 来源 / 上架)。**v3**:票面顶部加一条票头——小徽记 + 「什么值得做 · 登机牌」+ 右侧「航班 01 / 06」,0.5pt 线隔开;
-   有了票头它才像一张真登机牌,而不是「白卡里两个数字」。航班号因此只在票头出现,机尾带右上只留返回。
-6. **航迹图(Altitude)**:细线 + 极淡面积,立在 1pt 蓝色跑道基线上;终点是实心点。
-7. **今日出发牌(Departure tiles)**:**v3** 我的页小牌:图标 36 + 名称 13 semibold + 倍数 12,`mist` 底 8pt 圆角,替代 iter2 的 6 个裸图标。
-   **v3.1** 改为 2 列 × 3 行:iter3 首版 3 列时「SprayC…」「Renom…」被截断且被 minimumScaleFactor 缩成了更小的字号——名称永不截断、不缩字。
+1. **Roundel**: a solid circle + a 1pt fine ring inset by 7%. The brand row uses the white-ring version (on blue) with the app's monogram at the center. Never draw the crane or any bird form.
+2. **Tail graphic**: a cropped emblem outline, ~260pt in diameter (white at 8% opacity), in the top-right corner of the tail band. It makes the blue band read as a tail rather than just a block of color.
+3. **Departure board**: fixed-width columns `Flight 02 | Icon | Item name + subtitle | From→To / Climb`. All 6 flights use the same row; there is no separate "headline card."
+   Row height is uniform. The right column is 76pt, right-aligned: the multiplier (Light 22) on top, `3 → 31` in small type below.
+4. **Status plate**: on the departure board, the multiplier of the fastest-climbing flight (×489) sits in a yellow plate. This is the only yellow on the home page.
+5. **Boarding pass**: `3 → 31` reads like `FRA → JFK`, with a dotted route line + a small airplane between them; a tear line (semicircular notches on both sides, filled with the page background `mist`) + a 1 row × 3 column stub
+   (Metric / Source / Listed). **v3**: add a header strip across the top of the pass: a small roundel + "App title · Boarding pass" + "Flight 01 / 06" on the right, separated by a 0.5pt line.
+   The header is what makes it a real boarding pass rather than "two numbers in a white card." The flight number therefore appears only in the header; the top of the tail band keeps only the Back control.
+6. **Altitude chart**: a thin line + a very faint area fill, standing on a 1pt blue runway baseline; the endpoint is a solid dot.
+7. **Departure tiles**: **v3** small tiles on the Me page: icon 36 + name 13 semibold + multiplier 12, on `mist` with an 8pt radius, replacing a row of 6 bare icons.
+   **v3.1** laid out as 2 columns × 3 rows: at 3 columns, longer names are truncated with an ellipsis and shrunk to a smaller size by minimumScaleFactor. Names are never truncated and never scaled down.
 
-## 5. 页面
+## 5. Pages
 
-- **boards**:机尾带(徽记品牌行「值 · 什么值得做 · 第 24 期」/ 日期 / Thin 96 的「6」+ 基线旁中文 regular 22「个产品正在爬升」与「最快一班 Loquelo ×489」/
-  分段,选中白色 2pt 下划线;右上裁切超大徽记)→ 出发板 6 行(×489 黄色状态牌)→ Tab。
-- **detail**:页面底 `mist`;机尾带(返回 + 图标 56 + 名称 regular 28 + 副标题)→ 白色登机牌压在蓝带下缘(倍数 = 黄牌)→ 航迹 → 为什么涨 / 这是什么 → 底部主按钮(蓝)+ 次按钮(描边)。
-- **ask**:机尾带里放问句(中文 regular 32)+ 信息条(3000+ 档案 / 今日 6 班 / 第 24 期,Thin 数字 + 竖发丝线)→ 登机口建议(A1 黄,其余蓝;
-  **v3** 行高 ≥ 76pt、登机口方块 44pt,让建议区吃掉 iter2 中间 120pt 的空)→ 输入框。
-- **me**:白底;「我的」+ 平涂蓝会员卡(裁切徽记水印、栏位式信息)→ 黄色登录按钮 → 列表 → 「今日出发 · 6 班」2×3 小牌 → 页脚。
-  状态栏随页面顶色切换:蓝带顶的三页 `.preferredColorScheme(.dark)`(白色状态栏),白顶的我的页 `.light`;所有颜色显式给出,不依赖系统色。
+- **boards**: tail band (roundel brand row "Monogram · App title · Issue 24" / date / a Thin 96 "6" + beside its baseline, regular 22 "items on the climb" and "Fastest flight: Item name ×489" /
+  segmented control, selected state marked by a white 2pt underline; cropped oversized emblem at top right) → departure board, 6 rows (×489 in the yellow status plate) → Tab bar.
+- **detail**: page background `mist`; tail band (Back + icon 56 + name regular 28 + subtitle) → white boarding pass overlapping the bottom edge of the blue band (multiplier = yellow plate) → altitude chart → Why it's climbing / What it is → bottom primary button (blue) + secondary button (outlined).
+- **ask**: the tail band holds the question (regular 32) + an info strip (3000+ profiles / 6 flights today / Issue 24, Thin numerals + vertical hairlines) → gate suggestions (A1 yellow, the rest blue;
+  **v3** row height ≥ 76pt, gate square 44pt, so the suggestions absorb what would otherwise be 120pt of empty space mid-page) → input field.
+- **me**: white background; "Me" + a flat blue membership card (cropped emblem watermark, field-style information) → yellow sign-in button → list → "Today's departures · 6 flights" 2×3 tiles → footer.
+  The status bar follows the page's top color: the three pages topped by the blue band use `.preferredColorScheme(.dark)` (white status bar), and the white-topped Me page uses `.light`. Every color is specified explicitly; nothing depends on system colors.
 
-## 6. 禁忌
+## 6. Don'ts
 
-- 不画鹤、不画任何鸟形徽标,不用官方摄影、机身照片、航线图片;「航空」只靠信息结构(出发板 / 登机牌 / 航迹)和几何(圆中环)表达。
-- 不用渐变、玻璃、投影、胶囊按钮、霓虹;不出现第二种强调色。
-- 黄色每屏一处:首页 = 最快那班的状态牌;详情 = 登机牌上的倍数;问一问 = A1 登机口;我的 = 登录按钮。
-- 中文不用 Thin/Light;拉丁大数字不用 Bold/Heavy。
-- 小飞机 SF Symbol 全 App 只出现在登机牌航线上一次,不做装饰图标。
+- Don't draw the crane or any bird-shaped mark, and don't use official photography, aircraft photos, or route-map imagery. "Aviation" is expressed only through information structure (departure board / boarding pass / flight track) and geometry (the ring in a circle).
+- Don't use gradients, glass, shadows, capsule buttons, or neon. Don't introduce a second accent color.
+- Yellow appears once per screen: home = the status plate of the fastest flight; detail = the multiplier on the boarding pass; ask = gate A1; me = the sign-in button.
+- Don't set CJK text in Thin/Light. Don't set large Latin numerals in Bold/Heavy.
+- The small airplane SF Symbol appears exactly once in the entire app, on the boarding-pass route line. It is never a decorative icon.

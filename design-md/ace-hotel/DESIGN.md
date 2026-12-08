@@ -1,101 +1,101 @@
-# Ace Hotel v2 · 波特兰复古工业 × 打字机与黑胶
+# Ace Hotel v2 · Portland Vintage Industrial × Typewriter and Vinyl
 
-> 独立设计语言研究,inspired by Ace Hotel(Portland)。只描述气质、比例、字体族与开源/系统替代;不附带任何商业字体文件,不使用 Ace Hotel 商标、Logo、官方摄影、壁画或艺术家作品。
-> 版本:v3.1(iter3 审片后定稿;各版改动见文末「演化」)
+> An independent design language study, inspired by Ace Hotel (Portland). It describes only mood, proportion, type families, and open-source or system substitutes. It ships no commercial font files and uses no Ace Hotel trademarks, logos, official photography, murals, or artists' work.
+> Version: v3.1 (finalized after the third design review; see "Evolution" at the end for changes by version)
 
-## 0. 灵魂(一句话)
+## 0. Soul (in one sentence)
 
-**一张前台打字机敲出来的米色登记卡,一枚压在上面的红色橡皮章,一块冲压出编号的金属钥匙牌。**
+**A cream registration card typed at the front desk, a red rubber stamp pressed on top of it, and a metal key tag with a die-stamped number.**
 
-遮掉 Logo 也认得出 Ace,靠三件事同时成立:
-1. **纸,不是屏幕**:羊毛米色纸底、碳黑油墨,字是「打」上去的,不是渲染出来的;
-2. **冲压编号**:房号、钥匙牌、手工冲压的金属指示牌——数字是窄、硬、竖长的;
-3. **一点点乱**:橡皮章歪 3°、墨不匀、黑胶唱片放在角落。克制的随手感,不是做旧滤镜。
+Cover the logo and it still reads as Ace, because three things hold at once:
+1. **Paper, not screen**: a wool-cream paper ground and carbon-black ink. The type is *struck* onto the page, not rendered.
+2. **Die-stamped numbering**: room numbers, key tags, hand-stamped metal signage. The numerals are narrow, hard, and tall.
+3. **A little disorder**: the rubber stamp sits 3° off, the ink is uneven, a vinyl record rests in the corner. A restrained, offhand quality, not a distress filter.
 
-## 1. 从实物到屏幕
+## 1. From Object to Screen
 
-| 实物(Ace Portland) | 屏幕里的对应物 |
+| Physical object (Ace Portland) | On-screen counterpart |
 |---|---|
-| 前台登记簿、打字机便条 | 所有元数据用打字机字体,左键右值、点状引线 |
-| 老式钥匙牌(Key tag) | 名次 / 编号放在一块深色圆角钥匙牌里,带一个穿孔 |
-| 橡皮章(红墨) | 当天最重要的一个数(倍数)盖成红色印章:双线框、旋转 −4°,墨色 90% |
-| 房间里的唱机与黑胶 | 榜单 = 唱片背面曲目单:SIDE A,A1–A6;页脚是一张黑胶中心标 |
-| 拍照亭(Photobooth)黑白相纸 | 所有 App 图标一律去色成黑白,带白边相纸框 |
-| 冲压金属指示牌 | 大标题和大数字用窄体粗字,大写字距拉开 |
+| Front-desk register, typewritten notes | All metadata set in a typewriter face: key on the left, value on the right, dot leaders between |
+| Vintage key tag | Rank / number sits inside a dark rounded key tag with a punched hole |
+| Rubber stamp (red ink) | The single most important number of the day (the multiple) is struck as a red stamp: double-rule frame, rotated −4°, ink at 90% |
+| The in-room turntable and vinyl | The leaderboard is the track listing on the back of a record: SIDE A, A1–A6; the footer is a vinyl center label |
+| Black-and-white photobooth prints | Every app icon is desaturated to black and white and framed as a white-bordered print |
+| Die-stamped metal signage | Large headings and large numerals use a bold condensed face, uppercase with opened tracking |
 
-## 2. 色彩(浅色)
+## 2. Color (Light)
 
-| 角色 | Hex | 说明 |
+| Role | Hex | Notes |
 |---|---|---|
-| 底 · 羊毛米色纸 | `#EDE6D6` | 全屏,带极淡纸纹噪点 |
-| 面 · 登记卡 | `#F7F2E6` | 卡片比底亮一档,1px 碳黑细线框,不用投影 |
-| 字 · 碳黑油墨 | `#1E1B17` | 正文、大标题 |
-| 次级 · 色带灰 | `#6B6457` | 打字机说明、标签(在米色上 ≥ 5:1) |
-| 强调 · 印章红 | `#B23A26` | 唯一强调,只给印章与一个状态 |
-| 橡木 | `#8A6A45` | 极少量,黑胶标签/钥匙牌穿孔环 |
-| 羊毛芥黄 | `#C8922E` | **只**出现在羊毛毯条纹里 |
-| 松林绿 | `#2F4A3A` | **只**出现在羊毛毯条纹里 |
+| Ground · wool-cream paper | `#EDE6D6` | Full screen, with a very faint paper-grain noise |
+| Surface · registration card | `#F7F2E6` | Cards sit one step brighter than the ground, with a 1px carbon-black hairline frame and no shadow |
+| Text · carbon-black ink | `#1E1B17` | Body text, large headings |
+| Secondary · ribbon gray | `#6B6457` | Typewriter captions and labels (≥ 5:1 on cream) |
+| Accent · stamp red | `#B23A26` | The only accent; reserved for the stamp and one state |
+| Oak | `#8A6A45` | Used very sparingly: vinyl label / key tag grommet ring |
+| Wool mustard | `#C8922E` | Appears **only** in the blanket stripe |
+| Pine green | `#2F4A3A` | Appears **only** in the blanket stripe |
 
-规则:红色每屏 ≤ 2 处。不用渐变、不用毛玻璃、不用柔和投影。芥黄与松林绿只许住在「羊毛毯条纹」这一个组件里,别处出现就是换皮。
+Rules: red appears ≤ 2 times per screen. No gradients, no frosted glass, no soft shadows. Mustard and pine green live in exactly one component, the blanket stripe. Anywhere else, they turn the design into a reskin.
 
-## 3. 字体(全部系统自带)
+## 3. Typography (All System Fonts)
 
-- **打字机层**(元数据、拉丁标签、日期、键值):American Typewriter(Regular / Semibold)。开源替代:Special Elite、Courier Prime。
-- **冲压层**(大数字、钥匙牌编号、英文刊头):DIN Condensed Bold,字距 +1。开源替代:Oswald、Barlow Condensed。
-- **中文**:PingFang SC。标题 Semibold,正文 Regular;中文不做做旧。开源替代:思源黑体。
-- 刊头英文全大写、字距 +3;中文不加字距。
+- **Typewriter layer** (metadata, Latin labels, dates, key–value pairs): American Typewriter (Regular / Semibold). Open-source substitutes: Special Elite, Courier Prime.
+- **Stamped layer** (large numerals, key tag numbers, English masthead): DIN Condensed Bold, tracking +1. Open-source substitutes: Oswald, Barlow Condensed.
+- **Chinese text**: PingFang SC. Semibold for headings, Regular for body; Chinese text is never distressed. Open-source substitute: Source Han Sans.
+- English masthead text is all caps with tracking +3; Chinese text takes no added tracking.
 
-## 4. 标志性组件
+## 4. Signature Components
 
-- **登记卡 RegisterCard**:米白面、1px 碳黑框、左上角打字机小标签(如 `NO. 01`)。
-- **钥匙牌 KeyTag**:碳黑圆角矩形(竖 44×60),顶部一个米色穿孔,中央 DIN 编号。
-- **印章 Stamp**:红色双线圆角框 + DIN 大数字,旋转 −4°,透明度 0.9。
-- **点状引线 Leader**:键 ······ 值。
-- **黑白相纸 Print**:图标去色 + 3pt 白边 + 1px 细线。
-- **曲目单 Tracklist**:A1 / A2… + 标题 + 引线 + 倍数。
+- **RegisterCard**: cream-white surface, 1px carbon-black frame, a small typewriter label in the top-left corner (e.g. `NO. 01`).
+- **KeyTag**: a carbon-black rounded rectangle (portrait, 44×60) with a cream punched hole at the top and a DIN number at the center.
+- **Stamp**: a red double-rule rounded frame with a large DIN numeral, rotated −4°, opacity 0.9.
+- **Leader**: key ······ value.
+- **Print**: desaturated icon + 3pt white border + 1px hairline.
+- **Tracklist**: A1 / A2… + title + leader + multiple.
 
-## 5. 四个页面(v3.1 定稿)
+## 5. The Four Screens (v3.1 Final)
 
-- **boards**:叠排刊头(「什么值得做」+ `STRINGERS · DAILY REGISTER` | 竖线 | `NO.24` + 日期)→ 羊毛毯条纹(全 App 唯一一次)→ 打字机分段(选中黑底米字)→ 头条登记卡:钥匙牌 `ROOM 01` + DIN 冲压品牌名 `LOQUELO` + 中文描述,`6 → 2,935` 与 28pt 对数柱并排,一行「为什么」;红印章 `×489` 压在卡片右上边框。→ `SIDE A · 按倍数 · 5 TRACKS` 曲目单:A2–A6,相纸图标 + 冲压品牌名 + 中文描述 + 打字机口径行,右侧 DIN 倍数。首屏露出 A2–A5。
-- **detail**:`← 榜单` / `SIDE A · A5` 打字机行 → 钥匙牌 `ROOM 05` + 品牌名 + 描述 → 登记卡(相纸 + `3 → 31` + 64pt 对数柱 + 来源/上架/统计三行引线;印章压边)→ 01 为什么涨 / 02 它是什么 → 黑色「打开出处 · GOOGLE PLAY →」。
-- **ask**:`致前台 · FRONT DESK` / `24 HRS` → 三行重磅标题 + 打字机副标题 → 一整张红页边线索引卡:MEMO 抬头、01–03 建议、空白横线、04 输入行(占位 + 打字机光标 + 红框「送出」章),卡片一直长到底栏。
-- **me**:`住客 · GUEST` / `CHECK-IN` → 住客登记卡(钥匙牌 `ROOM 00` + 登录 + 手机号 + 验证码 + 红箭头)→ 01–03 登记簿引线行 → 黑胶封套(叠排「什么 / 值得 / 做」+ `SIDE A · 33⅓` + 页脚),唱片斜 8° 露出,中心标 `STRINGERS / 1.0.1 · A`。
-- **底栏(三屏共用)**:双线页眉线下一根橡木横杆,挂三枚小钥匙牌,选中实心碳黑。
+- **boards**: stacked masthead (the app title + `APP NAME · DAILY REGISTER` | vertical rule | `NO.24` + date) → blanket stripe (its only appearance in the entire app) → typewriter segmented control (selected segment: black fill, cream text) → headline register card: key tag `ROOM 01` + the brand name die-stamped in DIN capitals + a one-line description, `6 → 2,935` set beside a 28pt log bar chart, and a single "why" line; a red `×489` stamp struck across the card's top-right border. → `SIDE A · BY MULTIPLE · 5 TRACKS` tracklist: A2–A6, each with a print icon + stamped brand name + description + a typewriter line stating the metric basis, and the DIN multiple on the right. The first screen shows A2–A5.
+- **detail**: `← Boards` / `SIDE A · A5` typewriter row → key tag `ROOM 05` + brand name + description → register card (print + `3 → 31` + 64pt log bar chart + three leader rows for source / listing date / statistics; stamp struck across the border) → 01 Why it's rising / 02 What it is → black "View source · GOOGLE PLAY →" button.
+- **ask**: `To the Front Desk · FRONT DESK` / `24 HRS` → three-line heavyweight heading + typewriter subheading → one full index card with a red margin rule: MEMO header, suggestions 01–03, blank ruled lines, and input row 04 (placeholder + typewriter cursor + a red-framed "SEND" stamp). The card runs all the way down to the bottom bar.
+- **me**: `Guest · GUEST` / `CHECK-IN` → guest registration card (key tag `ROOM 00` + sign-in + phone number + verification code + red arrow) → register leader rows 01–03 → vinyl sleeve (the app title stacked across three lines + `SIDE A · 33⅓` + footer), with the record tilted 8° and sliding out, center label `APP NAME / 1.0.1 · A`.
+- **Bottom bar (shared across three screens)**: an oak rail beneath a double header rule, with three small key tags hanging from it; the selected tag is solid carbon black.
 
-## 4b. v2 新增(iter1 审片得出)
+## 4b. Added in v2 (from the first design review)
 
-- **品牌名 / 描述拆开排**:Fixture 标题都是「品牌名:中文描述」。冒号前的品牌名用 DIN 冲压大写(像房门铭牌),冒号后的中文降成一行说明。这样列表不再出现「…」截断,也让每条像一块挂着的门牌。
-- **羊毛毯条纹 BlanketBand**:米底上一组黑 / 红 / 芥黄 / 松林绿的横条(比例 6:2:3:2:6),高 14pt,**整个 App 只在榜单刊头下出现一次**。它是暖意来源,不是装饰花边。
-- **对数墨线柱**:倍数动辄 ×489,线性柱图会变成「13 条横线 + 1 根红柱」(iter1 死图)。所有柱图改对数刻度,角标写「LOG」;最后一根(今天)红色,其余碳黑。
-- **印章要压线**:印章必须压在卡片边框上(半在卡内、半在卡外),像真盖上去的;放在卡里中规中矩时就只是一个红框按钮。
-- **相纸要有纸色**:图标去色后再乘一层米色(白变成旧相纸白),白边 4pt;纯白底图标否则会变成空白方块。
-- **钥匙牌写房号**:钥匙牌上永远是「ROOM」小字 + 两位 DIN 编号(未登录 = `00`),不能只放一个符号(iter1 的「—」看起来像手机图标)。
-- **黑胶放进封套**:黑胶不能单独漂在页面上(像剪贴画),要从一个方形纸封套里露出 1/3,封套上打字机印信息。
-- **刊头 = 叠排铭牌**:左边中文名、右边 DIN 竖排日期/期号,中间一根竖线隔开;不要一行超大中文标题(那是 AI 模板)。
-- 页面不留大块死白:ask 的建议卡紧跟标题;me 的封套填中段。
+- **Split the brand name from the description**: list titles typically take the form "Brand name: description". Set the brand name before the colon in stamped DIN capitals, like a room door plate, and demote the description after the colon to a single supporting line. List items no longer truncate with "…", and each entry reads as a hanging door plate.
+- **BlanketBand**: a set of horizontal stripes in black / red / mustard / pine green on the cream ground (ratio 6:2:3:2:6), 14pt tall. It appears **exactly once in the entire app, beneath the leaderboard masthead**. It is the source of warmth, not decorative trim.
+- **Log-scale ink bars**: multiples routinely reach ×489, and a linear bar chart collapses into "13 flat lines + 1 red bar", a dead chart. All bar charts use a log scale, marked with a "LOG" corner label. The last bar (today) is red; the rest are carbon black.
+- **The stamp must cross the line**: the stamp must be struck across the card's border, half inside and half outside, as if it were really pressed there. Seated neatly inside the card, it is just a red-outlined button.
+- **Prints need paper tone**: after desaturating the icon, multiply a cream layer over it so white becomes aged photo-paper white, and use a 4pt white border. Otherwise an app icon with a pure white background becomes a blank square.
+- **Key tags carry a room number**: a key tag always shows a small "ROOM" label plus a two-digit DIN number (signed out = `00`). Never place a lone symbol on it; a bare "—" reads as a phone icon.
+- **The record goes in a sleeve**: the vinyl must not float alone on the page, where it looks like clip art. It slides 1/3 of the way out of a square paper sleeve, and the sleeve carries typewritten information.
+- **Masthead = stacked nameplate**: the app title on the left, the date / issue number stacked in DIN on the right, a vertical rule between them. Do not set one oversized single-line title; that is the AI-template look.
+- Leave no large dead white areas: on ask, the suggestion card follows the heading directly; on me, the sleeve fills the middle of the screen.
 
-## 4c. v3 新增(iter2 审片得出)
+## 4c. Added in v3 (from the second design review)
 
-- **首屏密度**:榜单头条卡高度 ≤ 屏高 40%;首屏必须完整露出 A2–A4 三条曲目。头条里的柱图高 ≤ 32pt(它只证明「是突然冒出来的」,不需要读数)。头条不再单独放相纸图标——钥匙牌已经是它的视觉锚,同一张卡里两个方块锚会打架。
-- **一个信息只说一次**:详情的登记簿只写数字区没写的东西(来源、上架、统计口径),不重复「单日安装」「峰值 31」。
-- **底栏 = 前台钥匙架**:三个入口是挂在一根细横杆下的三枚小钥匙牌;选中的那枚是碳黑实心 + 米色字,未选是 1px 描边空心;上沿一根粗 2pt + 细 0.5pt 的双线,像酒店信笺的页眉线。不再是「数字 + 文字」的通用 Tab。
-- **问一问 = 一整张索引卡**:建议和输入在同一张有红色页边线的横线卡上——三条打好的建议(01–03),下面是空白横线,最后一行(04)就是输入行:打字机占位字 + 闪烁的打字机光标 + 盖章式「送出」(红框、旋转 −3°)。卡片从标题下一直长到底栏,没有死白。
-- **黑胶封套要有封面排印**:封套正面是 Ace 海报式的叠排巨字(「什么 / 值得 / 做」三行,碳黑 Heavy,行距收紧),角落打字机印 `SIDE A · 33⅓`;唱片中心标上要有字(STRINGERS / 1.0.1),并让唱片相对封套略转 8°,像刚抽出来。封套紧跟设置行,不靠 Spacer 漂在中间。
-- **红色复核**:每屏红色只允许:印章 1 处 + (今日柱 / 页边线 / 送出章 / 钥匙架选中点)中的 1 处。
+- **First-screen density**: the leaderboard's headline card is ≤ 40% of screen height, and the first screen must show tracks A2–A4 in full. The bar chart in the headline card is ≤ 32pt tall; it only has to show that the item came out of nowhere, and it does not need to be read for values. The headline card no longer carries a separate print icon. The key tag is already its visual anchor, and two square anchors in one card compete.
+- **Say each thing once**: the register on the detail screen lists only what the numbers area does not (source, listing date, statistical basis). It does not repeat "daily installs" or "peak 31".
+- **Bottom bar = front-desk key rack**: the three destinations are three small key tags hanging beneath a thin rail. The selected tag is solid carbon black with cream text; unselected tags are hollow with a 1px stroke. Along the top edge runs a double rule, 2pt thick plus 0.5pt thin, like the header rule on hotel stationery. It is no longer a generic "number + label" tab bar.
+- **Ask = one full index card**: suggestions and input share a single ruled card with a red margin rule. Three typed suggestions (01–03) come first, then blank ruled lines, and the final row (04) is the input row: typewriter placeholder text + a blinking typewriter cursor + a stamp-style "SEND" (red frame, rotated −3°). The card runs from below the heading down to the bottom bar, with no dead white.
+- **The vinyl sleeve needs cover typography**: the sleeve front carries oversized stacked type in the manner of an Ace poster (the app title broken across three lines, carbon black, Heavy, tight leading), with `SIDE A · 33⅓` typewritten in a corner. The record's center label must carry text (APP NAME / 1.0.1), and the record is rotated 8° relative to the sleeve, as if just pulled out. The sleeve follows the settings rows directly and is not floated mid-screen with a Spacer.
+- **Red audit**: each screen may use red only for the stamp (1 instance) + 1 of the following: today's bar / margin rule / send stamp / key rack selection dot.
 
-## 4d. v3.1 补丁(iter3 审片得出)
+## 4d. v3.1 Patch (from the third design review)
 
-- **叠排巨字不许截断**:封套 / 海报式叠排中文一律 `fixedSize`,不用负行距(SwiftUI 会把它当成高度不足直接打「…」)。容器高度按「字号 × 1.32 × 行数 + 上下信息」算,宁可封套大一点。iter3 的「值得…」就是这个坑。
-- **从封套露出的唱片,中心标文字要完整可读**:唱片外露 ≥ 45%,中心标完整落在封套外。
+- **Oversized stacked type must never truncate**: all stacked sleeve / poster-style display text uses `fixedSize` and no negative line spacing (SwiftUI treats it as insufficient height and substitutes "…"). Compute container height as "font size × 1.32 × line count + the information above and below", and let the sleeve grow rather than clip. This was the cause of a stacked title line collapsing into an ellipsis in the third review.
+- **The center label of a record emerging from its sleeve must be fully legible**: the record is exposed ≥ 45%, and the center label falls entirely outside the sleeve.
 
-## 6. 禁止
+## 6. Don'ts
 
-- 不用 iOS 原生毛玻璃 TabView 外观;底栏是一条纸上细线 + 打字机标签。
-- 不用彩色图标原图。
-- 不做咖啡渍、撕纸、胶带等廉价做旧。
+- Don't use the native iOS frosted-glass TabView appearance; the bottom bar is a thin rule on paper with typewriter labels.
+- Don't use original full-color icons.
+- Don't add cheap distressing such as coffee stains, torn paper, or tape.
 
-## 演化
+## Evolution
 
-- **v1 → v2**(iter1 审片):整体像「复古报纸 / 小票模板」,Ace 专属物件不够。加入品牌名拆排、羊毛毯条纹、对数柱、压线印章、带纸色的相纸、写房号的钥匙牌、黑胶封套、叠排刊头;去掉 ask/me 中段死白。
-- **v2 → v3**(iter2 审片):Ace 物件立住了,但头条卡太高、首屏只露 2.5 条;底栏仍是通用 Tab;问一问中段 400pt 死白;唱片封套中间空、中心标无字;详情登记簿重复信息。新增首屏密度规则、底栏钥匙架、整张索引卡式问一问(输入行=卡上第 04 行)、封套叠排巨字、信息只说一次、红色复核。
-- **v3 → v3.1**(iter3 审片):首屏露出 4 条、底栏钥匙架和整张索引卡都成立;唯一硬伤是「我的」封套叠排字被截成「值得…」、唱片中心标被封套吃掉一个字母。补「叠排巨字不许截断」「中心标完整外露」两条,修后重拍 iter3。
+- **v1 → v2** (first design review): the whole read as a "vintage newspaper / receipt template", with too few objects specific to Ace. Added the split brand name, blanket stripe, log bars, the border-crossing stamp, paper-toned prints, room-numbered key tags, the vinyl sleeve, and the stacked masthead; removed the dead white in the middle of ask and me.
+- **v2 → v3** (second design review): the Ace objects held, but the headline card was too tall and the first screen showed only 2.5 tracks; the bottom bar was still a generic tab bar; ask had 400pt of dead white mid-screen; the record sleeve was empty at its center and the center label carried no text; the detail register repeated information. Added the first-screen density rule, the key-rack bottom bar, the full index card for ask (input row = row 04 on the card), oversized stacked type on the sleeve, say each thing once, and the red audit.
+- **v3 → v3.1** (third design review): the first screen shows 4 tracks, and the key-rack bottom bar and the full index card both hold. The only hard defects were the stacked sleeve title on the me screen truncating to an ellipsis, and the sleeve swallowing one letter of the record's center label. Added two rules, "oversized stacked type must never truncate" and "center label fully exposed", then re-captured the screens after the fix.

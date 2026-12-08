@@ -1,92 +1,92 @@
-# reMarkable v2 — 纸、墨、一支荧光笔(移动端设计规范)
+# reMarkable v2 — Paper, Ink, and a Single Highlighter (Mobile Design Specification)
 
-> 独立设计语言研究,inspired by reMarkable。不使用其商标、字标、官方摄影或字体文件;只描述气质、比例与可替代的系统/开源字体。
-> 版本:v1.0(iter3 定稿;iter1→iter3 演化见 `../stringers-test/remarkable-v2/evolution.md`)
+> An independent design-language study, inspired by reMarkable. It uses none of the brand's trademarks, wordmarks, official photography, or font files; it describes only character, proportion, and substitutable system or open-source typefaces.
+> Version: v1.0 (final)
 
-## 0. 灵魂(一句话)
+## 0. Soul (in one sentence)
 
-**一页被认真写过的纸:暖灰的纸面,近黑的墨,唯一的颜色是一道荧光笔。**
+**A page someone has written on with care: warm gray paper, near-black ink, and a single stroke of highlighter as the only color.**
 
-遮掉 Logo 也能认出 reMarkable 的,不是「极简」两个字,而是这几样:
-1. **纸面不是白的**——Canvas 墨水屏是带一点暖的浅灰,所有东西像印在纸上,没有发光、没有玻璃。
-2. **模板**——横线、点阵、方格。设备上每一页都从模板开始,这是品牌最日常的物件。
-3. **手写批注**——圈一下、划一道、用荧光笔涂过。数据不是被「展示」,而是被「读过并标记过」。
-4. **墨水屏的灰度**——图片在屏上是灰阶的;颜色是稀缺资源。
-5. **北欧排印**——几何感的无衬线(官方用 Maison Neue)配一款高对比衬线(官方用定制 Portrait)做大标题;大量留白、句子式大小写、不喊口号。
+What makes reMarkable recognizable with the logo covered is not the word "minimal". It is these things:
+1. **The paper is not white.** The Canvas e-ink display is a light gray with a touch of warmth. Everything looks printed on paper: no glow, no glass.
+2. **Templates.** Ruled lines, dot grid, square grid. Every page on the device starts from a template; it is the brand's most everyday object.
+3. **Handwritten annotation.** A circle, a stroke, a pass of highlighter. Data is not "displayed"; it has been "read and marked up".
+4. **E-ink grayscale.** Images render in gray on the display; color is a scarce resource.
+5. **Nordic typography.** A geometric sans-serif (officially Maison Neue) paired with a high-contrast serif (officially a custom Portrait) for display titles; generous white space, sentence case, no slogans.
 
-## 1. 色彩
+## 1. Color
 
-| 角色 | Hex | 用途 |
+| Role | Hex | Usage |
 |---|---|---|
-| 底 Paper | `#EEEDE8` | 全屏底色,墨水屏的暖浅灰 |
-| 面 Sheet | `#F7F6F2` | 一页纸:卡片、图表页、输入页;放在底上像纸放在桌上 |
-| 字 Ink | `#1C1C1A` | 主文字、墨线、主按钮 |
-| 次级 Graphite | `#77756F` | 说明、元信息、未选中 |
-| 强调 Highlighter | `#EED65C` | **只做荧光笔涂抹**,正片叠底在墨字下面;绝不做文字色、不做按钮色;每屏 ≤ 1 处 |
+| Base — Paper | `#EEEDE8` | Full-screen background; the warm light gray of e-ink |
+| Surface — Sheet | `#F7F6F2` | A sheet of paper: cards, chart pages, input pages; it sits on the base like paper on a desk |
+| Text — Ink | `#1C1C1A` | Primary text, ink lines, primary button |
+| Secondary — Graphite | `#77756F` | Captions, metadata, unselected states |
+| Accent — Highlighter | `#EED65C` | **Highlighter strokes only**, multiplied beneath ink text; never a text color, never a button color; ≤ 1 per screen |
 
-辅助:点阵 Ink 16 %;横线 Ink 9 %;发丝分隔 Ink 10 %;纸的投影 Ink 6 %、y 1、半径 0(纸几乎没有厚度)。
-禁止:纯白 `#FFFFFF` 大面积、纯黑 `#000`、渐变背景、毛玻璃、彩色图标。
+Supporting values: dot grid Ink 16 %; ruled lines Ink 9 %; hairline dividers Ink 10 %; paper shadow Ink 6 %, y 1, radius 0 (paper has almost no thickness).
+Prohibited: large areas of pure white `#FFFFFF`, pure black `#000`, gradient backgrounds, frosted glass, colored icons.
 
-## 2. 字体
+## 2. Typography
 
-- 中文:PingFang SC。大标题 Light(28–36),正文 Regular 15/行高 1.6,不用 Bold;层级靠尺寸、灰度和留白。
-- 拉丁与数字的大读数:New York(`Font.system(design: .serif)`),对应官方衬线 Portrait 的高对比气质;开源替代 Source Serif 4、Newsreader。
-- 小标签与 UI 文字:SF Pro(对应 Maison Neue;开源替代 Inter、Work Sans)。句子式大小写,不全大写,不加大字距。
-- 不用等宽字做装饰(那是工程/终端气质,不是纸)。
+- CJK text: PingFang SC. Display titles in Light (28–36), body in Regular 15 / line height 1.6, never Bold; hierarchy comes from size, gray value, and white space.
+- Large Latin and numeric readouts: New York (`Font.system(design: .serif)`), matching the high-contrast character of the official serif, Portrait; open-source alternatives are Source Serif 4 and Newsreader.
+- Small labels and UI text: SF Pro (standing in for Maison Neue; open-source alternatives are Inter and Work Sans). Sentence case, no all caps, no added tracking.
+- No monospaced type as decoration (that is an engineering/terminal character, not paper).
 
-## 3. 材质:纸、墨、笔
+## 3. Materials: Paper, Ink, Pen
 
-- **纸 Sheet**:`#F7F6F2`,直角或 2 pt 圆角(纸不是卡片),0.5 pt 发丝描边 + 极淡 1 pt 下投影。
-- **模板 Template**:点阵(点径 1.2 pt、间距 16 pt)、横线(间距 = 正文行高)、方格。模板只出现在「纸」上,不铺满底色。
-- **墨 Ink**:线 1.4–2.0 pt,**逐段压力**——每一段线宽按位置轻微起伏(像笔压),圆头圆角,直线段连接,不平滑、不填充面积。终点落一个 3.5 pt 墨点。iter1 的等宽线像矢量图表,不像笔。
-- **荧光笔 Highlighter**:**只盖字的下 40 %**,左右各出头 ≤ 3 pt,两端斜切不齐;**一笔完成**:同一个形状内从左到右透明度 0.58 → 0.82 渐深(墨在笔尾堆积),正片叠底。iter1 的色块又厚又往左拖,像贴纸;iter2 在末端叠了第二个小块,截图里成了一块颜色更深的方砖,像渲染错误——禁止任何分段叠色。
-- **手写圈 Circle**:一笔画的椭圆,从左上起笔、绕 1.1 圈不闭合;圈的是**终点墨点**。圈至少 44×32 pt,圆心相对墨点向右上偏 (+4, −4),让点落在圈的左下部——这样折线是「伸进」圈里,而不是从圆心横穿(iter1、iter2 的小圈被平台线横穿,读成 ⊖ 符号)。标注写在圈的左侧外面,和墨线留 ≥ 8 pt。
-- **缩略图里不画圈**:44 pt 宽的小页上画圈会变成「棒棒糖」;小页只画墨线 + 终点墨点(iter2 教训)。
+- **Sheet**: `#F7F6F2`, square corners or a 2 pt radius (paper is not a card), a 0.5 pt hairline stroke plus a very faint 1 pt drop shadow.
+- **Template**: dot grid (dot diameter 1.2 pt, spacing 16 pt), ruled lines (spacing = body line height), square grid. Templates appear only on a sheet; they never fill the base color.
+- **Ink**: lines of 1.4–2.0 pt with **per-segment pressure** — each segment's width varies slightly with position, like pen pressure. Round caps and round joins, straight segments joined end to end, no smoothing, no filled areas. The endpoint lands on a 3.5 pt ink dot. A uniform-width line reads as a vector chart, not a pen.
+- **Highlighter**: **covers only the bottom 40 %** of the text, overshoots ≤ 3 pt on each side, with both ends cut at an uneven slant. **One stroke only**: within a single shape, opacity deepens from 0.58 → 0.82 left to right (ink pooling at the tail of the stroke), blended with multiply. A thick block that drags to the left looks like a sticker; a second small block stacked at the tail renders as a darker brick and reads as a rendering bug. Segmented or layered color of any kind is prohibited.
+- **Hand-drawn Circle**: a single-stroke ellipse that starts at the upper left and travels 1.1 turns without closing. It circles the **endpoint ink dot**. The circle is at least 44×32 pt, with its center offset up and to the right of the ink dot by (+4, −4), so the dot sits in the circle's lower left. The line then "reaches into" the circle instead of cutting straight through its center (a small circle crossed by a flat line reads as a ⊖ symbol). The annotation sits outside the circle on its left, with ≥ 8 pt of clearance from the ink line.
+- **No circles in thumbnails**: a circle drawn on a 44 pt wide page turns into a "lollipop". Small pages carry only the ink line and the endpoint ink dot.
 
-## 4. 标志性组件
+## 4. Signature Components
 
-1. **批注页 Annotated Page**(iter1 后升级,首页头条与详情共用):一页点阵纸 = 墨线图 + 手写圈 + 页内读数。读数(`单日安装 3 → 31`)写在页的左上角,倍数 `×10` 写在圈旁边并压荧光笔——数据像「被人读过并标记过」的笔记,而不是图表下面再挂一个大数字(iter1 图和读数分家,重复又空)。页右下角写页码 `1 / 6`。
-2. **荧光读数 Marked Figure**:New York 大数字(`×10`),下半身压一道荧光笔。每屏最多一个,且必须长在批注页里。
-3. **页缩略图行 Page Row**(iter1 后升级):像设备「我的文件」——左边是一张 3:4 小纸页(44×58),页上是这一条的墨线小图 + 终点圈;右边一行「灰阶小图标 18 pt + 名称」、两行原因、右侧 New York 倍数。iter1 的「倍数下面挂一根迷你折线」读起来像乱涂,删掉。
-4. **模板缩略图 Template Thumb**:3:4 小纸页,印横线/点阵/方格;**建议文字直接写在页里**(标题坐在第一条线上),像一页刚起头的笔记,而不是图片 + 下方说明。
-5. **书写页 Writing Page**:输入框是一页横线纸,占位文字坐在第一条线上。**它吃掉屏幕剩下的全部高度**:一页等着被写的空白横线纸本身就是 reMarkable 最有力的画面,比任何插画都强;发送键是页右下角一个墨色小圆。iter1/iter2 用 Spacer 撑开,中部留下两块无意义的空洞——空白必须是「纸的空白」,不能是「底色的空白」。
-7. **横线正文 Ruled Body**(iter1 后新增):详情正文排在横线纸上,行距 = 横线间距(30 pt),字坐在线上。这是「笔记本」最直接的签名。
-8. **Folio 封面**(iter1 后新增,「我的」专用):一块编织纹理的灰色封面(两向细纹交织,像布面 Folio),左侧一道书脊折痕;上面贴一张纸标签:App 名(Light)+ Stringers(New York 斜体)+ 横线下的登录行。**登录只出现一次,长在标签里**(iter2 封面外又放了「登录 / 登录」按钮,同一个词重复两遍)。全 App 只用这一次编织材质。
-6. **墨水 Tab 栏**:顶部一根发丝线,细线图标 + 小字,选中项是墨色、其余 Graphite;没有玻璃、没有胶囊。
+1. **Annotated Page** (shared by the home headline and the detail screen): one sheet of dot-grid paper = ink line chart + hand-drawn circle + in-page readout. The readout (`Daily installs 3 → 31`) is written in the page's top-left corner; the multiplier `×10` is written beside the circle and marked with highlighter. The data reads like notes that have been "read and marked up", not a chart with a large number hung beneath it (separating chart and readout is both redundant and empty). The page number `1 / 6` is written in the bottom-right corner.
+2. **Marked Figure**: a large New York numeral (`×10`) with a highlighter stroke across its lower half. At most one per screen, and it must live inside an Annotated Page.
+3. **Page Row**: modeled on the device's "My files" list. On the left, a small 3:4 paper page (44×58) carrying that item's small ink line chart and endpoint ink dot — no circle at this size (see §3). On the right, one line of "18 pt grayscale icon + name", two lines of reasoning, and a New York multiplier at the far right. Never hang a mini line chart beneath the multiplier; it reads as a scribble.
+4. **Template Thumb**: a small 3:4 paper page printed with ruled lines, dot grid, or square grid. **The suggestion text is written directly on the page** (the title sits on the first line), like a freshly started note, not an image with a caption beneath it.
+5. **Writing Page**: the input field is a sheet of ruled paper, with the placeholder text sitting on the first line. **It takes all of the remaining screen height**: a blank ruled page waiting to be written on is reMarkable's most powerful image, stronger than any illustration. The send button is a small ink-colored circle in the page's bottom-right corner. Do not pad the layout with a `Spacer`, which leaves meaningless voids in the middle of the screen; empty space must be "the paper's empty space", never "the base color's empty space".
+7. **Ruled Body**: detail body text is set on ruled paper, with line spacing = rule spacing (30 pt) and the text sitting on the lines. This is the most direct signature of a notebook.
+8. **Folio Cover** (Me screen only): a gray cover with a woven texture (fine threads interlaced in two directions, like a fabric Folio), with a spine crease down the left side. A paper label is affixed to it: the app name (Light) + the publisher name (New York italic) + a sign-in row beneath a ruled line. **Sign-in appears exactly once, inside the label** (never add a separate sign-in button outside the cover, which repeats the same word twice). The woven material is used only this once in the entire app.
+6. **Ink Tab Bar**: a single hairline along its top edge, thin-line icons with small labels; the selected item is Ink, the rest Graphite. No glass, no capsule.
 
-## 5. 版式
+## 5. Layout
 
-- 左右边距 24 pt;块与块之间 32–40 pt;一屏只讲一件事。
-- 抬头只有一行小字(日期/页名),标题在下面单独占位,像笔记本的页眉。
-- 图标灰阶(`grayscale(1)`)并正片叠底纸色,看起来印在墨水屏上。
+- Horizontal margins 24 pt; 32–40 pt between blocks; one idea per screen.
+- The header is a single line of small text (date / page name); the title sits on its own below, like a notebook's running head.
+- Icons are grayscale (`grayscale(1)`) and multiplied onto the paper color, so they look printed on e-ink.
 
-## 6. 四页蓝图
+## 6. Four-Screen Blueprint
 
-- **boards**:页眉(什么值得做 / 日期)→ Light 标题 → 分类文字 Tab(选中下划一道墨线)→ 头条批注页(高度 ≤ 屏高 40 %,让下面至少露出 2 行)→ 其余页缩略图行。
-- **detail**:返回行(右侧页码 `1 / 6`)→ 灰阶图标 + **名称做大标题**(Light 30)+ 一句话(Graphite 16)。**中文长句不做大标题**——iter1 把 17 个字的 tagline 放 26 pt,断成「…的修 / 图 App」,丑。→ 批注页 → 横线正文(为什么涨 / 它是什么)→ 底部主按钮,按钮上方 40 pt 纸色渐隐,正文绝不能从按钮两侧露出来(iter1 露了)。
-- **ask**:三行 Light 大标题(「直接问。」压荧光笔)→ 副标题 → 「从一页开始」三张写了字的模板页 → 书写页吃掉剩余高度。任何两块之间的底色空白 ≤ 40 pt。
-- **me**:页眉 → Folio 封面(纸标签内含登录)→ 设置行 → 页脚紧跟列表;剩余空白交给页面底部,≤ 1/4 屏。
+- **boards**: running head (the app title / date) → Light title → category text tabs (the selected tab is underlined with a stroke of ink) → headline Annotated Page (height ≤ 40 % of screen height, so at least 2 rows show beneath it) → remaining Page Rows.
+- **detail**: back row (page number `1 / 6` at the right) → grayscale icon + **the name as the display title** (Light 30) + a one-line description (Graphite 16). **Long sentences never become display titles**: a 17-character tagline set at 26 pt breaks mid-word, and it is ugly. → Annotated Page → Ruled Body (Why it's rising / What it is) → primary button at the bottom, with a 40 pt fade to the paper color above it; body text must never show through on either side of the button.
+- **ask**: a three-line Light display title (the line "Just ask." marked with highlighter) → subtitle → "Start from a page" with three Template Thumbs carrying written text → Writing Page taking the remaining height. Base-color empty space between any two blocks ≤ 40 pt.
+- **me**: running head → Folio Cover (sign-in inside the paper label) → settings rows → footer directly after the list; leftover space goes to the bottom of the page, ≤ 1/4 of the screen.
 
-## 7. 禁忌
+## 7. Don'ts
 
-- 不做彩色、渐变、发光、玻璃、阴影堆叠。
-- 不用 emoji、不用填充式粗图标。
-- 不写宣传口号。
-- 不给数字挂装饰性迷你图;墨线只出现在纸上。
-- 标题不硬断中文词。
+- No color, gradients, glow, glass, or stacked shadows.
+- No emoji, no filled heavy icons.
+- No marketing slogans.
+- No decorative sparklines attached to numbers; ink lines appear only on paper.
+- Never force a line break mid-word in a title.
 
-## 7.5 已知遗留(iter3 看图)
+## 7.5 Known Limitations
 
-- 数据末两天相等(平台)时,折线水平伸进手写圈,仍有一点「⊖」感;以后可让平台段在圈外停笔 4 pt,或圈改为从右下起笔。
-- 「我的」页底部约 18 % 底色空白;登录后可用「最近对话」的页缩略图填满。
-- 详情 CTA 上方有约一行高度的空白,属于渐隐区,可接受。
+- When the last two days of data are equal (a plateau), the line enters the hand-drawn circle horizontally and still reads slightly like "⊖". A future revision can stop the plateau segment 4 pt outside the circle, or start the circle's stroke from the lower right.
+- The Me screen leaves roughly 18 % of base-color empty space at the bottom; once signed in, it can be filled with Page Rows for recent conversations.
+- On the detail screen, roughly one line height of empty space sits above the CTA. It belongs to the fade zone and is acceptable.
 
-## 8. 合规
+## 8. Compliance
 
-只描述字体族与替代建议,不附带任何商业字体文件;不使用官方 Logo、产品摄影;第三方 App 图标来自业务数据,只做灰阶处理。
+This specification describes font families and suggested alternatives only, and ships no commercial font files. It uses no official logo or product photography. Third-party app icons come from product data and receive grayscale treatment only.
 
-## 9. 演化记录
+## 9. Changelog
 
-- v1.0(iter3 看图):四页都能遮掉 Logo 认出「纸 + 墨 + 一支荧光笔」;问一问的空白横线书写页是全套最强的一张。遗留见 §7.5。
-- v0.2 → v1.0(iter2 看图):批注页、横线正文、写了字的模板页、Folio 封面让四页都「一眼是纸和笔」。修:手写圈放大并偏心、缩略图去圈、荧光笔一笔渐深、问一问的书写页吃满剩余高度、我的页登录收进标签。
-- v0.1 → v0.2(iter1 看图):底色、灰阶图标、New York 数字、模板缩略图方向是对的;但整体像「暖色极简模板」,签名物件散。改为:图和读数合成批注页;列表改页缩略图行;荧光笔只盖下半身;手写圈避让;正文上横线;「我的」加 Folio 封面。
+- **v1.0**: All four screens are recognizable as "paper + ink + a single highlighter" with the logo covered; the blank ruled Writing Page on the ask screen is the strongest image in the set. Remaining issues are listed in §7.5.
+- **v0.2 → v1.0**: The Annotated Page, Ruled Body, written-on Template Thumbs, and Folio Cover make all four screens read as paper and pen at a glance. Fixes: the hand-drawn circle is enlarged and offset from center, circles are removed from thumbnails, the highlighter becomes a single deepening stroke, the Writing Page on the ask screen takes the full remaining height, and sign-in on the Me screen moves into the label.
+- **v0.1 → v0.2**: The base color, grayscale icons, New York numerals, and Template Thumbs were the right direction, but the whole read as a "warm minimal template" with scattered signature objects. Changes: chart and readout merge into the Annotated Page; lists become Page Rows; the highlighter covers only the lower half; the hand-drawn circle steers clear of the line; body text gains ruled lines; the Me screen gains the Folio Cover.

@@ -1,118 +1,119 @@
 ---
 name: patagonia-v2
-version: iter3
-source: "Patagonia:patagonia.com(2025-09 存档 CSS:品牌三色 #FA4616 / #500778 / #003DA5,字体 Ridgeway Sans + Copernicus)、产品页 Specs & Features、吊牌与织标、Worn Wear 补丁、目录册、'Don't Buy This Jacket' 式广告排印、高山全景图(panorama)上的峰名标注"
+version: 3
+source: "Patagonia: patagonia.com (archived CSS, 2025-09: three brand colors #FA4616 / #500778 / #003DA5, typefaces Ridgeway Sans + Copernicus), product-page Specs & Features, hangtags and woven labels, Worn Wear patches, the print catalog, 'Don't Buy This Jacket'-style ad typography, and the peak-name annotations on alpine panoramas"
 appearance: light
 colors:
-  canvas: "#F1EDE4"       # 未染色帆布 / 再生纸目录,整屏底色
-  sheet: "#FAF8F3"        # 比底色亮一档的面
-  tag: "#D9C8A5"          # 再生牛皮纸吊牌,只用于「吊牌」一个组件
+  canvas: "#F1EDE4"       # undyed canvas / recycled-paper catalog; the full-screen background
+  sheet: "#FAF8F3"        # a surface one step brighter than the canvas
+  tag: "#D9C8A5"          # recycled kraft hangtag; used by the Hangtag component only
   ink: "#141414"
   ink-2: "#5B5853"
   ink-3: "#9A958C"
   rule: "#D9D3C7"
-  sky: ["#22123F", "#500778", "#A3195B", "#FA4616", "#F47B29", "#FEB904"]  # 黄昏天色条带(上→下)
-  ember: "#FA4616"        # 品牌红橙:一屏一处
+  sky: ["#22123F", "#500778", "#A3195B", "#FA4616", "#F47B29", "#FEB904"]  # dusk sky bands (top → bottom)
+  ember: "#FA4616"        # brand red-orange: once per screen
 type:
-  display: "PingFang SC · heavy · 字距 -0.5"
-  numeral: "SF Pro · black · compressed · tabular;单位「×」与数字同色同字重,字号 55%"
-  body: "PingFang SC · regular 15 · 行距 +6"
-  serif: "New York italic(Copernicus 的系统替身)· 只排拉丁与数字:期号 No. 24、排名 01"
-  label: "PingFang SC · semibold 11 · 字距 +1"
+  display: "PingFang SC · heavy · tracking -0.5"
+  numeral: "SF Pro · black · compressed · tabular; the unit '×' shares the numeral's color and weight, at 55% of its size"
+  body: "PingFang SC · regular 15 · line spacing +6"
+  serif: "New York italic (the system stand-in for Copernicus) · Latin and numerals only: issue number No. 24, rank 01"
+  label: "PingFang SC · semibold 11 · tracking +1"
 radius: { label: 2, card: 4, icon: 10, tag: 6 }
 spacing: { gutter: 20, section: 32 }
 ---
 
-# Patagonia · 移动端设计规范(iter3)
+# Patagonia · Mobile Design Specification
 
-## 1. 灵魂
+## 1. Soul
 
-遮住 Logo 也认得出 Patagonia 的,是三样东西叠在一起:
-1. **黄昏天色里的山脊剪影**——平涂的天色条带、纯黑的山。不是渐变,是一条一条印上去的色带。
-2. **装备的诚实**——吊牌、织标和产品页的「规格与特点」:一行一个事实,不吹。
-3. **目录册的嗓音**——粗黑大标题像抗议海报一样直说;排名和期号用衬线斜体,像野外报告的页眉。
+Cover the logo and Patagonia is still recognizable, because three things are layered together:
+1. **A ridgeline silhouette against a dusk sky**: flat bands of sky color and pure black mountains. Not a gradient; the bands are printed on one stripe at a time.
+2. **The honesty of gear**: hangtags, woven labels, and the product page's "Specs & Features". One fact per line, no boasting.
+3. **The voice of the catalog**: heavy black headlines that speak as plainly as a protest poster, with ranks and issue numbers set in serif italic, like the running head of a field report.
 
-转译成一个没有宣传图、只有中文与数据的 App:
-- **数据就是山**:产品的增长画成山。榜单首页是一张**高山全景图**——每个产品是一座峰,峰高 = 倍数,峰顶像登山全景图一样标出「489×」。
-- **详情页 = 一座山的档案 + 产品规格页**。
-- **我的 = 一张牛皮纸吊牌**。
+Translated into an app with no campaign imagery, only text and data:
+- **The data is the mountain**: product growth is drawn as mountains. The rankings home screen is an **alpine panorama**, where each product is a peak, peak height = growth multiple, and each summit is annotated "489×" the way a mountaineering panorama names its peaks.
+- **Detail = a mountain's dossier + a product spec page**.
+- **Profile = a kraft-paper hangtag**.
 
-## 2. 颜色
+## 2. Color
 
-- 底色 `canvas` 未染色帆布;文字近黑 `ink` 三档。
-- `sky` 只住在「天空」里(全景图、山脊面板),永远是水平平涂条带,越靠地平线越窄(权重 3.2 / 1.6 / 1.1 / 0.8 / 0.6 / 0.5)。
-- `tag` 牛皮纸只给吊牌。
-- `ember` 一屏一次。
+- The background is `canvas`, undyed canvas; text is near-black `ink` in three steps.
+- `sky` lives only in the "sky" (the panorama and ridgeline panels). It is always flat horizontal bands, narrowing toward the horizon (weights 3.2 / 1.6 / 1.1 / 0.8 / 0.6 / 0.5).
+- `tag` kraft is reserved for the hangtag.
+- `ember` appears once per screen.
 
-## 3. 字体
+## 3. Typography
 
-- 大标题 PingFang SC heavy,短句,像海报。
-- 数字 SF Pro black compressed。**「×」与数字同色同重,只小一号**。
-  (iter1 教训:灰色小「×」挂在大数字右下角,读起来像关闭按钮。)
-- 正文 PingFang SC regular。iOS 没有内置简体宋体(Hiragino Mincho 缺简体字,混排会跳字),
-  衬线 New York 只排拉丁与数字;如可打包开源字体,中文正文可换 Noto Serif SC / 思源宋体。
+- Headlines are PingFang SC heavy, in short phrases, like a poster.
+- Numerals are SF Pro black compressed. **The "×" shares the numeral's color and weight and is only one size smaller.**
+  (Lesson learned: a small gray "×" hanging off the lower right of a large numeral reads as a close button.)
+- Body is PingFang SC regular. iOS ships no built-in Simplified Chinese serif (Hiragino Mincho lacks Simplified glyphs, so mixed setting causes fallback jumps),
+  so the serif New York sets Latin and numerals only. If open-source fonts can be bundled, CJK body text may switch to Noto Serif SC / Source Han Serif.
 
-## 4. 组件
+## 4. Components
 
-- **织标**:黑底白字,高度跟着文字走(上下 4pt),左侧 4pt 宽天色竖条**叠在**织标里,不撑高它。
-  (iter1 教训:色条把织标撑成 60pt 高的黑方块,像按钮不像织标。)
-- **全景图**(榜单头图,全宽出血,高 250):天色条带 + 两层山。
-  - **山只占面板下 55%**,峰之间的谷要低到能露出红 / 橙 / 金三条暖带——黄昏的暖色才是 Patagonia,只剩紫色就成了夜景。
-  - 前山纯黑;后山用 `#3A1846` 平涂(不透明),比前山高低错开,做出纵深。
-  - 峰形不对称:左坡长、右坡陡,每座峰带一个副峰缺口;禁止等腰三角。
-  - 峰高 = 0.24 + 0.32 × log(倍数)/log(最大倍数)(单位:面板高度),最高峰放中间。
-  - 峰顶细线 0.5pt 白,从标注**下方**起笔、到峰顶前 4pt 收,绝不穿过数字。
-  (iter1 教训:头名一条「平地 + 悬崖」曲线放大成头图 = 复古条纹旗。iter2 教训:等腰三角 + 黑山占半屏 = 万圣节剪影,暖带全被挡住。)
-- **海拔剖面**(详情,高 190):单个产品的曲线,对数缩放,画成剖面而不是头图——
-  峰值高度拉一条白色 0.5pt 虚线横穿天空并标「31」,起点标「3」;面板下沿每天一根 4pt 刻度,两端写「14 天前 / 今天」。
-  (iter2 教训:详情面板和首页全景图长得一样,重复;剖面要有刻度,像登山路线的海拔图。)
-- **规格表**:顶部 1pt ink 粗线,行间 0.5pt `rule`;左列 11pt ink-3,右列 15pt ink。
-- **缝线**:1pt,针脚 [2.5,2.5],圆头,内缩 4pt,颜色 ink-3——要细到第一眼看是「面料」,第二眼才看出是线。
-  (iter1 教训:长虚线 = 优惠券裁剪线。iter2 教训:1.2pt ink-2 仍然太抢,像虚线框。)
-- **吊牌**:牛皮纸 `tag`,顶部两角切角,旋转 -1.5°;穿孔外加一圈 ink-2 金属扣眼;**一根绳子从扣眼往上出屏**(绳子跟着吊牌一起旋转);
-  吊牌内容排满:织标 + 期号 → 大字「登录」→ 粗线 → 三格规格(期号 / 日期 / 版本)→ 主按钮做成吊牌底部的黑色整条,ember 只给箭头。
-  (iter2 教训:没画绳子的吊牌只是一张斜放的米色卡;下半截空着,按钮像浮在纸上的贴纸。)
-- **列表行**:衬线斜体排名 + 图标 + 品名 + 完整的「为什么」(不截断)+ 右侧倍数与「3 → 31」。不放迷你曲线(16pt 高的曲线像乱涂)。
-  头名倍数用 ember——这就是榜单页唯一的 ember。
+- **Woven label**: white text on black. Height follows the text (4pt above and below). A 4pt-wide vertical sky strip on the left is **overlaid inside** the label and never adds to its height.
+  (Lesson learned: the color strip stretched the label into a 60pt-tall black block that looked like a button, not a label.)
+- **Panorama** (rankings hero, full-bleed, height 250): sky bands + two layers of mountains.
+  - **Mountains occupy only the bottom 55% of the panel.** The valleys between peaks must dip low enough to reveal the three warm bands (red / orange / gold). The warmth of dusk is what makes it Patagonia; with only purple left, it becomes a night scene.
+  - The front range is pure black. The back range is a flat fill of `#3A1846` (opaque), offset higher and lower than the front range to create depth.
+  - Peaks are asymmetric: a long left slope, a steep right slope, and a notched sub-peak on every mountain. Isosceles triangles are forbidden.
+  - Peak height = 0.24 + 0.32 × log(multiple)/log(max multiple) (unit: panel height). The tallest peak sits in the center.
+  - The summit leader line is 0.5pt white. It starts **below** the annotation and stops 4pt short of the summit, and it never crosses a numeral.
+  (Lessons learned: enlarging the top-ranked item's "flat ground + cliff" curve into a hero produced a retro striped flag. Isosceles triangles with black mountains filling half the screen produced a Halloween silhouette that hid every warm band.)
+- **Elevation profile** (detail, height 190): a single product's curve on a log scale, drawn as a profile and not as a hero.
+  A white 0.5pt dashed line crosses the sky at peak height and is labeled "31"; the starting point is labeled "3". Along the bottom edge of the panel sits one 4pt tick per day, with "14 days ago / Today" at the two ends.
+  (Lesson learned: the detail panel looked identical to the home panorama and felt repetitive. A profile needs ticks, like the elevation chart of a climbing route.)
+- **Spec table**: a 1pt ink heavy rule on top and 0.5pt `rule` between rows; left column 11pt ink-3, right column 15pt ink.
+- **Stitch line**: 1pt, dash pattern [2.5,2.5], round caps, inset 4pt, color ink-3. It should be fine enough to read as "fabric" at first glance and as thread only at second glance.
+  (Lessons learned: long dashes read as a coupon cut line. At 1.2pt in ink-2 the line was still too loud and read as a dashed frame.)
+- **Hangtag**: kraft `tag`, both top corners clipped, rotated -1.5°. The punched hole is ringed by an ink-2 metal eyelet, and **a string runs from the eyelet up and off the screen** (the string rotates with the tag).
+  The tag is filled edge to edge: woven label + issue number → large "Sign In" → heavy rule → three spec cells (issue / date / version) → the primary button, rendered as a full-width black bar along the bottom of the tag, with ember on the arrow only.
+  (Lesson learned: a hangtag with no string is just a tilted beige card. With its lower half left empty, the button looked like a sticker floating on the paper.)
+- **List row**: serif-italic rank + icon + product name + the full "why" (never truncated) + the multiple and "3 → 31" on the right. No sparklines (a 16pt-tall curve looks like a scribble).
+  The top-ranked multiple is set in ember, and that is the only ember on the rankings screen.
 
-## 5. 页面
+## 5. Screens
 
-- 榜单:织标 + No. 期号 → 日期 → 海报大标题(自写的标题不用半角逗号:「今天 6 座山 / 在长高。」)→ **全景图(出血)** → 分段 → 排名列表(01–06,和峰顶标号对应)。
-- 详情:返回 → 来源织标 → 大标题 + 副题 → 海拔剖面 → 为什么在涨 / 它是什么 → 规格表 → 一条缝线行「找能抄的打法」把人送去问一问(文案取自 Fixture 的建议)。
-  规格值去掉重复词(「上架」行的值不再以「上架」结尾)。
-- 问一问:一张海报的构图——织标 → 大标题(天空)→ 副题 → **地平线**:全宽出血的矮全景(高 ≈150,无标注,同一套数据山)→ 三条缝线建议 → 输入框(唯一的 ember 发送键)。
-  (iter2 教训:标题和建议之间留了 300pt 空白,不是留白是没做完;Patagonia 海报是「字在天上,人在山下」。)
-- 我的:标题 → **牛皮纸吊牌**(登录)→ 规格行 → 页脚小字。不再贴彩虹分隔线。
-  (iter1 教训:底部那条色带像贴上去的彩虹,而且下半屏全空。)
+- Rankings: woven label + No. issue number → date → poster headline (headlines written for the app take no commas and break the line instead: "6 mountains / rising today.") → **panorama (full-bleed)** → segmented control → ranked list (01–06, matching the summit labels).
+- Detail: back → source woven label → headline + subtitle → elevation profile → why it's rising / what it is → spec table → a single stitched row, "Find a playbook worth borrowing", that sends the user to Ask (copy drawn from the app's suggested prompts).
+  Spec values drop redundant words (the value in the "Released" row no longer ends with "released").
+- Ask: composed as a single poster. Woven label → headline (the sky) → subtitle → **horizon**: a short full-bleed panorama (height ≈150, no annotations, the same data mountains) → three stitched suggestions → input field (with the screen's only ember, on the send button).
+  (Lesson learned: 300pt of empty space between the headline and the suggestions read as unfinished, not as whitespace. A Patagonia poster puts "the words in the sky, the people below the mountain".)
+- Profile: title → **kraft hangtag** (sign-in) → spec rows → footer fine print. No rainbow divider.
+  (Lesson learned: the color band at the bottom looked like a pasted-on rainbow, and the lower half of the screen was empty.)
 
-## 6. 禁止
+## 6. Don't
 
-- 平滑渐变、玻璃拟态、阴影卡片、霓虹色。
-- Patagonia 官方 Logo、Fitz Roy 剪影原形、官方摄影。山只能由数据生成。
-- 商业字体文件;只写字体族与系统替代。
+- Smooth gradients, glassmorphism, shadowed cards, neon colors.
+- The official Patagonia logo, the original Fitz Roy silhouette, or official photography. Mountains may only be generated from data.
+- Commercial font files. Specify font families and system substitutes only.
 
-## 7. 标志性瞬间(遮住 Logo 也认得出)
+## 7. Signature Moments (recognizable with the logo covered)
 
-1. 榜单头图:黄昏条带里的六座黑山,峰顶标「01 489×」——像登山全景图。
-2. 详情:一座山的海拔剖面,虚线标出峰值。
-3. 问一问:字在天上、人在山下的海报。
-4. 我的:挂着绳子的牛皮纸吊牌。
-5. 织标:黑底白字 + 一窄条天色。
+1. Rankings hero: six black mountains in dusk bands, summits labeled "01 489×", like a mountaineering panorama.
+2. Detail: one mountain's elevation profile, with a dashed line marking the peak.
+3. Ask: the poster with the words in the sky and the people below the mountain.
+4. Profile: the kraft hangtag hanging from its string.
+5. Woven label: white on black + a narrow strip of sky.
 
-## 8. 自检清单
+## 8. Self-Review Checklist
 
-- [ ] 每屏只有一处 ember。
-- [ ] 天色永远是平涂条带,暖带(红 / 橙 / 金)看得见。
-- [ ] 没有一条细线穿过文字;没有一座等腰三角山。
-- [ ] 没有被截断成「…」的正文。
-- [ ] 中文不出现衬线混排;衬线斜体只给 No. / 01。
+- [ ] Exactly one use of ember per screen.
+- [ ] The sky is always flat bands, and the warm bands (red / orange / gold) are visible.
+- [ ] No hairline crosses any text; no mountain is an isosceles triangle.
+- [ ] No body text is truncated to "…".
+- [ ] No serif is mixed into CJK text; serif italic is reserved for No. / 01.
 
-## 9. iter3 真机复盘与遗留(下一轮从这里开始)
+## 9. On-Device Review and Open Issues (start the next revision here)
 
-已成立:全景图(不对称双层山、峰顶标注、暖带可见)、海拔剖面(刻度 + 峰值虚线)、地平线海报、挂绳吊牌、织标;每屏一处 ember。
-遗留:
-- 全景图底部黑色地面仍占约 13%,最下面的金色带几乎被挡住;可把前山基线降到 0.08、谷底降到 0.07。
-- 详情剖面:峰值落在最右边缘,读成一面墙;剖面右侧应留 8% 余白。凹谷里露出的一小块红橙像熔岩池,剖面下方的天色可只保留到紫红带。
-- 详情规格表的「单日安装 3 → 31」与剖面上方的数字重复,规格表可只留来源 / 上架 / 开发者地区等非数字事实。
-- 问一问:地平线上方仍有约 40pt 空白;副题可下移贴近地平线,做成「山前的一行小字」。
-- 我的:吊牌角上的 No. 24 与格子里的期号重复;吊牌下方的列表区偏普通,可改成吊牌背面的「规格」排印。
+Established: the panorama (asymmetric two-layer mountains, summit annotations, visible warm bands), the elevation profile (ticks + dashed peak line), the horizon poster, the hangtag on its string, the woven label, and one ember per screen.
+
+Open issues:
+- Panorama: the black ground at the bottom still takes up about 13%, almost hiding the lowest gold band. Lower the front-range baseline to 0.08 and the valley floors to 0.07.
+- Detail profile: the peak lands on the far right edge and reads as a wall, so leave an 8% margin on the right side of the profile. The small patch of red-orange exposed in the dip looks like a lava pool, so the sky beneath the profile can stop at the magenta band.
+- Detail spec table: "Daily installs 3 → 31" repeats the numbers above the profile. The table can keep only non-numeric facts such as source / release / developer region.
+- Ask: about 40pt of empty space remains above the horizon. Move the subtitle down against the horizon, as "a single line of small type in front of the mountains".
+- Profile: the No. 24 in the tag's corner repeats the issue number in the spec cells. The list area below the tag feels generic and could be reset as "spec" typography on the back of the hangtag.

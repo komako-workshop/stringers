@@ -1,85 +1,85 @@
-# Substack v2 · 暖橙书签与独立专栏的衬线阅读
+# Substack · A Warm Orange Bookmark and Serif Reading for Independent Columns
 
-> 独立设计语言研究,inspired by Substack。不隶属于 Substack Inc.,不使用其 Logo、商标字形、商业字体或官方摄影;「Substack」为其商标。
-> 版本:v3.1(iter3 看图后补「已知未解」;正文规则即 iter3 所用 v3;演化见 `../stringers-test/substack-v2/evolution.md`)
+> An independent design-language study, inspired by Substack. Not affiliated with Substack Inc. It does not use Substack's logo, trademark glyphs, commercial typefaces, or official photography. "Substack" is a trademark of its owner.
+> Version: v3.1 (adds the "Known Open Issues" section; the body rules are unchanged from v3)
 
-## 0. 灵魂:一句话
+## 0. Soul: In One Sentence
 
-**一封每天准时到的独立专栏来信**:白纸、暖黑的衬线字、一枚暖橙书签。遮掉 Logo 也能认出 Substack,靠的是:
+**A letter from an independent column that arrives on time every day**: white paper, warm-black serif type, and a single warm orange bookmark. Cover the logo and you can still recognize Substack, because of the following:
 
-1. **作者在前,平台在后**:每一屏都像某一份「刊物」的地盘——方形刊物头像 + 刊名 + 一句话简介 + 订阅。平台本身几乎不出声。
-2. **衬线写内容,无衬线管控件**:标题与正文是衬线(Spectral 气质),按钮、标签、导航、元数据是系统无衬线。两种声音从不混用。
-3. **一个暖橙 #FF6719**:只出现在刊物头像、书签、「订阅/主操作」按钮、数据里「今天」那一点。橙是邀请,不是装饰。
-4. **白纸 + 暖灰**:纸是白的,但所有灰都偏暖(像米色纸透过来的灰),墨是暖黑不是纯黑。
-5. **列表即目录**:文章行没有卡片外框——左边文字、右边小方图、一根发丝线。像邮件收件箱,也像报纸目录。
-6. **订阅框**:一个输入框 + 一颗橙色按钮并排——Substack 最被人认得的组件。
-7. **封面 → 标题 → 副题 → 署名 → ♡ 💬 ↻**(v2 新增):Substack 每篇文章在信息流里都是这个顺序。没有照片的时候,封面就用**排印封面**:暖灰底上一个大号墨色衬线数字 + 一根墨色走势线、末点一粒橙,像专栏作者自己做的题图。这是 iter1 缺的「想截图」瞬间。
-8. **橙色配额**(v2 新增,v3 收紧):一屏最多 3 处橙——刊物头像、书签或一个主操作、数据里的「今天」。iter1 的首页有 6 处橙(订阅按钮、书签、眉题、大数字、图表填充、下划线),立刻像促销页而不像专栏。
-9. **Notes 式来信**(v3 新增):Substack 的 Notes / Chat 是「作者直接对你说话」的短帖——头像 + 刊名 + 一段衬线短文。用它承载副标题类文案(如 askSub),比一行灰字更像 Substack,也能填满空白。
+1. **Author first, platform second**: every screen feels like the territory of one particular publication — a square publication mark, the publication name, a one-line description, and Subscribe. The platform itself barely speaks.
+2. **Serif writes the content, sans-serif runs the controls**: headlines and body text are serif (in the spirit of Spectral); buttons, tabs, navigation, and metadata are system sans-serif. The two voices never mix.
+3. **One warm orange, #FF6719**: it appears only on the publication mark, the bookmark, the Subscribe / primary action button, and the "today" point in data. Orange is an invitation, not decoration.
+4. **White paper + warm grays**: the paper is white, but every gray leans warm (like gray seen through cream paper), and the ink is warm black, not pure black.
+5. **The list is a table of contents**: post rows have no card outline — text on the left, a small square image on the right, one hairline. It reads like an email inbox, or a newspaper index.
+6. **The subscribe field**: one input and one orange button side by side — Substack's most recognizable component.
+7. **Cover → title → subtitle → byline → like · comment · restack**: every Substack post in the feed follows this order. When there is no photograph, the cover becomes a **type cover**: a large ink-colored serif number on a warm gray ground, plus one ink trend line ending in a single orange dot, like a header image the columnist made themselves. This is the moment worth screenshotting.
+8. **The orange quota**: at most 3 orange elements per screen — the publication mark, the bookmark or one primary action, and the "today" point in data. A home screen with 6 orange elements (subscribe button, bookmark, eyebrow, big number, chart fill, underline) immediately reads as a promotion page, not a column.
+9. **Notes-style letters**: Substack's Notes / Chat are short posts where the author speaks to you directly — avatar + publication name + a short serif paragraph. Use this form to carry subtitle-type copy (such as `askSub`). It feels more like Substack than a line of gray text, and it fills empty space.
 
-## 1. 色彩
+## 1. Color
 
-| 角色 | Hex | 用法 |
+| Role | Hex | Usage |
 |---|---|---|
-| 纸 bg | `#FFFFFF` | 页面底色 |
-| 面 surface | `#F7F5F1` | 暖灰面:输入框、订阅框底、引用块、数据图底 |
-| 墨 ink | `#1C1B19` | 标题;正文用 `#36342F`(更柔) |
-| 次级 | `#6E6963` | 导语、署名、元数据(白底 ≈5.5:1) |
-| 线 | `#E8E5DF` | 发丝线 0.5–1px |
-| 强调 accent | `#FF6719` | 刊物头像、书签、主操作按钮、数据里「今天」那一点。**白底小字不用它**(对比 3:1);**一屏 ≤3 处**。分区标签选中下划线改用墨色(v3) |
-| 橙字 accentInk | `#C2470E` | 必须用橙色写的小字(眉题、行内链接),白底 ≈5:1 |
+| Paper `bg` | `#FFFFFF` | Page background |
+| Surface `surface` | `#F7F5F1` | Warm gray surface: inputs, subscribe field ground, quote blocks, data chart ground |
+| Ink `ink` | `#1C1B19` | Headlines; body text uses `#36342F` (softer) |
+| Secondary | `#6E6963` | Deks, bylines, metadata (≈5.5:1 on white) |
+| Line | `#E8E5DF` | Hairlines, 0.5–1px |
+| Accent `accent` | `#FF6719` | Publication mark, bookmark, primary action button, the "today" point in data. **Never for small text on white** (3:1 contrast); **≤3 per screen**. The selected section-tab underline uses ink instead |
+| Orange text `accentInk` | `#C2470E` | Small text that must be orange (eyebrows, inline links), ≈5:1 on white |
 
-只出浅色。不用渐变,不用阴影(浮层除外),不用毛玻璃大面积。
+Light mode only. No gradients, no shadows (overlays excepted), no large areas of frosted glass.
 
-## 2. 字体
+## 2. Typography
 
-- **内容衬线**:Latin/数字用 **Spectral**(OFL 开源,Substack 默认正文字体的同族气质);中文落到 **Noto Serif SC / 思源宋体**(OFL);韩文落到 Noto Serif KR。三者做 cascade,一个字体名即可混排。iOS 系统备选:New York / Iowan Old Style + 宋体缺省时退回 PingFang。
-- **控件无衬线**:SF Pro + PingFang SC(系统)。
-- 字号(pt):刊名 26 Bold · 头条标题 28 Bold · 文章标题 19 SemiBold · 正文 18 Regular / 行距 1.6 · 导语 17 Regular 次级色 · 控件 15 Semibold · 元数据 13 · 眉题 12 Semibold 字距 +0.6。
-- 大数字(倍数)用 Spectral,齐线数字;封面大数字用墨色,不用橙色(橙只给线上的「今天」那一点)。
-- **元数据行用 Substack 的写法**:无衬线 12 Medium、全大写拉丁 + 字距 0.8,如 `02 · GOOGLE PLAY`。它替代 iter1 那种橙色眉题。
-- Noto Serif SC 自带 Latin;Spectral 只用在纯数字/纯拉丁的独立文本上,不和中文混排(cascade 里 Latin 主字体会把中文行高撑乱)。
+- **Content serif**: Latin and numerals use **Spectral** (OFL open source, the same family character as Substack's default body typeface); Chinese falls to **Noto Serif SC / Source Han Serif** (OFL); Korean falls to Noto Serif KR. The three form a cascade, so a single font name handles mixed-script text. iOS system alternatives: New York / Iowan Old Style, falling back to PingFang where no CJK serif is available.
+- **Control sans-serif**: SF Pro + PingFang SC (system).
+- Sizes (pt): publication name 26 Bold · lead headline 28 Bold · post title 19 SemiBold · body 18 Regular / line height 1.6 · dek 17 Regular in secondary color · controls 15 Semibold · metadata 13 · eyebrow 12 Semibold, tracking +0.6.
+- Large numbers (multipliers) use Spectral with lining figures. The big cover number is ink, not orange (orange belongs only to the "today" point on the line).
+- **Metadata rows follow Substack's convention**: sans-serif 12 Medium, all-caps Latin, tracking 0.8, e.g. `02 · GOOGLE PLAY`. This replaces an orange eyebrow.
+- Noto Serif SC ships with its own Latin. Use Spectral only for standalone text that is purely numeric or purely Latin, never mixed inline with CJK (a Latin primary font in the cascade distorts CJK line height).
 
-## 3. 标志性组件
+## 3. Signature Components
 
-1. **刊物头像 Pub mark**:圆角 8 的方块,`#FF6719` 底,白色衬线「值」。所有页面的「这是谁的刊物」锚点。
-2. **书签 Ribbon**:一枚暖橙竖向书签(矩形 + 底部 V 形缺口),**夹在排印封面的上沿**,写排名「1」——像读者真把书签夹进了这一期。全 App 只出现这一枚;其余地方的「收藏」用线性书签图标。
-3. **文章行 Post row**:元数据行(`02 · GOOGLE PLAY`)→ 衬线标题 ≤3 行 → 衬线导语 2 行(次级色)→ 数据行(×11 · 637 → 7,091 · 上架时间)+ 右端线性书签图标;右侧 64pt 圆角 6 方图。行间发丝线,上下 20pt。**导语必须有**:没有导语的行就是数据表,不是专栏目录。
-3b. **排印封面 Type cover**:**2:1**(v3:16:9 在手机上把首屏吃光,第 2 条被 tab 栏压住;2:1 让首屏能看到第 2 条的标题和导语),暖灰面 `#F7F5F1`,圆角 6;左下大号 Spectral 墨色倍数 + 一行无衬线「单日安装 3 → 31」,右半部一根 2pt 墨色走势线,末点橙色。不用图表坐标轴,它是题图不是仪表盘。
-4. **订阅框 Subscribe field**:暖灰底输入框 + 橙色实心按钮,8pt 圆角,高 48。
-5. **互动栏 Engagement bar**:心形 · 评论 · 转发(restack 双箭头)· 分享,线性图标。**放在署名行下方、上下两根发丝线夹住**(Substack 文章页的位置),不做悬浮胶囊——iter1 的悬浮条压住了图注,也太像通用 App。首页头条下也放一条小号的(只图标,不编造数字)。
-5b. **已订阅按钮**:刊头右侧用描边灰「已订阅」而不是橙色「订阅」——用户就在自己的 App 里,橙色订阅按钮只留给「我的」页的登录框。
-6. **分区标签 Section tabs**:无衬线 15,选中墨色 + 2pt **墨色**下划线,其余次级色。(iter2 首页橙色有 4 处,下划线让位给书签。)
-7. **引文 Pull quote**:衬线 21,左侧 3pt 橙竖线。
+1. **Publication mark (Pub mark)**: a square with corner radius 8, `#FF6719` fill, and a single white serif initial. It anchors "whose publication is this" on every page.
+2. **Bookmark (Ribbon)**: one warm orange vertical bookmark (a rectangle with a V-shaped notch at the bottom), **clipped to the top edge of the type cover**, carrying the rank "1" — as if the reader had actually slipped a bookmark into this issue. It appears exactly once in the entire app; everywhere else, "save" uses an outline bookmark icon.
+3. **Post row**: metadata row (`02 · GOOGLE PLAY`) → serif title, ≤3 lines → serif dek, 2 lines (secondary color) → data row (×11 · 637 → 7,091 · release date) with an outline bookmark icon at the right end; a 64pt square image with corner radius 6 on the right. Hairline between rows, 20pt above and below. **The dek is mandatory**: a row without a dek is a data table, not a column's table of contents.
+3b. **Type cover**: **2:1** (16:9 consumes the whole first screen on a phone and pushes the second item under the tab bar; 2:1 keeps the second item's title and dek visible above the fold), warm gray surface `#F7F5F1`, corner radius 6. Bottom left: a large Spectral multiplier in ink plus one sans-serif line such as "Daily installs 3 → 31". Right half: a 2pt ink trend line with an orange end point. No chart axes — it is a header image, not a dashboard.
+4. **Subscribe field**: warm gray input + solid orange button, 8pt corner radius, height 48.
+5. **Engagement bar**: heart · comment · restack (double arrow) · share, as outline icons. **Place it below the byline, held between two hairlines** (its position on a Substack post page). Do not make it a floating pill — a floating bar covers captions and looks like a generic app. The home lead story also gets a small version (icons only, no invented counts).
+5b. **Subscribed button**: on the right of the masthead, use an outlined gray "Subscribed" rather than an orange "Subscribe" — the user is already inside their own app, so the orange subscribe button is reserved for the sign-in field on the profile page.
+6. **Section tabs**: sans-serif 15; selected state is ink with a 2pt **ink** underline, the rest in secondary color. (The underline yields its orange to the bookmark to stay within the quota.)
+7. **Pull quote**: serif 21, with a 3pt orange vertical rule on the left.
 
-## 4. 版式
+## 4. Layout
 
-- 边距 20;阅读栏最宽 600。
-- 节奏 4 的倍数:8 / 12 / 16 / 20 / 24 / 32。
-- 圆角:按钮/输入 8,方图 6,刊物头像 8,胶囊只给徽章。
+- Margins 20; reading column max width 600.
+- Rhythm in multiples of 4: 8 / 12 / 16 / 20 / 24 / 32.
+- Corner radii: buttons / inputs 8, square images 6, publication mark 8. Pills are for badges only.
 
-## 5. 页面
+## 5. Pages
 
-- **boards**:刊头(刊物头像 + 刊名 + 日期 · 今日条数 + 描边「已订阅」)→ 分区标签 → 头条(2:1 排印封面 + 书签「1」→ 元数据行 → 24pt 标题 → 导语 → 小互动栏)→ 文章行列表。头条元数据**不写「01」**(书签已经说了),也**不再放署名行**(和元数据里的来源重复)。
-- **detail**:顶部细导航(返回、刊名、更多)→ 元数据行 → 标题 → 副题(what)→ 署名行 → **发丝线夹住的互动栏** →「为什么是现在」+ 橙竖线引文(why)→ 图 1(暖灰底,from → to 与倍数)+ 图注。
-- **ask**:标题在上;**askSub 做成一条 Notes 式来信**(刊物头像 + 「什么值得做 · 作者」+ 衬线短文,上下发丝线),填掉 iter2 标题与建议之间 250pt 的空洞;**三条建议下沉贴近输入框**(iter1 中段空了一大块);输入框做成**订阅框同款**(描边 8pt + 右侧橙色方按钮带箭头),不用圆形发送键——圆键是通用聊天模板。
-- **me**:刊物订阅页的形态:暖灰面托住上半部,**一直铺进状态栏**(iter2 顶部留了一条白缝,像没对齐)(刊物头像、刊名、简介、订阅框「手机号 + 验证码 / 登录」),白纸下半部是发丝线列表(每行前加线性图标,给下半屏一点重量)与页脚;页脚前放一枚小号墨色书签线稿作为落款。
-- **detail**(v3 补充):署名行右侧不放「已订阅」(和顶栏重复、显得像按钮却不能点)。
+- **boards**: masthead (publication mark + publication name + date · today's item count + outlined "Subscribed") → section tabs → lead story (2:1 type cover + bookmark "1" → metadata row → 24pt title → dek → small engagement bar) → post row list. The lead story's metadata **omits "01"** (the bookmark already says it) and **drops the byline row** (it duplicates the source in the metadata).
+- **detail**: slim top navigation (back, publication name, more) → metadata row → title → subtitle (the what) → byline row → **engagement bar held between hairlines** → a "Why now" section + pull quote with orange rule (the why) → Figure 1 (warm gray ground, from → to and the multiplier) + caption.
+- **ask**: title on top; **`askSub` becomes a Notes-style letter** (publication mark + "publication name · Author" + a short serif paragraph, hairlines above and below), filling what would otherwise be a 250pt void between the title and the suggestions; **the three suggestions sink down to sit close to the input** (avoiding a large empty middle); the input matches **the subscribe field** (8pt outlined field + an orange square button with an arrow on the right), not a circular send button — a circular button is the generic chat template.
+- **me**: shaped like a publication's subscribe page. A warm gray surface holds the upper half and **extends all the way into the status bar** (a white gap at the top reads as misalignment); it contains the publication mark, publication name, description, and a subscribe field ("phone number + verification code / Sign in"). The white-paper lower half is a hairline list (each row led by an outline icon, to give the lower half some weight) and a footer; before the footer, place a small ink outline bookmark as a sign-off.
+- **detail** (addendum): do not place "Subscribed" on the right of the byline row (it duplicates the top bar and looks like a button that cannot be tapped).
 
-## 6. 禁止
+## 6. Don'ts
 
-- 不做卡片阴影堆叠;不用橙色大面积铺底;不用 emoji;不编造数据(只用 Fixture);不用官方 Logo(书签 + 三横线的组合图形)。
+- No stacked card shadows; no large orange fills; no emoji; no invented data (use fixture data only); no official logo (the combined bookmark + three-lines mark).
 
-## 7. 字体落地(实测)
+## 7. Font Implementation (Tested)
 
-- iOS 26 模拟器里没有任何中文衬线(只有 New York / Charter / Iowan / Georgia 等拉丁衬线),所以中文衬线必须随 App 打包:Noto Serif SC(OFL)按页面实际用字子集化,5 个字重约 1.4MB;韩文标题(희담필터)靠 Noto Serif KR 子集做 cascade,否则会掉回黑体。
-- `UIFontDescriptor(name: "NotoSerifSC-Bold").addingAttributes([.cascadeList: [NotoSerifKR-Bold]])` 一个字体对象就能中韩拉丁混排。
-- Spectral 只用于独立数字(封面 ×10、3 → 31、建议序号)和书签里的「1」。
+- The iOS 26 simulator ships no CJK serif at all (only Latin serifs such as New York / Charter / Iowan / Georgia), so a CJK serif must be bundled with the app: Noto Serif SC (OFL), subset to the glyphs each page actually uses, comes to about 1.4MB for 5 weights. Korean titles rely on a Noto Serif KR subset in the cascade; otherwise they fall back to a sans-serif.
+- `UIFontDescriptor(name: "NotoSerifSC-Bold").addingAttributes([.cascadeList: [NotoSerifKR-Bold]])` — a single font object handles mixed Chinese, Korean, and Latin text.
+- Spectral is used only for standalone numerals (the cover's ×10, 3 → 31, suggestion numbering) and the "1" inside the bookmark.
 
-## 8. iter3 看图后:已知未解(下一轮从这里开始)
+## 8. Known Open Issues (Start Here Next Round)
 
-1. **ask 页两枚「值」**:顶栏刊物头像 + 来信头像同屏,橙色正好压在 3 处上限。下一轮顶栏改成纯文字「问一问」。
-2. **文章行的书签图标**跟着文字栏右端,而不是对齐右侧方图的右缘;应把数据行拉通到整行宽度。
-3. **中文断行**:窄栏导语出现「上 / 线」这种词中断行;可给导语加 `lineLimit(2)` 之外的 `.truncationMode(.tail)` 或把方图缩到 56pt 换宽度。
-4. **me 页下半屏**仍偏空;没有真实的订阅/收藏数据可放,宁可留白也不编造。
-5. 详情页首屏看不到订阅框;它属于文章末尾,首屏不强塞。
+1. **Two publication marks on the ask page**: the top-bar publication mark and the letter's avatar share the screen, putting orange exactly at the limit of 3. Next round, change the top bar to a plain text title, "Ask".
+2. **The bookmark icon in post rows** follows the right end of the text column instead of aligning with the right edge of the square image; the data row should span the full row width.
+3. **CJK line breaking**: in the narrow column, deks break in the middle of a word. Either add `.truncationMode(.tail)` alongside `lineLimit(2)` on the dek, or shrink the square image to 56pt to gain width.
+4. **The lower half of the me page** still feels empty; there is no real subscription or saved-item data to show, and empty space is better than invented data.
+5. The subscribe field is not visible on the first screen of the detail page; it belongs at the end of the post and should not be forced above the fold.

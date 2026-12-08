@@ -1,93 +1,97 @@
-# Loewe v2 — 移动端设计语言(inspired by Loewe)
+# Loewe v2 — Mobile Design Language (inspired by Loewe)
 
-> v1.0(3 轮真机闭环后定稿)· 独立设计语言研究,灵感来自 Loewe 的工坊与出版物气质。不含任何商业字体文件、官方标识、官方摄影或受版权保护的角色。
+> v1.0 (finalized after three rounds of on-device review) · An independent design-language study inspired by the workshop and publishing sensibility of Loewe. Contains no commercial font files, official marks, official photography, or copyrighted characters.
 
-## 0. 灵魂
+## 0. Soul
 
-**一本手工装订的当代艺术图录:烟灰白的纸,烟草墨的字,每件作品是一块挂釉陶片或一块烙过印的皮。**
+**A hand-bound contemporary art catalogue: smoke-white paper, tobacco-ink type, and every work a glazed ceramic shard or a piece of branded leather.**
 
-遮掉 Logo 也能认出的东西不是某个颜色,而是三种手艺同时在场:
-1. **出版物的秩序** —— Loewe 的包装被做成图书馆典籍式书盒,字标取自 Berthold Wolpe 1937 年 Pegasus 的书卷衬线。界面就是一本书:书眉、页码、图版号、说明牌。
-2. **皮革的手作** —— 烙印(徽记本身源自牛皮烙印铁)、压印、明线缝、封边。
-3. **西班牙陶土的温度** —— 赤陶、鞣革棕、赭石、橄榄釉,只在「图版」上出现,像画册里贴进去的彩页。
+What stays recognizable with the logo covered is not a single color. It is three crafts present at once:
 
-## 1. 色彩
+1. **The order of a publication.** Loewe's packaging is built like library-edition book boxes, and its wordmark draws on the bookish serif of Berthold Wolpe's 1937 Pegasus. The interface is a book: running heads, page numbers, plate numbers, wall labels.
+2. **The handwork of leather.** Branding (the emblem itself descends from a cattle-branding iron), debossing, visible topstitching, sealed edges.
+3. **The warmth of Spanish clay.** Terracotta, tanned-leather brown, ochre, olive glaze. These appear only on plates, like color pages tipped into a catalogue.
 
-| Token | Hex | 用途 |
+## 1. Color
+
+| Token | Hex | Usage |
 |---|---|---|
-| `paper` 烟灰白 | `#F1ECE4` | 全局底,带一点暖的书纸 |
-| `humo` 烟 | `#E5DED3` | 面:输入框、分组底、图版的卡纸边 |
-| `ink` 烟草墨 | `#241B15` | 主文字 |
-| `sepia` 旧墨 | `#87776A` | 次级文字、书眉、页码、细线 |
-| `terracotta` 赤陶 | `#B0532E` | 唯一强调:选中、发送、倍数、此刻的点 |
-| `tan` 鞣革 | `#A8723F` | 皮面材质(封面、按钮) |
-| `bisque` 素坯 | `#DCC8AC` | 图版上未浸釉的陶土部分 |
-| 釉色图版组 | 赤陶 `#B0532E` · 蜜釉 `#B98A3E` · 橄榄 `#6F7350` · 瓷蓝 `#3E5672` · 土红 `#943B22` · 鞣革 `#A8723F` | 每件作品一块图版,按序号轮换 |
+| `paper` (smoke white) | `#F1ECE4` | Global background; book paper with a trace of warmth |
+| `humo` (smoke) | `#E5DED3` | Surfaces: input fields, grouped backgrounds, the mat border around plates |
+| `ink` (tobacco ink) | `#241B15` | Primary text |
+| `sepia` (aged ink) | `#87776A` | Secondary text, running heads, page numbers, fine rules |
+| `terracotta` | `#B0532E` | The only accent: selection, send, multipliers, the "now" dot |
+| `tan` (tanned leather) | `#A8723F` | Leather surfaces (covers, buttons) |
+| `bisque` | `#DCC8AC` | The unglazed clay area of a plate |
+| Glaze plate set | Terracotta `#B0532E` · Honey glaze `#B98A3E` · Olive `#6F7350` · Porcelain blue `#3E5672` · Earth red `#943B22` · Tan `#A8723F` | One plate per work, rotated by sequence number |
 
-> v0.3:去掉 v0.2 里两只发闷的泥棕釉(`#7B4A35` `#9C6B5A`),换成**瓷蓝**(西班牙彩陶的冷色,只作一枚对比色)和**土红**。一屏最多一块瓷蓝。
+> Palette note: two muddy clay-brown glazes (`#7B4A35`, `#9C6B5A`) were retired for reading as dull. They were replaced by **porcelain blue** (the cool note of Spanish painted ceramics, used strictly as a single contrast color) and **earth red**. At most one porcelain-blue plate per screen.
 
-- 强调色每屏 ≤ 3 处;图版色是「作品」不是「UI」,不计入强调。
-- 不用纯黑纯白;不用渐变当装饰,只允许极轻的材质明暗。
+- Accent color appears in no more than 3 places per screen. Plate colors are "works," not "UI," and do not count toward the accent budget.
+- No pure black and no pure white. No decorative gradients; only the faintest material shading is allowed.
 
-## 2. 字体
+## 2. Typography
 
-| 角色 | iOS 实现 | 开源 / Web 替代 |
+| Role | iOS implementation | Open-source / web alternative |
 |---|---|---|
-| 中文正文 / 标题 | PingFang SC Light / Regular / Medium | 思源黑体 Light;正文页可用思源宋体 |
-| 拉丁小标签、书眉(书卷衬线的近亲) | Optima(小号、全大写、字距 +1.5) | Marcellus / Cinzel(慎用) |
-| 数字与斜体说明 | **Baskerville** Regular / Italic(衬线、齐线数字) | Libre Baskerville / EB Garamond(开启 lnum) |
+| CJK body / headings | PingFang SC Light / Regular / Medium | Source Han Sans Light; Source Han Serif is acceptable on long-form reading pages |
+| Latin small labels and running heads (a close relative of the bookish serif) | Optima (small size, all caps, tracking +1.5) | Marcellus / Cinzel (use sparingly) |
+| Numerals and italic captions | **Baskerville** Regular / Italic (serif, lining figures) | Libre Baskerville / EB Garamond (enable `lnum`) |
 
-- 中文不用 Semibold 以上;重量来自尺寸和留白。
-- 倍数 `×489` 用 Baskerville,不用系统等宽。
-- **禁用旧式数字字体做数据**(v0.1 教训:Hoefler Text 把 `×10` 排成 `×IO`、`31` 排成 `3I`)。数据必须用齐线数字。
+- Never set CJK text heavier than Medium (no Semibold or above). Weight comes from size and whitespace.
+- Multipliers such as `×489` are set in Baskerville, not the system monospace.
+- **Never set data in an old-style-figure typeface.** Hoefler Text renders `×10` as `×IO` and `31` as `3I`. Data must use lining figures.
 
-## 3. 版式
+## 3. Layout
 
-- 页边 24 pt;正文行距 1.6。
-- 每页有**书眉**(左:栏目名;右:期号/图版号,sepia 11 pt)和**页码**(底部居中 `— 24 —` 式)。
-- 发丝线 0.5 pt sepia 30%。
-- 大量留白,但不是空:留白边上永远有一个小的书眉或说明。
+- Page margins 24 pt; body line height 1.6.
+- Every page carries a **running head** (left: section name; right: issue or plate number; sepia, 11 pt) and a **page number** (bottom center, in the form `— 24 —`).
+- Hairline rules: 0.5 pt, sepia at 30%.
+- Generous whitespace, but never emptiness: a small running head or caption always sits at its edge.
 
-## 4. 标志性组件
+## 4. Signature Components
 
-1. **图版 Plate = 浸釉陶片**(v0.2 重做):v0.1 的「色块 + 一根白线」读起来是 PPT 图表。现在曲线是**浸釉线**:曲线以上是素坯色 `bisque #DCC8AC`,曲线以下浸进这件作品的釉色;釉面顶缘有一道 1 pt 更深的积釉线;整体带极轻的陶土颗粒。外围 10 pt humo 卡纸边。图版上**不放图标**(图标放说明牌里),不放坐标轴。纵向用平方根刻度让形状可读,精确数字只在说明牌里出现。
-2. **说明牌 Label**:美术馆墙签式 —— `Pl. 01` · 标题 · 来源, 年份 · 媒介(单日安装 3 → 31)· 倍数。
-3. **烙印 Brand stamp**:皮面上的压印字(上暗下亮的一像素错位)。字色要比皮面深 25% 以上,否则读不出来(v0.1 教训)。
-4. **皮面 Leather**(v0.2 重做):植鞣革是**光面**不是软木 —— 用 tan 的上亮下暗极轻渐变 + 极细(≤0.7 pt、≤3% 不透明)的毛孔,四周 2 pt 更深的**封边漆**,向内 8 pt 一圈 1 pt 明线(虚线 4/3)。禁止粗颗粒。
-1b. **拱形图版 Arch plate**(v0.3 新增):每页**唯一**的主图版(首页封面、详情页)用半圆拱顶裁切,像西班牙拱窗、像陶器的器形;网格小图保持矩形。拱形让一页有一个主角,不再是一排一样的矩形。拱内依然是浸釉陶片,卡纸边沿拱形走。
-5. **索引行 Index**:罗马小写序号 + 文字 + 右侧页码式数字。
+1. **Plate = glaze-dipped ceramic shard.** A flat color block with a single white line reads as a slide-deck chart, so the curve is a **glaze line** instead. Above the curve is `bisque #DCC8AC`; below it, the plate is dipped in the work's glaze color. A 1 pt darker line of pooled glaze runs along the top edge of the glazed area, and the whole surface carries a very faint clay grain. A 10 pt humo mat border surrounds it. **No icons** on the plate (icons belong in the label) and no axes. The vertical axis uses a square-root scale to keep the shape legible; exact figures appear only in the label.
+   - **1b. Arch plate.** The **single** hero plate on each page (home cover, detail page) is cropped with a semicircular arched top, like a Spanish arched window or the silhouette of a vessel. Small plates in the grid stay rectangular. The arch gives each page one protagonist instead of a row of identical rectangles. The inside of the arch is still a glaze-dipped shard, and the mat border follows the arch.
+2. **Label.** In the manner of a museum wall label: `Pl. 01` · title · source, year · medium (e.g., daily installs 3 → 31) · multiplier.
+3. **Brand stamp.** Debossed lettering on leather (a one-pixel offset, dark above and light below). The lettering must be at least 25% darker than the leather surface, or it will not read.
+4. **Leather.** Vegetable-tanned leather is a **smooth, polished surface**, not cork. Use a very subtle tan gradient, lighter at the top and darker at the bottom, with extremely fine pores (≤0.7 pt, ≤3% opacity). Add a 2 pt darker **edge paint** around the perimeter and, inset 8 pt, a 1 pt line of topstitching (dashed 4/3). Coarse grain is forbidden.
+5. **Index row.** Lowercase Roman numeral + text + a page-number-style figure on the right.
+6. **Plate grid.** The catalogue's index of color pages: small plates in 2 columns, each followed by a sequence number, a multiplier, and a two-line title. The home table of contents uses this, not an ordinary list.
+7. **Shelf.** A row of book spines of uneven height in rotating glaze colors, standing on a hairline rule. It represents a collection of more than 3,000 items browsed. Spines that are too uniform read as a bar chart, so the shelf must carry real book detail: a 3 pt dark headband at the top of each spine, a paper-colored title label on some spines, and at the end a stack of books lying **flat** plus one leaning book. Keep height variation narrow (70%–100%) so it does not look like data.
+8. **Empty shelf.** On the Me page when signed out, draw a row of vacant slots as dashed spine outlines, with one line of copy: "Sign in, and the plates you collect will stand here." This turns the empty state into a brand image instead of blank space.
 
-6. **小图版网格 Plate grid**(v0.2 新增):画册的彩页索引 —— 2 列小图版,下面是序号 + 倍数 + 两行标题。首页目录用它,而不是普通列表。
-7. **书架 Shelf**(v0.2 新增,v0.3 修订):一排高低不齐的书脊,釉色轮换,站在一根发丝线上 —— 代表「翻过 3000 多个产品」。v0.2 的书脊太整齐、读起来像柱状图;v0.3 必须有书的细节:书脊顶部 3 pt 深色堵头布、部分书脊带一枚纸色书名签、末端一摞**平放**的书 + 一本斜靠的书。高度差收窄(70%–100%),避免像数据。
-8. **空书架 Empty shelf**(v0.3 新增):「我的」页未登录时,用虚线书脊轮廓画一排空位,配一句「登录后,收入的图版会立在这里」。把空状态变成品牌画面,而不是留白。
+## 5. The Four Screens
 
-## 5. 四个页面
+- **boards**: Running head → "Today's Catalogue" + date → text category index → **arched** cover plate (the work with today's highest multiplier, height ≤ 210 pt) → label: line one has the large Baskerville multiplier on the left and small "medium from → to" text on the right; line two is the full-width title (it must never compete with the multiplier for width and wrap); line three is the reason → **2-column plate grid** holding the remaining 5 works plus one colophon-style closing cell. The first row of the grid must be visible on the first screen.
+- **detail**: Running head "‹ Catalogue / Pl. 01" → **arched** plate (≤ 240 pt) → label (small icon + Pl. + title + source in italics) → data row (medium from → to, large multiplier on the right) → I. Why it rose / II. What it is → page number. **No spec table**: it duplicates the label, and only a cropped sliver of it ever shows → leather button at the bottom, with a **paper-colored fade of ≥ 48 pt above the button**. The page number sits above the button, and no text may be cut off by the button.
+- **ask**: Running head → three-line large title → subtitle → **shelf** (mid-screen) → three index-style suggestions → input field with a topstitched border + terracotta send button. Blank space takes up ≤ 1/4 of the screen.
+- **me**: Leather book cover (the app title as a brand stamp, topstitching, edge paint) → sign-in row → index rows → **empty shelf** (My Collection) → colophon-style footer (title / issue / version; centered, small, with one small ornament).
 
-- **boards**:书眉 → 「今日图录」+ 日期 → 文字分类索引 → **拱形**封面图版(今日倍数最高的一件,高 ≤ 210 pt)→ 说明牌:第一行左侧 Baskerville 大倍数、右侧「媒介 from → to」小字;第二行整宽标题(不许和倍数抢宽度而折行);第三行原因 → **2 列小图版网格**放其余 5 件 + 一格版权页式的结束格。首屏必须能看到网格第一行。
-- **detail**:书眉「‹ 图录 / Pl. 01」→ **拱形**图版(≤ 240 pt)→ 说明牌(小图标 + Pl. + 标题 + 来源斜体)→ 数据行(媒介 from → to,右侧大倍数)→ I. 为什么涨 / II. 它是什么 → 页码。**不再放规格表**(v0.2 里它和说明牌重复,而且只露出半截残影)→ 底部皮面按钮,**按钮上方 ≥ 48 pt 纸色渐隐**,页码在按钮之上,不许有字被按钮切断。
-- **ask**:书眉 → 大标题三行 → 副标题 → **书架**(中段)→ 三条索引式建议 → 明线缝边输入框 + 赤陶发送键。一屏空白 ≤ 1/4。
-- **me**:皮面书封(烙印「什么值得做」、明线、封边)→ 登录行 → 索引行 → **空书架**(我的收藏)→ 版权页式页脚(书名 / 期号 / 版本,居中、小号、有一个小饰符)。
+## 6. Bottom Navigation
 
-## 6. 底部导航
+Three text-only items, "Catalogue · Ask · Me". The selected item is ink with a small terracotta dot beneath it. No icons, no frosted glass. The bar takes only the height its content needs (text + 12 pt), and the paper background extends into the safe area. **Never leave an empty band above the home indicator** (a band of ~60 pt is a known failure). The bottom edge of the labels sits ≤ 20 pt from the home indicator.
 
-纯文字三项「图录 · 问一问 · 我的」,选中项 ink + 下方赤陶小点;没有图标、没有毛玻璃。底栏只占内容所需高度(文字 + 12 pt),纸色背景延伸到安全区,**不许在 home indicator 上方留出空带**(v0.1 留了 ~60 pt 空带)。v0.3:标签底边距 home indicator ≤ 20 pt。
+## 7. Signature Checklist (six things recognizable with the text covered)
 
-## 7. 签名清单(遮掉文字也该认得出的 6 件事)
+1. Smoke-white paper + tobacco-ink type + a single terracotta accent; pure black and pure white never appear.
+2. **Glaze-dipped plates**: the curve is a glaze line, glaze below and bisque above, with a mat border; one **arched** hero plate per page.
+3. **Label**: `Pl. 01` + title + italic source + large Baskerville multiplier.
+4. **The order of a book**: running heads, page numbers `— 24 —`, lowercase Roman numerals, the color-page grid, a `Finis` closing cell.
+5. **Vegetable-tanned leather**: smooth gradient + edge paint + topstitching + stamped lettering (leather buttons, book cover).
+6. **The shelf**: full (Ask, 3,000+ volumes) and empty (Me, signed out).
 
-1. 烟灰白纸底 + 烟草墨字 + 唯一的赤陶强调,永远不出现纯黑纯白。
-2. **浸釉图版**:曲线是釉线,下釉上坯,卡纸边;每页一块**拱形**主图版。
-3. **说明牌**:`Pl. 01` + 标题 + 斜体出处 + Baskerville 大倍数。
-4. **书的秩序**:书眉、页码 `— 24 —`、罗马小写序号、彩页网格、`Finis` 结束格。
-5. **植鞣皮**:光面渐变 + 封边漆 + 明线 + 烙印字(皮面按钮、书封)。
-6. **书架**:满架(问一问,3000+ 藏书)与空架(我的,未登录)。
+## 8. Don'ts
 
-## 8. 禁止
+- Don't set data in old-style-figure typefaces.
+- Don't use coarse-grained "cork" leather.
+- Don't place icons or axes on plates.
+- Don't put two arched plates on one page.
+- Don't put two porcelain-blue plates on one screen.
+- Don't appropriate the official wordmark, the emblem (the four-L / double-L device), official photography, or any copyrighted character.
 
-- 旧式数字字体排数据;粗颗粒「软木」皮;图版上放图标或坐标轴;一页两块拱形图版;同屏两块瓷蓝。
-- 盗用官方字标、徽记(四 L / 双 L 图形)、官方摄影、任何受版权保护的角色。
+## 9. Known Issues in v1.0 (deferred to the next version)
 
-## 9. v1.0 遗留(iter3 截图里看到、留给下一版)
-
-- **拱形比例**:在 342×200 这种宽扁画幅里,椭圆拱读起来像面包。下一版:宽高比 > 1.5 时改用 `k = 0.26` 的平拱,或把拱形图版收窄到页宽的 78% 居中。详情页 342×236 的比例是好的。
-- **渐隐区残影**:详情页底部页码 `— 1 —` 在 52 pt 渐隐区里仍有极淡的残影。页码应在内容末尾之后再留 ≥ 按钮高 + 渐隐高的空白,或直接画在按钮上方的纸色底里。
-- **底栏**:home indicator 以上 ~35 pt 是系统安全区,已无可再收;如要更紧,应把底栏做成悬浮在内容上的纸色条而不是独立一行。
+- **Arch proportions**: In a wide, shallow frame such as 342×200, an elliptical arch reads like a loaf of bread. Next version: when the aspect ratio is > 1.5, switch to a flat arch with `k = 0.26`, or narrow the arched plate to 78% of the page width and center it. The 342×236 proportion on the detail page works well.
+- **Ghosting in the fade zone**: The page number `— 1 —` at the bottom of the detail page still leaves a very faint ghost inside the 52 pt fade zone. The page number should be followed by blank space of ≥ button height + fade height after the end of the content, or be drawn directly on the paper-colored ground above the button.
+- **Bottom bar**: The ~35 pt above the home indicator is the system safe area and cannot be tightened further. For a tighter result, make the bar a paper-colored strip floating over the content instead of a separate row.

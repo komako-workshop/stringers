@@ -1,99 +1,99 @@
-# HAY v2 — 「色纸摄影棚」:白墙、色纸、一件物品、一行大写标签
+# HAY v2 — "The Colour-Paper Studio": A White Wall, a Sheet of Colour Paper, One Object, One Line of Capitals
 
-> 独立设计语言研究,inspired by HAY(丹麦,2002 至今的家居与日用品牌)。不含任何商业字体文件,不使用 HAY 商标、Logo 或官方摄影。
-> 版本:v3 final(iter1、iter2、iter3 首拍看图后修订;v2 改动标 ⟲,v3 改动标 ⟳)
+> An independent design-language study inspired by HAY (Denmark, the furniture and everyday-objects brand founded in 2002). Contains no commercial font files and uses no HAY trademarks, logos, or official photography.
+> Version: v3 final (revised after three rounds of first-screenshot review)
 
-## 0. 一句话灵魂
+## 0. The Soul, in One Sentence
 
-**颜色是材料,不是装饰。** HAY 的每张产品图都是:一张无缝色纸铺满背景、一件哑光物品落在色纸上、下面一行大写小标签写着「名称-尺寸-颜色」。物品本身也常是**同色系双色**(浅绿配深青柠、玫瑰配深红、石油蓝配深蓝)。把它搬进一个没有产品照片的 App:**每条资讯就是一件物品,App 图标是那件物品,色纸是它的颜色。**
+**Colour is a material, not a decoration.** Every HAY product image follows the same recipe: a seamless sheet of colour paper fills the background, a matte object sits on it, and a single line of small capitals underneath reads "name – size – colour". The object itself is often **two tones of one hue** (light green with dark lime, rose with dark red, petrol with dark blue). Carry this into an app that has no product photography: **every news item is an object, the app icon is that object, and the colour paper is its colour.**
 
-遮掉 Logo 也认得出 HAY 的来源(实地观察 hay.com 的页面与样式表):
-1. **衬线大写标题 + 无衬线小字**:官网 h1–h4、价格、导航二级全用 ITC New Baskerville,大写、字距 +1~2px;正文与按钮用 Neue Helvetica 55,11–12px 大写、字距 1–2px。**一个人文衬线 + 一个瑞士无衬线**,两种声音。
-2. **直角**:样式表里 23 处 `border-radius:0`,圆只出现在 `50%`——色块圆点、贴纸。没有 8pt 的「App 圆角卡片」。
-3. **黑白骨架**:网站本身只有 `#0A0A0A` 与 `#FEFEFE`、`#CACACA`/`#E6E6E6` 两级灰;颜色**全部**来自物品和色纸背景。
-4. **双色配色名**:「LIGHT GREEN AND DARK LIME」「ROSE AND DARK RED」——同一色相的浅与深成对出现。
-5. **斜杠标题**:「Conical Vase / Variants」「Conical Vase / Style it with」。
-6. **价格用衬线大字**:产品页价格是 Baskerville 35px——数字是被「展示」的,不是被「统计」的。
+What makes the source recognisable as HAY even with the logo covered (from first-hand observation of hay.com's pages and stylesheets):
+1. **Serif capital headings + small sans-serif text**: on the website, h1–h4, prices, and secondary navigation are all set in ITC New Baskerville, uppercase, tracked +1~2px; body text and buttons use Neue Helvetica 55 at 11–12px, uppercase, tracked 1–2px. **One humanist serif + one Swiss sans** — two voices.
+2. **Square corners**: the stylesheet contains 23 instances of `border-radius:0`; circles appear only as `50%` — swatch dots and stickers. There is no 8pt "app-style rounded card".
+3. **A black-and-white skeleton**: the site itself uses only `#0A0A0A` and `#FEFEFE`, plus two greys, `#CACACA`/`#E6E6E6`; **all** colour comes from the objects and the colour-paper backgrounds.
+4. **Two-tone colourway names**: "LIGHT GREEN AND DARK LIME", "ROSE AND DARK RED" — the light and the deep of a single hue, always as a pair.
+5. **Slash headings**: "Conical Vase / Variants", "Conical Vase / Style it with".
+6. **Prices in large serif type**: the product-page price is Baskerville at 35px — numbers are *displayed*, not *tabulated*.
 
-⟲ **反面教材(iter1 自查)**:「淡彩大方块 + 居中图标 + 下面一行字」只是 Pinterest 粉彩模板。问题有三:① 方块是**单色**的,HAY 的双色(浅底 + 同色相深色)根本没出现;② 一道硬边「地面」把色纸切成两截,像国旗而不是摄影棚;③ 色块里没有信息,只是装饰,首屏只看得到 1.5 条资讯。HAY 的色是**物品的颜色**——物品上有字、有形、有用途。
+**The anti-pattern**: "a large pastel square + a centred icon + one line of text below" is just a Pinterest pastel template. It fails in three ways: ① the square is **single-colour**, so HAY's two tones (a light ground + a deep tone of the same hue) never appear; ② a hard-edged "floor" line cuts the colour paper in two, making it read as a flag rather than a photo studio; ③ the colour block carries no information — it is pure decoration, and only 1.5 items fit on the first screen. HAY's colour is **the colour of the object** — and objects carry type, form, and purpose.
 
-## 1. 色彩
+## 1. Colour
 
-骨架(全 App 通用):
+Skeleton (shared across the whole app):
 
-| token | 值 | 用途 |
+| token | Value | Usage |
 |---|---|---|
-| `wall` | `#FBFAF7` | 白墙,页面底色(极轻的暖,不是纸黄) |
-| `ink` | `#0A0A0A` | 正文、黑色方键 |
-| `grey` | `#7C7C78` | 次级文字 |
-| `rule` | `#E4E2DD` | 发丝线 |
-| `ruleStrong` | `#CACACA` | 输入框描边、选中下划线之外的结构线 |
+| `wall` | `#FBFAF7` | The white wall; page background (a very faint warmth, not paper-yellow) |
+| `ink` | `#0A0A0A` | Body text, the black key |
+| `grey` | `#7C7C78` | Secondary text |
+| `rule` | `#E4E2DD` | Hairlines |
+| `ruleStrong` | `#CACACA` | Input-field strokes; structural lines other than the selected underline |
 
-色纸(Colourways,每条资讯分配一对,浅 = 色纸,深 = 落在色纸上的字与图形):
+Colour papers (Colourways — each item is assigned one pair; light = the paper, deep = the type and graphics that sit on it):
 
-| 名 | 浅 `paper` | 深 `deep` |
+| Name | Light `paper` | Deep `deep` |
 |---|---|---|
-| 玫瑰 / 深红 Rose & Dark Red | `#F1C6BE` | `#8E2B22` |
-| 浅绿 / 深青柠 Light Green & Dark Lime | `#D3E2A4` | `#4D6416` |
-| 石油蓝 / 深蓝 Petrol & Dark Blue | `#A9C3CC` | `#1F3B5C` |
-| 黄 / 橄榄 Yellow & Olive | `#F2D66B` | `#6A5A12` |
-| 赭石 / 焦糖 Ochre & Toffee | `#E4B26A` | `#6B3B1A` |
-| 薄荷 / 瓶绿 Mint & Bottle Green | `#C4DFCF` | `#1F5642` |
+| Rose & Dark Red | `#F1C6BE` | `#8E2B22` |
+| Light Green & Dark Lime | `#D3E2A4` | `#4D6416` |
+| Petrol & Dark Blue | `#A9C3CC` | `#1F3B5C` |
+| Yellow & Olive | `#F2D66B` | `#6A5A12` |
+| Ochre & Toffee | `#E4B26A` | `#6B3B1A` |
+| Mint & Bottle Green | `#C4DFCF` | `#1F5642` |
 
-- 色纸是**整块的面**,哑光、无渐变。⟲ **去掉「地面」硬边**——没有真实灯光就不要假装摄影棚。
-- ⟲ **每块色纸必须是双色的**:浅色是面,深色是落在面上的倍数、柱子、标签。一块只有浅色的色纸 = 装饰,禁止。色纸内只允许三种颜色:`paper`、`deep`、墙白 `wall`(用作历史柱子/图标衬底)。
-- 深色只用于色纸**之上**的字、图形;白墙上的文字一律 ink/grey。
-- ⟳ **托盘的「边」也取自同一对色**:错位暗边用本色纸的 `deep` 35%,不用灰——iter2 的灰色错位边像 CSS 投影。
-- 同一屏可以出现多种色纸——HAY 的产品网格本来就是一面色卡墙;但**每块色纸内部只有它自己的一对色**。
+- Colour paper is **one solid plane**: matte, no gradients. **No hard-edged "floor" line** — without real lighting, do not fake a photo studio.
+- **Every sheet of colour paper must be two-tone**: the light colour is the plane; the deep colour is the multiplier, the columns, and the labels that sit on it. A sheet with only the light colour is decoration, and is prohibited. Only three colours are allowed inside a sheet: `paper`, `deep`, and wall white `wall` (used for historical columns and as an icon backing).
+- The deep colour is used only for type and graphics **on top of** colour paper; text on the white wall is always ink/grey.
+- **Tray edges come from the same pair**: the offset dark edge uses the sheet's own `deep` at 35%, never grey — a grey offset edge reads as a CSS drop shadow.
+- Several colour papers may appear on one screen — HAY's product grid is, after all, a wall of colour chips — but **inside each sheet there is only its own pair**.
 
-## 2. 字体
+## 2. Typography
 
-- **展示衬线**:Baskerville(iOS 自带;HAY 官网为 ITC New Baskerville,开源替代 Libre Baskerville)。用于:大数字(倍数、读数、日期)、拉丁大写标题。数字是「价格牌」。
-- **小号无衬线**:Helvetica Neue(iOS 自带;官网 Neue Helvetica 55;开源替代 Inter / Nimbus Sans)。用于:拉丁大写标签 11pt、字距 +1.5。
-- **中文**:PingFang SC(开源替代 Noto Sans SC / 思源黑体)。Regular 与 Medium 两档,**禁止 Semibold 以上**。HAY 的标题靠衬线和字距显得优雅,中文没有可用的系统衬线,就用**大字号 + Regular + 宽字距(+1)**拿到同样的安静。
-- ⟲ **衬线大写是 HAY 的第一声音**:页面刊头用 Baskerville 大写拉丁字 `STRINGERS`(字距 +4,居中),像商品目录封面;斜杠标题的拉丁段、配色名也用 Baskerville 大写。iter1 只把 Baskerville 用在数字上,HAY 的声音没出来。
-- ⟳ **倍数是价格牌**:「×」像货币符号,字号为数字的 50%,抬高到数字中线;数字用 Baskerville 原生比例。iter2 里「×」和数字一样大,像乘法算式而不是价签。
-- ⟲ 中文里的冒号、标点用全角(「问一问:它……」里的半角冒号是 iter1 瑕疵)。
-- 层级(pt)⟳ 以实拍为准:刊头 22 Baskerville 大写 +5;页标题 32 PingFang Regular;条目名 15–19 Medium;正文 16 Regular 行距 +6;标签 10.5 Helvetica Medium 大写 +1.5;倍数 Baskerville:卡片 44–72、详情 168。
+- **Display serif**: Baskerville (bundled with iOS; the HAY website uses ITC New Baskerville; open-source alternative: Libre Baskerville). Used for large numerals (multipliers, readings, dates) and Latin uppercase headings. Numbers are "price tags".
+- **Small sans-serif**: Helvetica Neue (bundled with iOS; the website uses Neue Helvetica 55; open-source alternatives: Inter / Nimbus Sans). Used for Latin uppercase labels at 11pt, tracking +1.5.
+- **Chinese text**: PingFang SC (open-source alternatives: Noto Sans SC / Source Han Sans). Two weights only, Regular and Medium; **Semibold and heavier are prohibited**. HAY's headings get their elegance from the serif and the tracking; since there is no usable system serif for Chinese, use **large size + Regular + wide tracking (+1)** to reach the same quietness.
+- **Serif capitals are HAY's first voice**: the page masthead sets the app's wordmark in Baskerville Latin capitals (tracking +4, centred), like the cover of a product catalogue; the Latin segment of slash headings and the colourway names are also Baskerville capitals. Confining Baskerville to numerals alone does not let the HAY voice come through.
+- **The multiplier is a price tag**: the "×" behaves like a currency symbol — set at 50% of the numeral size and raised to the numeral's midline; the numerals use Baskerville's native proportions. An "×" the same size as the number reads as a multiplication sum, not a price tag.
+- Use full-width colons and punctuation within Chinese text (a half-width colon in a Chinese sentence is a defect).
+- Hierarchy (pt), as verified on device: masthead 22 Baskerville uppercase +5; page title 32 PingFang Regular; item name 15–19 Medium; body 16 Regular, line spacing +6; label 10.5 Helvetica Medium uppercase +1.5; multiplier in Baskerville: cards 44–72, detail 168.
 
-## 3. 形状
+## 3. Shape
 
-- **直角**。卡片、按钮、输入框、色纸全部 0 圆角。
-- **圆**只给:色块圆点(swatch)、圆形贴纸、App 图标外的「物品」投影。
-- 图标作为「物品」:圆角 22%。⟲ **图标最大 64pt**——数据里的图标只有 132px,iter1 放到 128pt 明显发糊。主角让给 Baskerville 大数字,图标退为「商标贴」。
-- 发丝线 0.5pt `rule`;没有卡片阴影。
-- 边距 20;网格 2 列,列间距 12。
+- **Square corners.** Cards, buttons, input fields, and colour paper all have a corner radius of 0.
+- **Circles** are reserved for: swatch dots, round stickers, and the "object" shadow outside an app icon.
+- The icon as "object": corner radius 22%. **Icons are at most 64pt** — the icons in the data are only 132px, and scaling them to 128pt is visibly blurry. The lead role goes to the large Baskerville numeral; the icon steps back to become a "brand sticker".
+- Hairlines are 0.5pt `rule`; there are no card shadows.
+- Margins 20; 2-column grid, column gap 12.
 
-## 4. 标志性组件
+## 4. Signature Components
 
-1. **色纸 Colour Field** ⟲:整块浅色纸;左上 Helvetica 大写编号(深色),**深色 Baskerville 大倍数**是放在纸上的「物品」,14 日柱子(历史 = 墙白、今日 = 深色)站在纸底,图标 44–64pt 作商标贴。它是一张能读的卡,不是背景。
-2. **产品标签 Label** ⟳:色纸**下方**只写名称(Medium)+ 一行中文副题(grey),像目录里图片下的商品名;编号、来源写在色纸**里**(深色大写小字)。配色名只在详情页出现一次(Baskerville 大写)。
-3. **价格牌 Price**:倍数(×10)用 Baskerville 大字,像产品页价格;旁边小字 `3 → 31 单日安装`。
-3.5 **柱子 Columns** ⟳:每根柱子最低 4pt,下面一条 1pt `deep` 地线把它们「立」在纸上;历史柱 `wall` 白,今日柱 `deep`。iter2 没有地线,平的数据读成一排白色短横(像虚线、像摩尔斯码)。柱子下方一行深色小标注:左「近 N 日」,右「今日 N」。
-4. **色块圆点 Swatches**:分段切换做成一排色卡圆点 + 文字(像产品页「Variants」选色),选中者外加一圈 ink 细环。
-5. **斜杠标题 Slash Heading**:`희담필터 / 为什么涨`。
-6. **圆贴纸 Sticker**(⟳ 备用件,本套 4 页最终未使用——大倍数已承担「价签」角色):直径 56,色纸深色实底,白色 Baskerville 数字,略倾斜 -8°——像包装上的价格贴纸。每屏最多一枚。⟲ 同一个数字一屏只说一次(iter1 详情页 ×10 出现了贴纸 + 大字两次)。
-7. **万花筒托盘 Trays** ⟲⟳:几块平涂多边形(六边形、菱形、三角)交叠,**每块带 2pt 无模糊的错位暗边(本色 deep 35%)**,读成叠放的金属托盘(物品)而不是平面海报。⟳ 最大的那块托盘上要**托着信息**(问一问:「3000+ 研究过的产品」),否则它只是插画。托盘与按钮不准相碰。
-8. **黑方键 Black Key**:ink 实底直角按钮,白字 Helvetica 大写/中文 Medium。⟳ 实现注意:SwiftUI 里 `.background(Color)` 会自动延伸进安全区,iter2 的底部按钮因此变成一大块黑;一律用 `Rectangle().fill()` 作背景。底部按钮托底条顶边加一条 0.5pt 发丝线,正文被截断处才不显得「切坏了」。
+1. **Colour Field**: a full sheet of light colour paper. Top-left, a Helvetica uppercase index number (deep colour); the **large deep-coloured Baskerville multiplier** is the "object" placed on the paper; 14 daily columns (history = wall white, today = deep) stand at the bottom of the sheet; the icon, at 44–64pt, acts as a brand sticker. It is a card you can read, not a background.
+2. **Label**: **below** the colour paper, write only the name (Medium) + one line of subtitle (grey), like the product name under a picture in a catalogue; the index number and source are written **inside** the colour paper (small deep-coloured capitals). The colourway name appears only once, on the detail page (Baskerville capitals).
+3. **Price**: the multiplier (×10) is set in large Baskerville, like a product-page price; beside it, in small type, `3 → 31 daily installs`.
+3.5 **Columns**: each column is at least 4pt tall, with a 1pt `deep` ground line beneath that "stands" them on the paper; historical columns are `wall` white, today's column is `deep`. Without the ground line, flat data reads as a row of short white dashes (like a dotted line, or Morse code). Below the columns, one line of small deep-coloured annotation: "Last N days" on the left, "Today N" on the right.
+4. **Swatches**: the segmented control is a row of colour-chip dots + text (like the "Variants" colour picker on a product page); the selected one gains a thin ink ring.
+5. **Slash Heading**: `Product Name / Why it's rising`.
+6. **Sticker** (a spare part, ultimately unused across this set of 4 pages — the large multiplier already plays the "price tag" role): diameter 56, solid fill in the colour paper's deep tone, white Baskerville numerals, tilted slightly at -8° — like a price sticker on packaging. At most one per screen. The same number is stated only once per screen (never ×10 as both a sticker and large type on the detail page).
+7. **Trays**: several flat-colour polygons (hexagon, rhombus, triangle) overlap, **each with a 2pt offset dark edge with no blur (the sheet's own deep at 35%)**, so they read as stacked metal trays (objects) rather than a flat poster. The largest tray must **carry information** (on the Ask page: "3000+ products researched"); otherwise it is merely an illustration. Trays and buttons must never touch.
+8. **Black Key**: a square-cornered button with a solid ink fill and white text in Helvetica uppercase / Chinese Medium. Implementation note: in SwiftUI, `.background(Color)` automatically extends into the safe area, which turns a bottom button into one large black slab; always use `Rectangle().fill()` as the background. Add a 0.5pt hairline along the top edge of the bottom button's backing bar, so that body text cut off beneath it does not look "badly cropped".
 
-## 4.5 构图 ⟲
+## 4.5 Composition
 
-- **首屏至少读到 3 条资讯**,第一条要带「为什么涨」。色纸是信息的容器,不是留白。
-- 长文本(问一问大标题)**禁止截断**,必须完整换行。
-- 固定在底部的按钮,下面必须有一条墙白底托住,正文不能从按钮下露出来。
-- 空白沉到页面底部,不在中段留洞。
-- ⟳ **色纸内部也不留洞**:详情色纸里大倍数右侧的空位由图标(底对齐数字基线)占住,柱子紧贴数字下方。同一屏同一个编号只出现一次。
-- ⟳ **不滚动的页面(问一问、我的)要做高度预算**:刊头距状态栏 ≥ 6pt,内容总高 ≤ 安全区高度 − 底栏;超了就缩静物,不缩文字。iter3 首拍问一问超高约 24pt,刊头被挤到灵动岛下沿。
-- ⟳ 三个 Tab 页共用同一个居中刊头 `STRINGERS`,像同一本目录的不同页。
+- **At least 3 items must be readable on the first screen**, and the first must include its "why it's rising". Colour paper is a container for information, not white space.
+- Long text (the large headline on the Ask page) **must never be truncated**; it must wrap in full.
+- A button pinned to the bottom must sit on a wall-white backing bar; body text must not show through beneath the button.
+- White space sinks to the bottom of the page; leave no holes in the middle.
+- **Leave no holes inside the colour paper either**: on the detail sheet, the empty space to the right of the large multiplier is occupied by the icon (bottom-aligned to the numeral's baseline), and the columns sit directly beneath the numeral. The same index number appears only once per screen.
+- **Non-scrolling pages (Ask, Me) need a height budget**: masthead ≥ 6pt from the status bar; total content height ≤ safe-area height − tab bar. If it overflows, shrink the still life, not the text. An overflow of roughly 24pt is enough to push the masthead up against the lower edge of the Dynamic Island.
+- All three tab pages share the same centred wordmark masthead, like different pages of the same catalogue.
 
-## 5. 页面骨架
+## 5. Page Skeletons
 
-- **榜单** ⟲:居中刊头 `STRINGERS` + 一行小字(什么值得做 · 日期);大标题「今日 24 条」;色卡分段;第一条为**全宽色纸卡**(编号、图标、深色大倍数、柱子、一句为什么涨);其后两列方形色纸卡(编号、图标、倍数、柱子),卡下名称与一行副题。
-- **详情** ⟲⟳:顶部色纸(含状态栏)里放**深色 Baskerville 巨型倍数**当物品,图标底对齐在它右侧,柱子 + 地线 + 「近 14 日 / 今日 31」紧随其下;墙上:Baskerville 大写配色名(ROSE AND DARK RED)、名称、副题、「单日安装 3 → 31 · 上架」;斜杠标题段落;底部黑方键(墙白托底 + 发丝线)。不用贴纸。
-- **问一问** ⟲⟳:刊头;托盘静物,最大托盘上托着深色 Baskerville「3000+」与「研究过的产品」;完整三行大标题 + 建议标签行 + 直角输入框 + 黑方键。
-- **我的** ⟲⟳:刊头;登录色纸块(只写一次「登录」;托盘静物在右上,黑方键在右下,互不相碰);行列表;页脚紧随其后。
-- 底栏:纯文字三项,选中项前一个 6pt 圆点。
+- **Chart**: centred wordmark masthead + one line of small type (app tagline · date); large title "24 Today"; swatch segmented control; the first item is a **full-width colour-paper card** (index number, icon, large deep-coloured multiplier, columns, one sentence on why it's rising); after it, two columns of square colour-paper cards (index number, icon, multiplier, columns), each with the name and a one-line subtitle below.
+- **Detail**: the top colour paper (extending under the status bar) holds a **giant deep-coloured Baskerville multiplier** as the object, with the icon bottom-aligned to its right; columns + ground line + "Last 14 days / Today 31" follow directly beneath. On the wall: the colourway name in Baskerville capitals (ROSE AND DARK RED), name, subtitle, "Daily installs 3 → 31 · Launched"; slash-heading paragraphs; a black key at the bottom (wall-white backing + hairline). No sticker.
+- **Ask**: masthead; a tray still life, the largest tray carrying a deep-coloured Baskerville "3000+" and "products researched"; the full three-line headline + a row of suggestion tags + a square-cornered input field + a black key.
+- **Me**: masthead; a sign-in colour-paper block ("Sign in" written only once; the tray still life at top right, the black key at bottom right, never touching); a row list; the footer follows immediately after.
+- Tab bar: three text-only items, with a 6pt dot before the selected item.
 
-## 6. 永远不要
+## 6. Never
 
-圆角卡片;渐变;毛玻璃;emoji;粗黑中文;SF 图标底栏;一块色纸里出现第三种颜色;灰色卡片背景;阴影卡片;⟲ 单色的色纸;假地面线;放大发糊的图标;同屏重复同一个数字;截断的标题;装饰色带;⟳ 灰色投影;没有地线的柱子;和数字一样大的「×」;延伸进安全区的按钮底色。
+Rounded cards; gradients; frosted glass; emoji; heavy bold Chinese type; an SF Symbols tab bar; a third colour inside a single sheet of colour paper; grey card backgrounds; shadowed cards; single-colour colour paper; fake floor lines; icons scaled up until blurry; the same number repeated on one screen; truncated headlines; decorative colour bands; grey drop shadows; columns without a ground line; an "×" the same size as the numeral; button fills that extend into the safe area.

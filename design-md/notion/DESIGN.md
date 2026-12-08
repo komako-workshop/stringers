@@ -1,127 +1,130 @@
-# Design System Inspiration of Notion · v2 (iter3 定稿)
+# Design System Inspiration of Notion · v2
 
-> 独立设计语言研究,inspired by Notion。不附带任何商业字体文件,不使用 Notion 的插画角色、官方摄影或 Logo。
-> 取样:2026-12-06 用 headless Chromium 实抓 `notion.com` 首页(桌面 1440 / 手机 393)并解析其 `tatami` 设计系统 CSS 变量;产品内的块颜色、属性行、数据库视图来自对 Notion App 的长期使用观察。
+> An independent design-language study, inspired by Notion. It ships no commercial font files and uses none of Notion's illustrated characters, official photography, or logo.
+> Sampling: on 2026-12-06 the `notion.com` homepage was captured with headless Chromium (desktop 1440 / mobile 393) and the CSS variables of its `tatami` design system were parsed. In-product block colors, property rows, and database views come from long-term observation of the Notion app.
 
-## 1. 灵魂:一张会自己长出结构的白纸
+## 1. Soul: a blank sheet that grows its own structure
 
-遮掉 Logo 也能认出 Notion,靠的不是某个颜色,而是**「页面」这个语法**:
+Cover the logo and Notion is still recognizable. What gives it away is not a color but **the grammar of the "page"**:
 
-1. **页面解剖**:(可选的封面条)→ 一个大页面图标(emoji 或小图)→ 一行巨大的粗体标题 → 一串灰色「属性行」(图标 + 灰标签 + 值)→ 正文块。任何东西在 Notion 里都长成这个样子。
-2. **块**:段落、标题、`▸` 折叠块、灰底 callout(左边一个 emoji)、左侧黑竖线引用、`•` 列表、`☐` 待办、分隔线。没有卡片阴影,只有块。
-3. **数据库**:同一组数据可以切「视图标签」(表格 / 看板 / 列表 / 图表),表头带类型小图标(`Aa` 文本、`#` 数字、`◉` 单选),单选值是**淡彩方角小标签**(3px 圆角,浅底深字),表尾有「计数」汇总行。
-4. **黑白为主,颜色只来自内容**:界面本身是暖白纸 + 近黑墨,颜色只出现在用户给块/标签选的那九种「Notion 色」里,而且都是低饱和的淡底。
-5. **工具感的克制**:细发丝线、灰色小字、几乎没有投影;唯一的「品牌动作」是**纯黑主按钮**(官网 Get Notion free 就是黑色胶囊)。
+1. **Page anatomy**: (an optional cover strip) → one large page icon (an emoji or small image) → a single line of very large bold title → a run of gray "property rows" (icon + gray label + value) → body blocks. Everything in Notion takes this shape.
+2. **Blocks**: paragraph, heading, `▸` toggle, gray-filled callout (with an emoji on the left), quote with a black vertical rule on the left, `•` list, `☐` to-do, divider. There are no card shadows, only blocks.
+3. **Databases**: the same data can switch between "view tabs" (table / board / list / chart). Column headers carry small type icons (`Aa` text, `#` number, `◉` select). Select values are **pale-tinted, square-cornered tags** (3px radius, light fill, dark text), and the table ends with a "Count" summary row.
+4. **Black and white first; color comes only from content**: the interface itself is warm white paper and near-black ink. Color appears only in the nine "Notion colors" a user assigns to blocks and tags, and always as a low-saturation tint.
+5. **The restraint of a tool**: hairlines, small gray text, almost no shadows. The only "brand action" is the **pure black primary button** (on the marketing site, "Get Notion free" is a black pill).
 
-一句话:**像一份被认真整理过的文档,而不是一个 App。**
+In one sentence: **it should feel like a carefully organized document, not an app.**
 
-## 2. 颜色
+## 2. Color
 
-### 2.1 纸与墨(取自 notion.com `--tatami-color-gray-*` 与 `alpha-black-*`)
+### 2.1 Paper and ink (from notion.com `--tatami-color-gray-*` and `alpha-black-*`)
 
-| Token | Hex | 用途 |
+| Token | Hex | Usage |
 |---|---|---|
-| `paper` | `#FFFFFF` | 页面底色。Notion 的页面永远是白纸。 |
-| `paperWarm` | `#F6F5F4` | 侧栏、输入框、callout 默认底、属性悬停底(tatami gray-200) |
-| `paperWarm2` | `#F9F9F8` | 更浅一级,表头/汇总行(gray-100) |
-| `hairline` | `rgba(0,0,0,0.08)` | 唯一描边(tatami `--border-color-regular: #00000014`) |
-| `hairlineStrong` | `#DFDCD9` | 需要实线时(gray-300) |
-| `ink` | `#191918` | 标题、主文本(gray-900;≈ alpha-black-900) |
-| `ink2` | `#37352F` | 正文,Notion 产品内经典墨色 |
-| `muted` | `#787774` | 属性标签、说明、次要信息 |
-| `faint` | `#A39E98` | 时间戳、占位符、表头(gray-400) |
+| `paper` | `#FFFFFF` | Page background. A Notion page is always white paper. |
+| `paperWarm` | `#F6F5F4` | Sidebar, input fields, default callout fill, property hover fill (tatami gray-200) |
+| `paperWarm2` | `#F9F9F8` | One step lighter; table header and summary row (gray-100) |
+| `hairline` | `rgba(0,0,0,0.08)` | The only stroke (tatami `--border-color-regular: #00000014`) |
+| `hairlineStrong` | `#DFDCD9` | When a solid line is required (gray-300) |
+| `ink` | `#191918` | Titles, primary text (gray-900; ≈ alpha-black-900) |
+| `ink2` | `#37352F` | Body text; the classic in-product Notion ink |
+| `muted` | `#787774` | Property labels, descriptions, secondary information |
+| `faint` | `#A39E98` | Timestamps, placeholders, table headers (gray-400) |
 
-### 2.2 品牌动作
+### 2.2 Brand actions
 
-| Token | Hex | 用途 |
+| Token | Hex | Usage |
 |---|---|---|
-| `black` | `#000000` | 主按钮、发送键、选中的视图标签下划线 |
-| `blue` | `#2383E2` | 链接、焦点、AI 正在工作的指示(notion.com notetaker blue;产品内按钮蓝)。一屏最多一处。 |
+| `black` | `#000000` | Primary button, send button, underline of the selected view tab |
+| `blue` | `#2383E2` | Links, focus, the "AI is working" indicator (notion.com notetaker blue; in-product button blue). At most one instance per screen. |
 
-### 2.3 Notion 九色(只用于标签和 callout,永远是「淡底 + 深字」)
+### 2.3 The nine Notion colors (tags and callouts only; always "pale fill + dark text")
 
-| 名 | 字色 | 标签底 | 块底 |
+| Name | Text color | Tag fill | Block fill |
 |---|---|---|---|
-| 灰 gray | `#787774` | `#E3E2E0` | `#F1F1EF` |
-| 棕 brown | `#9F6B53` | `#EEE0DA` | `#F4EEEE` |
-| 橙 orange | `#D9730D` | `#FADEC9` | `#FBECDD` |
-| 黄 yellow | `#CB912F` | `#FDECC8` | `#FBF3DB` |
-| 绿 green | `#448361` | `#DBEDDB` | `#EDF3EC` |
-| 蓝 blue | `#337EA9` | `#D3E5EF` | `#E7F3F8` |
-| 紫 purple | `#9065B0` | `#E8DEEE` | `#F6F3F9` |
-| 粉 pink | `#C14C8A` | `#F5E0E9` | `#FAF1F5` |
-| 红 red | `#D44C47` | `#FFE2DD` | `#FDEBEC` |
+| Gray | `#787774` | `#E3E2E0` | `#F1F1EF` |
+| Brown | `#9F6B53` | `#EEE0DA` | `#F4EEEE` |
+| Orange | `#D9730D` | `#FADEC9` | `#FBECDD` |
+| Yellow | `#CB912F` | `#FDECC8` | `#FBF3DB` |
+| Green | `#448361` | `#DBEDDB` | `#EDF3EC` |
+| Blue | `#337EA9` | `#D3E5EF` | `#E7F3F8` |
+| Purple | `#9065B0` | `#E8DEEE` | `#F6F3F9` |
+| Pink | `#C14C8A` | `#F5E0E9` | `#FAF1F5` |
+| Red | `#D44C47` | `#FFE2DD` | `#FDEBEC` |
 
-标签文字统一用 `#32302C`(不是字色),只有「文字着色」才用左列字色。
+Tag text is always `#32302C`, not the text color. The left-hand text color is used only for colored text.
 
-### 2.4 比例
-白纸 ≥ 75% · 暖灰面 ≤ 12% · 墨 ~10% · 九色 + 蓝 ≤ 3%。**不许出现大面积彩色**;颜色是便利贴,不是墙纸。
+### 2.4 Proportions
+White paper ≥ 75% · warm gray surfaces ≤ 12% · ink ~10% · nine colors + blue ≤ 3%. **No large areas of color.** Color is a sticky note, not wallpaper.
 
-## 3. 字体
+## 3. Typography
 
-| 角色 | Notion 用 | 我们在 iOS 上用 |
+| Role | Notion uses | What we use on iOS |
 |---|---|---|
-| 界面/标题无衬线 | NotionInter(定制 Inter) | SF Pro(系统),中文 PingFang SC。不内嵌 Inter。 |
-| 衬线页面风格 | Lyon Text | New York(`.serif`)——仅拉丁;中文无合适衬线时不用 |
-| 等宽 | iA Writer Mono | SF Mono(`.monospaced`)——用于数字、代码、计数 |
+| UI / heading sans-serif | NotionInter (a custom Inter) | SF Pro (system), with PingFang SC for Chinese. Inter is not embedded. |
+| Serif page style | Lyon Text | New York (`.serif`), Latin only; skip it where no suitable CJK serif exists |
+| Monospace | iA Writer Mono | SF Mono (`.monospaced`), for numbers, code, and counts |
 
-### 字阶(pt)
-| 名 | 字号 / 字重 / 字距 | 用途 |
+### Type scale (pt)
+| Name | Size / weight / tracking | Usage |
 |---|---|---|
-| `pageTitle` | 32 / bold / -0.6 | 页面标题(Notion H0) |
-| `h1` | 24 / semibold | 块标题 1 |
-| `h2` | 19 / semibold | 块标题 2 |
-| `body` | 16 / regular / 行距 1.5 | 正文 |
-| `row` | 15 / medium | 数据库行标题 |
-| `prop` | 14 / regular / `muted` | 属性标签 |
-| `meta` | 12 / regular / `faint` | 表头、计数、面包屑 |
+| `pageTitle` | 32 / bold / -0.6 | Page title (Notion H0) |
+| `h1` | 24 / semibold | Block heading 1 |
+| `h2` | 19 / semibold | Block heading 2 |
+| `body` | 16 / regular / line height 1.5 | Body text |
+| `row` | 15 / medium | Database row title |
+| `prop` | 14 / regular / `muted` | Property label |
+| `meta` | 12 / regular / `faint` | Table headers, counts, breadcrumbs |
 
-规则:**标题粗而紧,正文松而灰**;只用 regular / medium / semibold / bold 四档。
+Rule: **headings are bold and tight; body text is loose and gray.** Use only four weights: regular / medium / semibold / bold.
 
-## 4. 形状与层次
-- 圆角:标签 3,块/callout 4,按钮 6,输入框/浮层 10,胶囊只给主 CTA。
-- 层次 = 发丝线 + 暖灰底,**不用投影**。唯一例外:浮起的菜单/输入框用 Notion 的三层浅影 `0 0 0 1px rgba(15,15,15,.05), 0 3px 6px rgba(15,15,15,.1), 0 9px 24px rgba(15,15,15,.2)`(移动端减半)。
-- 左右边距 20;块间距 4–8;段落之间 12;页面图标与标题间 12。
+## 4. Shape and elevation
+- Radii: tags 3, blocks/callouts 4, buttons 6, input fields/popovers 10. The pill shape is reserved for the primary CTA.
+- Elevation = hairlines + warm gray fills, **no drop shadows**. The one exception: floating menus and input fields use Notion's three-layer soft shadow `0 0 0 1px rgba(15,15,15,.05), 0 3px 6px rgba(15,15,15,.1), 0 9px 24px rgba(15,15,15,.2)` (halved on mobile).
+- Horizontal margins 20; block spacing 4–8; 12 between paragraphs; 12 between the page icon and the title.
 
-## 5. 标志性组件
-1. **根页顶栏 = 工作区切换器**:18pt 黑色方块(5pt 圆角)里一个白字「什」+ 工作区名 semibold + `⌄`;右侧 `···` 与新建 `square.and.pencil`。**根页不放返回箭头。**子页顶栏才是 `‹ 父页 / 当前页` 面包屑。
-2. **页面图标 = Notion 图标,不是写实 emoji**(iter1 教训):用单色线性图标,着九色里的「字色」,34–36pt,**字重 light**(iter2 教训:regular 粗线在 40pt 像剪贴画;Notion 自家图标是细线)。写实 Apple emoji 在 50pt 以上细节太多(报纸上的小字、蓝色人影),一放大就廉价;emoji 只允许出现在 ≤ 20pt 的 callout、行内。
-3. **页面头**:图标 → 32–34pt 粗标题(字距 -0.6)→ **最多 2 条**属性行(30pt 高)。属性行:左 16pt 灰色线性图标 + 灰标签(列宽 104),右值。
-4. **首屏规则**(iter1 教训):有数据库的页面,数据库表头必须落在屏幕前 45% 以内。页面头是门牌,不是正文。
-5. **视图标签**:选中项黑字 semibold + 2pt 黑下划线,其余 `muted`;下面一条发丝线贯穿。
-6. **数据库表格**:表头行 12pt `faint`,每列带类型图标(`Aa` 名称、`↗` 数字、`#` 倍数);行间 0.5pt 发丝线,列间可用竖发丝线;表尾「计数 N」。名称格 = 页面图标(app 图标 24pt,5pt 圆角,**0.5pt 发丝描边**——白底图标否则会浮起来)+ 名称 medium + 一行灰色说明。
-7. **数字显示为条**(Notion number property「Show as: Bar」):倍数不用彩虹标签,用一根 4pt 高的细条 + 右侧等宽数字;条按 log 比例,**单色墨**,轨道 `#EFEEEC`;整列只有长短,没有颜色。颜色是用来分类的,不是用来分大小的。**数字紧贴条尾**(间距 8),不许条和数字之间出现大段空白——在属性行里条固定 96pt 宽(iter2 教训)。
-8. **封面**:纯色(九色块底之一)或空,手机上高 72pt(iter2 的 96pt 是一块空黄墙);**封面里不放数据**(iter1 柱图封面和页面图标撞车、又没坐标)。页面图标压在封面下沿一半。
-9. **图表块**(Notion Charts):发丝线圆角 6 的框,框上方一行小标题(图标 + 名称 · 范围);框内 3 条极淡网格线,柱子顶部 2pt 圆角、暖灰 `#DFDCD9`,**最新一根用蓝 `#2383E2`** 并在上方标数值;底部「14 天前 … 今天」两端标签。
-10. **Callout**:暖灰/九色淡底,4pt 圆角,左边 18pt emoji,正文 15pt。一句话,**一行装下**,不写成段。
-10b. **页面提及(@mention)**:行内 16pt 小页面图标 + 名称 medium + 0.5pt 灰下划线(下划线在文字下 2pt,`muted` 40%)。这是 Notion 最私密的笔迹——一段话里点名另一页。callout、AI 回答里提到具体产品时一律用它。**提及永不折行**(单行 + 不压缩);一行放不下时先删掉次要数字(如 from → to),只留「名称 + 倍数」(iter3 轮内教训:「Loquelo」被挤成「Loquel / o」)。
-11. **引用块**:左 3pt 黑竖线,正文 16pt。
-12. **斜杠菜单浮层**(问一问的建议):白底 10pt 圆角 + Notion 三层浅影,组头 12pt `faint`;每项 = 36pt 发丝描边暖白方块里的线性图标 + 标题 15pt medium + 灰色说明 13pt。它浮在输入框正上方,像刚按了 `/`。
-13. **AI 输入框**:白底 12pt 圆角 + 发丝线 + 浅影;左下 `@` 上下文胶囊,右下 30pt 黑色圆形发送键。
-14. **侧栏式列表**(我的):组头 12pt `faint`(如「页面」「工作区」),行 44pt = 22pt 发丝描边方块图标 + 15pt 文本 + 右侧灰值,无分隔线,靠留白分组。
-14b. **空白要有重心**(iter2 教训):内容不足一屏时,不许把空白全堆在底部。做法二选一:(a) 主体块在剩余空间里垂直居中(问一问的标题块);(b) 次要组钉到底部(我的页的「工作区」),让空白落在中间成为呼吸,而不是「没做完」。
-15. **默认头像**:暖灰圆(`#F1F1EF`)里一个 `muted` 线性人像,不用 emoji 人影。
-16. **底部工具栏**:4 个线性图标(首页 / 搜索 / AI / 我),选中墨色、未选 `faint`,**一律不用 .fill 实心**,顶部发丝线。
+## 5. Signature components
+1. **Root page top bar = workspace switcher**: an 18pt black square (5pt radius) holding the workspace initial in white + the workspace name in semibold + `⌄`; on the right, `···` and the compose icon `square.and.pencil`. **The root page has no back arrow.** Only subpages use the `‹ Parent page / Current page` breadcrumb.
+2. **Page icon = a Notion-style icon, not a realistic emoji**: use a monochrome line icon, tinted with one of the nine "text colors", at 34–36pt, **weight light**. Regular-weight strokes look like clip art at 40pt; Notion's own icons are thin-lined. Realistic Apple emoji carry too much detail above 50pt (the fine print on a newspaper, the blue silhouette) and look cheap once enlarged. Emoji are allowed only at ≤ 20pt, in callouts and inline.
+3. **Page header**: icon → 32–34pt bold title (tracking -0.6) → **at most 2** property rows (30pt tall). Property row: a 16pt gray line icon + gray label on the left (column width 104), value on the right.
+4. **First-screen rule**: on a page that contains a database, the database header must fall within the top 45% of the screen. The page header is the nameplate, not the content.
+5. **View tabs**: the selected tab is black semibold text + a 2pt black underline; the rest are `muted`. A hairline runs the full width beneath.
+6. **Database table**: 12pt `faint` header row, each column with a type icon (`Aa` name, `↗` number, `#` multiplier). 0.5pt hairlines between rows; vertical hairlines between columns are optional. The table ends with "Count N". Name cell = page icon (an app icon at 24pt, 5pt radius, with a **0.5pt hairline stroke**, since a white-background icon otherwise floats off the page) + name in medium + one line of gray description.
+7. **Numbers shown as bars** (Notion number property "Show as: Bar"): do not express a multiplier with rainbow tags. Use a thin 4pt-tall bar + a monospaced number to its right. The bar is log-scaled, **single-color ink**, on a `#EFEEEC` track. The whole column varies only in length, never in color. Color is for categorizing, not for ranking magnitude. **The number sits tight against the end of the bar** (spacing 8); never leave a wide gap between the two. Inside a property row, the bar is a fixed 96pt wide.
+8. **Cover**: a solid color (one of the nine block fills) or none, 72pt tall on phones (at 96pt it reads as an empty yellow wall). **No data in the cover**: a bar-chart cover collides with the page icon and has no axes. The page icon straddles the cover's bottom edge, half overlapping.
+9. **Chart block** (Notion Charts): a hairline frame with radius 6, with a small caption line above it (icon + name · range). Inside, 3 very faint gridlines; bars have a 2pt top radius in warm gray `#DFDCD9`, and **the most recent bar is blue `#2383E2`** with its value labeled above. End labels along the bottom: "14 days ago … Today".
+10. **Callout**: warm gray or a nine-color tint fill, 4pt radius, an 18pt emoji on the left, 15pt text. One sentence that **fits on one line**, never a paragraph.
+10b. **Page mention (@mention)**: an inline 16pt page icon + name in medium + a 0.5pt gray underline (2pt below the text, `muted` at 40%). This is Notion's most intimate mark: one page named in the middle of a sentence. Use it wherever a callout or AI answer refers to a specific product. **A mention never wraps** (single line, no compression). When a line runs out of room, drop secondary numbers first (such as from → to) and keep only "name + multiplier"; otherwise a product name gets split across two lines mid-word.
+11. **Quote block**: a 3pt black vertical rule on the left, 16pt text.
+12. **Slash-menu popover** (suggestions on the Ask screen): white fill, 10pt radius + Notion's three-layer soft shadow, 12pt `faint` group header. Each item = a line icon in a 36pt warm-white square with a hairline stroke + a 15pt medium title + a 13pt gray description. It floats directly above the input field, as if `/` had just been typed.
+13. **AI input field**: white fill, 12pt radius + hairline + soft shadow. An `@` context pill at bottom left; a 30pt black circular send button at bottom right.
+14. **Sidebar-style list** (the Me screen): 12pt `faint` group headers (such as "Pages" and "Workspace"). Rows are 44pt = a 22pt hairline-stroked square icon + 15pt text + a gray value on the right. No dividers; groups are separated by whitespace.
+14b. **Whitespace needs a center of gravity**: when content does not fill the screen, never let all the empty space pile up at the bottom. Choose one of two approaches: (a) center the main block vertically in the remaining space (the title block on the Ask screen); (b) pin the secondary group to the bottom (the "Workspace" group on the Me screen), so the whitespace falls in the middle and reads as breathing room rather than "unfinished".
+15. **Default avatar**: a `muted` line-drawn figure inside a warm gray circle (`#F1F1EF`). No emoji silhouettes.
+16. **Bottom toolbar**: 4 line icons (Home / Search / AI / Me). Selected is ink, unselected is `faint`. **Never use `.fill` solid variants.** A hairline runs along the top edge.
 
-## 6. 什么值得做 · 四页映射
-- **boards**:根页。工作区切换器顶栏 → 橙色细线「报纸」图标 + 标题「11 月 25 日」→ 2 条属性(日期 / 今日条数)→ 一行 callout「今天最猛 @提及 ×N」(由数据算出)→ 视图标签(Fixture.segments)→ 三列表格(名称 / 单日安装 from→to / 倍数条)→ 计数。
-- **detail**:`‹ 每日榜单 / 名称`。黄色纯色封面 → app 图标压封面 → 名称大标题 + 灰色用途 → 属性(来源标签 / 指标 / 倍数 / 上架)→ **图表块紧跟属性**(数据先于解释,且必须在首屏露出;iter2 放在最后被折叠到屏外)→ H2「为什么涨了」+ callout → H2「这是什么」+ 引用块。
-- **ask**:✦ 图标 + askHeadline 大标题 + 灰副标题,在上方剩余空间里垂直居中;斜杠菜单浮层(3 条建议)+ AI 输入框沉底。
-- **me**:默认头像 + 「我的」标题 + 灰色「手机号 + 验证码」+ 黑色登录按钮;侧栏式「页面」组(meRows);「工作区」组(黑方块「什」+ meFooter)钉在底部。
+## 6. Four-screen mapping for a sample app
 
-## 7. 中文排印
-- 我们自己写的界面字符串一律用全角标点(`:` → `：`,`,` → `,`);Fixture 原文不改。
-- 中文标题不加负字距超过 -0.6,否则粗体汉字会糊在一起。
+The example below maps the system onto a daily app-ranking product with four screens.
 
-## 8. 不要
-- 不要卡片阴影墙、渐变背景、玻璃拟态。
-- 不要彩色大按钮;主按钮只能黑。
-- 不要圆角 16+ 的「App 卡片」;Notion 是文档,不是卡片流。
-- 不要用 Notion 插画小人、官方 Logo、Notion AI 脸。
-- 不要彩虹色标签表达大小(用数字条)。
-- 不要写实大 emoji 当页面图标。
+- **boards**: the root page. Workspace-switcher top bar → an orange thin-line "newspaper" icon + the title "November 25" → 2 properties (date / today's item count) → a one-line callout "Today's biggest mover: @mention ×N" (computed from the data) → view tabs (driven by the app's segment data) → a three-column table (name / daily installs from→to / multiplier bar) → count.
+- **detail**: `‹ Daily Ranking / Name`. A solid yellow cover → the app icon straddling the cover → the name as the large title + a gray one-line purpose → properties (source tag / metric / multiplier / release date) → **the chart block immediately after the properties** (data comes before explanation and must be visible on the first screen; placed last, it gets pushed off-screen) → H2 "Why it rose" + callout → H2 "What it is" + quote block.
+- **ask**: a ✦ icon + a large headline + a gray subtitle, vertically centered in the remaining space above; the slash-menu popover (3 suggestions) + the AI input field anchored to the bottom.
+- **me**: the default avatar + the "Me" title + a gray "Phone number + verification code" line + a black sign-in button; a sidebar-style "Pages" group (the profile rows); a "Workspace" group (the black square with the workspace initial + a footer line) pinned to the bottom.
 
-## 9. 演化日志
-- **iter1 → iter2**:iter1 一眼是 Notion,但像「编辑器截图模板」。改:页面图标换线性图标;首屏规则(数据库前 45%);倍数改数字条;表格化 + 图标描边;封面去数据、图表块独立;根页顶栏改工作区切换器;建议改斜杠菜单浮层;「我的」改侧栏分组 + 默认头像;工具栏不用实心。
-- **iter2 → iter3**:iter2 已经「是 Notion」——表格 + 数字条让首页第一次像一张认真维护的数据库。狠批:图表块被挤到屏外;封面 96pt 空黄墙;属性里条和数字之间大段空白;问一问中段 500px 空洞、我的页底部 1/3 空;报纸图标线太粗;callout 折成两行。改:图表块紧跟属性、封面 72pt、数字紧贴条尾、空白要有重心(居中 / 钉底)、图标 light、callout 一行 + 新增「页面提及」组件。
-- **iter3 轮内小修**:看图发现 callout 里的提及被挤折行 → 先写进 §5-10b「提及永不折行」→ 删掉 callout 里的 from → to,提及固定单行 → 重拍。
+## 7. CJK typography
+- Interface strings written for a Chinese-language UI always use full-width punctuation (the full-width colon and comma in place of ASCII `:` and `,`). Source content is left unchanged.
+- Never apply negative tracking tighter than -0.6 to CJK headings; bold characters will smear together.
+
+## 8. Don't
+- Don't use walls of shadowed cards, gradient backgrounds, or glassmorphism.
+- Don't use large colored buttons; the primary button can only be black.
+- Don't use "app cards" with a radius of 16+; Notion is a document, not a card feed.
+- Don't use Notion's illustrated characters, official logo, or the Notion AI face.
+- Don't use rainbow-colored tags to express magnitude (use number bars).
+- Don't use large realistic emoji as page icons.
+
+## 9. Evolution log
+- **Revision 1 → Revision 2**: the first pass read as Notion at a glance, but felt like an "editor screenshot template". Changes: page icons switched to line icons; the first-screen rule (database within the top 45%); multipliers became number bars; table layout + icon strokes; data removed from the cover, with the chart block standing on its own; the root page top bar became the workspace switcher; suggestions became a slash-menu popover; the Me screen moved to sidebar grouping + the default avatar; the toolbar dropped solid icons.
+- **Revision 2 → Revision 3**: the second pass already "was Notion"; the table and number bars made the home screen look like a carefully maintained database for the first time. Harsh critique: the chart block was pushed off-screen; the 96pt cover was an empty yellow wall; a wide gap separated bar and number in the property rows; the Ask screen had a 500px void in its middle and the bottom 1/3 of the Me screen was empty; the newspaper icon's strokes were too heavy; the callout wrapped onto two lines. Changes: the chart block follows the properties directly, the cover is 72pt, the number sits tight against the bar end, whitespace gets a center of gravity (centered / pinned to bottom), icons use light weight, callouts stay on one line, and the new "page mention" component was added.
+- **Revision 3 touch-up**: review of the rendered screens showed the mention inside the callout being squeezed into a line break → "a mention never wraps" was written into §5-10b first → the from → to figures were removed from the callout and the mention was fixed to a single line → the screens were re-captured.

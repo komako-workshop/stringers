@@ -1,103 +1,103 @@
 # Wise · DESIGN.md (v3)
 
-> 独立设计语言研究,灵感来自 Wise(跨境汇款,2023 年品牌重塑后的系统)。只写字体族与系统替代,不附带任何字体文件;不用 Wise 旗形 Logo、不用官方摄影与插画。
+> An independent design-language study inspired by Wise (cross-border money transfer; the system introduced with the 2023 rebrand). It names font families and system substitutes only and ships no font files. It does not use the Wise flag logo, official photography, or official illustration.
 
-## 0. 灵魂
+## 0. Soul
 
-Wise 卖的不是「汇款」,是**透明**:每一分钱从哪来、扣了什么、按什么汇率、到手多少,一行一行摊开给你看。
-遮掉 Logo 也能认出 Wise 的,是这四样东西:
+Wise does not sell "money transfer." It sells **transparency**: where every cent comes from, what was deducted, at what rate, and how much arrives, laid out line by line.
+Cover the logo and you can still recognize Wise by four things:
 
-1. **森林绿 + 荧光柠绿,就这两个色。** 白底,字是深森林绿,唯一会「发光」的是柠绿——主按钮、一块品牌面板、一个正向数字。柠绿上永远压森林绿字,绝不压白字。
-2. **换算器。** 「你付 → 对方收到」两个灰底大输入框,中间一个圆形互换钮,右侧是圆形国旗 + 币种代码。数字巨大、粗、紧。
-3. **费用拆解竖线。** 一根细竖线串起几个圆形运算符(− × =),每行左边是数、右边是解释。这是 Wise 最不可替代的组件——把「透明」画成了一条线。
-4. **圆。** 国旗是圆的、头像是圆的、按钮是胶囊、图标装在圆形灰底里。没有方角,没有阴影,没有描边卡片。
+1. **Forest green and bright lime, and nothing else.** The background is white and the text is deep forest green. The only thing that "glows" is lime: the primary button, one brand panel, one positive number. Lime always carries forest green text, never white.
+2. **The converter.** Two large gray input fields, "You send → Recipient gets," with a circular swap button between them and a circular flag plus currency code on the right. The numbers are huge, heavy, and tight.
+3. **The fee breakdown line.** A thin vertical line strings together circular operators (− × =). Each row has a number on the left and an explanation on the right. This is Wise's most irreplaceable component: transparency drawn as a line.
+4. **Circles.** Flags are round, avatars are round, buttons are pills, and icons sit in round gray wells. There are no square corners, no shadows, and no outlined cards.
 
-### 转译到「什么值得做」
+### Translating it to your app
 
-我们的数据天然就是一笔「汇款」:**单日安装 from → to,倍率 ×N 就是汇率,触发事件就是那条费用拆解**。
-- 产品图标 = 圆形国旗(圆裁切,右下角压一个小徽章)。
-- 「3 → 31 · ×10」= 「1 GBP = 1.17 EUR」的汇率读法。
-- why / what / born = 拆解竖线上的三行。
+The reference app in this study tracks daily installs, and its data is naturally a "transfer": **daily installs from → to, where the ×N multiplier is the exchange rate and the triggering event is the fee breakdown.**
+- Product icon = circular flag (circle-cropped, with a small badge at the bottom right).
+- "3 → 31 · ×10" reads the way "1 GBP = 1.17 EUR" reads as a rate.
+- why / what / born = the three rows on the breakdown line.
 
-> **v1 教训**(iter1 截图):
-> - **拆解竖线用错了。** 把 why/what 整段文字挂在竖线上,就成了普通时间轴。Wise 的拆解是**一行一个数**:左边是带运算符的数,右边是一句短标签。文字说明另开一段。
-> - **ask 页柠绿大面上半截空着约 250pt。** 只放一句标题撑不起来。Wise 官网首屏是柠绿面上「巨号标题 + 一张白色换算器卡」;输入框应该就是那张白卡,压在柠绿面的下沿。
-> - **me 页下半屏全空,像设置页模板。** Wise 在现实里最有辨识度的东西是那张**柠绿实体卡**,me 页应该放一张「什么值得做」会员卡。
-> - **Tab 栏选中态的柠绿胶囊是 Material 3 的做法。** Wise 的 Tab 只靠森林绿加粗,再加一个小点。
-> - 白底图标(heedam)放在白底上没有边。圆形图标一律加一圈 1pt 发丝环。
-> - detail 标题折行后最后一行只剩「图 App」。标题 26pt 起,长度约束在两行内并且尽量平衡。
-> - detail 的换算器胶囊里塞了一个被压扁的宽图标,很难看。胶囊里只放文字代码,像 Wise 的币种选择器「GBP ⌄」:这里写「起量前 ⌄」「今天 ⌄」。
-> - detail 底部按钮被走势图挤出了屏幕。Wise 的主按钮是**吸底**的,下面是白底,上面是一条发丝线。
-> - 榜单右列写成「3 → ×10」,语义不通。改成上行 `+31`、下行用薄荷底胶囊写 `×10`。榜单按倍率从大到小排。
+> **Lessons from v1** (first round of screenshots):
+> - **The breakdown line was misused.** Hanging whole why/what paragraphs on the line turned it into an ordinary timeline. Wise's breakdown is **one number per row**: a number with its operator on the left, a short label on the right. Explanatory text goes in its own section.
+> - **The top half of the lime surface on the ask screen sat empty for about 250pt.** A single headline cannot hold that space. The Wise homepage hero is a lime surface carrying a giant headline plus a white converter card. The input field should be that white card, overlapping the bottom edge of the lime surface.
+> - **The bottom half of the me screen was empty, like a settings template.** The most recognizable Wise object in the real world is the **lime physical card**, so the me screen should carry a membership card for the app.
+> - **A lime pill for the selected tab is a Material 3 pattern.** Wise tabs rely only on bold forest green plus a small dot.
+> - A white-background app icon has no edge on a white page. Every circular icon gets a 1pt hairline ring.
+> - The detail title wrapped and left a short orphaned fragment on its last line. Titles start at 26pt, are held to two lines, and are balanced as evenly as possible.
+> - The converter pill on the detail screen held a squashed wide icon, which looked bad. Pills hold a text code only, like Wise's currency selector "GBP ⌄". Here they read "Before ⌄" and "Today ⌄".
+> - The trend chart pushed the bottom buttons off the detail screen. Wise's primary button is **pinned to the bottom**, with white beneath it and a hairline above it.
+> - The right column of the leaderboard read "3 → ×10," which makes no sense. Use `+31` on the top line and `×10` in a mint pill on the bottom line. Sort the leaderboard by multiplier, largest first.
 
-> **v2 教训**(iter2 截图):方向对了。换算器夹拆解竖线、柠绿实体卡、柠绿面上压一张白色输入卡,这三样遮掉 Logo 也认得出是 Wise。还有这些问题:
-> - **ask 的巨号标题被截成「怎么拿到用户,…」,第三行「直接问。」没了。** 展示字一律 `fixedSize(vertical)`,不准省略;柠绿面高度跟着内容走,不写死。顶部空柠绿压到 ≤ 40pt。
-> - **detail 标题还是落单「图 App」。** 规则:标题栏最宽 11 个汉字(约 280pt),让两行长度接近;右边留白是 Wise 式的呼吸,不是浪费。
-> - **me 页「登录」出现了三次**(卡上、行标题、按钮)。卡面只写持卡人信息(「持卡人 · 访客」);登录行的标题写状态「还没登录」,只有按钮写「登录」。
-> - 卡号用等宽字 `•••• 0024` 显得粗笨,像终端。改用 SF 圆点 + 等宽数字,字距拉开,字号 18。
-> - **Tab 选中点用柠绿,在白底上看不见。** 柠绿只能落在森林绿上或作为大面,不能当白底上的小点、细线或字。选中点改森林绿。
-> - boards 品牌面板的巨号和分隔线之间空了约 30pt。面板内部纵向节奏按 16 / 8 / 16 来。
-> - detail 头部太素。名称行右侧加一枚 `×10` 柠绿胶囊,这是全页唯一的小块柠绿,和吸底按钮呼应。
+> **Lessons from v2** (second round of screenshots): The direction is right. A converter wrapped around the breakdown line, a lime physical card, and a white input card on a lime surface are recognizably Wise with the logo covered. These problems remained:
+> - **The giant headline on the ask screen was truncated to "How do you get users, …" and the third line, "Just ask.", disappeared.** Display type always uses `fixedSize(vertical)` and never truncates. The lime surface takes its height from its content and is never hard-coded. Empty lime above the headline is held to ≤ 40pt.
+> - **The detail title still ended in an orphaned fragment.** Rule: cap the title column at about 280pt (roughly 11 CJK characters) so the two lines are close in length. The white space on the right is Wise-style breathing room, not waste.
+> - **"Log in" appeared three times on the me screen** (on the card, in the row title, and on the button). The card face shows cardholder information only ("Cardholder · Guest"). The login row title states the status, "Not logged in," and only the button says "Log in."
+> - The card number set in monospace as `•••• 0024` looked heavy and terminal-like. Use SF dots plus monospaced digits, with wider tracking, at size 18.
+> - **A lime dot for the selected tab is invisible on white.** Lime may only sit on forest green or act as a large surface. It cannot be a small dot, thin line, or text on white. The selected dot becomes forest green.
+> - The brand panel on the boards screen had about 30pt of empty space between the giant number and the divider. Vertical rhythm inside the panel follows 16 / 8 / 16.
+> - The detail header was too plain. Add a lime `×10` pill at the right of the name row. It is the only small piece of lime on the screen, and it echoes the pinned button.
 
-> **v3 自检**(iter3 首拍后先写回这里,再重编重拍,最终 iter3 截图和最终代码一致):
-> - detail 吸底栏的发丝线正好切过「14 天走势」标题,露出半截字形,像渲染错误。吸底栏去掉发丝线,改成白色渐隐:栏上方 32pt 从透明渐变到白,被盖住的内容是「淡出」,不是被「切断」。
-> - 其余三页过关:标题完整,柠绿只落在面上,每屏一块柠绿大面,「登录」只出现在按钮上。
+> **v3 self-review** (written back here after the first capture of the third round, then rebuilt and recaptured, so the final screenshots match the final code):
+> - The hairline on the pinned bar of the detail screen cut straight through the "14-day trend" heading and left half the letterforms showing, like a rendering error. Remove the hairline from the pinned bar and use a white fade instead: the 32pt above the bar goes from transparent to white, so covered content fades out and is not cut off.
+> - The other three screens pass: titles are complete, lime appears only as surfaces, each screen has one large lime surface, and "Log in" appears only on the button.
 
-## 1. 颜色
+## 1. Color
 
-| 角色 | Hex | 用法 |
+| Role | Hex | Usage |
 |---|---|---|
-| 底 | `#FFFFFF` | 页面底,大面积留白 |
-| 面(neutral) | `#EDEFEB` | 森林绿 8% 叠白;输入框、卡片、圆形图标底 |
-| 森林绿(主字) | `#163300` | 大标题、主数字、柠绿上的字、选中态 |
-| 正文 | `#0E0F0C` | 正文 |
-| 次级 | `#454745` / 三级 `#6A6C6A` | 说明、时间、标签 |
-| 柠绿(强调) | `#9FE870` | 主按钮、品牌面板、正向高亮 |
-| 薄荷(柠绿浅) | `#E2F6D5` | 正向徽章底、图表填充 |
-| 分隔 | `#0E0F0C` 12% | 发丝线,极少用 |
+| Background | `#FFFFFF` | Page background, generous white space |
+| Surface (neutral) | `#EDEFEB` | Forest green at 8% over white; input fields, cards, circular icon wells |
+| Forest green (primary text) | `#163300` | Large titles, primary numbers, text on lime, selected states |
+| Body | `#0E0F0C` | Body text |
+| Secondary | `#454745` / tertiary `#6A6C6A` | Descriptions, timestamps, labels |
+| Lime (accent) | `#9FE870` | Primary button, brand panel, positive highlights |
+| Mint (light lime) | `#E2F6D5` | Positive badge backgrounds, chart fills |
+| Divider | `#0E0F0C` 12% | Hairlines, used very sparingly |
 
-- 每屏柠绿大面 ≤ 1 块。
-- 柠绿在白底上只能是「面」(按钮、面板、胶囊),不能是细线、小点或文字;在白底上要做细节,用森林绿。
-- 不用渐变、不用阴影、不用描边卡片。层级只靠「白 vs 灰面」和字重。
+- At most 1 large lime surface per screen.
+- On white, lime may only be a surface (button, panel, pill). It is never a thin line, a small dot, or text. For fine detail on white, use forest green.
+- No gradients, no shadows, no outlined cards. Hierarchy comes only from white versus gray surface and from font weight.
 
-## 2. 字体
+## 2. Typography
 
-- 展示字(Wise Sans 的角色:超粗、紧、略带圆润的几何怪诞体)→ 替代:SF Pro `.black`,字距 -0.5 ~ -1.5,行高压到 0.9;中文用系统 `.black`(iOS 26 上 PingFang 能出到真正的粗黑,iter1 已验证),和 SF 数字一起压得住。
-- 正文(Inter 的角色)→ SF Pro / PingFang SC Regular、Medium、Semibold。
-- 数字:SF Pro `.heavy`/`.black` + 等宽数字,巨号是换算器里的金额感。
-- 字号阶:展示 44/34;大标题 28;标题 20;正文 16;说明 14;标签 12。
+- Display (the role of Wise Sans: an ultra-heavy, tight, slightly rounded geometric grotesque) → substitute: SF Pro `.black`, tracking -0.5 to -1.5, line height tightened to 0.9. For Chinese text, use the system `.black` weight (on iOS 26, PingFang renders a true black weight; verified in the first round), which holds its own next to SF numerals.
+- Body (the role of Inter) → SF Pro / PingFang SC Regular, Medium, Semibold.
+- Numerals: SF Pro `.heavy`/`.black` with monospaced digits. At the largest size they carry the feel of the amount in the converter.
+- Type scale: display 44/34; large title 28; title 20; body 16; caption 14; label 12.
 
-## 3. 形
+## 3. Shape
 
-- 圆角:卡片/输入面 20(continuous);按钮全胶囊;图标全圆。
-- 间距 8 基准:页边 20;块间 24–32;列表行高 72。
-- 产品图标 48pt 圆;右下 18pt 徽章(森林绿底 + 柠绿 ↗)。
+- Corner radius: cards and input surfaces 20 (continuous); buttons are full pills; icons are full circles.
+- Spacing on a base of 8: page margin 20; between blocks 24–32; list row height 72.
+- Product icon: 48pt circle, with an 18pt badge at the bottom right (forest green fill + lime ↗).
 
-## 4. 标志组件
+## 4. Signature Components
 
-1. **换算器 = 两块灰面夹一根拆解竖线**(detail 顶部,照 Wise 计算器的真实结构):上块「起量前 · 单日安装 3」,下块「今天 · 单日安装 31」。两块之间不是空隙,而是拆解竖线。右侧是白色胶囊选择器,只写文字(「起量前 ⌄」),不放图标。
-2. **拆解竖线**:24pt 圆形运算符(灰面圆,森林绿符号),串在一根 1.5pt 竖线上。**一行一个数**:左边是运算符和数(粗,等宽),右边是短标签(次级,≤ 12 字)。竖线上只挂数和日期,段落另起一节。
-3. **汇率行**:`1 → 489` 的读法:「每 1 次 = 489 次」。倍率在列表里用薄荷胶囊,在品牌面板里用森林绿大字。
-4. **会员卡**(me):照 Wise 实体卡的比例(1.586:1,圆角 20)做一张柠绿卡,森林绿字,右上是期号,中部是「•••• 0024」期号串(SF 等宽数字),左下是「持卡人 / 访客」,右下是一枚森林绿圆徽章(柠绿 ↗,与图标徽章同源)。me 页的柠绿大面只给这张卡,不画芯片、不画卡组织标。
-5. **胶囊分段**:选中 = 森林绿底白字;未选 = 灰面森林绿字。
-6. **主按钮**:柠绿胶囊,高 52,森林绿 Semibold 字,吸底;吸底栏上沿用 32pt 白色渐隐,不用发丝线。次按钮:灰面胶囊。
-7. **Tab 栏**:白底 + 顶部发丝线;选中 = 森林绿图标 + 粗字 + 下面 5pt 森林绿点;未选 = 三级灰。
+1. **Converter = two gray surfaces around a breakdown line** (top of the detail screen, following the real structure of the Wise calculator): the upper block reads "Before · daily installs 3" and the lower block "Today · daily installs 31". Between the two blocks is the breakdown line, not a gap. On the right is a white pill selector holding text only ("Before ⌄"), with no icon.
+2. **Breakdown line**: 24pt circular operators (gray surface circle, forest green symbol) strung on a 1.5pt vertical line. **One number per row**: operator and number on the left (heavy, monospaced), a short label on the right (secondary, ≤ 12 characters). Only numbers and dates hang on the line; paragraphs get their own section.
+3. **Rate row**: `1 → 489` reads as "every 1 = 489". The multiplier is a mint pill in lists and large forest green type in the brand panel.
+4. **Membership card** (me): a lime card in the proportions of the Wise physical card (1.586:1, corner radius 20) with forest green text. The issue number sits at the top right; the "•••• 0024" issue-number string sits in the middle (SF monospaced digits); "Cardholder / Guest" sits at the bottom left; a round forest green badge sits at the bottom right (lime ↗, the same mark as the icon badge). This card is the only large lime surface on the me screen. Draw no chip and no card-network mark.
+5. **Pill segmented control**: selected = forest green fill with white text; unselected = gray surface with forest green text.
+6. **Primary button**: lime pill, height 52, forest green Semibold label, pinned to the bottom. The top edge of the pinned bar uses a 32pt white fade, not a hairline. Secondary button: gray surface pill.
+7. **Tab bar**: white background + top hairline; selected = forest green icon + bold label + a 5pt forest green dot below; unselected = tertiary gray.
 
-## 5. 四页
+## 5. The Four Screens
 
-- **boards**:顶部日期 + 圆钮;巨号标题用数字开头(「6 个产品 / 今天在起量」);一块柠绿品牌面板讲今天最大倍率(加一条森林绿走势线);胶囊分段;Wise 交易列表式榜单,按倍率排序。
-- **detail**:返回钮(灰面圆);圆图标 + 名称 + 来源;标题 26pt;换算器卡;数值拆解竖线 + 上架行;「为什么涨」「它是什么」两段正文;14 天走势图;吸底主次按钮。
-- **ask**:柠绿面占上部约 45%,森林绿巨号标题贴着面板下部;白色输入卡(圆角 24,1pt 发丝边)压在柠绿面下沿,里面是输入行和发送钮;卡下面是三条建议,做成 Wise 列表行。
-- **me**:左对齐的大标题「我的」;柠绿会员卡;登录行(「还没登录 / 手机号 + 验证码」+ 森林绿胶囊「登录」);设置列表;页脚。
+- **boards**: date and a round button at the top; a giant headline that opens with a number ("6 products / taking off today"); one lime brand panel for today's largest multiplier (with a forest green trend line); a pill segmented control; a leaderboard styled like the Wise transaction list, sorted by multiplier.
+- **detail**: back button (gray surface circle); round icon + name + source; 26pt title; converter card; numeric breakdown line + a launch-date row; two body sections, "Why it's growing" and "What it is"; a 14-day trend chart; pinned primary and secondary buttons.
+- **ask**: a lime surface fills roughly the top 45%, with a giant forest green headline set against the lower part of the panel; a white input card (corner radius 24, 1pt hairline border) overlaps the bottom edge of the lime surface and holds the input row and send button; below the card are three suggestions styled as Wise list rows.
+- **me**: a left-aligned large title, "Me"; the lime membership card; a login row ("Not logged in / Phone number + verification code" + a forest green "Log in" pill); a settings list; a footer.
 
-## 6. 禁忌
+## 6. Don'ts
 
-- 白字压柠绿;柠绿当正文色;多于一块柠绿大面。
-- 阴影、渐变、玻璃拟态、描边卡片。
-- 方形图标、方形按钮。
-- 照抄旧版排版。
-- 把段落挂到拆解竖线上(竖线只挂数)。
-- Material 式胶囊选中态的 Tab。
-- 白底上的柠绿小点或细线、柠绿字。
-- 同一屏把一个动作写两次以上(「登录」×3)。
-- 展示字被截断或出现省略号。
+- White text on lime; lime as a body text color; more than one large lime surface.
+- Shadows, gradients, glassmorphism, outlined cards.
+- Square icons, square buttons.
+- Copying the layout of an earlier version wholesale.
+- Hanging paragraphs on the breakdown line (the line carries numbers only).
+- Material-style pill selection on tabs.
+- Small lime dots, thin lime lines, or lime text on white.
+- Writing the same action more than once on a single screen ("Log in" ×3).
+- Display type that is truncated or shows an ellipsis.

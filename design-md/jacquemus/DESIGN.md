@@ -1,81 +1,89 @@
-# Jacquemus v2 · 南法明媚日光 · 超大比例极简留白
+# Jacquemus v2 · Sunlit Provence · Extreme Scale, Minimal Whitespace
 
-> 独立设计语言研究，inspired by Jacquemus。不是 Jacquemus 官方规范；不附带任何商业字体文件，不使用任何官方摄影、Logo 或受版权保护的图像。
-> 版本：iter3 定稿（★ = 看过 iter1 真机截图后修订，◆ = 看过 iter2 真机截图后修订，含 iter3 初拍后对榜单太阳位置的修正）
+> An independent design language study, inspired by Jacquemus. This is not an official Jacquemus specification. It ships with no commercial font files and uses no official photography, logos, or copyrighted imagery.
 
-## 0. 灵魂
+## 0. Soul
 
-**正午的普罗旺斯：一面被太阳晒白的石灰墙，墙前只放一件东西——要么大得离谱，要么小得可爱。**
+**Provence at noon: a limewashed wall bleached by the sun, with a single object in front of it — either absurdly large or endearingly small.**
 
-遮掉 Logo 还能认出 Jacquemus，靠三件事同时成立：
+Cover the logo and it still reads as Jacquemus, because four things hold at once:
 
-1. **日晒的颜色**：石灰墙的暖白、亚麻、黄油黄、薰衣草、地中海蓝。颜色是阳光照在东西上的结果——全部带一点被晒褪的粉感。
-2. **荒谬的比例**：Le Chiquito 小到只能挂一根手指，La Bomba 草帽大到遮住半个人。画面永远是「一件极大或极小的东西 + 巨量留白」，从不中等。
-3. **正午的硬影**：南法正午，影子边缘锐利、不模糊。物件放在纯色背景纸上，旁边一道清晰投影。
+1. **Sun-bleached color.** The warm white of a limewashed wall, linen, butter yellow, lavender, Mediterranean blue. Color is what sunlight does to an object, so every hue carries a slightly faded, powdery quality.
+2. **Absurd proportion.** Le Chiquito is small enough to hang from one finger; the La Bomba straw hat is large enough to hide half a person. The composition is always "one very large or very small thing + a vast amount of whitespace". Never medium.
+3. **The hard shadow of noon.** At midday in the south of France, shadow edges are sharp, never blurred. The object sits on a solid-color backdrop with one crisp cast shadow beside it.
+4. **The skeleton of a fashion storefront.** A centered, wide-tracked masthead wordmark. A two-column product grid where each cell is "backdrop paper + small object", with one small line for the name and one line for the "price" beneath it. A product page that runs "large image → name / price → black pill primary button → expandable + rows". Color and a yellow circle alone are not enough: without this skeleton the result is just "a minimal app that uses a yellow circle", closer to a Memphis poster than to Jacquemus.
 
-★ 4. **时装官网的骨架**：居中、宽字距的刊头字标；两列产品网格，每格是「背景纸 + 小物件」，下面一行小字名 + 一行「价格」；商品页是「大图 → 名字/价格 → 黑色胶囊主按钮 → 可展开的 + 条目」。iter1 只有颜色和黄圆，缺了这副骨架，就只是「一个用了黄色圆的极简 App」，像 Memphis 海报，不像 Jacquemus。
+An app has no hero photography, only text and data. So: **treat data as the "object", treat each item as the "product", and treat the page as the "wall"**. Each screen holds exactly one giant. Everything else is small and quiet.
 
-App 没有大图、只有中文和数据，所以：**把数据当成「物件」，把条目当成「商品」，把页面当成「墙」**。每屏只放一件巨物，其它一切都小、都安静。
+## 1. Color
 
-## 1. 色彩
-
-| 角色 | 值 | 说明 |
+| Role | Value | Notes |
 |---|---|---|
-| 墙 bg | `#F7F2E8` | 日晒石灰墙，暖白，不是纯白 |
-| 面 surface | `#FFFCF6` | 输入框底 |
-| 字 ink | `#1E1B17` | 暖黑，同时是主按钮底色 |
-| 次级 sub | `#6E665A` | 在墙上约 5:1 |
-| 细线 hair | `#E2DACB` | 0.5 pt |
-| 强调 soleil | `#F2C230` | 太阳黄：**只做填充**（太阳、选中点、曲线末端），永不做文字色 |
+| Wall `bg` | `#F7F2E8` | Sun-bleached limewash; warm white, not pure white |
+| Surface `surface` | `#FFFCF6` | Input field fill |
+| Ink `ink` | `#1E1B17` | Warm black; also the primary button fill |
+| Secondary `sub` | `#6E665A` | Roughly 5:1 against the wall |
+| Hairline `hair` | `#E2DACB` | 0.5 pt |
+| Accent `soleil` | `#F2C230` | Sun yellow: **fill only** (the sun, the selected dot, the end of a curve), never a text color |
 
-**橱窗色（vitrine）**：给每个条目一块「产品摄影背景纸」，按顺序取：
-黄油 `#F3E3A6`、薰衣草 `#D9D0EA`、天空 `#CFE0EF`、陶土粉 `#EFD3C4`、鼠尾草 `#D8DEC6`、沙 `#EADFCB`。
+**Vitrine colors.** Each item gets its own sheet of "product photography backdrop paper", assigned in order:
+butter `#F3E3A6`, lavender `#D9D0EA`, sky `#CFE0EF`, terracotta pink `#EFD3C4`, sage `#D8DEC6`, sand `#EADFCB`.
 
-★ **主按钮是暖黑胶囊 + 白字**（官网「加入购物袋」的语气），不是黄色。iter1 把黄色给了登录按钮，太阳的唯一性立刻被稀释——黄色一屏只能出现在「一个太阳」和「一个小圆点」上。
+**The primary button is a warm-black pill with white text** (the tone of a storefront's "Add to bag"), not yellow. Giving yellow to a sign-in button immediately dilutes the singularity of the sun. On any one screen, yellow may appear only on "one sun" and "one small dot".
 
-## 2. 字体
+## 2. Typography
 
-- 拉丁 / 数字：**Helvetica Neue**（系统自带）。巨型数字 UltraLight，标签 Medium 全大写 + 2–3 pt 字距。开源替代：Inter（数字 Thin）、Work Sans。
-- 中文：**苹方 PingFang SC**。大号 Light，正文 Regular，强调最多 Medium，不用粗体。开源替代：思源黑体 Light / Regular。
-- **双峰字号**：一屏只有一个「巨物」(≥ 96 pt)，其余 ≤ 17 pt。
-  ★ 例外：「问一问」的中文问题句可以 40–46 pt Light——它本身就是这屏的巨物（iter1 里 34 pt 的问题句是四屏里最好的一张，说明中文大字 Light 本身就够「巨」）。
-  ◆ 巨型中文必须 `fixedSize(vertical)`，**绝不允许被截断**：iter2 的 44 pt 问题句被下方内容挤压，三行塌成两行、末尾出现「…」，这是全轮最严重的瑕疵。宁可缩小留白、缩到 42 pt，也不能截断巨物。
-- ★ **刊头字标**：「什么值得做」居中，PingFang Medium 13 pt，字距 6 pt，像官网顶栏的品牌字标；左右各放一个极小的功能字（日期 / 条数）。
-- 小法语眉标：10 pt 全大写（LE CLASSEMENT / LA COLLECTION / LA QUESTION / MOI），是品牌口吻，不翻译。★ 法语**只能做眉标**，不能做按钮或任何需要用户读懂才能操作的字（iter1 的 CONNEXION 按钮让中文用户不知道点了干什么）。
+- **Latin / numerals: Helvetica Neue** (system font). Giant numerals in UltraLight; labels in Medium, all caps, with 2–3 pt tracking. Open-source alternatives: Inter (Thin for numerals), Work Sans.
+- **CJK text: PingFang SC.** Light at large sizes, Regular for body, Medium at most for emphasis; never bold. Open-source alternative: Source Han Sans Light / Regular.
+- **Bimodal type scale.** Each screen has exactly one "giant" (≥ 96 pt); everything else is ≤ 17 pt.
+  - Exception: on the Ask screen, the question sentence may be set at 40–46 pt Light. It is the giant of that screen. Even at 34 pt, a Light question sentence already reads as "giant" on its own.
+  - Giant text must use `fixedSize(vertical)` and **must never be truncated**. A 44 pt question squeezed by the content below it collapses from three lines to two and ends in "…", which is the most serious flaw this system can produce. Reduce the whitespace or drop to 42 pt before you ever truncate the giant.
+- **Masthead wordmark.** The app title, centered, PingFang Medium 13 pt with 6 pt tracking, like the brand wordmark in a storefront's top bar. Place one very small utility label on each side (date / item count).
+- **Small French eyebrows.** 10 pt, all caps (LE CLASSEMENT / LA COLLECTION / LA QUESTION / MOI). They are brand voice and are not translated. French is **for eyebrows only**: never use it for buttons or for any text the user must understand in order to act. A CONNEXION button leaves users unsure what tapping it will do.
 
-## 3. 标志性组件
+## 3. Signature Components
 
-1. **巨物 Le Géant**：每屏唯一的超大元素，UltraLight，允许被屏幕边缘裁掉一点。
-2. **太阳 Le Soleil**：纯黄实心圆，直径 240–360 pt。
-   ★ **必须被屏幕的物理边缘裁切**（背景层 `ignoresSafeArea`），绝不能被容器或安全区裁出直边——iter1 榜单页太阳右侧被 frame 切出一条竖直线、问一问页顶部被安全区切出横线，都像渲染 bug。
-   ◆ 太阳只能托住巨物，**不能压到任何可点的小字**（iter2 榜单页太阳下缘盖住了分类「网页」）。太阳下缘必须在分类条上方至少 24 pt 结束。
-   ◆ 往上推也有边界：iter3 初拍把榜单太阳推出屏幕顶部，结果吃掉了居中刊头的「做」字。**刊头和分类条之间这一段就是太阳的全部领地**：榜单页太阳直径 ≈ 240 pt，顶在刊头下方、从右侧屏幕边缘探进来，只托住巨物的最后一位数字。只有没有刊头的页面（问一问）太阳才允许从屏幕右上角升起。
-3. **橱窗 La Vitrine**：橱窗色方块 + 居中小图标 + 长影。图标只占块宽 ◆ 24–30%（iter2 网格里 36% 显得挤，不像产品摄影里那件被留白包围的小物件）。
-   ◆ **长影 L'Ombre Longue**：iter2 的硬影只是把图标往右下复制了一份，读起来像普通 UI 投影。改成**从物件一直拖到右下的实心长影**——物件本身和它平移 d 后的副本之间用切线连成一整块（凸包），ink 9–11%，无模糊。d = 物件边长的 0.6–0.9 倍。这是午后低角度阳光、白墙上那道锐利斜影，是整套语言里最「南法」的一笔。所有物件（图标、头像太阳）一律用长影，不再用偏移硬影。
-4. ★ **商品格 La Grille**：两列网格，格距 12 pt；每格一块正方形橱窗，下面两行小字：名字（14 pt）+「价格行」（倍数 ×N，Helvetica Light 13 pt，与名字同色同号级），像官网商品名 + 价格。网格取代 iter1 的「图标 + 标题 + 副标题」通用列表。
-5. **小标签 Le Chiquito**：高 18 pt 的描边胶囊，9 pt 全大写。
-6. **编号 N°**：`N°01`，Helvetica Neue Light。
-7. ★ **展开条 Les Plus**：详情信息用官网商品页式的折叠条：0.5 pt 细线 + 左侧中文小标题 + 右侧细「+」/「−」。◆ 前两条（为什么在涨 / 它是什么）默认展开，第三条收起。
-   ◆ 「+」只表示「展开」。跳转到别处的行（我的页设置、问一问建议）用细箭头「→」，iter2 我的页用了「+」，语义错。
-8. ★ **暖黑胶囊按钮**：高 48 pt，全圆，ink 底，白字 PingFang Medium 14 pt。
-9. 底部导航：纯文字三项，选中项下方 5 pt 太阳黄圆点；★ 背景必须铺到屏幕最底（iter1 导航下面露出了滚动内容）。
+1. **The Giant — Le Géant.** The single oversized element on each screen, set in UltraLight. It may be slightly cropped by the screen edge.
+2. **The Sun — Le Soleil.** A solid, pure-yellow circle, 240–360 pt in diameter.
+   - It **must be cropped by the physical edge of the screen** (background layer with `ignoresSafeArea`). It must never be cut to a straight edge by a container or the safe area. A vertical line sliced by a frame, or a horizontal line sliced by the safe area, looks like a rendering bug.
+   - The sun may only cradle the giant. It **must never overlap any small tappable text**, such as a category label. Its lower edge must end at least 24 pt above the category bar.
+   - There is an upper limit too: push the sun past the top of the screen and it swallows the last character of the centered masthead. **The band between the masthead and the category bar is the sun's entire territory.** On the Boards screen, the sun is ≈ 240 pt in diameter, sits just below the masthead, enters from the right screen edge, and cradles only the last digit of the giant. Only on screens without a masthead (Ask) may the sun rise from the top-right corner of the screen.
+3. **The Vitrine — La Vitrine.** A vitrine-colored block + a small centered icon + a long shadow. The icon occupies only 24–30% of the block width. At 36% the grid feels crowded and no longer reads as a small object surrounded by whitespace in a product photograph.
+   - **The Long Shadow — L'Ombre Longue.** A hard shadow that merely duplicates the icon toward the lower right reads as an ordinary UI drop shadow. Use instead a **solid long shadow that drags from the object all the way toward the lower right**: join the object and its copy translated by d with tangent lines to form one continuous shape (the convex hull), filled with ink at 9–11%, no blur. d = 0.6–0.9 × the object's side length. This is low afternoon sun casting a sharp diagonal shadow on a white wall, and it is the most distinctly southern-French stroke in the whole language. Every object (icons, the avatar sun) uses the long shadow; offset hard shadows are no longer used.
+4. **The Product Grid — La Grille.** A two-column grid with a 12 pt gutter. Each cell is a square vitrine with two small lines of text beneath it: the name (14 pt) and a "price line" (a multiplier, ×N, in Helvetica Light 13 pt, the same color and size tier as the name), like a product name and price on a storefront. The grid replaces the generic "icon + title + subtitle" list.
+5. **The Small Tag — Le Chiquito.** An outlined pill, 18 pt tall, with 9 pt all-caps text.
+6. **The Number — N°.** `N°01`, set in Helvetica Neue Light.
+7. **The Expandable Rows — Les Plus.** Detail information uses storefront-style accordion rows: a 0.5 pt hairline + a small heading on the left + a thin "+" / "−" on the right. The first two rows (why it's rising / what it is) are expanded by default; the third is collapsed.
+   - "+" means "expand" and nothing else. Rows that navigate elsewhere (settings on the Me screen, suggestions on the Ask screen) use a thin arrow, "→". Using "+" for navigation is semantically wrong.
+8. **The Warm-Black Pill Button.** 48 pt tall, fully rounded, ink fill, white text in PingFang Medium 14 pt.
+9. **Bottom navigation.** Three text-only items, with a 5 pt sun-yellow dot beneath the selected one. The background must extend to the very bottom of the screen, so scrolling content never shows through below the navigation.
 
-## 4. 版式
+## 4. Layout
 
-- 左右边距 24 pt；段与段之间至少 40 pt 留白。
-- 没有卡片、没有圆角白块、没有柔和阴影。内容直接写在墙上，用留白和 0.5 pt 细线分隔。
-- 圆角：图标 22%；胶囊按钮全圆；橱窗与其它 0。
+- Horizontal margins of 24 pt; at least 40 pt of whitespace between sections.
+- No cards, no rounded white blocks, no soft shadows. Content is written directly on the wall and separated by whitespace and 0.5 pt hairlines.
+- Corner radii: icons 22%; pill buttons fully rounded; vitrines and everything else 0.
 
-## 5. 页面
+## 5. Screens
 
-- **榜单 boards**：★ 居中刊头字标 → 眉标 LE CLASSEMENT → ◆ 约 240 pt 的太阳在刊头下方从右缘探入，只托住巨型 ×489 的最后一位数字 → 一行小字（名字 · 单日安装 6 → 2,935）→ 分类文字切换 → ★ 两列商品格（全部 6 条）。
-- **详情 detail**：◆ 这一屏的「想截图」时刻是 4:3 黄油色橱窗里那枚图标和它的长影；巨型倍数右侧放一行小字「单日安装 3 → 31」托底，避免右半边空着。返回 + N°01/06 → ★ 4:3 橱窗（不是正方形，让下面的信息进第一屏）→ 名字 + 右侧价格行（单日安装 31）→ 描述 → 巨型倍数（这一屏唯一巨物）+ 走势细线（起止值小字标注、末端黄点）→ ★ 展开条（为什么在涨 / 它是什么 / 上架与来源）。
-- **问一问 ask**：太阳从右上屏幕角落升起 → 眉标 → ◆ 42 pt Light 问题句（fixedSize，不截断） → 小字说明 → 三条建议是细线分隔的行 → 底部白胶囊输入框 + 黄色圆形发送键（发送键是这屏唯一允许的第二处黄色）。
-- **我的 me**：★ 不再写巨大的「我的」两个字（iter1 里像占位符）。这一页是 **Chiquito 页**：反过来用「极小」——大片墙面中间一块小小的薰衣草橱窗，里面一个更小的太阳当头像；下面「登录」+ 暖黑胶囊按钮「手机号 + 验证码」；设置行；底部刊尾。
-  ◆ iter2 的小太阳只有偏移硬影，像头像占位。改为小太阳 + 长影，静物感才出来；去掉自造文案「未登录」——只用 Fixture 里的字；设置行用「→」。
+- **Boards.** Centered masthead wordmark → eyebrow LE CLASSEMENT → a sun of about 240 pt entering from the right edge below the masthead, cradling only the last digit of a giant multiplier such as ×489 → one line of small text (name · daily installs 6 → 2,935) → text-only category switcher → two-column product grid (all 6 items).
+- **Detail.** The "screenshot-worthy" moment of this screen is the icon and its long shadow inside a 4:3 butter-colored vitrine. Place one line of small text ("daily installs 3 → 31") to the right of the giant multiplier to anchor it, so the right half of the screen does not sit empty. Order: back + N°01/06 → 4:3 vitrine (not square, so the information below reaches the first screenful) → name + price line on the right (daily installs 31) → description → giant multiplier (the only giant on this screen) + a thin trend line (start and end values labeled in small text, yellow dot at the end) → expandable rows (why it's rising / what it is / listing and sources).
+- **Ask.** The sun rises from the top-right corner of the screen → eyebrow → question sentence at 42 pt Light (`fixedSize`, never truncated) → small explanatory text → three suggestions as hairline-separated rows → at the bottom, a white pill input field + a yellow circular send button (the send button is the only second instance of yellow permitted on this screen).
+- **Me.** Do not set the screen title as a giant; it reads as a placeholder. This is the **Chiquito screen**, and it uses "tiny" instead: in the middle of a broad expanse of wall sits a small lavender vitrine holding an even smaller sun as the avatar. Below it, a "Sign in" label + a warm-black pill button reading "Phone number + verification code"; then the settings rows; then a colophon at the bottom.
+  - A small sun with only an offset hard shadow looks like an avatar placeholder. Give it the long shadow and it becomes a still life. Do not invent status copy such as "Not signed in"; use only the copy the product supplies. Settings rows use "→".
 
-## 6. 禁止
+## 6. Don'ts
 
-◆ 截断的巨物、太阳压字、偏移复制式「硬影」、自造的界面文案。
-
-渐变、毛玻璃、柔和大阴影、彩色卡片堆叠、emoji、粗体中文大标题、把太阳黄用在文字或按钮上、法语按钮、被容器裁出直边的太阳。
+- A truncated giant.
+- A sun overlapping text.
+- "Hard shadows" made by offset duplication.
+- Invented interface copy.
+- Gradients.
+- Frosted glass.
+- Large soft shadows.
+- Stacked colored cards.
+- Emoji.
+- Bold large CJK headings.
+- Sun yellow on text or buttons.
+- French buttons.
+- A sun cut to a straight edge by a container.

@@ -1,99 +1,99 @@
-# TASCHEN 风 · 移动端设计规范 v3(iter3 定稿)
+# TASCHEN-Inspired Mobile Design Specification v3 (Final)
 
-> 独立设计语言研究,**inspired by TASCHEN**。不使用 TASCHEN 的标志、商业字体文件、官方摄影或任何受版权保护的角色;只借它的出版气质:把每件东西当成一册书来编。
+> An independent design-language study, **inspired by TASCHEN**. It uses none of TASCHEN's logos, commercial font files, official photography, or copyrighted characters. It borrows only the publishing temperament: edit every item as if it were a book.
 
-## 0. 灵魂(一句话)
+## 0. Soul (in one sentence)
 
-**把每一条数据装订成一册流行色画册:平涂的复古色块当封面,超大粗黑字当书名,版权页式的小字说清出处。**
+**Bind every piece of data into a pop-colored art book: a flat, retro color block for the cover, oversized heavy type for the title, and colophon-style small print to state the source.**
 
-遮掉 Logo 也能认出来的,不是某个红色,而是这几件事同时出现:
-1. **书目感**:每条内容都是「一册」,有编号(No. 01)、开本标签(XL / XXL)、书名写成「名字. 副题」——TASCHEN 官网至今用「Artist. Title」的句点格式。
-2. **封面尺度的字**:书名和数字大到几乎撑满版心,粗黑、全大写、压窄;正文却很小很安静,中间没有过渡字号。
-3. **平涂复古色**:番茄红、向日葵黄、群青、粉、墨绿——像 Basic Art 与 Bibliotheca Universalis 一排书脊那样,一册一色,色块完全平,无渐变无阴影。
-4. **白纸留边**:色块之外是暖白纸,版式靠网格和留白,不靠卡片阴影。
-5. **一点幽默**:TASCHEN 的口吻是「Books for Optimists」——圆形价签贴纸、斜放的标签、过分大的数字,是认真里的玩笑。
+What stays recognizable with the logo covered is not a particular red. It is these things appearing together:
+1. **A catalogue sensibility**: every item is a "volume" with a number (No. 01), a format label (XL / XXL), and a title written as "Name. Subtitle". TASCHEN's own site still uses the "Artist. Title" period format.
+2. **Cover-scale type**: titles and numerals are large enough to nearly fill the type area — heavy, all caps, compressed. Body text is small and quiet, with no intermediate sizes in between.
+3. **Flat retro color**: tomato red, sunflower yellow, ultramarine, pink, deep green. Like a row of Basic Art and Bibliotheca Universalis spines, each volume gets one color, and every block is completely flat: no gradients, no shadows.
+4. **White paper margins**: outside the color blocks is warm white paper. Layout relies on grid and whitespace, not card shadows.
+5. **A touch of humor**: TASCHEN's voice is "Books for Optimists". Round price stickers, tilted labels, and excessively large numerals are the joke inside the seriousness.
 
-## 1. 色彩
+## 1. Color
 
-| 角色 | 名称 | Hex | 用法 |
+| Role | Name | Hex | Usage |
 |---|---|---|---|
-| 底 | 画册纸 | `#F3EEE4` | 全局背景,暖白,不是纯白 |
-| 面 | 铜版白 | `#FFFFFF` | 内页、输入框、表格底 |
-| 字 | 印刷黑 | `#151413` | 所有主文字、粗线、黑色封面 |
-| 次级 | 灰卡 | `#6A645B` | 版权页小字、说明(纸上 ≥5:1) |
-| 强调 | 番茄红 | `#E5361F` | 品牌主色:当日头册封面、选中态、价签 |
+| Background | Art Book Paper | `#F3EEE4` | Global background; warm white, not pure white |
+| Surface | Coated White | `#FFFFFF` | Inner pages, input fields, table backgrounds |
+| Text | Printing Black | `#151413` | All primary text, heavy rules, black covers |
+| Secondary | Gray Card | `#6A645B` | Colophon small print, captions (≥5:1 on paper) |
+| Accent | Tomato Red | `#E5361F` | Primary brand color: the day's lead cover, selected state, price sticker |
 
-**书脊色(一册一色,按列表顺序轮换)**:番茄红 `#E5361F`、向日葵黄 `#F5BF1A`、群青 `#2443B0`、糖果粉 `#F290B5`、墨绿 `#17855A`、印刷黑 `#151413`。
-- 深色底(红、群青、墨绿、黑)上字用纸白 `#F3EEE4`;浅色底(黄、粉)上字用印刷黑。
-- 一屏最多 4 种书脊色同时出现;强调红只给「最重要的那一册」和选中态。
+**Spine colors (one color per volume, rotated in list order)**: Tomato Red `#E5361F`, Sunflower Yellow `#F5BF1A`, Ultramarine `#2443B0`, Candy Pink `#F290B5`, Deep Green `#17855A`, Printing Black `#151413`.
+- On dark grounds (red, ultramarine, deep green, black), set text in paper white `#F3EEE4`. On light grounds (yellow, pink), set text in Printing Black.
+- No more than 4 spine colors on a single screen. Accent red is reserved for "the single most important volume" and the selected state.
 
-## 2. 字体
+## 2. Typography
 
-- **书名 / 数字**:系统 SF Pro `weight .black` + `width .compressed`(拉丁和数字),中文回落 PingFang SC Heavy/Semibold。开源替代:Archivo Black / Archivo Narrow、Anton、Oswald;中文 思源黑体 Heavy。
-- **正文**:SF Pro / PingFang SC Regular 15pt,行距 1.45。
-- **版权页小字**:11–12pt,`.semibold`,拉丁大写 + 字距 +1.2,像书背上的出版信息。
-- 字号只用两端:**巨**(56–120pt,书名、倍数)与**小**(11–17pt)。禁止 22–34pt 的「中等标题」把画面磨平。
+- **Titles / numerals**: system SF Pro with `weight .black` + `width .compressed` (Latin and numerals); CJK falls back to PingFang SC Heavy/Semibold. Open-source alternatives: Archivo Black / Archivo Narrow, Anton, Oswald; for CJK, Source Han Sans Heavy.
+- **Body**: SF Pro / PingFang SC Regular 15pt, line height 1.45.
+- **Colophon small print**: 11–12pt, `.semibold`, Latin uppercase + tracking +1.2, like the publishing details on the back of a book.
+- Use only the two ends of the scale: **giant** (56–120pt, for titles and multipliers) and **small** (11–17pt). "Medium headings" at 22–34pt are prohibited; they flatten the page.
 
-## 3. 版式与材质
+## 3. Layout and Materials
 
-- 页边 20pt;色块可以**出血**(贴到屏幕边)——封面就是要满版。
-- 圆角 0。色块、按钮、输入框都是直角;唯一的圆是**价签贴纸**。
-- 无阴影、无毛玻璃、无渐变。层次靠颜色和 2pt 黑线(书口线)。
-- 分隔用 1pt 黑线或 2pt 粗线,不用浅灰发丝线。
+- Page margin 20pt. Color blocks may **bleed** to the screen edge — a cover is meant to be full-bleed.
+- Corner radius 0. Color blocks, buttons, and input fields are all square-cornered; the only circle is the **price sticker**.
+- No shadows, no frosted glass, no gradients. Hierarchy comes from color and a 2pt black rule (the fore-edge line).
+- Separate with a 1pt black rule or a 2pt heavy rule, never a light gray hairline.
 
-## 4. 标志性组件
+## 4. Signature Components
 
-1. **报头(Masthead)**:顶部一条黑底白字横幅「什么值得做」,右侧小字期号(iter2:去掉「STRINGERS · DAILY」这种报纸腔,只写「第 24 期」——我们是出版社,不是日报)。不是 TASCHEN 的字标,而是借「出版社名印在书脊顶端」的位置感。
-2. **封面(Cover)**:当日倍数最高的一册,满版色块:左上编号 No.,中部巨大倍数,底部「名字.」大写书名 + 中文副题;右上**圆形价签贴纸**写开本(XXL)。
-3. **书脊(Spine)**:其余条目横向叠放成一摞书脊,每条一色、满宽,左侧书名、右侧倍数,像平放的画册侧面。
-   - **书脊厚度 = 开本**(iter2):XL 的书脊比标准的厚(约 104pt 对 72pt),一眼看出谁更大。等高色条只是「彩色列表」,不是一摞书。
-   - **书脊脚标**(iter2):每条书脊最右端是一个印刷黑小方块,里面纸白小字写开本(XL / 标准),像出版社把社标印在书脊底部——这是一摞书和一排按钮的分水岭。
-6. **贴图(Tipped-in plate)**(iter2):App 图标不直接放在色块上,而是像布面精装书上「贴上去的一张小图」:纸白 4pt 边框 + 图下一行版权页小字。图标从此是被装裱的展品,不是 UI 头像。
-7. **藏书票(Ex Libris)**(iter2):「我的」页的登录做成一张藏书票——直角框、EX LIBRIS 小字、一条待填的线,「登录」写在票心。把账号概念翻成书的语言。
-4. **开本标签(Format)**:按增长倍数分开本——`×100` 以上 **XXL**,`×10` 以上 **XL**,其余 **标准**。大的增长就是大的书。
-5. **版权页(Colophon)**:详情底部用两栏小字表格列出 来源 / 上架 / 指标 / 区间,像书末版权页。
+1. **Masthead**: a black banner at the top with the app title in white, and the issue number in small print on the right. Drop any newspaper-style tagline and write only "Issue 24" — this is a publishing house, not a daily paper. It is not TASCHEN's wordmark; it borrows the positional sense of "the publisher's name printed at the head of the spine".
+2. **Cover**: the volume with the day's highest multiplier, as a full-bleed color block. Number (No.) at top left, a giant multiplier in the middle, and at the bottom the uppercase "Name." title with a subtitle. At top right, a **round price sticker** states the format (XXL).
+3. **Spine**: the remaining items are stacked horizontally as a pile of spines, one color each, full width, with the title on the left and the multiplier on the right, like the sides of art books lying flat.
+   - **Spine thickness = format**: an XL spine is thicker than a Standard one (about 104pt versus 72pt), so the larger volume is obvious at a glance. Equal-height color bars are merely a "colored list", not a stack of books.
+   - **Spine foot mark**: at the far right of each spine sits a small Printing Black square with the format (XL / Standard) in small paper-white type, like a publisher's imprint at the foot of a spine. This is the dividing line between a stack of books and a row of buttons.
+4. **Tipped-in plate**: the app icon never sits directly on the color block. It is treated like a small picture tipped onto a cloth-bound hardcover: a 4pt paper-white border, plus one line of colophon small print beneath the image. The icon becomes a mounted exhibit, not a UI avatar.
+5. **Ex Libris**: sign-in on the profile page takes the form of a bookplate — a square-cornered frame, EX LIBRIS in small print, a blank line waiting to be filled, and "Sign in" at the center of the plate. It translates the concept of an account into the language of books.
+6. **Format label**: formats are assigned by growth multiplier — `×100` and above is **XXL**, `×10` and above is **XL**, everything else is **Standard**. Big growth means a big book.
+7. **Colophon**: at the bottom of the detail page, a two-column small-print table lists Source / Listed / Metric / Range, like the colophon at the back of a book.
 
-## 4.5 iter1 盲测狠批 → 写进规范的教训
+## 4.5 Lessons from the First Blind Review, Now Written into the Spec
 
-- **黑色报头不能顶进状态栏**:浅色外观下状态栏字是黑的,黑报头会把时间吞掉(ask / me 实测)。报头一律在安全区以下开始,状态栏区域留纸色。
-- **竖向不留死白**:iter1 的 ask 和 me 中部各空出约 1/4 屏,像没排完的版。规则:一页内容不够时**把标题放大到撑满**,或把下半屏交给一块色,不要让纸白在中间断开。
-- **tab 栏贴底**:tab 文字下不再自加 30pt 留白,只靠安全区;tab 栏顶部 2pt 黑线即可。
-- **价签要像价签**:iter1 的黄圆写一个「XXL」像卡通徽章。价签 = 两行:上小字说明(开本 / 单日安装),下大字数值;直径 72–88pt,−12° 斜贴。
-- **封面要有「丛书线」**:TASCHEN 封面底部永远有一行系列信息。封面底部用 2pt 线 + 一行小字(指标 起→止 · 上架时间),已验证好看,保留。
+- **The black masthead must not push into the status bar**: in light appearance the status bar text is black, and a black masthead swallows the clock (observed on the ask and me pages). The masthead always starts below the safe area; the status bar region stays paper-colored.
+- **No dead white in the vertical axis**: in the first round, the ask and me pages each left about 1/4 of the screen empty in the middle, like an unfinished layout. Rule: when a page is short on content, **enlarge the title until it fills the space**, or hand the lower half of the screen to a block of color. Never let paper white break the page in the middle.
+- **The tab bar sits flush with the bottom**: no extra 30pt of padding beneath the tab labels; rely on the safe area alone. A 2pt black rule along the top of the tab bar is enough.
+- **A price sticker should look like a price sticker**: a yellow circle with a lone "XXL" reads as a cartoon badge. Price sticker = two lines: a small caption above (Format / Daily Installs), a large value below; diameter 72–88pt, applied at a −12° tilt.
+- **The cover needs a "series line"**: the bottom of a TASCHEN cover always carries a line of series information. Use a 2pt rule plus one line of small print at the bottom of the cover (metric start → end · listing date). Verified to look good; keep it.
 
-## 4.6 iter2 盲测狠批 → 写进规范的教训
+## 4.6 Lessons from the Second Blind Review, Now Written into the Spec
 
-- **书与书之间要有缝**:iter2 的书脊脚标是同色黑块,上下相邻就连成一根竖条,一摞书变成「带侧栏的列表」。规则:书脊之间留 **3pt 纸色缝(书口缝)**,脚标块随书脊一起断开。缝是让色块读成「一本本书」的最小代价。
-- **柱状图要落在地上**:极小值的柱只有 2pt,没有基线时读成虚线。规则:柱下一条 1.5pt 印刷黑基线,柱子立在线上。
-- **大数字那一行的右侧不能空**:「3 → 31」右侧留白像排版没算完。规则:指标名与日期竖排在右侧,底对齐数字基线,当成数字的「图注」。
-- **空白用「封面尺度的数字」或「封底色块」填,不用多加内容**:
-  - ask:副题里的「3000」本身就是一册目录的厚度——单独拎出来做巨型数字「3000+」,副题全文在它下面当图注。
-  - me:页脚升级为**封底块**:一整块番茄红,里面「什么值得做.」大字 + 出版信息小字,贴着 tab 栏。一本书总是以封底结束。
-- **价签别重复**:同一屏最多一张圆价签。me 的「进入」价签保留,其它地方不再加。
+- **Books need gaps between them**: when the spine foot marks are identical black blocks, vertically adjacent ones fuse into a single column, and the stack of books becomes "a list with a sidebar". Rule: leave a **3pt paper-colored gap (the fore-edge gap)** between spines, with the foot-mark blocks breaking along with the spines. The gap is the minimum cost of making color blocks read as individual books.
+- **Bar charts must stand on the ground**: bars for very small values are only 2pt tall and read as a dashed line without a baseline. Rule: a 1.5pt Printing Black baseline under the bars, with the bars standing on it.
+- **The right side of the big-number row must not be empty**: whitespace to the right of "3 → 31" looks like an unfinished layout. Rule: stack the metric name and date vertically on the right, bottom-aligned to the numeral baseline, as the numeral's "caption".
+- **Fill empty space with "cover-scale numerals" or a "back-cover block", not with more content**:
+  - ask: the "3000" in the subtitle is itself the thickness of a catalogue. Pull it out as a giant numeral, "3000+", and set the full subtitle beneath it as a caption.
+  - me: promote the footer to a **back-cover block**: a solid block of Tomato Red containing the app title in large type, ending with a period, plus publishing details in small print, sitting flush against the tab bar. A book always ends with its back cover.
+- **Do not repeat the price sticker**: at most one round price sticker per screen. The "Enter" sticker on the me page stays; none are added elsewhere.
 
-## 4.7 iter3 定稿复盘(哪些已成立、哪些还欠)
+## 4.7 Final Review (What Holds, What Is Still Owed)
 
-已成立、作为规则保留:
-- 书口缝 3pt 让色条立刻变成「一摞书」;脚标块断开后每册都有自己的书脊脚。
-- 「名字.」+ 巨型倍数 + 圆价签 + PLATE 贴图,是这套语言最可识别的四件套;封面只给当日倍数最高的一册。
-- 封面尺度数字(×489、31、3000+)是唯一的装饰,不需要插画。
-- 封底块收尾、FIG. 1 图注、目录点线、藏书票——全部是「书的结构词」,把 App 概念翻译成出版概念,这才是 TASCHEN 味,不是红黄蓝本身。
+Established, and kept as rules:
+- The 3pt fore-edge gap instantly turns color bars into "a stack of books"; once the foot-mark blocks break apart, every volume has its own spine foot.
+- "Name." + giant multiplier + round price sticker + PLATE tip-in are the four most recognizable pieces of this language. The cover goes only to the volume with the day's highest multiplier.
+- Cover-scale numerals (×489, 31, 3000+) are the only decoration; no illustration is needed.
+- The back-cover block as a closing, the FIG. 1 caption, the table-of-contents dot leaders, the Ex Libris — all of these are "structural words of the book", translating app concepts into publishing concepts. That is the TASCHEN flavor, not the red, yellow, and blue themselves.
 
-已知欠账(下一版再修):
-- me 封底块里重复了版本号 1.0.1(目录「关于」已写),封底只该写期号与印刷日期。
-- ask 的副题图注被压成 4 行窄栏,宽度 ≥ 120pt 时更从容;「3000+」是从副题里拎出的数字,文案变了要同步。
-- 书脊字色在糖果粉上用黑字,副题 12pt 偏小,长期阅读建议 13pt。
-- 只定义了浅色;深色模式应是「黑布面精装」:底 `#151413`,书脊色降饱和 10%,纸白字。
+Known debts (to fix in the next version):
+- The back-cover block on the me page repeats the version number 1.0.1 (already stated under "About" in the table of contents). The back cover should carry only the issue number and printing date.
+- The subtitle caption on the ask page is squeezed into a narrow 4-line column; it sits more comfortably at a width ≥ 120pt. "3000+" is a numeral lifted from the subtitle, so it must be updated whenever the copy changes.
+- Spine text on Candy Pink is set in black, and the 12pt subtitle runs small; 13pt is recommended for sustained reading.
+- Only the light appearance is defined. Dark mode should be a "black cloth-bound hardcover": background `#151413`, spine colors desaturated by 10%, paper-white text.
 
-## 5. 四个页面的骨架
+## 5. Skeletons of the Four Pages
 
-- **boards 榜单**:报头 → 日期与期号 → 文字分段(选中项下 4pt 红条)→ 封面(头册)→ 书脊堆(其余 5 册)。
-- **detail 详情**:满版色封面(编号、贴图式图标、价签、巨型书名)→ 起→止大数字 → 增长柱(平涂方柱,最后一根用强调色,柱下两端标「近 N 天 / 今天」,不画坐标网格)→ 「为什么」「是什么」两段编辑正文 → 版权页。
-- **ask 问一问**(iter3 补:标题与建议之间放巨型红色「3000+」+ 副题当图注,杀掉中段死白;建议书脊之间留书口缝)(iter2 改):整页是一张**向日葵黄封面**——问句标题黑字撑满宽度(≈52pt),副题小字;三个建议做成三本书脊(红 / 群青 / 黑),每本标 Vol. 1–3;底部直角输入条压在黄封面下缘。
-- **me 我的**(iter3 补:底部番茄红封底块收尾)(iter2 改):扉页 + 藏书票 + 目录:顶部小报头,大字「我的」,登录做成藏书票;其余条目做成目录行(序号 · 标题 · 点线引导 · 右侧页码式的值);底部出版社式版权页小字收尾。
+- **boards (rankings)**: masthead → date and issue number → text segmented control (4pt red bar under the selected item) → cover (the lead volume) → spine stack (the remaining 5 volumes).
+- **detail**: full-bleed color cover (number, tipped-in icon, price sticker, giant title) → large start → end numerals → growth bars (flat square bars, the last one in the accent color, labeled "Last N days / Today" at the two ends beneath the bars, no coordinate grid) → two passages of editorial body text, "Why" and "What" → colophon.
+- **ask**: the whole page is one **Sunflower Yellow cover**. The question headline runs in black across the full width (≈52pt), with the subtitle in small print. Between the headline and the suggestions sits a giant red "3000+" with the subtitle as its caption, eliminating the dead white in the middle. The three suggestions become three spines (red / ultramarine / black), each labeled Vol. 1–3, with fore-edge gaps between them. A square-cornered input bar is pinned to the lower edge of the yellow cover.
+- **me (profile)**: title page + Ex Libris + table of contents. A small masthead at the top, the page title in large type, and sign-in rendered as a bookplate. The remaining items become table-of-contents rows (number · title · dot leader · a value on the right, set like a page number). Publisher-style colophon small print closes the list, and a Tomato Red back-cover block ends the page at the bottom.
 
-## 6. 禁区
+## 6. Off-Limits
 
-- 不出现圆角卡片 + 阴影的「App 模板」质感。
-- 不用渐变、霓虹、玻璃;不用 SF Symbols 堆满界面(最多 tab 里的极简几个)。
-- 不盗用 TASCHEN 字标、书封图片、艺术家作品。
+- No "app template" look of rounded cards with shadows.
+- No gradients, neon, or glass. Do not fill the interface with SF Symbols (at most a few minimal ones in the tab bar).
+- Do not appropriate TASCHEN's wordmark, book cover images, or artists' works.

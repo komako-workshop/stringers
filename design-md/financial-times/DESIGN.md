@@ -1,93 +1,96 @@
-# Financial Times — 移动端设计语言(v3 · iter2 评审后,终版)
+# Financial Times — Mobile Design Language (v3, final)
 
-> 独立设计语言研究,inspired by Financial Times。只写字体族与开源/系统替代,不附带任何商业字体,不使用 FT 标志、官方摄影或插画。
+> An independent design language study, inspired by the Financial Times. It names typeface families and their open-source or system substitutes only. No commercial fonts are bundled, and no FT logos, official photography, or illustration are used.
 
-## 0. 灵魂
+## 0. Soul
 
-**三文鱼粉的新闻纸上,用编辑部的秩序和图表部的严谨,把每一个起量的产品当作一条值得见报的市场新闻。**
+**On salmon-pink newsprint, with the order of a newsroom and the rigor of a graphics desk, treat every product gaining traction as a piece of market news worth printing.**
 
-遮掉 Logo 还能认出 FT 的,只有四件事:
-1. **纸的颜色**——不是白,是 `#FFF1E5` 这张暖粉纸,整屏铺满,没有白卡片。
-2. **报纸的骨架**——粗黑栏头线、细发丝分隔、栏目眉题、标题衬线 + 正文无衬线的双字体对位。
-3. **FT 式图表**——只有横向网格线、数值刻度贴右侧、标题 + 副题 + 「来源」脚注,线条是深牛津蓝。
-4. **克制的颜色语法**——青绿 teal 是唯一的行动色;claret 只给「我的」;oxford 蓝只给观点/AI 的声音。其余全是墨色。
+Cover the logo and only four things still say FT:
 
-## 1. 色彩
+1. **The color of the paper.** Not white, but the warm pink sheet `#FFF1E5`, laid edge to edge, with no white cards.
+2. **The skeleton of a newspaper.** Heavy black section rules, hairline dividers, section kickers, and the two-typeface counterpoint of serif headlines against sans-serif body copy.
+3. **FT-style charts.** Horizontal gridlines only, value ticks set on the right, a title + subtitle + "Source" footnote, and a line in deep Oxford blue.
+4. **A restrained color grammar.** Teal is the only action color; claret belongs to "Me" alone; Oxford blue belongs to the voice of opinion and AI alone. Everything else is ink.
 
-| Token | Hex | 用途 |
+## 1. Color
+
+| Token | Hex | Usage |
 |---|---|---|
-| paper | `#FFF1E5` | 全局底色(替代白) |
-| wheat | `#F2DFCE` | 次级面:行情条、数据框、登录面板 |
-| ink | `#33302E` | 标题、正文主色(暖墨,不是纯黑) |
-| black-90 | `#1A1817` | 粗栏头线、刊头 |
-| black-60 | `#66605C` | 副文、眉题外的说明 |
-| black-50 | `#807973` | 脚注、来源、刻度 |
-| rule | `#CCC1B7` | 发丝分隔线 |
-| rule-soft | `#E6D9CE` | 图表网格线 |
-| teal | `#0D7680` | 唯一 CTA 色、链接、眉题、上涨 ▲ |
-| oxford | `#0F5499` | 图表主线;「问一问」(观点/AI)的声音 |
-| claret | `#990F3D` | 只用于「我的」(myFT 的语义) |
+| paper | `#FFF1E5` | Global background (replaces white) |
+| wheat | `#F2DFCE` | Secondary surface: market strip, data boxes, sign-in panel |
+| ink | `#33302E` | Headlines and primary body text (a warm ink, not pure black) |
+| black-90 | `#1A1817` | Heavy section rules, masthead |
+| black-60 | `#66605C` | Secondary text, explanatory copy outside kickers |
+| black-50 | `#807973` | Footnotes, sources, axis ticks |
+| rule | `#CCC1B7` | Hairline dividers |
+| rule-soft | `#E6D9CE` | Chart gridlines |
+| teal | `#0D7680` | The only CTA color; links, kickers, the up marker ▲ |
+| oxford | `#0F5499` | Primary chart line; the voice of "Ask" (opinion/AI) |
+| claret | `#990F3D` | Used only for "Me" (the myFT semantic) |
 
-规则:
-- 一屏最多一种彩色在「说话」(teal / oxford / claret 三选一,按页面语义),其余全是墨。
-- 不用渐变、不用阴影、不用毛玻璃。分层靠「纸 → 麦色面」两级与线条。
-- 品牌 Logo 粉 `#FCD0B1` 不进界面。
+Rules:
 
-## 2. 字体
+- At most one color "speaks" per screen (teal, oxford, or claret, chosen by the page's meaning). Everything else is ink.
+- No gradients, no shadows, no frosted glass. Hierarchy comes from the two levels "paper → wheat surface" and from rules.
+- The brand logo pink `#FCD0B1` never enters the interface.
 
-| 角色 | FT 原字体族 | 替代(开源/系统) |
+## 2. Typography
+
+| Role | Original FT family | Substitute (open-source / system) |
 |---|---|---|
-| 标题 / 刊头 / 大数字 | Financier Display(Klim) | 中文 **Noto Serif SC**(OFL,构建时按用字子集化)· 拉丁/数字 **Georgia**(iOS 系统) |
-| 正文长文 | Financier Text / Georgia | Noto Serif SC Regular |
-| UI、眉题、导语、标签 | Metric(Klim) | SF Pro + 苹方(系统) |
+| Headlines / masthead / large numerals | Financier Display (Klim) | CJK: **Noto Serif SC** (OFL, subset at build time to the glyphs in use) · Latin/numerals: **Georgia** (iOS system) |
+| Long-form body | Financier Text / Georgia | Noto Serif SC Regular |
+| UI, kickers, standfirsts, labels | Metric (Klim) | SF Pro + PingFang SC (system) |
 
-- 标题:**Noto Serif SC Bold**(大标题)/ SemiBold(列表标题),行高 1.2,字距 0;中文标题不用斜体。
-  - **Black 字重只留给刊头一处。** iter1 证明 Black 满屏会像招牌字,失去 Financier 那种「中等字重、靠字号说话」的冷静。
-- **数字一律用衬线的等高(lining)数字**(Noto Serif SC 自带拉丁数字)。iter1 用 Georgia 旧式数字,榜单序号 2/3/4 高低错落,数据列失去秩序——FT 的数字是表格,不是书法。Georgia 退出。
-- 眉题(kicker):系统无衬线 11–12pt Semibold,拉丁全大写 + 字距 0.8,teal。
-- 导语(standfirst):系统无衬线 17pt Regular,black-60——FT 的导语是无衬线的,这是双字体对位的关键。
-- 行情数字用 SF 等宽数字 `monospacedDigit()`。
-- **倍数符号「×」用无衬线、字号 × 0.7、Medium**,紧贴数字。Noto Serif SC 的 × 是全角宽字,iter2 里「× 10」像被拆成两个字。
-- **西文标点不进中文字体**:Noto Serif SC 的 “ ” 是全角字形、在字身框里偏右,单独作装饰引号会凭空缩进(iter3 初拍的教训)。装饰引号用系统衬线(New York)的西文字形。
-- **标题防孤行**:大标题容器宽度收到约屏宽 82%(≈300pt),让中文两行接近等长,不允许末行只剩一两个字或一个英文词(iter2「图App」孤行)。
-- 缺字(韩文等)会回落系统黑体,**不要让外文产品名进衬线大标题**:大标题只放中文 tagline,产品原名放进「公司名片」行(图标 + 名称,无衬线)。
+- Headlines: **Noto Serif SC Bold** (large headlines) / SemiBold (list titles), line height 1.2, tracking 0. CJK headlines are never set in italics.
+  - **The Black weight is reserved for the masthead alone.** Black across a full screen reads like signage and loses Financier's composure: a medium weight that lets size do the talking.
+- **All numerals are serif lining figures** (the Latin numerals built into Noto Serif SC). Georgia's old-style figures make ranking numbers such as 2/3/4 bob up and down, and data columns lose their order. FT numerals are tabular matter, not calligraphy. Georgia is retired.
+- Kicker: system sans-serif, 11–12pt Semibold, Latin in all caps with tracking 0.8, teal.
+- Standfirst: system sans-serif, 17pt Regular, black-60. The FT standfirst is sans-serif, and this is the key to the two-typeface counterpoint.
+- Market figures use SF monospaced digits via `monospacedDigit()`.
+- **The multiplier sign "×" is set in sans-serif at font size × 0.7, Medium**, tight against the numeral. The × in Noto Serif SC is a full-width glyph, which makes "× 10" look split into two separate characters.
+- **Western punctuation stays out of the CJK font.** The “ ” in Noto Serif SC are full-width glyphs that sit right of center in the em box, so a standalone decorative quotation mark picks up a phantom indent. Use the Western glyphs of the system serif (New York) for decorative quotation marks.
+- **No orphans in headlines.** Narrow the large-headline container to roughly 82% of screen width (≈300pt) so that two lines run close to equal length. The last line must never hold just one or two characters or a single word.
+- Missing glyphs (Korean and others) fall back to the system sans-serif, so **never let foreign-script product names into a large serif headline**. The headline carries only the tagline in the interface language; the product's original name goes in the tearsheet row (icon + name, sans-serif).
 
-## 3. 骨架与线条
+## 3. Skeleton and Rules
 
-- 栏头:**4pt 黑线(black-90)通栏** + 下方 8pt 处衬线粗体栏目名。这是全 App 最强的品牌符号,每页至少出现一次。
-- 条目分隔:0.5pt rule 发丝线,左右边距 16pt 内缩。
-- 无圆角卡片。按钮直角(圆角 0–2pt)。App 图标是唯一允许圆角的元素(半径 = 边长 × 0.18),外加 0.5pt rule 描边。
-- 栅格:左右边距 16pt;基线节奏 4pt;栏目之间 28pt。
+- Section header: **a full-bleed 4pt black rule (black-90)** with the section name in bold serif 8pt below it. This is the strongest brand signature in the app and appears at least once on every page.
+- Item dividers: 0.5pt hairline in rule, inset by the 16pt left and right margins.
+- No rounded cards. Buttons are square-cornered (corner radius 0–2pt). The app icon is the only element allowed rounded corners (radius = side length × 0.18), with a 0.5pt rule stroke.
+- Grid: 16pt left and right margins; 4pt baseline rhythm; 28pt between sections.
 
-## 4. 标志性组件
+## 4. Signature Components
 
-1. **刊头 Masthead**:报纸「报耳」结构——**左右报耳各两行、刻意对称**:左「第 24 期 / STRINGERS」左对齐,右「星期三 / 11 月 25 日」右对齐(无衬线 11pt,第一行 ink Semibold、第二行 black-60;iter2 单行右耳被挤折行),中间衬线 Black「什么值得做」26pt、字距 2(不要再大,iter1 的 30pt+字距 4 像店招);下方 0.5pt 墨线 + 2pt 处再一条 0.5pt 墨线(双线刊头)。
-2. **行情条 Market strip**:wheat 底,一行滚动的「产品名 · 数值 ▲×N」,teal 上涨三角——把增长数据当股价报。
-3. **栏目导航**:无衬线 15pt,选中项墨色 + 3pt 墨线下划,其余 black-60。
-   - **底栏沿用同一语法**:0.5pt 墨线封顶,选中项在顶线上压一段 3pt 色条(页面声音色),图标改细线、选中也不填充——不用 iOS 默认的「实心=选中」。
-4. **FT 图表**:标题(无衬线 Semibold)/ 副题(black-60)/ 横向网格 rule-soft / 右侧刻度 / 0 线用墨色 1pt / oxford 2pt 线 + 末点实心圆 + **末点数值标注**(oxford 无衬线 Bold,放在点的左上)/ x 轴两端「13 天前 · 今天」/ 底部「来源:… 」black-50 11pt。
-5. **关键数字条 Key figures**:三栏等宽「起点 / 现在 / 涨幅」,栏间 0.5pt 竖发丝线,上下墨线;数字衬线 SemiBold 28pt,涨幅一栏 teal。取代 iter1 错位的「竖线大数字框」。
-6. **榜单序号**:衬线 Regular 28pt 等高数字,墨色,悬挂在左;右侧数据列 = 倍数(衬线 Bold 19pt)+ 56×18 迷你走势线(oxford 1.5pt,无网格)。
-7. **按钮**:teal 实底 + paper 字(主);1pt 墨线框(次)。直角。
-8. **公司名片 Tearsheet 行**:36pt 图标 + 产品原名(无衬线 Semibold)+ 「来源 · 上架时间」,FT 公司页的转译。
-9. **眉题要有信息量**:六条都来自 Google Play 时,不要每行重复同一个大写眉题(iter1 的噪音)。列表行改为标题下一行 meta「Google Play · 10 月 28 日上架」black-50;teal 眉题只给头条与详情。
+1. **Masthead.** A newspaper "ears" structure: **two lines in each ear, deliberately symmetrical**. The left ear, left-aligned, reads "Issue 24 / publication name"; the right ear, right-aligned, reads "Wednesday / November 25". Both are sans-serif 11pt, first line ink Semibold, second line black-60; a single-line right ear gets squeezed and wraps. Between them sits the app title in serif Black, 26pt, tracking 2. Go no larger: 30pt with tracking 4 looks like a shop sign. Below, a 0.5pt ink rule and a second 0.5pt ink rule 2pt beneath it form the double-rule masthead.
+2. **Market strip.** Wheat background, one scrolling line of "Product name · value ▲×N" with a teal up triangle. Growth data is reported like share prices.
+3. **Section navigation.** Sans-serif 15pt; the selected item is ink with a 3pt ink underline, the rest black-60.
+   - **The tab bar follows the same grammar.** A 0.5pt ink rule caps the bar, and the selected item presses a 3pt color bar (in the page's voice color) onto that top rule. Icons are thin-line and stay unfilled when selected; the iOS default of "filled = selected" is not used.
+4. **FT chart.** Title (sans-serif Semibold) / subtitle (black-60) / horizontal gridlines in rule-soft / ticks on the right / zero line in ink at 1pt / a 2pt oxford line with a solid dot at the end point and an **end-point value label** (oxford sans-serif Bold, placed above and to the left of the dot) / x-axis ends labeled "13 days ago · Today" / "Source: …" at the bottom in black-50 11pt.
+5. **Key figures bar.** Three equal-width columns, "Start / Now / Gain", separated by 0.5pt vertical hairlines, with ink rules above and below. Numerals are serif SemiBold 28pt; the Gain column is teal. It replaces the earlier, misaligned box of large numerals set against a vertical rule.
+6. **Ranking numerals.** Serif Regular 28pt lining figures in ink, hanging on the left. The data column on the right = multiplier (serif Bold 19pt) + a 56×18 sparkline (oxford 1.5pt, no grid).
+7. **Buttons.** Solid teal with paper text (primary); 1pt ink outline (secondary). Square corners.
+8. **Tearsheet row.** A 36pt icon + the product's original name (sans-serif Semibold) + "Source · release date". It is a translation of the FT company page.
+9. **Kickers must carry information.** When all six items come from Google Play, do not repeat the same all-caps kicker on every row; that is noise. List rows instead take a meta line beneath the title, "Google Play · Released October 28", in black-50. Teal kickers are reserved for the lead story and detail pages.
 
-## 5. 四页的编辑方针
+## 5. Editorial Direction for the Four Pages
 
-- **boards(榜单首页)**= 头版:报耳刊头 → 行情条 → 栏目导航 → 头条(Fixture.feed[0]:teal 眉题、中文大标题、导语=why、名片行、带刻度的小 FT 图表)→ 「今日榜单」栏头 → 2–6 名编号列表(序号/名称/tagline/meta/倍数+走势)。
-- **detail(详情)**= 一篇 FT 报道。**首屏必须讲完新闻**:眉题 → 衬线大标题(tagline)→ 导语(why,这才是新闻点)→ 名片行 → 关键数字条 → FT 图表(含 x 轴「14 天前 / 今天」与来源)→ 「它是什么」栏头 + 衬线正文(what)。
-- **ask(问一问)**= 观点版 / Ask FT:oxford 是这里的声音——**连栏头 4pt 粗线也换成 oxford**(iter2 仍是黑线,声音没贯彻),标题前加一枚 oxford 大号衬线引号「“」作观点版标记。大衬线标题 → 导语 → 三条建议作为编号「读者来信」→ 底部直角输入框 + oxford 发送键。
-- **me(我的)**= myFT:claret 是这里的声音。大标题「我的」→ wheat 登录面板(claret 4pt 顶线**贴面板顶边通栏**——iter2 内缩 16pt 像没对齐、眉题「账户」、直角输入框「手机号 + 验证码」、claret 主按钮「登录」——同一个词不在面板里出现两次)→ 「本期」关键数字条(期数 / 今日条目 / 最高涨幅,全部由 Fixture 推出)→ 设置行 → 页脚双线小刊头。iter1 下半屏空白,太像设置模板。
+- **boards (ranking home) = the front page.** Masthead with ears → market strip → section navigation → lead story (the first feed item: teal kicker, large headline in the interface language, standfirst = the "why", tearsheet row, a small FT chart with ticks) → "Today's ranking" section header → numbered list for ranks 2–6 (numeral / name / tagline / meta / multiplier + sparkline).
+- **detail = an FT article.** **The first screen must tell the whole story:** kicker → large serif headline (the tagline) → standfirst (the "why", which is the actual news) → tearsheet row → key figures bar → FT chart (with x-axis labels "14 days ago / Today" and a source) → "What it is" section header + serif body copy (the "what").
+- **ask = the opinion page / Ask FT.** Oxford is the voice here. **Even the 4pt section rule switches to oxford**; left black, the voice does not carry through. A large oxford serif quotation mark "“" precedes the headline as the opinion-page marker. Large serif headline → standfirst → three suggestions presented as numbered "letters to the editor" → a square-cornered input field at the bottom with an oxford send button.
+- **me = myFT.** Claret is the voice here. Large headline "Me" → wheat sign-in panel → "This issue" key figures bar (issue number / today's items / top gain, all derived from the data, never hard-coded) → settings rows → a small double-rule masthead in the footer. Without the lower sections the bottom half of the screen sits empty and reads like a settings template.
+  - Sign-in panel: a 4pt claret top rule **running the full width, flush with the panel's top edge** (inset by 16pt, it looks misaligned); the kicker "Account"; square-cornered input fields for "Phone number + verification code"; a claret primary button, "Sign in". The same word never appears twice within the panel.
 
-## 6. 禁忌
+## 6. Don'ts
 
-- 白底、白卡片、阴影卡片、胶囊按钮、渐变、emoji。
-- 一页里出现两种以上彩色。
-- 把衬线用在小号 UI 标签上;把无衬线用在大标题上。
-- 照搬旧版「什么值得做」的卡片布局。
+- White backgrounds, white cards, shadowed cards, pill buttons, gradients, emoji.
+- More than one accent color on a single page.
+- Serif on small UI labels; sans-serif on large headlines.
+- Carrying over the card layout of an earlier, card-based version of the app.
 
-## 7. 迭代记录
+## 7. Revision History
 
-- **iter1 → v2**:Black 字重退到只剩刊头;Georgia 旧式数字退出,数字统一等高衬线;头条与详情大标题只放中文 tagline,外文名进名片行;列表去掉重复眉题、加迷你走势线;详情首屏重排(导语改用 why,大数字框改关键数字条,图表加 x 轴);我的页补「本期」数据条并去掉重复「登录」。
-- **iter2 → v3**:报耳改两行对称;× 改无衬线小号;标题收窄防孤行;图表末点标数值;底栏改为「顶线色条」选中语法;问一问栏头线换 oxford + 观点引号;我的页 claret 顶线通栏。
-- **iter3 内修正**:观点引号改用 New York 西文字形以贴齐左边距;× 比例 0.62 → 0.7。
+- **v1 → v2:** The Black weight is pulled back to the masthead alone. Georgia's old-style figures are retired, and all numerals become lining serif figures. Lead-story and detail headlines carry only the tagline in the interface language, with foreign-script names moved to the tearsheet row. Lists lose their repeated kickers and gain sparklines. The detail first screen is reordered: the standfirst now uses the "why", the large-numeral box becomes the key figures bar, and the chart gains an x-axis. The Me page gains the "This issue" data bar and loses the duplicated "Sign in".
+- **v2 → v3:** The masthead ears become two symmetrical lines. The × becomes a smaller sans-serif glyph. Headlines are narrowed to prevent orphans. Charts label the end-point value. The tab bar adopts the "color bar on the top rule" selection grammar. The Ask section rule switches to oxford and gains the opinion quotation mark. The claret top rule on the Me page runs the full width of the panel.
+- **v3 refinements:** The opinion quotation mark switches to the New York Western glyph so that it sits flush with the left margin. The × scale moves from 0.62 → 0.7.

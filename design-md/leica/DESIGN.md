@@ -1,77 +1,77 @@
 ---
 name: leica-v2
-version: iter3
-source: "Leica 相机本体(M 系列黑漆顶盖、蒙皮、镀铬快门钮、镜头前圈刻字、对焦/景深刻度、旁轴取景器亮框与机内红色测光灯)、Leica M Monochrom 产品线、leica-camera.com 技术参数页、品牌手册 brandguide.leica-camera.com(Leica Camera Red 专色、Corporate S 字体)"
+version: 3
+source: "The Leica camera body (M-series black-paint top plate, leatherette covering, chrome shutter button, lens front-ring engraving, focus and depth-of-field scales, rangefinder bright-line frames, and the red in-viewfinder metering LED), the Leica M Monochrom product line, the technical data pages on leica-camera.com, and the brand guide at brandguide.leica-camera.com (Leica Camera Red spot color, Corporate S typeface)"
 appearance: dark
 ---
 
-# Leica · 移动端设计规范(iter3)
+# Leica · Mobile Design Specification
 
-独立设计语言研究,inspired by Leica。不含任何商业字体文件,不使用 Leica 字标。
+An independent design-language study, inspired by Leica. It contains no commercial font files and does not use the Leica wordmark.
 
-## 0. 一句话
-**把手机当成一台 M 来造:光滑黑漆顶盖 + 颗粒蒙皮机身,白漆刻度,单色世界,只有取景框里的那个主体有颜色,整屏只有一颗红点。**
+## 0. In One Sentence
+**Build the phone as if it were an M: a smooth black-paint top plate over a grained leatherette body, white-paint engraving, a monochrome world in which only the subject inside the frame has color, and exactly one red dot per screen.**
 
-## 1. 认出 Leica 的东西(按重要性)
-1. **机身结构**:每屏上部是「顶盖」(光滑黑漆,底边一道倒角高光),下部是「蒙皮」(有颗粒)。不是平涂深色背景。
-2. **刻度,不是图表**:镜头上的对焦距离刻度(对数刻度,1 · 10 · 100 · 1K)、景深括号、细刻线 + 小数字。数据都要像刻在金属上的刻度。
-3. **Monochrom**:除取景框里的主体以外,所有 App 图标去色成黑白。这是 Leica 自己有的产品线,不是滤镜噱头。
-4. **旁轴亮框**:四个白色 L 角框住当屏唯一的主体,左上角刻一个小编号(像取景器里的 35 / 50 框)。
-5. **一颗红点**:每屏恰好一处纯红,出现在「这一屏的身份」上(刊头 App 名前、详情里的今天刻度)。从不做按钮色、角标、未读点。
-6. **镜头前圈**:环形刻字(产品名 · 规格 · 序列号)围住带镀膜反光的玻璃,作为「我的」页的身份头像。
+## 1. What Makes It Recognizably Leica (in order of importance)
+1. **Body construction**: the upper part of every screen is the "top plate" (smooth black paint, with a chamfer highlight along its bottom edge); the lower part is the "leatherette" (grained). It is never a flat dark background.
+2. **Scales, not charts**: the focus-distance scale on a lens (logarithmic: 1 · 10 · 100 · 1K), depth-of-field brackets, fine tick marks with small numerals. All data should look like a scale engraved in metal.
+3. **Monochrom**: every app icon except the subject inside the frame is desaturated to black and white. This is a product line Leica actually makes, not a filter gimmick.
+4. **Rangefinder bright-line frame**: four white L-shaped corners frame the single subject on the screen, with a small number engraved at the top left (like the 35 / 50 frames in the viewfinder).
+5. **One red dot**: exactly one area of pure red per screen, placed on "the identity of this screen" (before the app name in the masthead; on today's tick in the detail view). It is never a button color, a badge, or an unread indicator.
+6. **Lens front ring**: circular engraving (product name · specification · serial number) surrounding glass with coating reflections, used as the identity avatar on the Profile screen.
 
-## 2. 颜色
-| token | 值 | 用途 |
+## 2. Color
+| token | value | usage |
 |---|---|---|
-| leather | #0B0B0B | 蒙皮机身底色,上面叠颗粒 |
-| paint-hi / paint | #1A1A1A / #101010 | 顶盖黑漆:从上到下的竖向光泽,和蒙皮必须一眼分得开 |
-| chamfer | #3A3A38 | 顶盖底边倒角高光 1pt |
-| rule | #262626 | 发丝线 |
-| engrave | #ECEBE6 | 白漆刻字(微暖,不用纯白) |
-| engrave-2 | #9A9A94 | 次级 |
-| engrave-3 | #5E5E59 | 标签、未选中、刻度细线 |
-| chrome-hi / chrome-lo | #EDEDEA / #7E7E7A | 镀铬:快门钮、前圈 |
-| coating | #3B2C6B → #1D4A3E | 镜头镀膜反光,只在前圈玻璃里出现 |
-| red | #E3061A | 红点,每屏一处 |
+| leather | #0B0B0B | Base color of the leatherette body, with grain layered on top |
+| paint-hi / paint | #1A1A1A / #101010 | Top-plate black paint: a vertical sheen from top to bottom; must be distinguishable from the leatherette at a glance |
+| chamfer | #3A3A38 | 1pt chamfer highlight along the bottom edge of the top plate |
+| rule | #262626 | Hairlines |
+| engrave | #ECEBE6 | White-paint engraving (slightly warm; never pure white) |
+| engrave-2 | #9A9A94 | Secondary |
+| engrave-3 | #5E5E59 | Labels, unselected states, fine scale ticks |
+| chrome-hi / chrome-lo | #EDEDEA / #7E7E7A | Chrome: shutter button, front ring |
+| coating | #3B2C6B → #1D4A3E | Lens-coating reflection; appears only inside the front-ring glass |
+| red | #E3061A | The red dot; one per screen |
 
-## 3. 字体
-- 中文:PingFang SC。大标题 Light,正文 Regular,不用 Semibold 以上。
-- 数字:**Avenir Next Condensed**(iOS 自带)——镜头和拨盘上的数字是窄的;大读数 UltraLight,刻度数字 Regular 9–11pt。
-- 拉丁小标签:Helvetica Neue Medium 全大写,字距 +1.6(品牌手册 Corporate S 的中性德式替代)。
-- 倍数「×」的规则见 §4「倍数读数」。
-- 只引用字体族名、只用 iOS 系统自带字体;不打包、不分发任何商业字体文件。其他平台替代:Avenir Next Condensed → Barlow Condensed / Roboto Condensed(开源);Helvetica Neue → Inter / Roboto;PingFang → Noto Sans SC / 思源黑体。
+## 3. Typography
+- CJK text: PingFang SC. Light for large titles, Regular for body; nothing heavier than Regular (no Semibold or above).
+- Numerals: **Avenir Next Condensed** (bundled with iOS). The numerals on lenses and dials are narrow. UltraLight for large readouts; Regular 9–11pt for scale numerals.
+- Small Latin labels: Helvetica Neue Medium, all caps, tracking +1.6 (a neutral, German-flavored stand-in for the brand guide's Corporate S).
+- For the multiplier "×", see "Multiplier readout" in §4.
+- Reference font family names only, and use only fonts bundled with iOS; do not package or distribute any commercial font files. Substitutes on other platforms: Avenir Next Condensed → Barlow Condensed / Roboto Condensed (open source); Helvetica Neue → Inter / Roboto; PingFang → Noto Sans SC / Source Han Sans.
 
-## 4. 签名组件
-- **顶盖**:paint-hi → paint 竖向渐变(黑漆的光泽),顶部安全区一起涂;底边 1pt chamfer + 1pt 纯黑,像机顶和机身的接缝。底部 tab 栏是对称的「底盖」。
-- **蒙皮**:leather + 两层随机颗粒(亮 4% / 暗 50%),颗粒 0.6–1.6pt,肉眼在 1x 下能看出质感但不干扰文字。
-- **距离刻度(对数)**:1 · 10 · 100 · 1K · 10K 主刻度带数字,中间 2–9 细刻度;起止之间是一条 2pt 的「景深括号」,两端各一根 7pt 下垂短刻线。所有 App 共用同一把 1–10K 尺,这样括号的位置和长度本身就能比较(Loquelo 从 6 跨到 2,935,heedam 只是 3 → 31)。
-- **14 天刻线**:详情页用,1pt 竖线,今天那根最白;下方是红点。
-- **亮框**:见上。L 角 18pt,线宽 1pt,engrave 70%。**框里放的是完整的「主体」:图标 + 名字 + 倍数 + 刻度**,榜单头条和详情页用同一个主体组件,不能只框一个数字或一个孤零零的图标。
-- **倍数读数**:「×」是数字的 0.6 倍、engrave-2、和数字顶部对齐(像镜头上的 1: 前缀),任何尺寸下都不能小到像个灰点。
-- **测距斑**:取景器中央那块偏暖的亮斑。**不许画描边**(iter3 首拍画了 0.5pt 边框,像一张没加载出来的图片占位);只用暖白 7% 填充 + 6pt 模糊边缘,里面淡淡叠一个错位 3pt 的「问」字双影,像没对上焦的重影。
-- **前圈刻字**:上弧一行(什么值得做 · STRINGERS),下弧一行正向可读(版本 · Nr.),各自不超过 140°;拉丁字宽按 0.6em、句点 0.3em 计(iter3 首拍 0.72em 太松,像打字机);外缘一圈 0.5pt 放射状滚花(对焦环防滑纹)。
-- **快门钮**:镀铬外圈 + 内凹镀铬面 + 两圈螺纹细线 + 中心深色快门线孔;箭头刻在孔里(深色孔、白色细箭头),不放在钮面外侧。不放红色。
-- **按钮**:直角,1pt engrave 描边 + engrave 字 + 右侧细箭头「→」(像官网的文字链接)。iter2 的白色实心条太像模板,已禁用;禁用胶囊。
+## 4. Signature Components
+- **Top plate**: a vertical paint-hi → paint gradient (the sheen of black paint) that also fills the top safe area. The bottom edge is 1pt chamfer + 1pt pure black, like the seam between the top plate and the body. The bottom tab bar is its symmetrical counterpart, the "base plate".
+- **Leatherette**: leather plus two layers of random grain (light 4% / dark 50%), grain size 0.6–1.6pt. The texture should be visible to the naked eye at 1x without interfering with text.
+- **Distance scale (logarithmic)**: major ticks at 1 · 10 · 100 · 1K · 10K carry numerals, with fine ticks for 2–9 in between. A 2pt "depth-of-field bracket" spans start to end, with a 7pt short tick hanging down at each end. All apps share the same 1–10K scale, so the position and length of the bracket are directly comparable (one app may span 6 to 2,935 while another covers only 3 → 31).
+- **14-day tick row**: used on the detail screen. 1pt vertical lines, with today's line the brightest; the red dot sits beneath it.
+- **Bright-line frame**: as described above. L-corners 18pt, line width 1pt, engrave at 70%. **The frame holds the complete "subject": icon + name + multiplier + scale.** The top entry of the ranking and the detail screen use the same subject component; never frame only a number or a lone icon.
+- **Multiplier readout**: the "×" is 0.6 times the numeral size, in engrave-2, top-aligned with the numerals (like the 1: prefix on a lens). At no size may it shrink until it reads as a gray dot.
+- **Rangefinder patch**: the slightly warm bright patch at the center of the viewfinder. **No stroke** (a 0.5pt border in an earlier pass made it look like an image placeholder that had failed to load). Use only a warm-white 7% fill with a 6pt blurred edge, and faintly overlay a double image of the screen's title glyph offset by 3pt, like an out-of-focus ghost.
+- **Front-ring engraving**: one line on the upper arc (app title · maker name) and one line on the lower arc, set upright and readable (version · Nr.), each spanning no more than 140°. Latin glyph advance is calculated at 0.6em, periods at 0.3em (0.72em in an earlier pass was too loose and looked like a typewriter). The outer edge carries a ring of 0.5pt radial knurling (the grip pattern of a focus ring).
+- **Shutter button**: chrome outer ring + recessed chrome face + two fine thread lines + a dark cable-release socket at the center. The arrow is engraved inside the socket (dark socket, thin white arrow), not placed on the outer face of the button. No red.
+- **Buttons**: square corners, 1pt engrave stroke + engrave text + a thin arrow "→" on the right (like the text links on the official website). The solid white bar from the previous version looked too much like a template and is prohibited; pill shapes are prohibited.
 
-## 5. 页面
-- **榜单**:顶盖里放刊头(红点 + 什么值得做、日期、Nr. 024)与分类拨盘(选中项白字 + 下方 1pt 白线)。蒙皮上:亮框主体(Nr.1,彩色图标 + 名字 + ×489 + 距离刻度),其下 2–6 名黑白图标行,右侧倍数与「起 → 止」小字。
-- **详情**:顶盖放返回、来源、Nr. 5/6;主体放进亮框(彩色图标 + 名字 + 用途在一行,其下倍数与起止,再下 14 天刻线 + 红点 + 距离刻度);再下是两段正文和 Technische Daten 参数表。名字不在框外重复。
-- **问一问**:= 透过取景器看。顶盖下是一个占满上半屏的大亮框,大标题在框里,框底一行像取景器里的信息行(askSub);框外是三条 01/02/03 建议,最底输入行 + 快门钮,两者之间留 12pt 空,不共用一条线。iter2 上半屏空了 40%,这是本轮最重的问题。
-- **我的**:镜头前圈作头像(直径 250,上下弧刻字 + 滚花),下方登录说明 + 描边按钮与设置行,行尾一律细「›」;整组内容在顶盖与页脚之间上下居中,不许把 300pt 的空白全堆在设置行下面。
+## 5. Screens
+- **Ranking**: the top plate holds the masthead (red dot + app title, date, Nr. 024) and the category dial (selected item in white text with a 1pt white line beneath). On the leatherette: the bright-line-framed subject (Nr.1: color icon + name + ×489 + distance scale), followed by rows 2–6 with black-and-white icons, and on the right the multiplier and a small "start → end" caption.
+- **Detail**: the top plate holds Back, the source, and Nr. 5/6. The subject sits inside the bright-line frame (color icon + name + purpose on one line; beneath it the multiplier and start/end values; beneath that the 14-day tick row + red dot + distance scale). Below come two paragraphs of body text and a Technische Daten specification table. The name is not repeated outside the frame.
+- **Ask**: looking through the viewfinder. Beneath the top plate, a large bright-line frame fills the upper half of the screen, with the large title inside it and, along the bottom of the frame, a single line styled like the viewfinder's information readout (the Ask subtitle). Outside the frame are three suggestions numbered 01/02/03, and at the very bottom the input row + shutter button, separated by a 12pt gap and not sharing a single line. In the previous version, 40% of the upper half was empty; that was the most serious problem of that round.
+- **Profile**: the lens front ring serves as the avatar (diameter 250, engraving on the upper and lower arcs + knurling), followed by the sign-in note + outlined button and the settings rows, each row ending in a thin "›". The whole group is vertically centered between the top plate and the footer; do not pile 300pt of empty space beneath the settings rows.
 
-## 6. 禁止
-胶囊按钮、圆角卡片阴影、彩色标签、红色按钮、未读红点、渐变背景(镀铬和镀膜除外)、emoji。
+## 6. Prohibited
+Pill buttons, rounded cards with shadows, colored tags, red buttons, unread red dots, gradient backgrounds (chrome and lens coating excepted), emoji.
 
-## 7. 排印细节(iter2 看图得出)
-- 中文与窄体数字混排时,数字 +1pt;日期「11 月 25 日」可以,参数表里的「Google Play」不要走窄体(拉丁词走系统字),只有数字和 × → 走窄体。
-- 刻度数字 10pt engrave-3,和刻线同色系;读数数字永远比标签亮两级。
+## 7. Typesetting Details (from visual review)
+- When CJK text is mixed with condensed numerals, set the numerals +1pt. Numerals in a date may use the condensed face, but "Google Play" in the specification table must not (Latin words use the system font); only numerals, × and → use the condensed face.
+- Scale numerals are 10pt engrave-3, in the same color family as the ticks; readout numerals are always two levels brighter than labels.
 
-## 8. 已知未解
-- 彩色图标仍是唯一的「外来色」:Monochrom 只解决了列表,亮框主体的白底图标(如 heedam)在黑机身上依然刺眼;可以试主体图标外加 1pt 镀铬边或 92% 亮度。
-- 只有深色;没有给系统浅色模式做「银色机身」版本(Leica 的银色顶盖 + 黑蒙皮是天然的浅色方案)。
-- 分类拨盘仍是普通文字 tab,没做成真正的快门速度拨盘(没试;如果做,选中指标只能用白线,不能用红,否则破坏一屏一颗红点)。
+## 8. Known Open Issues
+- Color icons remain the only "foreign color": Monochrom solves only the list, and a white-background app icon in the framed subject is still glaring against the black body. Worth trying: a 1pt chrome border around the subject icon, or 92% brightness.
+- Dark only. There is no "silver body" version for the system light mode (Leica's silver top plate + black leatherette is a natural light scheme).
+- The category dial is still an ordinary text tab; it has not been made into a true shutter-speed dial (untested; if built, the selected indicator may only be a white line, never red, or it breaks the one-red-dot-per-screen rule).
 
-## 9. 演化
-- iter1 → iter2:iter1 只是一张干净的深色模板,Leica 只剩亮框和红点。补上机身结构(顶盖/蒙皮)、对数距离刻度、Monochrom 去色、镜头前圈、快门线孔;红点从「录音键」挪到身份位;数字换成窄体。
-- iter2 → iter3:顶盖加黑漆光泽;亮框统一装「主体」(详情不再图标和倍数隔着半屏);问一问整体改成取景器;快门钮箭头收进线孔;前圈刻字拆上下弧 + 滚花;登录改描边按钮;倍数 × 放大顶对齐;拉丁单词不走窄体。
-- iter3 轮内小修:测距斑去描边改柔光 + 双影;前圈拉丁字距收紧;我的页内容整体垂直居中、镜头放大到 250。
+## 9. Evolution
+- v1 → v2: v1 was merely a clean dark template in which only the bright-line frame and the red dot remained of Leica. Added the body construction (top plate / leatherette), the logarithmic distance scale, Monochrom desaturation, the lens front ring, and the cable-release socket; moved the red dot from the "record button" to the identity position; switched numerals to a condensed face.
+- v2 → v3: added the black-paint sheen to the top plate; the bright-line frame now consistently holds the "subject" (on the detail screen, the icon and multiplier are no longer half a screen apart); reworked the Ask screen as a viewfinder; moved the shutter-button arrow into the socket; split the front-ring engraving into upper and lower arcs + knurling; changed sign-in to an outlined button; enlarged and top-aligned the multiplier ×; Latin words no longer use the condensed face.
+- Minor fixes within v3: removed the stroke from the rangefinder patch in favor of a soft glow + double image; tightened the Latin letterspacing on the front ring; vertically centered the Profile screen content as a whole and enlarged the lens to 250.

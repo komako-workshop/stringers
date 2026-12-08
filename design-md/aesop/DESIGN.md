@@ -1,100 +1,100 @@
 ---
 name: aesop-v2
-version: iter3
-source: "Aesop 产品本体:琥珀玻璃瓶 + 米色纸标签的包装、aesop.com 商品列表与商品页(规格表、Ingredients/How to use 折叠)、门店的重复陈列与文学引文;不是广告大片"
+version: 3
+source: "Aesop the product itself: amber glass bottles with cream paper labels, the aesop.com product listing and product pages (specification table, collapsible Ingredients / How to use), the repeated shelving and literary quotations of its stores; not its campaign imagery"
 appearance: light-lead
 colors:
-  paper: "#FFFEF2"      # 页面底,带一点黄的米白;绝不用纯白
-  stone: "#F6F5E8"      # 次级底:商品陈列台、输入区
-  sand: "#EBE8DA"       # 陈列台阴面、选中态
-  rule: "#D6D2C4"       # 发丝线
-  ink: "#333333"        # 正文;Aesop 的黑是暖灰黑,不用纯黑
+  paper: "#FFFEF2"      # page background, an off-white with a touch of yellow; never pure white
+  stone: "#F6F5E8"      # secondary background: product plinths, input areas
+  sand: "#EBE8DA"       # shaded side of the plinth, selected state
+  rule: "#D6D2C4"       # hairlines
+  ink: "#333333"        # body text; Aesop's black is a warm grey-black, never pure black
   ink-2: "#6F6A5F"
   ink-3: "#9A958A"
-  espresso: "#252525"   # 唯一的深色块:主按钮
-  amber-deep: "#3E230E" # 琥珀瓶身暗部
-  amber: "#7A4B1F"      # 琥珀瓶身亮部;只给「瓶身」那一块(见 §4 瓶标),每屏一处
-  label: "#F3EEDC"      # 瓶上的纸标签,比 paper 暗一级、偏黄
+  espresso: "#252525"   # the only dark block: the primary button
+  amber-deep: "#3E230E" # shadow side of the amber bottle
+  amber: "#7A4B1F"      # lit side of the amber bottle; reserved for the bottle body (see §4, Bottle label), once per screen
+  label: "#F3EEDC"      # the paper label on the bottle, one step darker and yellower than paper
 type:
-  latin-and-numerals: "Optima(iOS 自带,即 Aesop 用的 Zapf Humanist 一脉),Regular,不加粗"
-  chinese: "PingFang SC,Regular/Light;Optima 串里的中文自动回落到它"
-  display: "中文苹方 Light 30 + 数字/拉丁 Optima 32 · 行距 +6 · 不加粗"
+  latin-and-numerals: "Optima (ships with iOS; the same Zapf Humanist lineage Aesop uses), Regular, never bold"
+  chinese: "PingFang SC, Regular/Light; CJK characters inside an Optima string fall back to it automatically"
+  display: "CJK in PingFang Light 30 + numerals/Latin in Optima 32 · line spacing +6 · never bold"
   title: "Optima 19"
-  body: "PingFang 14 · 行距 +6 · ink"
+  body: "PingFang 14 · line spacing +6 · ink"
   meta: "PingFang 12 · ink-2"
-  label: "PingFang 11 · tracking +1 · ink-3(标签纸上的小字)"
+  label: "PingFang 11 · tracking +1 · ink-3 (the small print on the paper label)"
 radius: { all: 0, icon: 6 }
 shadow: none
 spacing: { gutter: 24, row: 18, section: 40 }
 ---
 
-# Aesop · 移动端设计规范(iter3)
+# Aesop · Mobile Design Specification
 
-## 0. 一句话
-**把每一个产品当成一瓶 Aesop 来陈列:米色纸、暗灰字、发丝线、规格表、一点琥珀。**
-没有宣传图的中文数据 App 里,Aesop 的灵魂不是某个颜色,而是「药剂师标签」的写法:安静的小字、精确的数字、把信息排成规格表,然后留出很多空。
+## 0. In one sentence
+**Display every product as if it were a bottle of Aesop: cream paper, dark grey type, hairlines, a specification table, a touch of amber.**
+In a data-driven app with no campaign photography, the soul of Aesop is not a particular color. It is the way an apothecary label is written: quiet small print, exact figures, information set out as a specification table, and a great deal of space left empty.
 
-## 1. 认出 Aesop 的五件事(遮掉 logo 也认得)
-1. **纸感米白底**(#FFFEF2)+ 暖灰黑字(#333)。整屏几乎没有第二种颜色。
-2. **Optima 式人文无衬线**:标题不加粗、字号克制、字距正常;数字也用 Optima,像标签上的「500 mL」。
-3. **规格表**:商品页的「适合 / 肤感 / 香气 / 主要成分」,左列小字标签、右列正文、上下发丝线。这是 Aesop 最可迁移的组件。
-4. **陈列台**:商品列表里每个商品放在一块浅石色台面上,商品居中、四周大量留白;名字、简介、规格都写在台面下方。
-5. **文学性**:引文、编号、罗马数字;口吻像店员的手写卡片,而不是营销口号。
+## 1. Five things that make it Aesop (recognizable with the logo covered)
+1. **A paper-toned off-white background** (#FFFEF2) with warm grey-black type (#333). The screen carries almost no second color.
+2. **An Optima-style humanist sans serif**: titles are never bold, sizes are restrained, tracking is normal. Numerals are set in Optima too, like the "500 mL" on a label.
+3. **The specification table**: the product page's "Suited to / Skin feel / Aroma / Key ingredients", with a small-print label in the left column, body text in the right, and hairlines above and below. This is Aesop's most transferable component.
+4. **The plinth**: in the product listing, each product sits on a pale stone-colored surface, centered, with generous space on all sides; the name, description, and specifications are written beneath the surface.
+5. **A literary sensibility**: quotations, numbering, Roman numerals. The voice is a shop assistant's handwritten card, not a marketing slogan.
 
-## 2. 颜色
-- 底一律 paper;次级面用 stone;深色给主按钮,以及问一问整页(咨询室)。
-- **琥珀 amber 一屏只用一次**:落在「今天」那个数据点上(榜单里涨得最猛那一格、详情图表里的今天那根)。它是瓶子的颜色,不是强调色,不许拿来描边、做 tag、做图标。
-- 不用任何饱和色、不用渐变、不用阴影。
+## 2. Color
+- Backgrounds are always paper; secondary surfaces use stone; the dark tone is reserved for the primary button and for the full-page Ask screen (the consultation room).
+- **Amber appears once per screen**: on the "today" data point (the fastest-rising cell in the ranking, or today's bar in the detail chart). It is the color of the bottle, not an accent color. Never use it for strokes, tags, or icons.
+- No saturated colors, no gradients, no shadows.
 
-## 3. 字体
-- 标题、产品名、所有数字:Optima Regular。中文跟随回落到苹方,两者混排时数字比汉字略大 1pt 才平衡。
-- 正文:苹方 14,行距 +6,ink。说明性小字(标签)11pt,ink-3,字距 +1。
-- 禁止:粗体、斜体中文、全大写英文段落、SF Rounded。
+## 3. Typography
+- Titles, product names, and all numerals: Optima Regular. CJK text falls back to PingFang; when the two are mixed, numerals need to be 1pt larger than the CJK characters to balance.
+- Body: PingFang 14, line spacing +6, ink. Explanatory small print (labels): 11pt, ink-3, tracking +1.
+- Prohibited: bold, italic CJK, all-caps English paragraphs, SF Rounded.
 
-## 4. 组件
-- **刊头**:左「Stringers.」(Optima,带句点),右日期星期;下面一条发丝线。
-- **分类**:纯文字链,选中项 ink + 下划线 1pt,其余 ink-3。不做胶囊、不做底色。
-- **瓶标(签名组件)**:琥珀瓶身特写(横向圆柱明暗 + 镜面高光,见 §5.2-1),上面贴一张几乎满宽的 label 色纸标签(直角,内缩 4pt 的 0.5pt 发丝内框,内边距 20,左右边缘 6–7% 暗角)。瓶标只放名字 / 用途 / 倍数 / 起止数字。标签上自上而下:编号小字「No. 01」(= 它在榜单里的序号,详情页沿用同一编号)→ 产品名 Optima 26 → 用途 → 发丝线 → 「容量行」:左「单日安装」小字,右「6 → 2,935」Optima,就像瓶标底部的「500 mL」。图标 40pt 放在标签右上角。这是全 App 唯一允许的渐变。
-- **配方索引(列表)**:编号 Optima 13 ink-3(02、03…)→ 图标 36pt → 产品名 Optima 17 + 用途 12 ink-2 → 右侧倍数 Optima 18 ink 与「单日安装 510」小字;行高 ≥ 72,发丝线分隔。
-- **规格表**:左列 72pt 宽的标签小字,右列正文;每行上下发丝线;最后一行下也有线。
-- **折叠行**:「+」号在右,标题 Optima 15,发丝线分隔(对应 Aesop 的 Ingredients / How to use)。
-- **主按钮**:满宽直角 espresso 块,高 52,文字 paper 15,右侧「→」。每屏最多一个。
-- **Tab bar**:纯文字三项「榜单 · 问一问 · 我的」,顶部发丝线,选中 ink、未选 ink-3,无图标。
+## 4. Components
+- **Masthead**: the app wordmark on the left (Optima, with a trailing period), the date and weekday on the right; a hairline beneath.
+- **Categories**: plain text links. The selected item is ink with a 1pt underline; the rest are ink-3. No pills, no background fills.
+- **Bottle label (signature component)**: a close-up of the amber bottle body (horizontal cylindrical shading plus a specular highlight, see §5.2, item 1), carrying a nearly full-width paper label in the label color (square corners, a 0.5pt hairline inner frame inset 4pt, padding 20, 6–7% darkening at the left and right edges). The bottle label holds only the name, purpose, multiple, and start and end figures. From top to bottom on the label: a small-print number, "No. 01" (its position in the ranking; the detail page keeps the same number) → product name in Optima 26 → purpose → hairline → the "volume line": small print "Daily installs" on the left, "6 → 2,935" in Optima on the right, like the "500 mL" at the foot of a bottle label. A 40pt icon sits in the label's top-right corner. This is the only gradient permitted anywhere in the app.
+- **Formulation index (list)**: number in Optima 13 ink-3 (02, 03…) → 36pt icon → product name in Optima 17 with the purpose at 12 ink-2 → on the right, the multiple in Optima 18 ink with the small print "Daily installs 510"; row height ≥ 72, separated by hairlines.
+- **Specification table**: a 72pt-wide left column of small-print labels, body text in the right column; hairlines above and below every row, including a line beneath the last row.
+- **Collapsible row**: a "+" on the right, title in Optima 15, separated by hairlines (the counterpart of Aesop's Ingredients / How to use).
+- **Primary button**: a full-width, square-cornered espresso block, height 52, text in paper at 15, with a "→" on the right. At most one per screen.
+- **Tab bar**: three text-only items, "Rankings · Ask · Profile", with a hairline along the top; selected is ink, unselected is ink-3, no icons.
 
-## 5. 四个页面
-- **榜单**:刊头(Stringers. / 星期三)→ 日期小字 + 开场「24 条,正在起量。」→ 分类文字链 → 瓶标(涨幅第一)→ 配方索引 02–06。
-- **详情**:返回链 → 满宽瓶标(容量行 = 3 → 31)→ 细柱图 → 居中引文(why,署名「起量原因」)→ 规格表(是什么 / 来源 / 上架)→ 主按钮。
-- **问一问**:咨询室。espresso 底,paper 字,rule 换成 12% 白;内容沉底:大标题 askHeadline(36 Light)→ 副标题 → i. ii. iii. 建议 → 下划线输入行;顶部留白。
-- **我的**:背标。stone 底上一张满宽 label 纸(双线框),框内:Stringers. → 登录主按钮 + 手机号小字 → 设置行 → 「收录」成分小字 → 底部 meFooter。
+## 5. The four screens
+- **Rankings**: masthead (app wordmark / "Wednesday") → small-print date plus the opening line "24 entries, gaining momentum." → category text links → bottle label (the top riser) → formulation index 02–06.
+- **Detail**: back link → full-width bottle label (volume line = 3 → 31) → thin bar chart → centered quotation (the reason, attributed "Why it's rising") → specification table (What it is / Source / Listed) → primary button.
+- **Ask**: the consultation room. Espresso background, paper text, rule replaced by 12% white. Content sinks to the bottom: the headline `askHeadline` (36 Light) → subtitle → suggestions i. ii. iii. → underlined input row; the empty space sits at the top.
+- **Profile**: the back label. A full-width sheet of label paper (double-rule frame) on a stone background. Inside the frame: app wordmark → sign-in primary button with the phone number in small print → settings rows → the "Coverage" ingredients small print → `meFooter` at the bottom.
 
-## 5.1 iter1 → iter2 的审美发现(先改规范再改代码)
-1. **两列陈列格是服装电商模板,不是 Aesop。** 150pt 空台面只装 52pt 图标,一屏只露 4 个产品,数据缩成角落小字。→ 取消网格,改成**「配方索引」**:编号 01–06、小图标、产品名、用途、右侧倍数,一行一条、发丝线分隔,像 Aesop 商品页的规格表被竖着读。
-2. **缺了那张「一秒认出」的图:琥珀瓶身 + 米色纸标签。** → 新增 §4「瓶标」组件,每屏最多一个,只给最重要的那一条(榜单 = 涨幅第一;详情 = 当前产品)。这是琥珀色唯一合法的出场方式。
-3. **中文标题用苹方 Regular 太黑,数字被 Optima 和苹方混着画,轻重不一。** → 写死「混排规则」:同一行里汉字/韩文走苹方 Light(标题)或 Regular(正文),拉丁字母与数字走 Optima 并比汉字大 2pt;代码里按字符切段拼接,不能依赖系统回落。
-4. **柱图太粗,像股票 App。** → 柱宽固定 3pt、间距均分,底下一条墨色基线当「层板」;今天那根用 ink 实心并在顶上标数字,其余 rule 色。
-5. **问一问下半屏空;我的 60% 是空的、是一张通用设置页。** → 问一问改成「夜里的咨询室」:整页 espresso 底、米色字(Aesop 官网深色段落与门店灯光的转译),输入行紧跟建议列表;我的改成一张**背标**:整页是一张带发丝框的纸标签,登录、设置行、版本号都排在标签里,像瓶子背面的成分表。
-6. 详情页 230pt 的空台面去掉,图标收进瓶标里,不再单独放大(132px 源图放大必糊,图标 ≤ 48pt)。
+## 5.1 Design findings, first to second revision (amend the spec first, then the code)
+1. **A two-column product grid is a fashion e-commerce template, not Aesop.** A 150pt empty plinth held only a 52pt icon, a single screen showed just 4 products, and the data shrank to small print in a corner. → Drop the grid in favor of the **formulation index**: numbers 01–06, a small icon, product name, purpose, and the multiple on the right, one entry per row, separated by hairlines, like the specification table of an Aesop product page read vertically.
+2. **The one-second recognition image was missing: an amber bottle with a cream paper label.** → Add the Bottle label component in §4, at most one per screen, given only to the single most important entry (Rankings = the top riser; Detail = the current product). This is the only legitimate way for amber to appear.
+3. **CJK titles in PingFang Regular were too heavy, and numerals were drawn in a mix of Optima and PingFang, with uneven weight.** → Fix the mixed-script rule: within a line, Chinese and Korean characters use PingFang Light (titles) or Regular (body), while Latin letters and numerals use Optima at 2pt larger than the CJK characters. In code, split the string into runs by character and concatenate them; do not rely on system fallback.
+4. **The bars were too thick, like a stock-trading app.** → Bar width is fixed at 3pt with even spacing, and an ink baseline beneath serves as the "shelf". Today's bar is solid ink with its figure set above it; the rest are in the rule color.
+5. **The lower half of Ask was empty; Profile was 60% empty and read as a generic settings page.** → Ask becomes the consultation room at night: a full-page espresso background with cream text (a translation of the dark sections of Aesop's website and the lighting of its stores), the input row following directly after the suggestion list. Profile becomes a **back label**: the whole page is a paper label with a hairline frame, with sign-in, settings rows, and the version number all set inside it, like the ingredients list on the back of a bottle.
+6. The 230pt empty plinth on the detail page is removed. The icon moves into the bottle label and is no longer enlarged on its own (a 132px source image blurs when scaled up; icons ≤ 48pt).
 
-## 5.2 iter2 → iter3 的审美发现
-1. **瓶标像一块木画框,不像玻璃瓶。** 原因:标签在琥珀块正中、四边留白相等(=画框),琥珀是哑光的(=木头)。→ 改成「瓶身特写」:标签几乎贴满宽度(左右只露 16pt 瓶身),琥珀上方露得多(54pt,像瓶肩)、下方露得少(30pt);瓶身做圆柱明暗(两边深、左 1/4 处一道 2pt 的 22% 白镜面高光 + 一道 26pt 的柔光,右侧一道弱反光);**纸标签自己也要有圆柱明暗**(左右边缘压 6–7% 黑),这样才像「贴在弧面上」。
-2. **同一屏里数据重复**:刊头和标题都写日期;详情的瓶标和规格表都写来源和 ×10。→ 写死分工:**瓶标只放 名字 / 用途 / 倍数 / 起止数字**;规格表只放瓶标没有的(是什么 / 来源 / 上架);日期只在开场小字里出现一次,刊头右侧只放星期。
-3. **Optima 的引号是斜的「〃」,很廉价。** → 引文改成 Aesop 门店墙上那种:居中、苹方 Light 16、上下各一条 24pt 短线,下面署名小字「起量原因」。不用任何引号字形。
-4. **问一问的留白放错了地方**(内容顶上去,底下空 400pt,像没做完)。→ 内容整体沉底贴着 tab bar,留白全部给顶部;标题加大到 36。
-5. **我的:内部分隔线穿过了双线框;中间空;品牌名出现两次。** → 所有线收在内框里;中间加一段「成分」小字(收录:Fixture 的 5 个分类,用顿号连成一段 12pt 小字,像成分表);顶部只放 Stringers.,底部只放 meFooter。
+## 5.2 Design findings, second to third revision
+1. **The bottle label looked like a wooden picture frame, not a glass bottle.** The cause: the label sat dead center in the amber block with equal margins on all four sides (a frame), and the amber was matte (wood). → Rework it as a close-up of the bottle body. The label runs almost the full width (only 16pt of bottle showing on the left and right), with more amber exposed above (54pt, like the shoulder of the bottle) and less below (30pt). The body gets cylindrical shading: dark at both edges, a 2pt specular highlight of 22% white at the left quarter plus a 26pt soft glow, and a faint reflection on the right. **The paper label needs cylindrical shading of its own** (6–7% black pressed into the left and right edges); only then does it read as applied to a curved surface.
+2. **Data repeated within a single screen**: the masthead and the title both stated the date; the detail page's bottle label and specification table both stated the source and ×10. → Fix the division of labor: **the bottle label holds only the name, purpose, multiple, and start and end figures**; the specification table holds only what the bottle label lacks (What it is / Source / Listed); the date appears once, in the opening small print, and the right side of the masthead carries only the weekday.
+3. **Optima's quotation marks are slanted, ditto-like strokes, and they look cheap.** → Set quotations the way they appear on the walls of Aesop stores: centered, PingFang Light 16, a short 24pt rule above and below, with the small-print attribution "Why it's rising" underneath. Use no quotation-mark glyphs at all.
+4. **The empty space on Ask was in the wrong place** (content pushed to the top, 400pt empty beneath, as if unfinished). → The content sinks as a whole to rest against the tab bar, all the empty space goes to the top, and the headline grows to 36.
+5. **Profile: internal dividers ran through the double-rule frame; the middle was empty; the brand name appeared twice.** → All rules stay within the inner frame. A passage of "ingredients" small print is added to the middle (Coverage: the 5 categories from the source data, joined into a single 12pt run, like an ingredients list). The top carries only the app wordmark; the bottom carries only `meFooter`.
 
-## 5.3 iter3 轮内小修(看图后先改规范,再改代码重拍)
-1. **中西文之间的空格被 Optima 画得太宽**(「11  月」「Chrome  插件」「App 、GitHub」)。→ 混排规则补一条:**只有两侧都是拉丁字母/数字的空格才保留 Optima 空格;挨着汉字的空格一律缩成 0.25em 的细空**;顿号、句号前不留空。
-2. **柱图顶上的「31」落在倒数第二根柱子上方,指向不明**。→ 今天的数字必须右对齐到今天那根柱子的右边缘。
-2.1 细空实现注意:细空 = 苹方里一个普通空格、字号取 0.8×(约 0.25em);不能把字号压到 0.25×,那样空格几乎为零,「24条」「14天前」会粘在一起(第一次重拍就犯了)。成分表的分隔用「 · 」而不是顿号——顿号挨着 Optima 字母会出现偏左的怪空。
-3. **我的:背标中段仍有大片空白**。→ 背标按真实瓶背排三段:顶部品牌名 + 一句说明(askSub,居中 12pt,相当于瓶背的产品描述);中部账户与设置;**底部贴着页脚放「收录」成分小字**,让留白均匀分布在三段之间,而不是堆在一处。
+## 5.3 Refinements within the third revision (after reviewing screenshots: amend the spec first, then the code, then recapture)
+1. **Optima drew the spaces between CJK and Latin text too wide** (between a numeral and the CJK character after it, between a Latin word and an adjacent CJK word, before CJK punctuation). → One addition to the mixed-script rule: **a space keeps its Optima width only when both neighbors are Latin letters or numerals; any space adjacent to a CJK character shrinks to a 0.25em thin space**; no space before an ideographic comma or full stop.
+2. **The "31" above the bar chart sat over the second-to-last bar, so it was unclear which bar it referred to.** → Today's figure must be right-aligned to the right edge of today's bar.
+2.1 Implementation note on the thin space: a thin space is an ordinary PingFang space set at 0.8× the font size (about 0.25em). Do not reduce the font size to 0.25×; the space then all but vanishes, and a numeral fuses with the CJK unit that follows it (the mistake made on the first recapture). Separate items in the ingredients list with " · " rather than an ideographic comma, which leaves an odd, left-leaning gap next to Optima letters.
+3. **Profile: the middle of the back label still held a large empty area.** → Lay out the back label in three sections, as on a real bottle: at the top, the brand name plus one line of description (`askSub`, centered, 12pt, the equivalent of the product description on the back of a bottle); in the middle, account and settings; **at the bottom, the "Coverage" ingredients small print, resting against the footer**, so the empty space is distributed evenly between the three sections rather than pooled in one place.
 
-## 6. 禁止
-- 圆角卡片、阴影、渐变、毛玻璃、彩色 tag、emoji、SF Symbols 填充图标。
-- 同一条数据在一屏里出现两次。
-- 编造 Fixture 里没有的业务数据。
+## 6. Prohibited
+- Rounded cards, shadows, gradients, frosted glass, colored tags, emoji, filled SF Symbols icons.
+- The same piece of data appearing twice on one screen.
+- Inventing business data that is not in the source data.
 
-## 7. 仍未解决(留给下一轮)
-- App 图标本身的颜色(SprayClarity 的绿、Loquelo 的黄)仍会跳出米色世界;没有在不改数据的前提下给图标「做旧」,目前只靠 36pt 小尺寸 + 发丝描边压住。
-- 中文没有 Aesop 那种人文字体可用:iOS 不带宋体/仿宋,只能苹方 Light 配 Optima;若允许打包字体,首选思源宋体 Light 作标题。
-- 只做了浅色(问一问为整页深色);系统深色模式下的整套没有设计。分类切换后的空状态、瓶标在超长产品名时的折行也没验证。
-- 我的页背标中段仍偏空,真实瓶背会有更密的成分小字,但 Fixture 没有更多可用内容,不编。
+## 7. Still unresolved (for the next revision)
+- The colors of the app icons themselves (one product's green, another's yellow) still break out of the cream world. There is no way to "age" an icon without altering the data; for now they are held in check only by the small 36pt size and a hairline stroke.
+- No humanist typeface in the Aesop manner is available for Chinese: iOS ships no Songti or Fangsong serif faces, so the only option is PingFang Light paired with Optima. If bundling fonts is allowed, Source Han Serif Light is the first choice for titles.
+- Only the light appearance is designed (Ask being a full-page dark screen); there is no complete design for system dark mode. The empty state after switching categories, and line wrapping in the bottle label for very long product names, are also unverified.
+- The middle of the Profile back label is still sparse. A real bottle's back label carries denser ingredients small print, but the source data has no more usable content, and none is invented.

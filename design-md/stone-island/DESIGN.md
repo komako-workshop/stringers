@@ -1,80 +1,79 @@
-# Stone Island v2 · 机能染色深橄榄 / 工业参数标牌
+# Stone Island v2 · Garment-Dyed Deep Olive / Industrial Spec Label
 
-> 独立设计语言研究,inspired by Stone Island(1982,Massimo Osti,Ravarino)。不复刻官方指南针徽章、字标与官方摄影,不附带任何商业字体文件。
-> 版本:v3(iter1、iter2 看图后两次修订;v2 改动标 ▲,v3 改动标 ◆)
+> An independent design-language study, inspired by Stone Island (1982, Massimo Osti, Ravarino). It does not reproduce the official compass badge, wordmark, or official photography, and ships with no commercial font files.
 
-## 0. 灵魂(遮掉 Logo 也认得出的东西)
+## 0. Soul (what stays recognizable with the logo covered)
 
-Stone Island 的辨识度不在 Logo,在三件东西叠在一起:
-1. **成衣染色的布**:整件衣服下染缸,颜色不是「印上去」而是「泡进去」的——同一个橄榄色在缝线、口袋、罗纹处深浅不一。屏幕的底就是这块布。
-2. **缝在里面的白色标签**:骨白色棉标,黑色窄体大写字写着 ART. 编号、面料研究名、处理工艺。冷冰冰的工业参数,恰恰是它的奢侈。
-3. **扣在左臂上的徽章**:黑底、猎人绿、向日葵黄,用两颗扣子扣上去,可以拆。整件衣服唯一的「色」。
+Stone Island's recognizability does not live in the logo. It lives in three things layered together:
+1. **Garment-dyed cloth**: the whole garment goes into the dye bath, so color is not "printed on" but "soaked in". The same olive reads lighter or darker at the seams, pockets, and ribbing. The screen's ground is this cloth.
+2. **The white label sewn inside**: a bone-white cotton label, set in black condensed capitals with the ART. number, the fabric research name, and the treatment process. Cold industrial parameters are exactly where its luxury lies.
+3. **The badge buttoned to the left arm**: black ground, hunter green, sunflower yellow, fastened with two buttons and removable. It is the only "color" on the entire garment.
 
-转译成一个纯中文文字 + 数据流的 App:**深橄榄布面做底,每个产品是一件「编了号的成衣」,数据写在缝上去的骨白标签上,向日葵黄只出现在一个地方。**
+Translated into a text-and-data-feed app: **deep olive cloth is the ground, every product is a "numbered garment", data is written on sewn-on bone-white labels, and sunflower yellow appears in exactly one place.**
 
-▲ iter1 的教训:做「深色 + 等宽字 + 虚线框」很容易滑成「军事风终端 / 优惠券」。Stone Island 不是战术装备,是**意大利实验室里的成衣**——安静、厚重、讲究面料。辨识度来自**橄榄色本身的饱和与不均匀**、**窄体大写的工业排印**和**标签的真实构造**,不是来自装饰线。
+A lesson from early drafts: "dark + monospace + dashed frames" slides easily into "military terminal / coupon". Stone Island is not tactical gear. It is **a garment from an Italian laboratory**: quiet, weighty, particular about fabric. Recognizability comes from **the saturation and unevenness of the olive itself**, **industrial typography in condensed capitals**, and **the true construction of the label**, not from decorative lines.
 
-## 1. 色彩(成衣染色,不是平面配色)
+## 1. Color (garment dye, not a flat palette)
 
-| 角色 | Hex | 说明 |
+| Role | Hex | Notes |
 |---|---|---|
-| 底 · 染色布 | `#20241A` ▲ | 深橄榄,要一眼看出是**绿**而不是炭黑(iter1 的 `#1B1D16` 太中性) |
-| 面 · 布片 | `#2B3023` ▲ | 口袋、贴片;比底亮一档,**不用阴影,用缝线区分** |
-| 字 · 骨白标签 | `#E6E0CC` | 未漂白棉;正文与标签纸 |
-| 次级 · 地衣灰绿 | `#959A80` | 编号、说明、未选中 |
-| 强调 · 向日葵黄 | `#E9B714` | 徽章黄,**每屏只出现一处**(+贴片) |
-| 辅 · 猎人绿 | `#2F5B3B` | 只在贴片与染色梯度高位 |
-| 辅 · 标签墨 | `#16170F` | 骨白标签上的字 |
+| Ground · Dyed cloth | `#20241A` | Deep olive. It must read as **green** at a glance, not charcoal (the earlier `#1B1D16` was too neutral) |
+| Surface · Cloth panel | `#2B3023` | Pockets and panels; one step lighter than the ground. **No shadows; separate with seams** |
+| Text · Bone-white label | `#E6E0CC` | Unbleached cotton; body text and label stock |
+| Secondary · Lichen grey-green | `#959A80` | Numbering, captions, unselected states |
+| Accent · Sunflower yellow | `#E9B714` | Badge yellow, **one occurrence per screen** (+ the patch) |
+| Support · Hunter green | `#2F5B3B` | Only in the patch and the high end of the dye scale |
+| Support · Label ink | `#16170F` | Type on the bone-white label |
 
-- ▲ **染色不均(dye variance)**:底面允许两团极大、极淡的径向色斑(亮度差 ≤ 5%),像布料在染缸里吃色不匀;这不是装饰渐变,禁止任何线性渐变、彩色渐变。
-- 染色梯度(dye lot):橄榄由浅到深 6 档。▲ 数值按**对数**映射到色阶,否则「一根尖峰 + 一片平」的数据会染成一整条同色。
-- 禁:毛玻璃、彩色阴影、纯黑 `#000`、纯白 `#FFF`。
+- **Dye variance**: the ground may carry two very large, very faint radial blooms (luminance difference ≤ 5%), like cloth taking dye unevenly in the bath. This is not a decorative gradient; linear gradients and colored gradients are forbidden.
+- Dye lot scale: olive in 6 steps from light to dark. Values map to the scale **logarithmically**; otherwise data shaped like "one spike and a flat plain" dyes into a single uniform strip.
+- Forbidden: frosted glass, colored shadows, pure black `#000`, pure white `#FFF`.
 
-## 2. 材质与构造
+## 2. Material and Construction
 
-- 底面铺一层极淡的 45° 斜纹(twill),透明度 ≤ 3%。
-- ▲ **明线克制**:iter1 每个容器都绕一圈虚线 → 像优惠券。改为:
-  - 布片之间只用 1px 实线缝(`#3B412F`),不加外框。
-  - 虚线明线**只出现在骨白标签上**,而且只在**上下两条短边**(真实洗标是两端车线缝在衣服上的),不绕四周。
-  - 禁止「框中框中框」:一个模块最多一层容器。
-- 圆角:布片 0–2pt,标签 1pt,图标 6pt。不用大圆角、不用胶囊按钮。
-- ◆ **缝线是有出处的**:洗标不能浮在布面中央——它要么被一条整宽的缝(1px 实线贯穿屏宽)吃进去、从缝上垂下来(领口标),要么本身就是页面主角。iter2「我的」页脚标签悬空,像贴纸。
+- Lay a very faint 45° twill over the ground, opacity ≤ 3%.
+- **Restrained topstitching**: wrapping every container in a dashed outline reads as a coupon. Instead:
+  - Between cloth panels, use only a 1px solid seam (`#3B412F`), with no outer frame.
+  - Dashed topstitching appears **only on the bone-white label**, and only along its **top and bottom short edges** (a real care label is machine-stitched to the garment at both ends), never around all four sides.
+  - No "frame within a frame within a frame": one module gets at most one container layer.
+- Corner radius: cloth panels 0–2pt, labels 1pt, icons 6pt. No large radii, no pill buttons.
+- **Every seam has an origin**: a care label cannot float in the middle of the cloth. Either it is caught by a full-width seam (a 1px solid line spanning the screen) and hangs from it (a neck label), or it is itself the protagonist of the page. A footer label left hanging in open space on the profile screen looks like a sticker.
 
-## 2.5 ◆ 层级与节奏(iter2 教训)
+## 2.5 Hierarchy and Rhythm
 
-- **一屏只有一个巨字**。boards 里日期(50pt)和榜首倍数(84pt)同时巨大,两个主角互相抵消 → 日期降到 34pt 窄体,倍数是唯一的巨字。
-- **首屏要看到「榜」**:榜首洗标压缩到首屏 60% 以内,至少露出第 2、3 名。
-- **中文不截断**:列表副标题允许两行,禁止「…」截断中文——截断是模板感最强的瑕疵。
-- ◆ **编号可以虚构,事实不能**:ART./LOT/色号这类工艺编号是排印道具,可以由日期、序号、倍数推导;但任何「承诺 / 统计 / 卖点」文字(如「100% 带出处」「不卖你的号码」)只能来自真实数据或原文,iter3 初稿就因此返工一次。
-- **空白要有用意**:大段留白只允许出现在标题之上;标题与操作区之间如果空了,用一张三栏参数表(样本数 / 出处 / 期号)填,像吊牌背面的规格栏,而不是空着。
+- **One giant numeral per screen**. On the boards screen, a date at 50pt and a top-rank multiplier at 84pt are both enormous, and two protagonists cancel each other out. Drop the date to 34pt condensed; the multiplier is the only giant figure.
+- **The first screen must show the ranking**: compress the top-rank care label to within 60% of the first screen, so that at least ranks 2 and 3 are visible.
+- **Never truncate text**: list subtitles may run to two lines, and truncating copy with "…" is forbidden. Truncation is the flaw that most strongly signals a template.
+- **Numbering may be invented; facts may not**: process codes such as ART., LOT, and color numbers are typographic props and can be derived from dates, sequence numbers, and multipliers. But any "promise / statistic / selling point" copy (such as "100% sourced" or "We never sell your number") may only come from real data or the original text.
+- **Whitespace must be intentional**: large empty areas are allowed only above the title. If the space between the title and the action area is empty, fill it with a three-column parameter table (sample count / sourcing / issue number), like the spec panel on the back of a hang tag, rather than leaving it blank.
 
-## 3. 字体
+## 3. Typography
 
-- 中文:PingFang SC(系统);标题 Semibold/Bold,正文 Regular,行距 1.45。开源替代:思源黑体 / Noto Sans SC。
-- 拉丁、数字与参数 ▲:**SF Pro Condensed**(`.width(.condensed)`)全大写,Semibold–Black,字距 +4–10%——取原型定制窄体 Grotesk 的意思。开源替代:Barlow Condensed / Roboto Condensed。
-- ▲ 等宽字(SF Mono)**只用于成串数字编号**(`1125 · 00489 · V0489`),不用于英文单词标题——iter1 满屏等宽字让它像开发者工具。开源替代:JetBrains Mono。
-- 禁:圆体、衬线、手写体、emoji。
+- CJK text: PingFang SC (system); titles Semibold/Bold, body Regular, line height 1.45. Open-source alternatives: Source Han Sans / Noto Sans SC.
+- Latin, numerals, and parameters: **SF Pro Condensed** (`.width(.condensed)`) in all caps, Semibold–Black, tracking +4–10%, echoing the spirit of the archetype's custom condensed grotesque. Open-source alternatives: Barlow Condensed / Roboto Condensed.
+- Monospace (SF Mono) is used **only for strings of numeric codes** (`1125 · 00489 · V0489`), never for English word headings. A screen full of monospace looks like a developer tool. Open-source alternative: JetBrains Mono.
+- Forbidden: rounded typefaces, serifs, script faces, emoji.
 
-## 4. 标志性组件
+## 4. Signature Components
 
-1. **洗标(Spec Label)**:骨白底 + 标签墨;上下各一条车线;顶部一行窄体大写 `TECHNICAL LABEL`;▲ 一行成衣式三段编号 `1125 · 00001 · V0010`(季 · 款号 · 色号,色号 = 倍数);倍数是标签上最大的字;下方 key/value 参数表。
-2. **贴片(Patch)**:黑色方片,猎人绿内边,原创四向航标(向日葵黄长芒 + 猎人绿短芒)。▲ 两颗**骨白色四眼扣**要清楚可见——「可以拆下来」的扣子才是这个组件的灵魂。只出现在品牌位与「我的」凭证卡。
-3. **染色梯度条(Dye Strip)**:14 格色块,对数映射色阶;▲ 峰值格只在本屏主角上染黄,列表行的峰值格用骨白。
-4. **编号**:每个模块都有一行窄体大写编号(`N°01`、`ART.`、`LOT`)。
+1. **Spec Label (care label)**: bone-white ground + label ink; one line of machine stitching at the top and one at the bottom; a top line of condensed capitals reading `TECHNICAL LABEL`; one line of garment-style three-part numbering `1125 · 00001 · V0010` (season · style number · color number, where color number = multiplier); the multiplier is the largest type on the label; a key/value parameter table below.
+2. **Patch**: a black square, hunter green inner border, and an original four-point navigation mark (long sunflower-yellow rays + short hunter-green rays). The two **bone-white four-hole buttons** must be clearly visible. The buttons that say "this can be removed" are the soul of the component. It appears only in the brand position and on the credential card of the profile screen.
+3. **Dye Strip**: 14 color cells, mapped logarithmically to the scale. The peak cell is dyed yellow only on the screen's protagonist; in list rows the peak cell is bone white.
+4. **Numbering**: every module carries one line of condensed capital numbering (`N°01`, `ART.`, `LOT`).
 
-## 5. 四个页面
+## 5. The Four Screens
 
-- **boards 榜单**:顶栏 = 贴片 + 「什么值得做」+ 研究编号 + `N°24`;◆ 日期 34pt 窄体,与星期同行,不抢戏。分段 `01 动态 02 App …`。按倍数排「异动榜」:▲ 榜首**直接是一张缝在布面上的大洗标**(不再套布片外框),图标与名字在标签上方;倍数在骨白标签上用标签墨,本屏唯一的黄给榜首染色条的峰值格。2–6 名一行一件:编号、图标、名、◆ 两行副标题、倍数;◆ 对数染色条横贯文字列下方(从名字左缘到行右缘),像布边的色样条。◆ 榜首的 why 文字移出标签放到标签下,标签只留编号、倍数、染色条。
-- **detail 详情**:feed[0] 的技术档案。大名 + 大洗标(三段编号 / ×10 / 3 → 31 / 来源 / 指标 / 上架)+ 染色柱状图(D0 黄)+ `01 起量原因 TRIGGER` `02 产品成分 COMPOSITION` + 骨白直角按钮。
-- **ask 问一问**:▲ 上下两段式构图——上方巨大中文三行标题(实验室抬头),下方建议**贴底排在输入框上方**;◆ 中间放一条三栏参数表(`SAMPLES 3,000+` / `SOURCED 带出处` / `ISSUE N°24`),窄体大数字 + 中文小注,竖向发丝线分栏;建议是三条以 `Q.01` 窄体大编号开头的缝线分隔行,不是三张卡片。输入框右侧向日葵黄方钮 = 本屏唯一黄。
-- **me 我的**:▲ 「正品凭证卡」:黑卡、实线猎人绿细框、贴片、分组序列号;列表;▲ 页脚是一张**领口洗标**(小骨白标签,上下车线)写 App 名、版本、编号;◆ 它从一条整宽的「领口缝」上垂下来(先画缝,标签顶边贴缝),列表之后到领口缝之间放一行窄体 `CARE` 说明作过渡。
+- **boards (rankings)**: top bar = patch + the app title + research number + `N°24`. The date is 34pt condensed, on the same line as the weekday, and does not compete for attention. Segments: `01 Feed 02 App …`. A "movers" board ranked by multiplier: the top rank **is a large care label sewn directly onto the cloth** (no cloth-panel frame around it), with the icon and name above the label. The multiplier sits on the bone-white label in label ink; the screen's only yellow goes to the peak cell of the top rank's dye strip. Ranks 2–6 are one garment per row: number, icon, name, two-line subtitle, multiplier. A logarithmic dye strip runs beneath the text column (from the left edge of the name to the right edge of the row), like a color swatch strip along a selvedge. The top rank's "why" text moves out of the label to sit below it; the label keeps only the numbering, multiplier, and dye strip.
+- **detail**: the technical file for feed[0]. Large name + large care label (three-part numbering / ×10 / 3 → 31 / source / metric / release date) + dyed bar chart (D0 in yellow) + `01 Growth trigger TRIGGER` `02 Product composition COMPOSITION` + a bone-white square-cornered button.
+- **ask**: a two-part composition. Above, a giant three-line title (a laboratory letterhead); below, suggestions **anchored to the bottom, directly above the input field**. Between them sits a three-column parameter table (`SAMPLES 3,000+` / `SOURCED Cited` / `ISSUE N°24`) with large condensed numerals and small captions, the columns divided by vertical hairlines. The suggestions are three seam-separated rows, each opening with a large condensed number such as `Q.01`, not three cards. The sunflower-yellow square button to the right of the input field is the screen's only yellow.
+- **me (profile)**: an "authenticity credential card": black card, thin solid hunter-green border, patch, grouped serial number. Then a list. The footer is a **neck label** (a small bone-white label with stitching at top and bottom) carrying the app name, version, and number. It hangs from a full-width "neck seam" (draw the seam first, then set the label's top edge against it). Between the end of the list and the neck seam, a single line of condensed `CARE` instructions serves as the transition.
 
-## 6. 三条铁律
+## 6. Three Iron Rules
 
-1. **布先于界面**:底是染过的橄榄布,层级靠缝线与色阶,不靠阴影、玻璃、外框。
-2. **一切皆有编号**:每个模块都有一行窄体大写参数,数据以洗标参数表呈现。
-3. **黄只出现一次**:向日葵黄每屏只给一个最重要的位置(+贴片)。
+1. **Cloth before interface**: the ground is dyed olive cloth. Hierarchy comes from seams and tonal steps, not from shadows, glass, or outer frames.
+2. **Everything is numbered**: every module carries a line of condensed capital parameters, and data is presented as a care-label parameter table.
+3. **Yellow appears once**: sunflower yellow goes to the single most important position on each screen (+ the patch).
 
-## 7. 禁区清单
+## 7. Forbidden List
 
-渐变背景、毛玻璃、阴影卡片、四周虚线框、框中框、胶囊按钮、大圆角、圆体字、emoji、满屏等宽字、一屏两个巨字、「…」截断中文、复刻官方指南针徽章 / 字标 / 官方摄影、附带商业字体文件。
+Gradient backgrounds, frosted glass, shadowed cards, four-sided dashed frames, frames within frames, pill buttons, large corner radii, rounded typefaces, emoji, screens full of monospace, two giant figures on one screen, truncating copy with "…", reproducing the official compass badge / wordmark / official photography, bundling commercial font files.
