@@ -27,7 +27,7 @@
   stringer <库> <参数…>            直接查库,参数 = 该库命令的参数,如 stringer indie top --min 1000
   stringer mcp                    以 stdio MCP server 跑(只认本地命令的客户端用;能连远程 MCP 的直接连 stringers.io/mcp/<token>)
 
-除了 status 都要 token:环境变量 STRINGER_KEY 或 ~/.config/stringer/key(wt_ 开头的 token,或整条 https://stringers.io/mcp/<token> 地址都行)。
+除了 status 都要 API Key:环境变量 STRINGERS_API_KEY(或 STRINGER_KEY)或 ~/.config/stringers/key(wt_ 开头的 key,或整条 https://stringers.io/mcp/<key> 地址都行)。
 没有 token 时 stringer feed 退回读首页的 Markdown 版(https://stringers.io/index.md,公开)。
 约 90 个「方向」的长文和评级 2026-11-12 起停止更新;stringer list / show <编号> 还能读那份存档。爆款单品(stringer hot)2026-11-07 起停止更新,找方向用 waves,看最近在涨的用 feed。
 token 在 https://stringers.io 右上角登录后「配置 agent」里拿。"""
@@ -54,8 +54,12 @@ LIBS = {
 
 
 def key():
-    k = os.environ.get('STRINGER_KEY', '').strip() or os.environ.get('WORTH_KEY', '').strip()
-    for f in ('~/.config/stringer/key', '~/.config/worth/key'):
+    k = (
+        os.environ.get('STRINGERS_API_KEY', '').strip()
+        or os.environ.get('STRINGER_KEY', '').strip()
+        or os.environ.get('WORTH_KEY', '').strip()
+    )
+    for f in ('~/.config/stringers/key', '~/.config/stringer/key', '~/.config/worth/key'):
         if k: break
         try: k = open(os.path.expanduser(f)).read().strip()
         except OSError: k = ''
