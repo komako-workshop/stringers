@@ -30,7 +30,7 @@
 除了 status 都要 API Key:环境变量 STRINGERS_API_KEY(或 STRINGER_KEY)或 ~/.config/stringers/key(wt_ 开头的 key,或整条 https://stringers.io/mcp/<key> 地址都行)。
 没有 token 时 stringer feed 退回读首页的 Markdown 版(https://stringers.io/index.md,公开)。
 约 90 个「方向」的长文和评级 2026-11-12 起停止更新;stringer list / show <编号> 还能读那份存档。爆款单品(stringer hot)2026-11-07 起停止更新,找方向用 waves,看最近在涨的用 feed。
-token 在 https://stringers.io 右上角登录后「配置 agent」里拿。"""
+API Key 可在 https://stringers.io/start.html#key（EN: https://stringers.io/en/start.html#key）30 秒免费领取。"""
 import json, os, sys, urllib.request, urllib.parse, urllib.error
 
 SITE = os.environ.get('STRINGER_SITE', 'https://stringers.io').rstrip('/')
@@ -165,7 +165,7 @@ def cmd_libs(a):
 
 def data(lib, args):
     k = key()
-    if not k: sys.exit('查库要 token:export STRINGER_KEY=wt_…(或写到 ~/.config/stringer/key)。到 https://stringers.io 右上角登录,「配置 agent」里能看到')
+    if not k: sys.exit('需要 STRINGERS_API_KEY：export STRINGERS_API_KEY=wt_…（或写入 ~/.config/stringers/key）。到 https://stringers.io/start.html#key 30 秒免费领取')
     q = urllib.parse.urlencode({'lib': lib, 'args': args})
     k = k.rsplit('/mcp/', 1)[-1].strip('/')             # 也接受整条 MCP 地址
     path = f'mcp/{k}' if k.startswith('wt_') else k     # wt_ 开头是公开门的 token;旧钥匙是路径段
@@ -175,7 +175,7 @@ def data(lib, args):
 def tool(name, args):
     """调远程 MCP 门的一个工具(走 MCP 的 JSON-RPC),返回文本。"""
     k = key()
-    if not k: sys.exit('要 token:export STRINGER_KEY=wt_…(或写到 ~/.config/stringer/key)。到 https://stringers.io 右上角登录,「配置 agent」里能看到')
+    if not k: sys.exit('需要 STRINGERS_API_KEY：export STRINGERS_API_KEY=wt_…（或写入 ~/.config/stringers/key）。到 https://stringers.io/start.html#key 30 秒免费领取')
     k = k.rsplit('/mcp/', 1)[-1].strip('/')
     url = f'{SITE}/mcp/{k}'
 
@@ -199,7 +199,7 @@ def tool(name, args):
 def call_tool(name, args):
     """调一个工具,纯文本进出:POST {SITE}/mcp/<token>/call {"tool", "args"}。服务端没有这个口(404 / 405)时退回走 MCP。"""
     k = key()
-    if not k: sys.exit('要 token:export STRINGER_KEY=wt_…(或写到 ~/.config/stringer/key)。到 https://stringers.io 右上角登录,「配置 agent」里能看到')
+    if not k: sys.exit('需要 STRINGERS_API_KEY：export STRINGERS_API_KEY=wt_…（或写入 ~/.config/stringers/key）。到 https://stringers.io/start.html#key 30 秒免费领取')
     k = k.rsplit('/mcp/', 1)[-1].strip('/')
     req = urllib.request.Request(f'{SITE}/mcp/{k}/call', json.dumps({'tool': name, 'args': args}, ensure_ascii=False).encode('utf-8'),
                                  {'Content-Type': 'application/json', 'Accept': 'text/plain', 'User-Agent': 'stringer-cli/0.5'})

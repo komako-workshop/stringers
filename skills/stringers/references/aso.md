@@ -10,7 +10,7 @@ Read the workspace first (app code, palette/fonts, existing metadata, and real s
 
 ## 2. Check live keywords & SERP competitors
 
-Before finalizing metadata or screenshots, test candidate keywords with `check_aso_keywords(terms, country="us")` (max 5 comma-separated terms per call; supports `us`, `gb`, `jp`, `de`, `cn`, etc.) via the `stringer` MCP or zero-login trial:
+Before finalizing metadata or screenshots, test candidate keywords with `check_aso_keywords(terms, country="us")` (max 5 comma-separated terms per call; supports `us`, `gb`, `jp`, `de`, `cn`, etc.) via `POST /mcp/call` (with `STRINGERS_API_KEY`) or zero-login trial:
 ```bash
 curl -sX POST https://stringers.io/mcp/trial/call -H 'Content-Type: application/json' \
   -d '{"tool":"check_aso_keywords","args":{"terms":"snore recorder,sleep tracker,stop snoring","country":"us"}}'
@@ -34,7 +34,7 @@ for a in sorted(hits, key=lambda a: -a["rev"])[:15]:
     print(a["id"], a["rev"], a["cat"], a.get("plays", [])[:3], "|", a["title"], "|", a["sub"])
 '
 ```
-*(With `stringer` MCP connected, you can also call `search_aso_patterns` and `get_aso_teardown` directly.)*
+*(With `STRINGERS_API_KEY`, you can also query `search_aso_patterns` and `get_aso_teardown` via `POST https://stringers.io/mcp/call`.)*
 
 For **3 visually distinct top-earning references**, read their teardowns (`curl -s https://stringers.io/en/aso/reports/<app-id>.md`), download their real Slide #1–#3 images from the `Slide 1-3 URLs` header to `/tmp/stringers-aso/refs/`, and **inspect the images visually** for framing, type scale, breakout details, and negative space. Borrow layout craft only — never copy competitor brand, UI, or text.
 

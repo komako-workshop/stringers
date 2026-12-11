@@ -10,15 +10,15 @@
 
 [![GitHub stars](https://img.shields.io/github/stars/komako-workshop/stringers?style=for-the-badge&logo=github&label=Stars&color=111827)](https://github.com/komako-workshop/stringers/stargazers)
 [![7 Pillars · Zero Login](https://img.shields.io/badge/7_Pillars-Zero_Login-10b981?style=for-the-badge)](https://stringers.io/en/styles/)
-[![Glama MCP](https://img.shields.io/badge/MCP-20_Tools_%C2%B7_OAuth_2.1-2563eb?style=for-the-badge)](https://glama.ai/mcp/connectors/io.stringers/stringers)
+[![API · 20 Tools · Free Beta](https://img.shields.io/badge/API_Key-20_Tools_%C2%B7_Free-2563eb?style=for-the-badge)](https://stringers.io/en/start.html#key)
 [![License: MIT](https://img.shields.io/badge/License-MIT-374151?style=for-the-badge)](LICENSE)
 
-[**English**](README.md) · [**中文文档**](README.zh-CN.md) · [UI Styles](https://stringers.io/en/styles/) · [Brand Design (300)](https://stringers.io/en/brands/) · [60fps Motions](https://stringers.io/en/motion/) · [Paywalls](https://stringers.io/en/flows/) · [Promo Videos](https://stringers.io/en/ads/) · [Store Listing & ASO](https://stringers.io/en/aso/) · [Preflight](https://stringers.io/en/preflight/) · [520k-App MCP](https://stringers.io/en/start.html)
+[**English**](README.md) · [**中文文档**](README.zh-CN.md) · [UI Styles](https://stringers.io/en/styles/) · [Brand Design (300)](https://stringers.io/en/brands/) · [60fps Motions](https://stringers.io/en/motion/) · [Paywalls](https://stringers.io/en/flows/) · [Promo Videos](https://stringers.io/en/ads/) · [Store Listing & ASO](https://stringers.io/en/aso/) · [Preflight](https://stringers.io/en/preflight/) · [520k-App API Key](https://stringers.io/en/start.html#key)
 
 <br/>
 
 <a href="https://stringers.io/en/styles/">
-  <img src="brand/png/readme-hero.png" alt="Stringers — 300+ iOS UI Styles, 100 60fps Motions, 166 Paywall Flows, 814 Winning Video Ads, App Store Preflight & 520k-App MCP" width="100%" />
+  <img src="brand/png/readme-hero.png" alt="Stringers — 300+ iOS UI Styles, 100 60fps Motions, 166 Paywall Flows, 814 Winning Video Ads, App Store Preflight & 520k-App Intelligence" width="100%" />
 </a>
 
 </div>
@@ -33,7 +33,7 @@ One install gives **Claude Code**, **Cursor**, **Codex**, **Windsurf**, and any 
 npx skills add komako-workshop/stringers
 ```
 
-> Using **Claude Code Plugins**? Install Skill + MCP together: `/plugin marketplace add komako-workshop/stringers` → `/plugin install stringer@stringers`
+> Using **Claude Code Plugins**? Install via plugin marketplace: `/plugin marketplace add komako-workshop/stringers` → `/plugin install stringer@stringers`
 
 Then just talk to your agent:
 
@@ -71,7 +71,7 @@ Coding agents already write code fast — what they lack is **real-device mobile
 └──────────────┘    └──────────────┘    └──────────────┘
 
               npx skills add komako-workshop/stringers
-    All 7 tracks work zero-login · 30s free sign-in unlocks 20-tool MCP
+    All 7 tracks work zero-login · 30s free API Key unlocks all 20 tools
 ```
 
 ### The 7 Pillars at a Glance
@@ -80,11 +80,11 @@ Coding agents already write code fast — what they lack is **real-device mobile
 |---|---|---|---|
 | **Mobile UI Styles** | 300+ iOS Simulator-rendered design systems (`DESIGN.md` + 4-screen strips + `?pick=` board + anti-AI-slop craft floor) for SwiftUI, Expo, RN & Flutter | 100% free via Skill | [Browse 300+ Styles](https://stringers.io/en/styles/) |
 | **60fps Mobile Motions** | 100 on-device 60fps micro-interactions, spring physics, shaders & AI orbs (100 SwiftUI · 97 Expo · 66 interactive playable) | 100% free via Skill (`index.tsv` + source) | [Play 100 Motions](https://stringers.io/en/motion/) |
-| **Onboarding & Paywalls** | 166+ real iPhone-captured flows (1,757+ screens) paired with monthly revenue, ad activity, App Store **billing-backlash %** & objective `FLOW.md` | 100% free via Skill + MCP | [Inspect 166 Flows](https://stringers.io/en/flows/) |
-| **Winning Promo Videos** | 814 evergreen Meta video ads (60–865 days live, ≥ $10K/mo non-game apps) with frame-by-frame `.md` teardowns, raw `.mp4` & 26 creative plays | 100% free via Skill + MCP | [Study 814 Ads](https://stringers.io/en/ads/) |
-| **Store Listing & ASO** | 1,000 top-earning US non-game iOS storefronts across 24 categories: real 30-char Titles/Subtitles, 6.5"–6.9" screenshot galleries, `.md` teardowns, 22 conversion patterns, `?pick=` direction board & `1290×2796` rendering | 100% free via Skill + MCP | [Explore 1,000 Storefronts](https://stringers.io/en/aso/) |
+| **Onboarding & Paywalls** | 166+ real iPhone-captured flows (1,757+ screens) paired with monthly revenue, ad activity, App Store **billing-backlash %** & objective `FLOW.md` | 100% free via Skill | [Inspect 166 Flows](https://stringers.io/en/flows/) |
+| **Winning Promo Videos** | 814 evergreen Meta video ads (60–865 days live, ≥ $10K/mo non-game apps) with frame-by-frame `.md` teardowns, raw `.mp4` & 26 creative plays | 100% free via Skill | [Study 814 Ads](https://stringers.io/en/ads/) |
+| **Store Listing & ASO** | 1,000 top-earning US non-game iOS storefronts across 24 categories: real 30-char Titles/Subtitles, 6.5"–6.9" screenshot galleries, `.md` teardowns, 22 conversion patterns, `?pick=` direction board & `1290×2796` rendering | 100% free via Skill | [Explore 1,000 Storefronts](https://stringers.io/en/aso/) |
 | **App Store Preflight** | Deterministic zero-dependency Python scanner (`stringer-preflight`): 26 rejection rules, `file:line` + Apple guideline + PreToolUse submit hook | 100% free & offline | [Preflight Docs](https://stringers.io/en/preflight/) |
-| **520k-App Market Intel** | Revenue, downloads, 7d velocity, 430+ niches, 300+ early birds, 12.4M reviews, 4-platform ads, DuckDB SQL & shareable boards | 8 live trial queries/day → 30s free MCP | [Connect 20-Tool MCP](https://stringers.io/en/start.html) |
+| **520k-App Market Intel** | Revenue, downloads, 7d velocity, 430+ niches, 300+ early birds, 12.4M reviews, 4-platform ads, DuckDB SQL & shareable boards | Zero-login live trial → free API Key | [Get Free API Key](https://stringers.io/en/start.html#key) |
 
 ---
 
@@ -201,12 +201,12 @@ Never copy a high-revenue paywall blindly. Stringers pairs real-device captured 
 
 ---
 
-## Unlock Full 20-Tool MCP (30 Seconds · Free in Beta)
+## Unlock All 20 Tools with a Free `STRINGERS_API_KEY` (30 Seconds · Free in Beta)
 
-With only `npx skills add komako-workshop/stringers`, your agent already gets **8 live read-only trial queries/day** (15 trial tools) against the 520k-app database (`POST /mcp/trial/call`). Unlock all **20 MCP tools** (batch review pain-point mining, 4-platform live ad checks, competitor comparison, DuckDB SQL, and shareable web boards) in 30 seconds:
+With only `npx skills add komako-workshop/stringers`, your agent already gets **live read-only trial queries** (15 tools) against the 520k-app database (`POST /mcp/trial/call`). Unlock all **20 live data tools** (batch review pain-point mining, 4-platform live ad checks, competitor comparison, DuckDB SQL, and shareable web boards) and high daily quota in 30 seconds:
 
-1. Sign in free at **[stringers.io/en/start.html](https://stringers.io/en/start.html)** (Google or phone, no card required).
-2. Paste the one-click setup prompt into your agent — or connect the **OAuth 2.1** endpoint `https://stringers.io/mcp` directly in Claude, Cursor, ChatGPT, or [Glama](https://glama.ai/mcp/connectors/io.stringers/stringers).
+1. Claim your free `STRINGERS_API_KEY` (`wt_...`) at **[stringers.io/en/start.html#key](https://stringers.io/en/start.html#key)** (Google or phone, no card required).
+2. Click **"Send to AI"** (or paste the `wt_` key to your AI) — your agent saves it to `~/.config/stringers/key` (`chmod 600`) and unlocks full data immediately with zero client restarts.
 
 ### Free Browser Tools & Guides (100% Client-Side, Zero Login)
 
@@ -226,63 +226,61 @@ Nothing to install — data you paste or drop never leaves your machine:
 ## Reference & Manual Configuration
 
 <details>
-<summary><strong>Manual MCP Setup (Claude Code · Cursor · Codex · ChatGPT · stdio)</strong></summary>
+<summary><strong>Manual API Key Configuration (Environment Variable · Key File · Direct HTTP)</strong></summary>
 
 <br/>
 
-Your personal MCP URL from [stringers.io/en/start.html](https://stringers.io/en/start.html) looks like `https://stringers.io/mcp/wt_xxxxxxxxxxxxxxxxxxxxxxxx` (keep it private; rotate anytime on the same page). For token-less **OAuth 2.1**, use `https://stringers.io/mcp`.
+Claim your personal `STRINGERS_API_KEY` (`wt_xxxxxxxxxxxxxxxxxxxxxxxx`) at [stringers.io/en/start.html#key](https://stringers.io/en/start.html#key) (keep it private; rotate anytime on the same page).
 
-**Claude Code**
+**Save key file (recommended — picked up automatically by the Skill and CLI)**
 ```bash
-claude mcp add --transport http --scope user stringer https://stringers.io/mcp/<token>
+mkdir -p ~/.config/stringers && echo "wt_xxxxxxxxxxxxxxxxxxxxxxxx" > ~/.config/stringers/key && chmod 600 ~/.config/stringers/key
 ```
 
-**Cursor** (`~/.cursor/mcp.json`)
-```json
-{ "mcpServers": { "stringer": { "url": "https://stringers.io/mcp/<token>" } } }
+**Or export as an environment variable**
+```bash
+export STRINGERS_API_KEY="wt_xxxxxxxxxxxxxxxxxxxxxxxx"
 ```
 
-**Codex** (`~/.codex/config.toml`)
-```toml
-[mcp_servers.stringer]
-url = "https://stringers.io/mcp/<token>"
+**Direct HTTP call (`POST /mcp/call`)**
+```bash
+curl -sX POST https://stringers.io/mcp/call \
+  -H "Authorization: Bearer $STRINGERS_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"tool":"list_waves","args":{"limit":10}}'
 ```
-
-**ChatGPT Deep Research (`search` + `fetch` only):** `https://stringers.io/mcp/oai/<token>`
-
-**stdio-only clients:** install the single-file CLI below and run `stringer mcp`.
 
 </details>
 
 <details>
-<summary><strong>All 20 MCP Tools (Trial vs. Full MCP)</strong></summary>
+<summary><strong>All 20 Data Tools (Zero-Login Trial vs. Free API Key)</strong></summary>
 
 <br/>
 
-All read-only tools are annotated with `readOnlyHint: true`, so clients like Codex don't prompt on every query.
+All 20 tools are read-only queries against the live Stringers database.
 
-| Tool | Trial | What it does |
+| Tool | Access | What it does |
 |---|:---:|---|
-| `search_flows` | Yes | Search 166+ real iPhone-captured Onboarding & Paywall flows by niche, revenue, exit offer, trial timeline, or early rating prompt (includes paywall-backlash %) |
-| `get_flow` | Yes | Objective `FLOW.md` fact sheet for one app (revenue + backlash % + sample 1★ quote + screen-by-screen copy table + full-res screenshot URLs) |
-| `search_ad_plays` | Yes | Search 814 winning promo video ads and 26 creative plays by niche, hook, or play |
-| `get_ad_teardown` | Yes | Frame-by-frame teardown of one winning video ad |
-| `search_aso_patterns` | Yes | Search 1,000 top-earning US iOS storefronts and 22 ASO conversion patterns |
-| `get_aso_teardown` | Yes | One storefront's ASO teardown: Title/Subtitle 60-char audit, slide-by-slide conversion table, screenshot URLs |
-| `check_aso_keywords` | Yes | Live check for up to 5 keywords: Apple Ads Top-500 popularity (1–100 + genre rank), Apple Search autocomplete long-tails, Top-10 revenue ceiling & ratings difficulty |
-| `list_waves` | Yes | Profitable niches (430+) ranked by recent earning entrants; supports `q`, `category`, `store`, `detail=true`, `offset` |
-| `get_wave` | Yes | Full niche dossier: positioning, month-by-month entry pace, every earning member; pass any app to find its niche & entry rank |
-| `list_early_apps` | Yes | Recently launched apps (300+) already earning with zero look-alikes yet; supports `q`, `category`, `store`, `min_rev`, sorting |
-| `search_apps` | Yes | Hybrid semantic + keyword search across ~520k apps (`rev_min`, `downloads_min`, `delta_7d_min`, `wow_min`, `dev_apps_max`, `ads_max`, `small_team`, etc.) |
-| `list_apps` | Yes | Filter & sort apps by revenue, growth, velocity, or age; returns total counts, regex `pattern`, and paging |
-| `get_app` | Yes | Single-app dossier with optional `sections` (`reviews`, `charts`, `release_notes`, `ads`, `research`, `description`, `developer`, `daily`, `wave`, `all`); live Apple + Meta ad check (`check_ads=true` with MCP) |
-| `feed` | Yes | Daily breakout apps with root-cause investigations (`day`, `q`, `slug`) |
-| `plays` | Yes | Distilled acquisition, cold-start, and monetization playbooks (`id`, `q`, `case_q`, `case_key`) |
-| `get_reviews` | MCP | Batch real user reviews & star distribution for 1–10 apps (12.41M reviews indexed) to surface shared 1–2★ pain points |
-| `compare_apps` | MCP | 2–3 competitors side by side: revenue, downloads, top markets, ad activity, and real 1–2★ reviews |
-| `research_app` | MCP | Full single-app research bundle (revenue, reviews, charts, release notes, 4-platform ads, write-ups) + web verification checklist |
-| `query_sql` | MCP | Read-only DuckDB SQL across the 520k-app database for distributions, percentiles, and custom cross-category analysis |
-| `publish_board` | MCP | Packs your selected niches, early birds, and apps into an interactive shareable web board (`https://stringers.io/appdb/#b/<id>`) |
+| `search_flows` | Trial | Search 166+ real iPhone-captured Onboarding & Paywall flows by niche, revenue, exit offer, trial timeline, or early rating prompt (includes paywall-backlash %) |
+| `get_flow` | Trial | Objective `FLOW.md` fact sheet for one app (revenue + backlash % + sample 1★ quote + screen-by-screen copy table + full-res screenshot URLs) |
+| `search_ad_plays` | Trial | Search 814 winning promo video ads and 26 creative plays by niche, hook, or play |
+| `get_ad_teardown` | Trial | Frame-by-frame teardown of one winning video ad |
+| `search_aso_patterns` | Trial | Search 1,000 top-earning US iOS storefronts and 22 ASO conversion patterns |
+| `get_aso_teardown` | Trial | One storefront's ASO teardown: Title/Subtitle 60-char audit, slide-by-slide conversion table, screenshot URLs |
+| `check_aso_keywords` | Trial | Live check for up to 5 keywords: Apple Ads Top-500 popularity (1–100 + genre rank), Apple Search autocomplete long-tails, Top-10 revenue ceiling & ratings difficulty |
+| `list_waves` | Trial | Profitable niches (430+) ranked by recent earning entrants; supports `q`, `category`, `store`, `detail=true`, `offset` |
+| `get_wave` | Trial | Full niche dossier: positioning, month-by-month entry pace, every earning member; pass any app to find its niche & entry rank |
+| `list_early_apps` | Trial | Recently launched apps (300+) already earning with zero look-alikes yet; supports `q`, `category`, `store`, `min_rev`, sorting |
+| `search_apps` | Trial | Hybrid semantic + keyword search across ~520k apps (`rev_min`, `downloads_min`, `delta_7d_min`, `wow_min`, `dev_apps_max`, `ads_max`, `small_team`, etc.) |
+| `list_apps` | Trial | Filter & sort apps by revenue, growth, velocity, or age; returns total counts, regex `pattern`, and paging |
+| `get_app` | Trial | Single-app dossier with optional `sections` (`reviews`, `charts`, `release_notes`, `ads`, `research`, `description`, `developer`, `daily`, `wave`, `all`); live Apple + Meta ad check (`check_ads=true` with API Key) |
+| `feed` | Trial | Daily breakout apps with root-cause investigations (`day`, `q`, `slug`) |
+| `plays` | Trial | Distilled acquisition, cold-start, and monetization playbooks (`id`, `q`, `case_q`, `case_key`) |
+| `get_reviews` | API Key | Batch real user reviews & star distribution for 1–10 apps (12.41M reviews indexed) to surface shared 1–2★ pain points |
+| `compare_apps` | API Key | 2–3 competitors side by side: revenue, downloads, top markets, ad activity, and real 1–2★ reviews |
+| `research_app` | API Key | Full single-app research bundle (revenue, reviews, charts, release notes, 4-platform ads, write-ups) + web verification checklist |
+| `query_sql` | API Key | Read-only DuckDB SQL across the 520k-app database for distributions, percentiles, and custom cross-category analysis |
+| `publish_board` | API Key | Packs your selected niches, early birds, and apps into an interactive shareable web board (`https://stringers.io/appdb/#b/<id>`) |
 
 </details>
 
@@ -354,7 +352,7 @@ This repository is the public access layer (docs, Claude Code plugin, Agent Skil
   - [`references/market.md`](skills/stringers/references/market.md) — 520k-app market intelligence & zero-login trial
   - [`references/preflight.md`](skills/stringers/references/preflight.md) — App Store preflight, Review Notes & rejection appeals
 - [`cli/stringer-preflight`](cli/stringer-preflight) — offline App Store preflight scanner & hook; [`tests/test_preflight.py`](tests/test_preflight.py) regression suite (`python3 -m unittest discover -s tests -v`)
-- [`cli/stringer`](cli/stringer) — market data CLI & stdio MCP bridge
+- [`cli/stringer`](cli/stringer) — single-file market data CLI (`STRINGERS_API_KEY`)
 
 </details>
 

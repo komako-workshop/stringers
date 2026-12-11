@@ -96,7 +96,7 @@ The card (`DESIGN.md`) is the exact numerical spec, and the 4-screen reference i
    - Chinese / Japanese / Korean UI → CJK Typography section
    - Paywall / Pricing screen → Paywall section
 3. In **Redesign** mode: preserve every existing feature, state, control, and data field — replace the visual layer cleanly rather than stripping the product down into a mock.
-4. **Optional commercial check (when building a paywall or new app):** if the user hasn't locked pricing or positioning yet, you can optionally run one quick `search_apps` or `list_waves` lookup via [market.md](market.md) (works zero-login via the 8/day live trial, or via connected `stringer` MCP) to anchor paywall tiers and value framing against real earning apps in the same niche.
+4. **Optional commercial check (when building a paywall or new app):** if the user hasn't locked pricing or positioning yet, you can optionally run one quick `search_apps` or `list_waves` lookup via [market.md](market.md) (works zero-login via the live trial, or with `STRINGERS_API_KEY`) to anchor paywall tiers and value framing against real earning apps in the same niche.
 
 ## Step 4 — Visual Self-Check (when preview is available)
 

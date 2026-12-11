@@ -4,21 +4,21 @@
 
 # Stringers · 什么值得做
 
-**面向 AI 编程智能体的独立移动 App 出海全家桶 Skill & MCP**
+**面向 AI 编程智能体的独立移动 App 出海全家桶 Skill & API**
 
 *别再让 AI 凭空乱画紫黑渐变、拍脑袋定订阅价、带着缺失的隐私清单直冲 App Store 拒审。*
 
 [![GitHub stars](https://img.shields.io/github/stars/komako-workshop/stringers?style=for-the-badge&logo=github&label=Stars&color=111827)](https://github.com/komako-workshop/stringers/stargazers)
 [![7 大模块 · 免登录可用](https://img.shields.io/badge/7_%E5%A4%A7%E6%A8%A1%E5%9D%97-%E5%85%8D%E7%99%BB%E5%BD%95%E5%8D%B3%E7%94%A8-10b981?style=for-the-badge)](https://stringers.io/styles/)
-[![Glama MCP](https://img.shields.io/badge/MCP-20_%E5%B7%A5%E5%85%B7_%C2%B7_OAuth_2.1-2563eb?style=for-the-badge)](https://glama.ai/mcp/connectors/io.stringers/stringers)
+[![API Key · 20 工具免费](https://img.shields.io/badge/API_Key-20_%E5%B7%A5%E5%85%B7%E5%85%8D%E8%B4%B9-2563eb?style=for-the-badge)](https://stringers.io/start.html#key)
 [![License: MIT](https://img.shields.io/badge/License-MIT-374151?style=for-the-badge)](LICENSE)
 
-[**English**](README.md) · [**中文文档**](README.zh-CN.md) · [UI 风格库](https://stringers.io/styles/) · [品牌设计 (300)](https://stringers.io/brands/) · [60fps 动效](https://stringers.io/motion/) · [引导与付费墙](https://stringers.io/flows/) · [视频推广](https://stringers.io/ads/) · [商店页设计 & ASO](https://stringers.io/aso/) · [过审预检](https://stringers.io/preflight/) · [52 万 App MCP](https://stringers.io/start.html)
+[**English**](README.md) · [**中文文档**](README.zh-CN.md) · [UI 风格库](https://stringers.io/styles/) · [品牌设计 (300)](https://stringers.io/brands/) · [60fps 动效](https://stringers.io/motion/) · [引导与付费墙](https://stringers.io/flows/) · [视频推广](https://stringers.io/ads/) · [商店页设计 & ASO](https://stringers.io/aso/) · [过审预检](https://stringers.io/preflight/) · [52 万 App API Key](https://stringers.io/start.html#key)
 
 <br/>
 
 <a href="https://stringers.io/styles/">
-  <img src="brand/png/readme-hero.png" alt="Stringers：300+ 套 iOS UI 风格、100 个 60fps 动效、166 款引导与付费墙、814 条常青推广视频、App Store 过审预检与 52 万 App MCP" width="100%" />
+  <img src="brand/png/readme-hero.png" alt="Stringers：300+ 套 iOS UI 风格、100 个 60fps 动效、166 款引导与付费墙、814 条常青推广视频、App Store 过审预检与 52 万 App 商业情报" width="100%" />
 </a>
 
 </div>
@@ -33,7 +33,7 @@
 npx skills add komako-workshop/stringers
 ```
 
-> 使用 **Claude Code 插件**？一次装齐 Skill + MCP：`/plugin marketplace add komako-workshop/stringers` → `/plugin install stringer@stringers`
+> 使用 **Claude Code 插件**？也可通过插件市场安装：`/plugin marketplace add komako-workshop/stringers` → `/plugin install stringer@stringers`
 
 装完直接对你的 AI 说：
 
@@ -71,7 +71,7 @@ AI 写代码已经足够快，它真正缺的是**真实移动端的审美品味
 └──────────────┘    └──────────────┘    └──────────────┘
 
               npx skills add komako-workshop/stringers
-       七大模块均支持免登录直用 · 30 秒免费登录解锁完整 20 工具 MCP
+       七大模块均支持免登录直用 · 30 秒免费领 API Key 解锁全部 20 工具
 ```
 
 ### 七大模块一览
@@ -80,11 +80,11 @@ AI 写代码已经足够快，它真正缺的是**真实移动端的审美品味
 |---|---|---|---|
 | **移动端 UI 风格** | 300+ 套 iOS 模拟器实渲设计系统（`DESIGN.md` + 4 屏参考条 + `?pick=` 对比板 + 反 AI 味底线），覆盖 SwiftUI / Expo / RN / Flutter | Skill 全量免费 | [浏览 300+ 风格](https://stringers.io/styles/) |
 | **60fps 移动端动效** | 100 个真机 60fps 微交互、弹簧物理、Shader 与 AI 光球（100 SwiftUI · 97 Expo · 66 个可在线把玩） | Skill 全量免费（`index.tsv` + 源码） | [把玩 100 个动效](https://stringers.io/motion/) |
-| **引导与付费墙** | 166+ 款 iPhone 真机实采流程（1,757+ 屏），挂真实月入、广告数、App Store **收费差评反噬率 %** 与纯客观 `FLOW.md` | Skill + MCP 全量免费 | [拆解 166 款付费墙](https://stringers.io/flows/) |
-| **常青推广视频** | 814 条连投 60–865 天、月入 ≥ $10K 非游戏 App 赢家视频，附逐帧 `.md` 拆解、原片 `.mp4` 与 26 张跨品类打法卡 | Skill + MCP 全量免费 | [研究 814 条广告](https://stringers.io/ads/) |
-| **商店页设计 & ASO** | 1,000 款美国高收入非游戏 iOS 商店页（24 品类）：真实 30 字标题/副标题、6.5"–6.9" 完整截图、逐屏 `.md` 拆解、22 张打法卡、`?pick=` 截图方向对比板与 `1290×2796` 出图 | Skill + MCP 全量免费 | [浏览 1,000 款商店页](https://stringers.io/aso/) |
+| **引导与付费墙** | 166+ 款 iPhone 真机实采流程（1,757+ 屏），挂真实月入、广告数、App Store **收费差评反噬率 %** 与纯客观 `FLOW.md` | Skill 全量免费 | [拆解 166 款付费墙](https://stringers.io/flows/) |
+| **常青推广视频** | 814 条连投 60–865 天、月入 ≥ $10K 非游戏 App 赢家视频，附逐帧 `.md` 拆解、原片 `.mp4` 与 26 张跨品类打法卡 | Skill 全量免费 | [研究 814 条广告](https://stringers.io/ads/) |
+| **商店页设计 & ASO** | 1,000 款美国高收入非游戏 iOS 商店页（24 品类）：真实 30 字标题/副标题、6.5"–6.9" 完整截图、逐屏 `.md` 拆解、22 张打法卡、`?pick=` 截图方向对比板与 `1290×2796` 出图 | Skill 全量免费 | [浏览 1,000 款商店页](https://stringers.io/aso/) |
 | **App Store 过审预检** | 零依赖 Python 单文件确定性扫描器（`stringer-preflight`）：26 条拒审规则、`文件:行号` + 苹果条款 + PreToolUse 提交拦截钩子 | 100% 免费 & 离线 | [了解过审预检](https://stringers.io/preflight/) |
-| **52 万 App 商业情报** | 收入、下载、7 日增速、430+ 热门赛道、300+ 早鸟独苗、1,241 万评论、四平台买量、DuckDB SQL 与可分享清单板 | 每天 8 次免登录试查 → 30 秒免费 MCP | [配置 20 工具 MCP](https://stringers.io/start.html) |
+| **52 万 App 商业情报** | 收入、下载、7 日增速、430+ 热门赛道、300+ 早鸟独苗、1,241 万评论、四平台买量、DuckDB SQL 与可分享清单板 | 免登录实时试查 → 30 秒免费领 API Key | [免费领 API Key](https://stringers.io/start.html#key) |
 
 ---
 
@@ -201,12 +201,12 @@ AI 写代码已经足够快，它真正缺的是**真实移动端的审美品味
 
 ---
 
-## 30 秒解锁完整 20 工具 MCP（测试期免费）
+## 30 秒免费领 `STRINGERS_API_KEY` 解锁全部 20 工具（公测免费）
 
-只装 Skill 即可每天**免登录实测 8 次**（15 个试查工具） 52 万 App 真实库（`POST /mcp/trial/call`）。30 秒登录可解锁全部 **20 个 MCP 工具**（批量挖 1–2 星评论痛点、四平台实时广告核查、多竞品对比、只读 DuckDB SQL、一键发布可分享清单板）：
+只装 Skill 即可**免登录实时试查**（15 个工具）52 万 App 真实库（`POST /mcp/trial/call`）。30 秒免费领取 `STRINGERS_API_KEY` 可解锁全部 **20 个数据工具**（批量挖 1–2 星评论痛点、四平台实时广告核查、多竞品对比、只读 DuckDB SQL、一键发布可分享清单板）与高额每日调用量：
 
-1. 打开 **[stringers.io/start.html](https://stringers.io/start.html)** 免费登录（手机号验证码或 Google 账号，免绑卡）。
-2. 复制一键配置提示词发给你的 Agent；或直接将 **OAuth 2.1** 端点 `https://stringers.io/mcp` 添加到 Claude、Cursor、ChatGPT 或 [Glama](https://glama.ai/mcp/connectors/io.stringers/stringers)。
+1. 打开 **[stringers.io/start.html#key](https://stringers.io/start.html#key)** 免费登录领取 `wt_` 开头的 `STRINGERS_API_KEY`（手机号验证码或 Google 账号，免绑卡）。
+2. 点「发给 AI 一键配好」（或直接把 Key 粘贴给你的 AI），它会自动写入 `~/.config/stringers/key`（`chmod 600`），立刻生效、无需重启客户端。
 
 ### 免费浏览器在线工具与指南（纯本地运行，免登录）
 
@@ -226,63 +226,61 @@ AI 写代码已经足够快，它真正缺的是**真实移动端的审美品味
 ## 进阶参考与手动配置
 
 <details>
-<summary><strong>手动配置 MCP（Claude Code · Cursor · Codex · ChatGPT · stdio）</strong></summary>
+<summary><strong>手动配置 API Key（密钥文件 · 环境变量 · 直接 HTTP 调用）</strong></summary>
 
 <br/>
 
-在 [stringers.io/start.html](https://stringers.io/start.html) 领取的专属地址形如 `https://stringers.io/mcp/wt_xxxxxxxxxxxxxxxxxxxxxxxx`（请勿公开；泄露后可在同页面一键换新）。免 Token 的 **OAuth 2.1** 地址为 `https://stringers.io/mcp`。
+在 [stringers.io/start.html#key](https://stringers.io/start.html#key) 领取的个人 `STRINGERS_API_KEY` 形如 `wt_xxxxxxxxxxxxxxxxxxxxxxxx`（请勿公开；泄露后可在同页面一键重置）。
 
-**Claude Code**
+**写入本地密钥文件（推荐，Skill 与命令行自动读取）**
 ```bash
-claude mcp add --transport http --scope user stringer https://stringers.io/mcp/<token>
+mkdir -p ~/.config/stringers && echo "wt_xxxxxxxxxxxxxxxxxxxxxxxx" > ~/.config/stringers/key && chmod 600 ~/.config/stringers/key
 ```
 
-**Cursor**（`~/.cursor/mcp.json`）
-```json
-{ "mcpServers": { "stringer": { "url": "https://stringers.io/mcp/<token>" } } }
+**或设置环境变量**
+```bash
+export STRINGERS_API_KEY="wt_xxxxxxxxxxxxxxxxxxxxxxxx"
 ```
 
-**Codex**（`~/.codex/config.toml`）
-```toml
-[mcp_servers.stringer]
-url = "https://stringers.io/mcp/<token>"
+**直接 HTTP 调用（`POST /mcp/call`）**
+```bash
+curl -sX POST https://stringers.io/mcp/call \
+  -H "Authorization: Bearer $STRINGERS_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"tool":"list_waves","args":{"limit":10}}'
 ```
-
-**ChatGPT 深度研究（仅支持 `search` + `fetch`）：** `https://stringers.io/mcp/oai/<token>`
-
-**仅支持本地 stdio 的客户端：** 安装下方命令行，配置运行 `stringer mcp`。
 
 </details>
 
 <details>
-<summary><strong>完整 20 个 MCP 工具清单（免登录试查 vs 完整 MCP）</strong></summary>
+<summary><strong>完整 20 个数据工具清单（免登录试查 vs 免费 API Key）</strong></summary>
 
 <br/>
 
-只读工具均已标注 `readOnlyHint: true`，Codex 等客户端无需每次弹窗确认。
+全部 20 个工具均为只读数据查询。
 
-| 工具 | 免登录试查 | 做什么 |
+| 工具 | 权限 | 做什么 |
 |---|:---:|---|
-| `search_flows` | 支持 | 检索 166+ 款真机实采引导与付费墙（按品类、月入、退出挽留、试用时间轴、提前好评筛选，含收费差评反噬率） |
-| `get_flow` | 支持 | 取单款 App 纯客观 `FLOW.md`（商业真值头 + 收费差评反噬率与 1★ 原文 + 每屏文案表 + 全量高清单屏 URL） |
-| `search_ad_plays` | 支持 | 检索 814 条跑赢的推广视频广告与 26 种创意打法（按赛道、钩子、打法筛选） |
-| `get_ad_teardown` | 支持 | 取单条跑赢视频广告的逐帧拆解 |
-| `search_aso_patterns` | 支持 | 检索 1,000 个美区高收入 iOS 商店页与 22 种 ASO 转化模式 |
-| `get_aso_teardown` | 支持 | 取单个商店页 ASO 拆解：标题/副标题 60 字符审计、逐屏转化表、截图 URL |
-| `check_aso_keywords` | 支持 | 实时核查最多 5 个关键词：Apple Ads 官方 Top-500 热度（1–100 + 品类排名）、Apple 搜索联想长尾词、Top-10 收入天花板与评分难度 |
-| `list_waves` | 支持 | 430+ 热门赛道列表，按近 3 月新进赚钱家数排；支持 `q`、`category`、`store`、`detail=true`、`offset` |
-| `get_wave` | 支持 | 单条赛道完整档案：定位、逐月进场节奏、赚钱成员；传任意 App 可反查赛道与进场顺位 |
-| `list_early_apps` | 支持 | 300+ 早鸟新苗子：近期上架已赚钱、全库 0 跟进独苗 |
-| `search_apps` | 支持 | 在 ~52 万 App 中语义+关键词混合搜，支持收入、下载、7 日增速、小团队、零投放等筛选 |
-| `list_apps` | 支持 | 按条件筛一批 App 并排序，开头给总数，支持全文正则与翻页 |
-| `get_app` | 支持 | 单 App 全维档案；按需附加 `reviews` / `charts` / `release_notes` / `ads` / `research` / `all`；连 MCP 后支持 `check_ads=true` 实时查广告 |
-| `feed` | 支持 | 市场动态：每日突然异动的小产品及原因调查 |
-| `plays` | 支持 | 打法库：起量 / 冷启动 / 变现打法与实证案例检索（`case_q` / `case_key`） |
-| `get_reviews` | 需连 MCP | 一次批量拉取 1–10 个 App 的星级分布与真实低分评论（1,241 万条已建索引），快速归纳共同痛点 |
-| `compare_apps` | 需连 MCP | 2–3 款竞品并排对比：收入、下载、主力市场、投放与真实 1–2 星差评 |
-| `research_app` | 需连 MCP | 单个 App 全套调研真值材料 + 联网核查清单 |
-| `query_sql` | 需连 MCP | 对 52 万 App 库跑只读 DuckDB SQL，算分布、分位数和跨品类统计 |
-| `publish_board` | 需连 MCP | 把选出的赛道、早鸟和 App 打包成可交互网页清单（`https://stringers.io/appdb/#b/<id>`） |
+| `search_flows` | 试查可用 | 检索 166+ 款真机实采引导与付费墙（按品类、月入、退出挽留、试用时间轴、提前好评筛选，含收费差评反噬率） |
+| `get_flow` | 试查可用 | 取单款 App 纯客观 `FLOW.md`（商业真值头 + 收费差评反噬率与 1★ 原文 + 每屏文案表 + 全量高清单屏 URL） |
+| `search_ad_plays` | 试查可用 | 检索 814 条跑赢的推广视频广告与 26 种创意打法（按赛道、钩子、打法筛选） |
+| `get_ad_teardown` | 试查可用 | 取单条跑赢视频广告的逐帧拆解 |
+| `search_aso_patterns` | 试查可用 | 检索 1,000 个美区高收入 iOS 商店页与 22 种 ASO 转化模式 |
+| `get_aso_teardown` | 试查可用 | 取单个商店页 ASO 拆解：标题/副标题 60 字符审计、逐屏转化表、截图 URL |
+| `check_aso_keywords` | 试查可用 | 实时核查最多 5 个关键词：Apple Ads 官方 Top-500 热度（1–100 + 品类排名）、Apple 搜索联想长尾词、Top-10 收入天花板与评分难度 |
+| `list_waves` | 试查可用 | 430+ 热门赛道列表，按近 3 月新进赚钱家数排；支持 `q`、`category`、`store`、`detail=true`、`offset` |
+| `get_wave` | 试查可用 | 单条赛道完整档案：定位、逐月进场节奏、赚钱成员；传任意 App 可反查赛道与进场顺位 |
+| `list_early_apps` | 试查可用 | 300+ 早鸟新苗子：近期上架已赚钱、全库 0 跟进独苗 |
+| `search_apps` | 试查可用 | 在 ~52 万 App 中语义+关键词混合搜，支持收入、下载、7 日增速、小团队、零投放等筛选 |
+| `list_apps` | 试查可用 | 按条件筛一批 App 并排序，开头给总数，支持全文正则与翻页 |
+| `get_app` | 试查可用 | 单 App 全维档案；按需附加 `reviews` / `charts` / `release_notes` / `ads` / `research` / `all`；配 API Key 后支持 `check_ads=true` 实时查广告 |
+| `feed` | 试查可用 | 市场动态：每日突然异动的小产品及原因调查 |
+| `plays` | 试查可用 | 打法库：起量 / 冷启动 / 变现打法与实证案例检索（`case_q` / `case_key`） |
+| `get_reviews` | 需 API Key | 一次批量拉取 1–10 个 App 的星级分布与真实低分评论（1,241 万条已建索引），快速归纳共同痛点 |
+| `compare_apps` | 需 API Key | 2–3 款竞品并排对比：收入、下载、主力市场、投放与真实 1–2 星差评 |
+| `research_app` | 需 API Key | 单个 App 全套调研真值材料 + 联网核查清单 |
+| `query_sql` | 需 API Key | 对 52 万 App 库跑只读 DuckDB SQL，算分布、分位数和跨品类统计 |
+| `publish_board` | 需 API Key | 把选出的赛道、早鸟和 App 打包成可交互网页清单（`https://stringers.io/appdb/#b/<id>`） |
 
 </details>
 
@@ -354,7 +352,7 @@ stringer plays
   - [`references/market.md`](skills/stringers/references/market.md) — 52 万 App 商业情报与免登录试查
   - [`references/preflight.md`](skills/stringers/references/preflight.md) — App Store 过审预检、Review Notes 与拒审申诉
 - [`cli/stringer-preflight`](cli/stringer-preflight) — 离线过审预检扫描器与拦截钩子；[`tests/test_preflight.py`](tests/test_preflight.py) 回归测试（`python3 -m unittest discover -s tests -v`）
-- [`cli/stringer`](cli/stringer) — 商业情报命令行与 stdio MCP 桥
+- [`cli/stringer`](cli/stringer) — 商业情报单文件命令行（`STRINGERS_API_KEY`）
 
 </details>
 

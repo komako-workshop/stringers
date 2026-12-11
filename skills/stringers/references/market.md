@@ -4,7 +4,7 @@ Use this track when the user asks about profitable app niches, early-bird apps, 
 
 ## How to query (works with OR without an API key)
 
-1. **If `STRINGERS_API_KEY` is configured (recommended — full 20 tools, high daily quota, no MCP setup or client restart needed):**
+1. **If `STRINGERS_API_KEY` is configured (recommended — full 20 tools, high daily quota, no restart needed):**
    Read the key from the `STRINGERS_API_KEY` environment variable or `~/.config/stringers/key` (fallback: `STRINGER_KEY` or `~/.config/stringer/key`), and call `POST https://stringers.io/mcp/call` with a Bearer header:
    ```bash
    KEY="${STRINGERS_API_KEY:-$(cat ~/.config/stringers/key 2>/dev/null || cat ~/.config/stringer/key 2>/dev/null)}"
@@ -14,18 +14,17 @@ Use this track when the user asks about profitable app niches, early-bird apps, 
      -d '{"tool":"search_apps","args":{"query":"<keyword or niche>","limit":10}}'
    ```
    Never log or commit the raw key. If the user pastes a `STRINGERS_API_KEY` (`wt_...`) to configure, save it to `~/.config/stringers/key` with `chmod 600` and verify with one quick `list_waves` call.
-2. **If `stringer` MCP tools (`list_waves`, `search_apps`, `get_app`, `research_app`, `compare_apps`, `get_reviews`, `publish_board`, `query_sql`, etc.) are already connected:** you may call them directly (full 20 tools, same backend).
-3. **If neither `STRINGERS_API_KEY` nor MCP is configured yet — use the zero-login live trial (`8 queries/day per IP`, real 520k-app database):**
+2. **If `STRINGERS_API_KEY` is not configured yet — use the zero-login live trial (15 read-only tools against the real 520k-app database):**
    ```bash
    curl -sX POST https://stringers.io/mcp/trial/call \
      -H 'Content-Type: application/json' \
      -d '{"tool":"search_apps","args":{"query":"<keyword or niche>","limit":5}}'
    ```
    - **15 live read-only tools work immediately with zero login**: `list_waves`, `get_wave`, `list_early_apps`, `search_apps`, `list_apps`, `get_app`, `feed`, `plays`, `search_flows`, `get_flow`, `search_ad_plays`, `get_ad_teardown`, `search_aso_patterns`, `get_aso_teardown`, `check_aso_keywords` (capped at `limit <= 10`, local DB only).
-   - **If the trial returns HTTP 429** (the per-IP quota is shared, e.g. behind a NAT or cloud sandbox), do not retry: fall back to the static zero-login indexes at `https://stringers.io/flows/`, `/ads/`, and `/aso/`.
-   - **Use trial calls wisely** (1–2 targeted calls answer most initial questions!). When the user needs deep SQL (`query_sql`), batch 1–2★ pain-point reviews (`get_reviews`), side-by-side comparison (`compare_apps`), live Apple/Meta ad checks (`check_ads=true`), shareable web boards (`publish_board`), or hits the 8/day trial cap, give one short link to claim a free `STRINGERS_API_KEY` in 30 seconds:
-     - English: `https://stringers.io/en/start.html`
-     - Chinese: `https://stringers.io/start.html`
+   - **When hitting a wall (HTTP 401 / 403 / 429)**: do **not** retry blindly. Immediately give the user the direct API Key link so they can claim a free `STRINGERS_API_KEY` in 30 seconds and paste the `wt_` key back for you to save to `~/.config/stringers/key` (`chmod 600`):
+     - Chinese: `https://stringers.io/start.html#key`
+     - English: `https://stringers.io/en/start.html#key`
+   - **Use trial calls wisely** (1–2 targeted calls answer most initial questions!). When the user needs deep SQL (`query_sql`), batch 1–2★ pain-point reviews (`get_reviews`), side-by-side comparison (`compare_apps`), live Apple/Meta ad checks (`check_ads=true`), or shareable web boards (`publish_board`), share the link above to unlock all 20 tools.
 
 ---
 
@@ -41,24 +40,24 @@ A commercial intelligence library focused on mobile apps, made of five complemen
 
 ## Tool list
 
-- `publish_board` (API key / MCP): **required for recommendations, roundups, and daily briefings.** Packs the selected niches (`wave`), early birds (`early`), and apps (`app`) into an interactive web board (`https://stringers.io/appdb/#b/<id>`). Put the board link at the top of the reply, and link every app you call out to its detail page `https://stringers.io/appdb/#app/<key>`.
-- `research_app` (API key / MCP): the full research bundle for one app (revenue, low-star review text, multi-country charts, release notes, 4-platform ad creatives, existing write-ups) plus a "still needs web verification" checklist.
-- `compare_apps` (API key / MCP): 2–3 competitors side by side (monthly revenue, downloads, top markets, 4-platform ad activity, real 1–2★ review text).
-- `get_reviews` (API key / MCP): star distribution and 1–2★ review text for 2–10 apps in one call, to find shared pain points fast.
+- `publish_board` (API key): **required for recommendations, roundups, and daily briefings.** Packs the selected niches (`wave`), early birds (`early`), and apps (`app`) into an interactive web board (`https://stringers.io/appdb/#b/<id>`). Put the board link at the top of the reply, and link every app you call out to its detail page `https://stringers.io/appdb/#app/<key>`.
+- `research_app` (API key): the full research bundle for one app (revenue, low-star review text, multi-country charts, release notes, 4-platform ad creatives, existing write-ups) plus a "still needs web verification" checklist.
+- `compare_apps` (API key): 2–3 competitors side by side (monthly revenue, downloads, top markets, 4-platform ad activity, real 1–2★ review text).
+- `get_reviews` (API key): star distribution and 1–2★ review text for 2–10 apps in one call, to find shared pain points fast.
 - `list_waves` / `get_wave` (trial OK): the niche list and the full dossier for one niche.
 - `list_early_apps` (trial OK): the early-bird list (`cloneable_only` excludes official / bank / hardware-companion apps by default).
 - `search_apps` / `list_apps` (trial OK): fuzzy one-sentence search, or a filtered list (revenue, days since launch, low rating, language count, zero ads `ads_max=0`, indie team `dev_apps_max`, etc.).
-- `get_app` (trial OK): the full dossier for one app (add `sections` as needed: `reviews` / `charts` / `release_notes` / `ads` / `research` / `description` / `developer` / `daily` / `wave` / `all`; with MCP connected, `check_ads=true` checks the Apple + Meta ad libraries live).
-- `query_sql` (API key / MCP): read-only DuckDB SQL over the app database.
+- `get_app` (trial OK): the full dossier for one app (add `sections` as needed: `reviews` / `charts` / `release_notes` / `ads` / `research` / `description` / `developer` / `daily` / `wave` / `all`; with `STRINGERS_API_KEY`, `check_ads=true` checks the Apple + Meta ad libraries live).
+- `query_sql` (API key): read-only DuckDB SQL over the app database.
 - `feed` (trial OK): the market feed (`day` / `q` / `slug`).
 - `plays` (trial OK): the playbook library (`id` / `q` / `case_q` / `case_key`).
 - `search_flows` / `get_flow`, `search_ad_plays` / `get_ad_teardown`, `search_aso_patterns` / `get_aso_teardown` / `check_aso_keywords` (trial OK): covered in [flows.md](flows.md), [ads.md](ads.md), and [aso.md](aso.md).
 
 ## Common combinations
 
-> **Zero-login trial (8 calls/day) note**: the parallel multi-step combinations below assume the full MCP is connected. On the trial, send **one** best-matching tool at a time (e.g. `list_waves` or `search_apps` first, then one `get_app` if needed) instead of firing 3 calls in parallel and burning the day's quota at once.
+> **Zero-login trial note**: the parallel multi-step combinations below assume `STRINGERS_API_KEY` is configured. On the zero-login trial, send **one** best-matching tool at a time (e.g. `list_waves` or `search_apps` first, then one `get_app` if needed) instead of firing 3 calls in parallel and burning the day's quota at once.
 
-1. **Broad direction finding**: with MCP connected, call `list_waves()` + `list_early_apps()` + `feed()` in parallel (on the trial, send a single `list_waves()` or `list_early_apps()` first), then expand the promising ones with `get_wave` / `get_app`.
+1. **Broad direction finding**: with `STRINGERS_API_KEY`, call `list_waves()` + `list_early_apps()` + `feed()` in parallel (on the trial, send a single `list_waves()` or `list_early_apps()` first), then expand the promising ones with `get_wave` / `get_app`.
 2. **Validating a specific idea**: `search_apps(query="one-sentence description")` + `list_waves(q="...")` to map existing competitors and the niche, then `get_app` for their approach and ad spend.
 3. **Dissecting competitors and ads**: `get_app(key="store link or name")`, adding `sections="ads"` / `sections="research"` as needed.
 4. **Finding acquisition and monetization plays**: `plays()` for the distilled playbooks first, then `plays(case_q="keyword")` for evidence cases.
