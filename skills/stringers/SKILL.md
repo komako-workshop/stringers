@@ -34,6 +34,7 @@ When the message names a tool command — `/preflight`, `/paywall`, `/onboarding
 | `/preflight` | [tools/preflight.md](tools/preflight.md) | Run the read-only scanner, report every finding `CRITICAL → HIGH → WARN` with a minimal fix and the 5 manual checks, then wait for the user to pick what to fix. |
 | `/paywall` | [tools/paywall.md](tools/paywall.md) | Read the project's onboarding / paywall code, pull 3 real benchmarks (2 low-backlash earners + 1 high-backlash warning), name 3–5 concrete flaws and a rebuild plan, then ask before coding. |
 | `/onboarding` | [tools/onboarding.md](tools/onboarding.md) | Map the project's first run step by step, pull 3 real pre-paywall flows plus library-wide playbook figures, name 3–6 flaws and a screen-by-screen rebuilt sequence up to the wall, then ask before coding. |
+| `/pricing` | [tools/pricing.md](tools/pricing.md) | Pull what 5–8 comparable apps really charge (est. revenue, paywall-backlash %), recommend a price ladder and wall type with each number traced to an app or playbook sample, then ask before changing products. |
 
 ## Non-negotiable restraint
 
