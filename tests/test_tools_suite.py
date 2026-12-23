@@ -498,9 +498,9 @@ class TestEarlyBirdsToolContract(unittest.TestCase):
         self.assertIn('%s+ ratings on older apps' % format(kit.OLD_AUDIENCE, ','), self.text)
 
     def test_a_reason_needs_evidence_and_the_reply_stays_short(self):
-        for anchor in ('What the app does well is not a reason', '"plays look bought" means the reach was paid for', 'no line before it', '"can\'t tell why"', 'At most 900 Chinese characters',
-                       'data as of the date the script printed', 'third-party estimate', '**6–8 apps**', '**If it were me**',
-                       '**Left out**', '`/validate`', 'Every figure comes from this turn', 'never on top',
+        for anchor in ('What the app does well is not a reason', '"plays look bought" means the reach was paid for', 'no line before it', '"can\'t tell why"', 'At most 1,200 Chinese characters',
+                       'data as of the date the script printed', 'third-party estimate', '**6 apps**', '**If it were me**',
+                       '**Left out**', '`/validate`', 'Every figure comes from this turn', 'never on top', 'Find the opening in the reviews', 'N of the M reviews I read',
                        'never pad with apps that failed', 'At least half must have launched in the last 4 months', 'Do not forecast what the user would earn'):
             self.assertIn(anchor, self.text)
         self.assertIn('https://stringers.io/start.html#key', self.text)
