@@ -462,7 +462,7 @@ class Scan:
                 elif writes and re.search(r'request\.auth\.uid\s*==', full) and re.search(r'/(?:users?|profiles?|accounts?)/\{\w+\}$', path) \
                         and not re.search(r'affectedKeys|hasOnly|hasAny|hasAll', full):
                     hit = self.paid_field()
-                    if hit:
+                    if hit and hit[0] not in full:      # a rule that names the field is guarding it
                         self.add('HIGH', 'SELF-UPGRADE', 'users can edit every field of their own `%s`, and `%s` is one the code relies on' % (path, hit[0]), where,
                                  'They can set it themselves from a script, no purchase needed. It is used at %s.' % hit[1],
                                  'Block that field with affectedKeys().hasAny([...]) in the update rule and let only the server write it.')

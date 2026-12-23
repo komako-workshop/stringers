@@ -198,6 +198,15 @@ class TestFirebase(ScanCase):
         r = self.scan({'App/Db.swift': 'let db = Firestore.firestore()'})
         self.assertIn('Firestore security rules', [n['what'] for n in r['not_seen']])
 
+    def test_paid_field_in_the_users_own_document(self):
+        code = {'functions/index.js': "const db = require('firebase-admin/firestore'); if (user.data()?.scanCredits < 1) stop();"}
+        rules = 'service cloud.firestore {\n match /databases/{d}/documents {\n match /users/{uid} {\n %s\n }\n }\n}'
+        own = 'allow write: if request.auth.uid == uid'
+        self.assertEqual(self.rules(self.scan(dict(code, **{'firestore.rules': rules % (own + ';')}))), [('SELF-UPGRADE', 'HIGH')])
+        for guard in (" && !('scanCredits' in request.resource.data);",
+                      " && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['scanCredits']);"):
+            self.assertEqual(self.scan(dict(code, **{'firestore.rules': rules % (own + guard)}))['findings'], [])
+
     def test_realtime_database(self):
         r = self.scan({'database.rules.json': '{"rules": {".read": true, ".write": "auth != null"}}'})
         self.assertEqual(self.rules(r), [('RULES-OPEN', 'CRITICAL'), ('RULES-WIDE', 'HIGH')])
