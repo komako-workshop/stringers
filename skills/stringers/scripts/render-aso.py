@@ -14,6 +14,7 @@ import argparse
 import glob
 import os
 import shutil
+import signal
 import struct
 import subprocess
 import sys
@@ -99,18 +100,43 @@ def drop_alpha(path):
             f.write(struct.pack('>I', len(body)) + tag + body + struct.pack('>I', zlib.crc32(tag + body)))
 
 
-def shoot(chrome, url, png, w, h):
-    with tempfile.TemporaryDirectory() as profile:
-        subprocess.run([chrome, '--headless', '--no-sandbox', '--disable-gpu', '--hide-scrollbars',
-                        '--force-device-scale-factor=1', '--window-size=%d,%d' % (w, h),
-                        '--user-data-dir=' + profile, '--screenshot=' + png, url],
-                       check=True, timeout=120, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+def shoot(chrome, url, png, w, h, tries=3, wait=30):
+    """One screenshot. Headless Chrome sometimes hangs without using CPU, so a stuck one is killed and retried."""
+    code = None
+    for _ in range(tries):
+        if os.path.exists(png):
+            os.remove(png)
+        profile = tempfile.mkdtemp()
+        proc = subprocess.Popen([chrome, '--headless', '--no-sandbox', '--disable-gpu', '--hide-scrollbars',
+                                 '--no-first-run', '--disable-extensions', '--disable-sync',
+                                 '--disable-background-networking', '--disable-component-update',
+                                 '--force-device-scale-factor=1', '--window-size=%d,%d' % (w, h),
+                                 '--user-data-dir=' + profile, '--screenshot=' + png, url],
+                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+        try:
+            code = proc.wait(timeout=wait)
+        except subprocess.TimeoutExpired:
+            code = 'no answer in %ds' % wait
+            if hasattr(os, 'killpg'):
+                os.killpg(proc.pid, signal.SIGKILL)      # its helper processes too
+            else:
+                proc.kill()
+            proc.wait()
+        shutil.rmtree(profile, ignore_errors=True)
+        if os.path.exists(png):
+            with open(png, 'rb') as f:
+                if f.read()[-8:-4] == b'IEND':               # complete, even if Chrome hung on the way out
+                    return
+    sys.exit('error: Chrome made no screenshot of %s in %d tries (last: %s)' % (url, tries, code))
 
 
 def render(chrome, html, png, size=(W, H)):
     """Slides are always laid out at 1290x2796; another size is that render scaled, so nothing reflows."""
     shoot(chrome, 'file://' + os.path.abspath(html), png, W, H)
-    if size != (W, H):
+    if size != (W, H) and Image:
+        with Image.open(png) as im:
+            im.convert('RGB').resize(size, Image.LANCZOS).save(png)
+    elif size != (W, H):
         with tempfile.TemporaryDirectory() as tmp:
             master, page = os.path.join(tmp, 'master.png'), os.path.join(tmp, 'page.html')
             shutil.move(png, master)

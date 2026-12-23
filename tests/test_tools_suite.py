@@ -485,6 +485,21 @@ class TestScreenshotRenderer(unittest.TestCase):
             self.assertEqual(row[0], 0)
             self.assertEqual(row[1:], bytes(v for i, v in enumerate(line) if i % 4 != 3))
 
+    @unittest.skipIf(os.name == 'nt', 'the stand-in browser is a shell script')
+    def test_a_hung_browser_is_killed_and_retried(self):
+        module = runpy.run_path(self.SCRIPT)
+        d = tempfile.mkdtemp(prefix='render-aso-')
+        self.addCleanup(shutil.rmtree, d, True)
+        browser, count, png = (os.path.join(d, n) for n in ('chrome', 'count', 'out.png'))
+        with open(browser, 'w') as f:       # hangs the first time, answers the second time
+            f.write('#!/bin/sh\necho x >> "%s"\n[ "$(wc -l < "%s")" -lt 2 ] && exec sleep 60\n'
+                    'for a in "$@"; do case "$a" in --screenshot=*) printf "IENDcrc4" > "${a#--screenshot=}";; esac; done\n'
+                    % (count, count))
+        os.chmod(browser, 0o755)
+        module['shoot'](browser, 'file:///x.html', png, 10, 10, wait=1)
+        self.assertEqual(read(count).count('x'), 2)
+        self.assertTrue(os.path.exists(png))
+
     def test_a_size_with_another_aspect_ratio_is_refused(self):
         for size in ('1242x2208', '2064x2752', 'big'):
             out = subprocess.run([sys.executable, self.SCRIPT, 'x.html', '--size', size], capture_output=True, text=True)
