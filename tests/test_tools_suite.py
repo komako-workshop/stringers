@@ -56,7 +56,7 @@ class TestToolRouting(unittest.TestCase):
         self.assertLess(self.skill.index('## Tool Commands'), self.skill.index('## Non-negotiable restraint'))
 
     def test_first_tools_exist(self):
-        for name in ('preflight', 'paywall', 'onboarding', 'pricing', 'review-notes'):
+        for name in ('preflight', 'paywall', 'onboarding', 'pricing', 'review-notes', 'validate'):
             self.assertIn(name, tool_names())
 
     def test_every_tool_file_is_routed_and_every_route_resolves(self):
@@ -397,6 +397,61 @@ class TestReviewNotesToolContract(unittest.TestCase):
                        'They disagree with something the code shows', 'with file and line',
                        'They ask to fix a blocker', 'changes `REVIEW_NOTES.md` only'):
             self.assertIn(anchor, after)
+
+
+class TestValidateToolContract(unittest.TestCase):
+    def setUp(self):
+        self.text = read(os.path.join(TOOLS, 'validate.md'))
+
+    def test_reuses_the_market_track_and_the_playbook_reader(self):
+        self.assertIn('(../references/market.md)', self.text)
+        self.assertIn('python3 <skill-dir>/scripts/research.py grep', self.text)
+        self.assertIn('https://stringers.io/mcp/trial/call', self.text)       # works with no key at all
+        self.assertIn('https://itunes.apple.com/us/rss/customerreviews/', self.text)   # the trial has no reviews; Apple's feed does
+
+    def test_fits_the_zero_login_trial_and_uses_only_trial_tools(self):
+        self.assertIn('at most 6 per answer, retries included', self.text)
+        market = read(os.path.join(SKILL, 'references', 'market.md'))
+        trial = re.search(r'18 live read-only tools work immediately with zero login\*\*: (.*)', market).group(1)
+        called = re.findall(r'"tool":"([a-z_]+)"', self.text)
+        self.assertEqual(called, ['search_apps', 'check_aso_keywords', 'get_app'])
+        for name in called:
+            self.assertIn('`%s`' % name, trial)
+
+    def test_answers_in_one_turn_with_the_verdict_first(self):
+        intro = self.text[:self.text.index('## 1.')]
+        self.assertIn('no questions first, no files written', intro)
+        order = ['## 1. Look it up', '## 2. Read the numbers', '## 3. Decide', '## 4. Reply', '## When the data runs out']
+        positions = [self.text.index(h) for h in order]
+        self.assertEqual(positions, sorted(positions))
+        parts = ['**Verdict**', '**Who is already doing it**', '**Can a newcomer get in?**', '**What users complain about**',
+                 '**If it were me**', '**Test it this week**']
+        positions = [self.text.index(p) for p in parts]
+        self.assertEqual(positions, sorted(positions))
+        self.assertIn('table of 5–8 apps', self.text)
+        self.assertIn('Reply', self.text)
+        self.assertIn('In the language of the request', self.text)
+
+    def test_is_allowed_to_say_no_and_a_yes_has_to_be_earned(self):
+        decide = self.text[self.text.index('## 3. Decide'):self.text.index('## 4. Reply')]
+        for verdict in ('**Build it**', '**Build a different cut**', "**Don't**"):
+            self.assertIn(verdict, decide)
+        self.assertIn('at least 3 same-job apps from different developers', decide)
+        self.assertIn('A cut with no earner behind it is a guess', decide)
+        self.assertIn('take the harsher one', decide)
+        self.assertIn('**Few competitors is not good news.**', self.text)
+
+    def test_guards_against_the_known_traps_in_the_data(self):
+        for anchor in ('**Count rows, not hits.**', 'Never divide one hit count by another', '**Identical revenue is filler.**',
+                       'third-party estimate', 'Every figure comes from something you fetched in this turn',
+                       'do not forecast what the user would earn', '"no reviews found", not "nobody complains"'):
+            self.assertIn(anchor, self.text)
+
+    def test_says_what_to_do_when_the_quota_is_gone(self):
+        out = self.text[self.text.index('## When the data runs out'):]
+        for anchor in ('429', 'https://stringers.io/start.html#key', 'https://stringers.io/en/start.html#key',
+                       'based on partial data', 'never paste it into the chat', 'give no verdict from memory'):
+            self.assertIn(anchor, out)
 
 
 FIXTURE = {
