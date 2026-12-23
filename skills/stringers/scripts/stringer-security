@@ -515,13 +515,25 @@ class Scan:
                              'It is an unencrypted file that a device backup or a jailbroken phone exposes, and it logs in as the user.',
                              'Keep it in the Keychain (SwiftUI) or expo-secure-store / flutter_secure_storage, and delete the old copy on next launch.', rel + store)
 
+    def local_imports(self, rel, text):
+        """Text of the project files this one imports by relative path: login checks often live in a shared helper."""
+        out = []
+        for m in re.finditer(r'''(?:from\s+|require\(\s*|import\s+)["'](\.{1,2}/[^"']+)["']''', text):
+            base = os.path.normpath(os.path.join(os.path.dirname(rel), m.group(1))).replace(os.sep, '/')
+            for path in (base, base + '.ts', base + '.js', base + '.mjs', base + '/index.ts', base + '/index.js'):
+                if path in self.files:
+                    out.append(strip_comments(self.files[path], os.path.splitext(path)[1]))
+                    break
+        return '\n'.join([''] + out)
+
     def scan_endpoint(self, rel, text, jwt_off):
         m = re.search(r'(?:^|/)functions/([\w-]+)/', rel)
         off = jwt_off.get(m.group(1)) if m else None
         public = re.search(r'\b(?:Deno\.serve|serve)\s*\(|onRequest\s*\(|export\s+default\s+async\s+function|\bapp\.(?:post|get)\(|\brouter\.(?:post|get)\(', text)
         callable_fn = re.search(r'\bonCall\s*\(', text)
         paid = PAID_CALL_RE.search(text)
-        authed, limited = bool(AUTH_CHECK_RE.search(text)), bool(LIMIT_RE.search(text))
+        checks = text + self.local_imports(rel, text)
+        authed, limited = bool(AUTH_CHECK_RE.search(checks)), bool(LIMIT_RE.search(checks))
         if paid and (public or callable_fn):
             where = '%s:%d' % (rel, line_of(text, paid.start()))
             if not authed and (off or 'supabase/functions/' not in rel):
@@ -532,7 +544,7 @@ class Scan:
                 self.add('WARN', 'PAID-NO-LIMIT', 'a server function spends your AI money with no visible limit per user', where,
                          'One account can call it in a loop.', 'Count calls per user per day on the server and refuse above the limit.')
         elif off and not authed:
-            if SIGNATURE_RE.search(text):
+            if SIGNATURE_RE.search(checks):
                 self.note(self.cleared, 'function `%s` runs without the login check' % m.group(1), off, 'it is a webhook and the code checks a shared secret or signature instead (%s)' % rel)
             else:
                 self.note(self.read, 'function `%s` runs without the login check' % m.group(1), off, 'What can a stranger make it do? See %s.' % rel)

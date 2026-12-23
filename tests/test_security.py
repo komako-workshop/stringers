@@ -226,6 +226,14 @@ class TestAppAndServer(ScanCase):
         self.assertEqual(self.rules(self.edge(call, 'true')), [('PAID-NO-LIMIT', 'WARN')])
         self.assertEqual(self.edge('const u = await db.auth.getUser(t); if (dailyCount > 20) return; ' + call)['findings'], [])
 
+    def test_login_check_in_a_shared_helper_counts(self):
+        files = {'supabase/config.toml': '[functions.ask]\nverify_jwt = false\n',
+                 'supabase/functions/_shared/auth.ts': 'export const who = (db, t) => db.auth.getUser(t); export const dailyLimit = 20;',
+                 'supabase/functions/ask/index.ts': "import { who } from '../_shared/auth.ts'\nDeno.serve(async () => fetch('https://api.openai.com/v1/responses'))"}
+        self.assertEqual(self.scan(files)['findings'], [])
+        files['supabase/functions/_shared/auth.ts'] = 'export const who = 1;'
+        self.assertEqual(self.rules(self.scan(files)), [('PAID-OPEN', 'HIGH')])
+
     def test_webhook_with_a_shared_secret_is_cleared(self):
         r = self.edge("Deno.serve((req) => { if (req.headers.get('authorization') !== s) return no; })")
         self.assertEqual((r['findings'], r['read'], len(r['cleared'])), ([], [], 1))
