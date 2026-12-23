@@ -142,7 +142,7 @@ class Scan:
         self.root = os.path.abspath(root)
         self.files = {}            # rel path -> text
         self.findings, self.read, self.cleared, self.unseen = [], [], [], []
-        self._seen = {}
+        self._seen, self.env_lines = {}, []
         self.git = 'not a git repository'
 
     # ---- reporting
@@ -222,6 +222,13 @@ class Scan:
                 for m in BUNDLED_ENV_RE.finditer(strip_comments(text, os.path.splitext(name)[1].lower())):
                     self.report_env_name(m.group(1), '%s:%d' % (rel, line_of(text, m.start())))
 
+        for var, where in self.env_lines:
+            if ('KEY-IN-APP', var) in self._seen:
+                self.report_env_name(var, where)
+            elif SECRET_NAME_RE.search(var) and not re.search(r'PUBLISHABLE|ANON', var):
+                self.add('WARN', 'ENV-UNUSED', '%s is still in the env file, but no code reads it' % var, where,
+                         'It is not in the bundle today; the first line of code that reads it puts it there.', 'Delete the line.', var)
+
     @staticmethod
     def secret_values(text):
         for label, pat in SECRET_RE:
@@ -270,7 +277,7 @@ class Scan:
         for m in re.finditer(r'^\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(\S+)', text, re.M):
             var, where = m.group(1), '%s:%d' % (rel, line_of(text, m.start(1)))
             if BUNDLED_ENV_RE.fullmatch(var):
-                self.report_env_name(var, where)
+                self.env_lines.append((var, where))
             elif bundled:
                 for label, value, _ in self.secret_values(m.group(2)):
                     self.report_secret(label, value, where, 'app')
@@ -573,6 +580,10 @@ class Scan:
                 if not secrets:
                     self.note(self.cleared, '`%s` in git history' % rel, 'commit %s' % shas[-1], 'no secret value recognised in it')
                     continue
+            else:
+                m = re.search(r'"private_key_id"\s*:\s*"(\w{6})', self.run_git('show', '%s:%s%s' % (shas[0], prefix, rel)) or '')
+                if m:
+                    secrets['id'] = 'key id %s…' % m.group(1)
             still = rel in tracked
             self.add('HIGH', 'SECRET-IN-GIT', '`%s` %s git%s' % (rel, 'is committed to' if still else 'was deleted but is still in the history of',
                                                                 ': ' + ', '.join(sorted(secrets.values())) if secrets else ''),

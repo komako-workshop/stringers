@@ -104,6 +104,12 @@ class TestKeys(ScanCase):
                        'src/db.ts': 'process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY + process.env.EXPO_PUBLIC_API_URL'})
         self.assertEqual([f['where'] for f in r['findings']], [['src/ai.ts:1']])
 
+    def test_env_line_counts_as_bundled_only_when_code_reads_it(self):
+        env = {'.env': 'EXPO_PUBLIC_OPENAI_API_KEY=%s\n' % OPENAI}
+        self.assertEqual(self.rules(self.scan(env)), [('ENV-UNUSED', 'WARN')])
+        r = self.scan(dict(env, **{'src/ai.ts': 'process.env.EXPO_PUBLIC_OPENAI_API_KEY'}))
+        self.assertEqual([(f['severity'], f['where']) for f in r['findings']], [('CRITICAL', ['src/ai.ts:1', '.env:1'])])
+
     def test_server_reads_secret_is_fine_but_a_literal_is_not(self):
         self.assertEqual(self.scan({'functions/a.js': 'const k = process.env.OPENAI_API_KEY'})['findings'], [])
         self.assertEqual(self.rules(self.scan({'functions/a.js': 'const k = "%s"' % OPENAI})), [('KEY-IN-REPO', 'HIGH')])
@@ -238,8 +244,9 @@ class TestGit(ScanCase):
         self.assertEqual(r['findings'], [])
 
     def test_committed_service_account(self):
-        r = self.scan({}, git=[{'a.js': '1', 'scripts/serviceAccount.json': '{"private_key": "FAKE"}'}])
+        r = self.scan({}, git=[{'a.js': '1', 'scripts/serviceAccount.json': '{"private_key_id": "abcdef123456", "private_key": "FAKE"}'}])
         self.assertEqual(self.rules(r), [('SECRET-IN-GIT', 'HIGH')])
+        self.assertIn('key id abcdef…', r['findings'][0]['title'])
 
     def test_untracked_env_that_is_not_ignored(self):
         self.assertEqual(self.rules(self.scan({'.env': 'A=1'}, git=[{'a.ts': '1'}])), [('ENV-NOT-IGNORED', 'WARN')])
