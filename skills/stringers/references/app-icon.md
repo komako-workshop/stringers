@@ -73,7 +73,7 @@ Reusable filters. Set the three colors for your palette; keep `dy` and blur in t
 
 - Square, 1024×1024, full-bleed, no rounded corners, no transparency in the final PNG: the system cuts the corners.
 - Top-level groups in back-to-front order: `<g id="background">`, then one group per part that could float separately (2–4). Shadows and light belong to the group they fall from.
-- iOS 26 layered glass icons are assembled in Apple's Icon Composer from these layers (SVG or PNG, 1024, at most four groups). The system adds highlight, blur and shadow itself, so for that route the layers should go in **without** the filters above. This needs a Mac and a person's eye; hand over the layers and say so. A flat 1024 PNG still ships on every iOS version.
+- iOS 26 layered glass icons are assembled in Apple's Icon Composer from these layers (SVG or PNG, 1024, at most four groups). The system adds highlight, blur and shadow itself, so for that route the layers go in **without** the filters above (`icon-kit.py export` writes them that way). This needs a Mac and a person's eye; hand over the layers and say so. A flat 1024 PNG still ships on every iOS version.
 - Asset catalogs take one 1024 image for each of light, dark and tinted; the tinted one is grayscale. Android masks to a circle or squircle and shows about the middle two thirds of the adaptive canvas.
 - Apple's own pages: [App icons, Human Interface Guidelines](https://developer.apple.com/design/human-interface-guidelines/app-icons), [Icon Composer](https://developer.apple.com/documentation/xcode/creating-your-app-icon-using-icon-composer).
 

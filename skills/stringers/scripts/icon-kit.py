@@ -153,8 +153,10 @@ def lint(path):
     return bad
 
 
-def layer_svg(path, keep, viewbox='0 0 1024 1024'):
+def layer_svg(path, keep, viewbox='0 0 1024 1024', effects=True):
     root = ET.parse(path).getroot()
+    for e in root.iter() if not effects else ():
+        e.attrib.pop('filter', None)
     for g in [e for e in root if e.tag == '{%s}g' % SVG]:
         if not keep(g.get('id')):
             root.remove(g)
@@ -264,6 +266,10 @@ def board(args):
             print('FIX %s: %s' % (o['svg'], problem))
     if failed:
         sys.exit(1)
+    ignore = os.path.join(root, '.gitignore')            # other companies' icons, and the pages that embed them, stay out of the repo
+    if not os.path.exists(ignore):
+        with open(ignore, 'w', encoding='utf-8') as f:
+            f.write('neighbors/\nindex.html\nsheet.png\n')
     nd, near = os.path.join(root, 'neighbors'), []
     if os.path.exists(os.path.join(nd, 'neighbors.json')):
         with open(os.path.join(nd, 'neighbors.json'), encoding='utf-8') as f:
@@ -376,7 +382,7 @@ def export(args):
     for n, i in enumerate(ids):
         path = os.path.join(layers, '%d-%s.svg' % (n, i))
         with open(path, 'w', encoding='utf-8') as f:
-            f.write(layer_svg(args.svg, lambda x, i=i: x == i))
+            f.write(layer_svg(args.svg, lambda x, i=i: x == i, effects=False))       # Icon Composer adds light and shadow itself
         print(path)
 
 
