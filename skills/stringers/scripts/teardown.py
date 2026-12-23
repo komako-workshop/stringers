@@ -106,7 +106,11 @@ def purchases(country, app_id):
 def reviews(country, app_id):
     def page(n):
         url = 'https://itunes.apple.com/%s/rss/customerreviews/page=%d/id=%s/sortby=mostrecent/json' % (country, n, app_id)
-        entry = fetch_json(url)['feed'].get('entry', [])
+        try:
+            entry = fetch_json(url)['feed'].get('entry', [])
+        except (OSError, ValueError):                              # the feed drops a page now and then
+            time.sleep(1)
+            entry = fetch_json(url)['feed'].get('entry', [])
         return entry if isinstance(entry, list) else [entry]
     rows, failed = [], 0
     with concurrent.futures.ThreadPoolExecutor(5) as pool:
