@@ -4,7 +4,8 @@
   aso-copy.py rank "budget for couples" "split expenses" --name "Twofold" --country us [--save FILE]
       Per term: the first apps Apple's public search returns, how many ratings they have, how new they are, and
       whether Apple's own search box suggests the term. No key, no quota. It is NOT a popularity score.
-      --name lists the apps that already carry the same or nearly the same name.
+      --name lists apps with the same or nearly the same name among everything these searches return. The comparison
+      runs on this machine: the name of an unreleased app is never sent anywhere.
 
   aso-copy.py check draft.json [--rivals FILE] [--category Finance]
   aso-copy.py check fastlane/metadata/en-US [--rivals FILE] [--category Finance]
@@ -206,35 +207,25 @@ def looks_alike(mine, store_name):
     return a == b or (len(a) > 3 and b.startswith(a)) or difflib.SequenceMatcher(None, a, b).ratio() >= 0.85
 
 
-def namesakes(name, country):
-    try:
-        found = search(name, country, 50)
-        if is_cjk(name) and len(name) > 2:          # Apple does not return near names for a full Chinese name
-            found += search(name[:2], country, 50)
-    except Exception as e:
-        return {'name': name, 'error': str(e)[:120]}
-    alike = {a.get('trackName', ''): app_row(a) for a in found if looks_alike(name, a.get('trackName', ''))}
-    return {'name': name, 'apps': list(alike.values())}
-
-
-def describe_namesakes(row):
-    if 'error' in row:
-        return 'Apps named like "%s": search failed: %s' % (row['name'], row['error'])
-    if not row['apps']:
-        return 'Apps named like "%s": none in the first 50 results. App Store Connect has the last word.' % row['name']
-    return '\n'.join(['Apps named like "%s" (open the ones in a near category):' % row['name']] + [
-        '  %s · %s · %s ratings · %s · %s' % (a['name'], a['category'], format(a['ratings'], ','), a['released'], a['url']) for a in row['apps']])
+def describe_namesakes(name, rows):
+    seen = {a['url'] or a['name']: a for row in rows for a in row.get('all', [])}
+    alike = [a for a in seen.values() if looks_alike(name, a['name'])]
+    scope = 'among the %s apps these searches returned; compared here, the name was not sent to Apple' % format(len(seen), ',')
+    if not alike:
+        return 'Apps named like "%s": none %s.' % (name, scope)
+    return '\n'.join(['Apps named like "%s", %s:' % (name, scope)] + [
+        '  %s · %s · %s ratings · %s · %s' % (a['name'], a['category'], format(a['ratings'], ','), a['released'], a['url']) for a in alike])
 
 
 def rank_one(term, country):
     try:
-        apps = search(term, country, 10)
+        found = [app_row(a) for a in search(term, country, 200)]
     except Exception as e:
         return {'term': term, 'error': str(e)[:120]}
     hints = suggestions(term, country)
     return {'term': term, 'suggested': None if hints is None else term.lower() in [h.lower() for h in hints],
             'suggestions': (hints or [])[:6],
-            'apps': [app_row(a) for a in apps]}
+            'apps': found[:10], 'all': found}
 
 
 def describe(row, today):
@@ -256,7 +247,7 @@ def main(argv=None):
     sub = p.add_subparsers(dest='cmd', required=True)
     r = sub.add_parser('rank')
     r.add_argument('terms', nargs='+')
-    r.add_argument('--name', help='the name of the app, to find apps already called that')
+    r.add_argument('--name', help='the name of the app, compared on this machine only')
     r.add_argument('--country', default='us')
     r.add_argument('--save', help='write the full result as JSON, for check --rivals')
     c = sub.add_parser('check')
@@ -272,9 +263,10 @@ def main(argv=None):
         print('Apple search, %s store, %s. Ratings are totals in that store. This is not a popularity score.\n' % (
             args.country.upper(), today))
         if args.name:
-            same = namesakes(args.name, args.country.lower())
-            print(describe_namesakes(same) + '\n')
+            print(describe_namesakes(args.name, rows) + '\n')
         print('\n\n'.join(describe(row, today) for row in rows))
+        for row in rows:
+            row.pop('all', None)
         if args.save:
             with open(args.save, 'w', encoding='utf-8') as f:
                 json.dump(rows, f, ensure_ascii=False, indent=1)
