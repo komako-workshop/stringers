@@ -439,6 +439,11 @@ class TestMotionToolContract(unittest.TestCase):
         for formula in ('stiffness `w²`, damping `2·z·w`', 'stiffness `(2π/r)²`, damping `4π·z/r`'):
             self.assertIn(formula, self.after)
 
+    def test_a_wait_that_ends_in_a_finish_is_one_moment_and_paced(self):
+        self.assertIn('is **one** moment', self.text)
+        for rule in ('**Pace it.**', 'Failure ends it too', 'no failure path', 'nothing overlaps'):
+            self.assertIn(rule, self.after)
+
     def test_wiring_is_safe_in_a_real_app(self):
         for rule in ('**Reduce Motion is your job**', 'useReducedMotion()', 'accessibilityReduceMotion',
                      'AccessibilityInfo.isReduceMotionEnabled()', 'Not on mount', 'exactly as long as the real wait',

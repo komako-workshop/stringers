@@ -71,6 +71,8 @@ Nearly every Expo file imports Skia, but almost none of the feel depends on it. 
 
 Put the values in named constants at the top of the component, with one comment giving the preview link and which values you changed and why.
 
+**Pace it.** A finish is over in about a second and a number roll in half that, so shorten a slower source. Start each beat before the last one has settled: a closed ring that waits for its tick looks stuck. When one thing replaces another in the same place, the old one is gone before the new one is readable; two labels showing through each other is a bug.
+
 **Make it safe in a real app:**
 
 - The action happens at once; motion follows. Never hold back a save, a tap or a navigation for an animation, and let a second tap retarget the first.
