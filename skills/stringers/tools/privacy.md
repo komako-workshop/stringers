@@ -31,10 +31,10 @@ python3 <skill-dir>/scripts/privacy-kit.py check /tmp/privacy-<app>.json .
 
 ## 2. First reply, then stop
 
-Nothing in the project has changed yet. Reply in the language the user wrote in, answer first. Hard limit: 40 lines and 1,500 characters in Chinese (700 words in English), half that when nothing is collected. Count before sending; cut words, not rows.
+Nothing in the project has changed yet. Reply in the language the user wrote in, answer first. Hard limit: 40 lines and 1,500 characters in Chinese, paths included (700 words in English), half that when nothing is collected. Count before sending; cut words, not rows.
 
 1. **The answer in one line**: "Tick 12 of Apple's data types, 11 linked to the user, none for tracking", or "Choose *Data Not Collected*".
-2. **One table**, every Apple type in Apple's own words, what it is in this app, who gets it, one `file:line`. Types with the same receiver and source share a row (crash, performance and diagnostics to Sentry are one). Mark rows that come from an SDK's official page instead of the code. Say linked / not linked once above the table and only mark the exceptions. If tracking is "no" throughout, say it once above the table. Nothing collected means no table, just two or three lines on what looks like collection and why it is not.
+2. **One table**, every Apple type under the name the user sees in App Store Connect (`privacy-kit.py types` lists the Chinese and English ones), what it is in this app, who gets it, one `file:line`. Types with the same receiver and source share a row (crash, performance and diagnostics to Sentry are one). Mark rows that come from an SDK's official page instead of the code. Say linked / not linked once above the table and only mark the exceptions. If tracking is "no" throughout, say it once above the table. Nothing collected means no table, just two or three lines on what looks like collection and why it is not.
 3. **What is missing**: manifest and reason codes, in one or two lines.
 4. **What the policy will have to admit** (at most 3, one sentence each): things in the code a user would mind, such as files that survive account deletion, or data sent to an AI company with no consent screen. Give `file:line`; do not fix them.
 5. **3–5 questions, all at once, numbered**, each answerable in a few words, with your default where one is safe. Only what the code cannot tell: name and contact email for the policy, how long data is kept, countries and languages, whether children use it, vendor settings that change an answer (AI log retention, GeoIP).

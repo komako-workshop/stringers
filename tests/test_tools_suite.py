@@ -999,6 +999,11 @@ class TestPrivacyKit(unittest.TestCase):
             self.assertNotIn('<b>crashes</b>', page)
         self.assertIn('mailto:a@b.co', read(os.path.join(self.root, 'privacy', 'privacy-policy.html')))
 
+    def test_types_cover_apples_list_in_both_languages(self):
+        types = self.kit['TYPES']
+        self.assertEqual(len(types), 35)
+        self.assertEqual(types['DeviceID'][:2], ('设备 ID', 'Device ID'))
+
     def test_manifest_uses_apples_names_and_keeps_sdk_rows_out(self):
         inv = self.inventory()
         inv['apis'] = {'UserDefaults': ['CA92.1']}
