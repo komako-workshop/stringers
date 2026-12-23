@@ -56,7 +56,7 @@ At least 4 of those you show must be a yes or a "yes, but". **At least half must
 
 ## 5. Reply
 
-In the language of the request, for someone who has never seen this data. The first characters of the final message are the bold sentence; no line before it. **At most 900 Chinese characters or 550 English words, links not counted.** No tool names, option names, or method notes. In this order:
+In the language of the request, for someone who has never seen this data. The first characters of the final message are the bold sentence; no line before it, not even "done checking, here is the result". **At most 900 Chinese characters or 550 English words, links not counted.** No tool names, option names, or method notes. In this order:
 
 1. **One bold sentence**: how many you picked, and the one you would follow.
 2. One line: data as of the date the script printed; revenue is a third-party estimate, read the order of magnitude only; iPhone apps only.
