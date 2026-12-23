@@ -37,8 +37,8 @@ One idea per image. Headlines are 2–6 words, or 4–12 Chinese characters, in 
 - at most two show a whole phone, and never in the same position;
 - at least two enlarge one real piece of the UI until it fills the width, without a phone;
 - the headline is not always on top, and its size changes with its weight in the story;
-- one image flips the ground color;
-- one element runs across a seam between two neighbors, never through text.
+- one image flips the ground color, and no two neighbors share a ground;
+- an object may run across the seam between two neighbors if each half still makes sense alone. A cut-off chart, card or line of text does not: it looks like a mistake.
 
 What marks a set as a template: gradient or glowing-blob backgrounds, tilted phones, a centered headline over a centered phone five times, pill badges, rows of icons with captions, emoji, decoration that says nothing about the app.
 
@@ -48,6 +48,7 @@ One HTML file per image in `app-store-screenshots/slides/`, `body` exactly 1290�
 
 - Headline at least 150 px, usually 180–300. A supporting line only if it adds something, at least 60 px. Nothing you write goes below that.
 - The part of the UI that proves the headline must be readable: crop and scale until its key text is at least 45 px tall on the canvas, and stay within the capture's real pixels (about 1.6× at most before it blurs).
+- Crop on purpose: keep a card whole or cut well inside it. No half-cut line of text, no sliver of the next card, no background showing in a rounded corner.
 - Keep text 90 px from the edges. A phone frame is a plain dark rounded border; no invented hardware.
 
 ```bash
