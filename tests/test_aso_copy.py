@@ -61,7 +61,7 @@ class TestCheck(unittest.TestCase):
         counts, must, look = aso.check({'keywords': '食材收纳,剩菜剩饭,囤货清单,生鲜蔬菜,厨房整理,买菜计划,节约粮食,临期折扣'})
         self.assertLessEqual(counts['keywords'], 100)
         self.assertEqual(must, [])
-        self.assertTrue(any('bytes' in line for line in look))
+        self.assertTrue(any('stop after "节约粮食"' in line for line in look), look)
 
     def test_price_category_filler_and_short_terms(self):
         self.assertTrue(aso.check({'subtitle': 'Free budget tracker'})[1])

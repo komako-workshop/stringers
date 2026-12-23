@@ -95,8 +95,11 @@ def check(fields, rivals=(), category=''):
             look.append('keywords: # and @ carry no weight unless they are part of your brand')
         size = len(raw.encode('utf-8'))
         if size > 100 >= counts['keywords']:
-            look.append('keywords: %d characters but %d bytes; one Apple page says 100 characters, another 100 bytes, '
-                        'so put the most important terms first' % (counts['keywords'], size))
+            fits = []
+            while len(','.join(fits + [terms[len(fits)]]).encode('utf-8')) <= 100:
+                fits.append(terms[len(fits)])
+            look.append('keywords: %d characters but %d bytes. One Apple page says 100 characters, another 100 bytes; if App Store '
+                        'Connect refuses it, stop after "%s"' % (counts['keywords'], size, fits[-1] if fits else ''))
         short = [t for t in terms if t and len(t) <= 2]
         if short:
             look.append('keywords of 2 characters or fewer (Apple asks for more than two): ' + ', '.join(short))
