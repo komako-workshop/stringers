@@ -441,7 +441,7 @@ class TestAppealToolContract(unittest.TestCase):
 
     def test_the_letter_claims_only_what_the_code_backs(self):
         letter = self.text[self.text.index('## 4.'):]
-        for anchor in ('max 150 words', 'max 250 words', '`[build number]`', 'sentence by sentence',
+        for anchor in ('max 150 words', 'max 250 words', 'one thing the Board can do in a minute', '`[build number]`', 'sentence by sentence',
                        'Never write "tested", "fixed" or "deployed"', 'do before you send'):
             self.assertIn(anchor, letter)
 

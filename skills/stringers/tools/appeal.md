@@ -73,7 +73,7 @@ Then stop. No file changes in this round, even when the message says "fix it".
 **Write to Apple.** English, in one code block to paste, nothing saved in the project:
 
 - *Reply* (App Store Connect → Reply to App Review): max 150 words. Thank them once, then per clause: what is in the build and the exact taps to see it, with labels as the code renders them.
-- *Appeal* (Apple's appeal form, only for "worth appealing"): max 250 words, a second block. Quote the letter's claim, answer it point by point with what the app does and where to see it. No other app's name, no complaint about the review, no business hardship.
+- *Appeal* (Apple's appeal form, only for "worth appealing"): max 250 words, a second block. Quote the letter's claim, answer it point by point with what the app does and where to see it. Include one thing the Board can do in a minute whose result the letter's description could not produce, worked out from the code. No other app's name, no complaint about the review, no business hardship.
 - If the message rests on something only the user can see (products load in the sandbox, the build number), ask for it or list it under *do before you send*. Facts only they have stay as `[build number]`, `[demo account is in App Review Information]`. Never write "tested", "fixed" or "deployed" for something you did not see happen; no promises about later versions.
 
 **Check it.** Take the message sentence by sentence and find the line of code behind each; delete what has none.
