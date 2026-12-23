@@ -501,7 +501,7 @@ class TestEarlyBirdsToolContract(unittest.TestCase):
         for anchor in ('What the app does well is not a reason', '"plays look bought" means the reach was paid for', 'no line before it', '"can\'t tell why"', 'At most 900 Chinese characters',
                        'data as of the date the script printed', 'third-party estimate', '**6–8 apps**', '**If it were me**',
                        '**Left out**', '`/validate`', 'Every figure comes from this turn', 'never on top',
-                       'never pad with apps that failed', 'Do not forecast what the user would earn'):
+                       'never pad with apps that failed', 'At least half must have launched in the last 4 months', 'Do not forecast what the user would earn'):
             self.assertIn(anchor, self.text)
         self.assertIn('https://stringers.io/start.html#key', self.text)
 
@@ -613,6 +613,14 @@ class TestEarlyBirdsScript(unittest.TestCase):
         self.assertRegex(out, r"1,200,000 plays on tiktok, posted 2026-11-02 by the developer's own account, plays look bought, "
                               r"https://example.com/1200000 \(2 such videos on file\)")
 
+    def test_fresh_launches_lead_even_when_older_ones_earn_more(self):
+        for i in range(1, 9):
+            self.add(i, 'Older %d' % i, revenue=40000 + i, launched='2026-03-01', ratings=9000, genre='Genre %d' % i)
+        for i in range(11, 19):
+            self.add(i, 'Fresh %d' % i, genre='Genre %d' % i)
+        shown = re.findall(r'^\d+\. (\w+)', self.run_script('--limit', '10')[0], re.M)
+        self.assertEqual(shown, ['Fresh'] * 6 + ['Older'] * 4)
+
     def test_one_niche_and_one_category_cannot_fill_the_list(self):
         for i in range(1, 7):
             self.add(i, 'Notes %d' % i)
@@ -625,6 +633,7 @@ class TestEarlyBirdsScript(unittest.TestCase):
         self.assertEqual(len(re.findall(r'^\d+\. Notes', out, re.M)), 3)
         self.assertEqual(len(re.findall(r'^\d+\. Alarm', out, re.M)), 1)
         self.assertIn('niche: push-up alarms, 3 apps in it', out)
+        self.assertEqual(len(re.findall(r'^\d+\. Notes', self.run_script('--genre', 'Utilities')[0], re.M)), 6)     # asked for: no cap
 
 
 class TestBrandStyleToolContract(unittest.TestCase):

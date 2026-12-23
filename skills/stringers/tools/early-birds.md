@@ -46,13 +46,13 @@ curl -sX POST https://stringers.io/mcp/call -H "Authorization: Bearer $(cat ~/.c
 curl -sX POST https://stringers.io/mcp/trial/call -H 'Content-Type: application/json' -d '{"tool":"get_app","args":{"key":"ios_<id>","sections":"research"}}'   # without
 ```
 
-Nothing found, or 429: write "can't tell why" and move on, no retry. What the app does well is not a reason: "good idea, simple design" means you do not know. Prefer finalists with evidence; at least half of the list should have some, when the category allows it. Limit reached and most of the list has no reason: add one line about the free key at `https://stringers.io/start.html#key` (English: `https://stringers.io/en/start.html#key`), saved on their machine, never pasted into the chat.
+Nothing found, or 429: write "can't tell why" and move on, no retry. What the app does well is not a reason: "good idea, simple design" means you do not know. Between two equally new apps, take the one with evidence. Limit reached and most of the list has no reason: add one line about the free key at `https://stringers.io/start.html#key` (English: `https://stringers.io/en/start.html#key`), saved on their machine, never pasted into the chat.
 
 ## 4. Can one person build it?
 
 **Yes**: runs on the phone with Apple's own frameworks, or one ordinary API. **Yes, but**: name the one hard part (a food database, daily content, model costs per use). **No**: needs licensed content, bank connections, two sides of a market, or other people's brand. For "I only know SwiftUI", yes means no server at all, and name the framework that does the job.
 
-At least 4 of those you show must be a yes or a "yes, but". Prefer launches of the last 6 months, different kinds of app, and earners in the $1K–50K range. The one you would follow needs money you can stand behind: a low end of $1K or more, or no range but other apps of its niche earning too. An app whose low end is a few hundred dollars may be in the list, never on top.
+At least 4 of those you show must be a yes or a "yes, but". **At least half must have launched in the last 4 months**: that is what "lately" means to the user, and the script lists those first. Beyond that, prefer different kinds of app and earners in the $1K–50K range. The one you would follow needs money you can stand behind: a low end of $1K or more, or no range but other apps of its niche earning too. An app whose low end is a few hundred dollars may be in the list, never on top.
 
 ## 5. Reply
 
