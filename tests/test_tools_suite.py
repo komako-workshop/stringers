@@ -517,8 +517,9 @@ class TestDeSlopToolContract(unittest.TestCase):
         direction = self.section(3)
         self.assertIn('Swap test', direction)
         self.assertIn('Second-slop test', direction)
-        for default in ('serif', 'cream', 'neon', 'monospace'):
+        for default in ('serif', 'cream', 'neon', 'monospace', 'signal yellow'):
             self.assertIn(default, direction)
+        self.assertIn('Every screen carries it', direction)
         self.assertIn('skip the style picker', self.text)                # /brand-style and the style library are other jobs
 
     def test_first_round_reports_and_stops(self):
