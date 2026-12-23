@@ -6,6 +6,8 @@ every tool with a few lines, each tool file stays small and points at the track 
 it, no link is dead, and the bundled scanner really runs offline and read-only the way `/preflight` calls it.
 """
 import hashlib
+import importlib.machinery
+import importlib.util
 import json
 import os
 import re
@@ -68,6 +70,8 @@ class TestToolRouting(unittest.TestCase):
         for name in ('preflight', 'paywall', 'onboarding', 'pricing', 'review-notes', 'screenshots'):
 
         for name in ('preflight', 'paywall', 'onboarding', 'pricing', 'review-notes', 'de-slop'):
+
+        for name in ('preflight', 'paywall', 'onboarding', 'pricing', 'review-notes', 'icon'):
             self.assertIn(name, tool_names())
 
     def test_every_tool_file_is_routed_and_every_route_resolves(self):
@@ -641,6 +645,150 @@ class TestScreenshotRenderer(unittest.TestCase):
             out = subprocess.run([sys.executable, self.SCRIPT, 'x.html', '--size', size], capture_output=True, text=True)
             self.assertEqual(out.returncode, 2, size)
             self.assertIn('--size', out.stderr)
+
+class TestIconToolContract(unittest.TestCase):
+    def setUp(self):
+        self.text = read(os.path.join(TOOLS, 'icon.md'))
+        self.reference = read(os.path.join(SKILL, 'references', 'app-icon.md'))
+
+    def test_reuses_the_craft_reference_and_the_bundled_script(self):
+        self.assertIn('(../references/app-icon.md)', self.text)
+        for call in ('neighbors "', 'board design/icon', 'export design/icon/final/icon.svg'):
+            self.assertIn('python3 <skill-dir>/scripts/icon-kit.py ' + call, self.text)
+
+    def test_neighbours_are_for_comparison_only(self):
+        self.assertIn('neighbors --search "', self.text)
+        self.assertIn('comparison only, never a source of shapes', self.text)
+        self.assertIn("neighbors/\\nindex.html\\nsheet.png", read(os.path.join(SKILL, 'scripts', 'icon-kit.py')))   # never committed
+
+    def test_steps_come_in_contract_order(self):
+        order = ['## 1. Understand the App', '## 2. Draw four directions', '## 3. Hand over the page and stop', '## 4. After they pick']
+        positions = [self.text.index(h) for h in order]
+        self.assertEqual(positions, sorted(positions))
+
+    def test_first_turn_ends_with_a_choice_and_an_untouched_app(self):
+        stop = self.text[self.text.index('## 3.'):self.text.index('## 4.')]
+        self.assertIn('Then wait', stop)
+        self.assertIn('untouched in this turn', stop)
+
+    def test_the_agent_has_to_look_and_the_icon_has_to_survive_60_px(self):
+        self.assertIn('**Open `sheet.png` and judge it**', self.text)
+        self.assertIn('unclear at 60 px does not go on the page', self.text)
+
+    def test_needs_no_image_model_and_says_what_was_not_checked(self):
+        self.assertIn('Never make the page depend on it', self.text)
+        self.assertIn('did not run a trademark search', self.text)
+
+    def test_reference_holds_the_craft_and_the_bans(self):
+        for anchor in ('No words, letters, numbers', "resembles an existing App's icon", 'Silhouette test', 'One light', '<filter id="vol"',
+                       'Contact shadow', '3:1', 'Dark version'):
+            self.assertIn(anchor, self.reference)
+
+
+ICON = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"><g id="background"><rect width="1024" height="1024" fill="#123"/></g>'
+        '<g id="mark"><circle cx="512" cy="512" r="300" fill="#fa0"/></g></svg>')
+
+
+class TestIconKit(unittest.TestCase):
+    """Everything in scripts/icon-kit.py that needs neither a network nor a browser."""
+
+    @classmethod
+    def setUpClass(cls):
+        spec = importlib.util.spec_from_loader('icon_kit', importlib.machinery.SourceFileLoader('icon_kit', os.path.join(SKILL, 'scripts', 'icon-kit.py')))
+        cls.kit = importlib.util.module_from_spec(spec)
+        dont, sys.dont_write_bytecode = sys.dont_write_bytecode, True
+        try:
+            spec.loader.exec_module(cls.kit)
+        finally:
+            sys.dont_write_bytecode = dont
+
+    def setUp(self):
+        self.root = tempfile.mkdtemp(prefix='icon-kit-')
+        self.addCleanup(shutil.rmtree, self.root, True)
+
+    def svg(self, content):
+        path = os.path.join(self.root, 'icon.svg')
+        with open(path, 'w', encoding='utf-8') as f:
+            f.write(content)
+        return path
+
+    def test_lint_accepts_a_layered_icon_and_names_each_problem(self):
+        self.assertEqual(self.kit.lint(self.svg(ICON)), [])
+        for broken, word in ((ICON.replace('0 0 1024 1024', '0 0 512 512'), 'viewBox'),
+                             (ICON.replace('</g></svg>', '<text>A</text></g></svg>'), 'text'),
+                             (ICON.replace('</g></svg>', '<image href="x.png"/></g></svg>'), 'image'),
+                             (ICON.replace('id="background"', 'id="bg"'), 'background'),
+                             (ICON.replace('</svg>', '<path d="M0 0"/></svg>'), 'outside a layer'),
+                             (ICON.replace('</svg>', ''), 'not valid XML')):
+            problems = self.kit.lint(self.svg(broken))
+            self.assertTrue(any(word in p for p in problems), (word, problems))
+
+    def test_layers_can_be_taken_apart(self):
+        path = self.svg(ICON)
+        front = self.kit.layer_svg(path, lambda i: i != 'background', '-256 -256 1536 1536')
+        self.assertIn('circle', front)
+        self.assertNotIn('rect', front)
+        self.assertIn('viewBox="-256 -256 1536 1536"', front)
+
+    def test_layers_for_icon_composer_carry_no_baked_effects(self):
+        path = self.svg(ICON.replace('<g id="mark">', '<g id="mark" filter="url(#cast)">'))
+        self.assertIn('filter=', self.kit.layer_svg(path, lambda i: True))
+        self.assertNotIn('filter=', self.kit.layer_svg(path, lambda i: True, effects=False))
+
+    def test_png_is_cropped_and_loses_its_alpha_without_pillow(self):
+        # 4x3 RGBA, one row per filter type that Chrome uses most, pixel value encodes its position
+        want, raw, prev = [], b'', bytearray(16)
+        for y, f in enumerate((1, 2, 4)):
+            row = bytearray(v for x in range(4) for v in (x * 40, y * 60, 200 - x * y, 255))
+            want.append(bytes(row))
+            enc = bytearray()
+            for i, v in enumerate(row):
+                a, b, c = (row[i - 4] if i > 3 else 0), prev[i], (prev[i - 4] if i > 3 else 0)
+                p = a + b - c
+                best = min((abs(p - a), 0, a), (abs(p - b), 1, b), (abs(p - c), 2, c))[2]
+                enc.append((v - {1: a, 2: b, 4: best}[f]) & 255)
+            raw += bytes([f]) + bytes(enc)
+            prev = row
+
+        def chunk(kind, body):
+            return struct.pack('>I', len(body)) + kind + body + struct.pack('>I', zlib.crc32(kind + body))
+        path = os.path.join(self.root, 'a.png')
+        with open(path, 'wb') as f:
+            f.write(b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>IIBBBBB', 4, 3, 8, 6, 0, 0, 0)) + chunk(b'IDAT', zlib.compress(raw)) + chunk(b'IEND', b''))
+        hidden = {k: sys.modules.get(k) for k in ('PIL', 'PIL.Image')}
+        sys.modules['PIL'] = None
+        try:
+            self.kit.crop(path, 3, 2, False)
+        finally:
+            for k, v in hidden.items():
+                sys.modules.pop(k, None)
+                if v is not None:
+                    sys.modules[k] = v
+        self.assertEqual(self.kit.png_info(path), (3, 2, 2))
+        with open(path, 'rb') as f:
+            data = f.read()
+        n = struct.unpack('>I', data[33:37])[0]
+        got = zlib.decompress(data[41:41 + n])
+        self.assertEqual(got, b''.join(b'\0' + b''.join(want[y][x * 4:x * 4 + 3] for x in range(3)) for y in range(2)))
+
+    def test_the_old_icon_is_backed_up_once_and_never_overwritten(self):
+        path, backup = os.path.join(self.root, 'AppIcon.png'), os.path.join(self.root, 'previous')
+        for content in ('the user icon', 'our first export', 'our second export'):
+            with open(path, 'w', encoding='utf-8') as f:
+                f.write(content)
+            self.kit.keep_old(path, backup)
+        self.assertEqual(read(os.path.join(backup, 'AppIcon.png')), 'the user icon')
+
+    def test_export_and_board_refuse_a_broken_icon_before_opening_a_browser(self):
+        path = self.svg(ICON.replace('</g></svg>', '<text>A</text></g></svg>'))
+        with open(os.path.join(self.root, 'board.json'), 'w', encoding='utf-8') as f:
+            json.dump({'app': 'Demo', 'lang': 'en', 'options': [{'svg': 'icon.svg', 'name': 'x', 'idea': 'y'}]}, f)
+        script = os.path.join(SKILL, 'scripts', 'icon-kit.py')
+        for call in (['board', self.root], ['export', path, '--expo', os.path.join(self.root, 'out')]):
+            out = subprocess.run([sys.executable, script] + call + ['--chrome', '/nonexistent'], capture_output=True, text=True)
+            self.assertEqual(out.returncode, 1)
+            self.assertIn('contains text', out.stdout + out.stderr)
+        self.assertFalse(os.path.exists(os.path.join(self.root, 'out')))
 
 
 FIXTURE = {

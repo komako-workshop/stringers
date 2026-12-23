@@ -41,6 +41,7 @@ When the message names a command from the table below (`/paywall`, or with the p
 | `/brand-style` | [tools/brand-style.md](tools/brand-style.md) | Read every screen, plan a rebuild in Apple's iOS system style (or a named brand's), one screen pattern each, then ask; once agreed, rewrite only the visual layer and check every feature is still there. |
 | `/screenshots` | [tools/screenshots.md](tools/screenshots.md) | Read the app, use only its real screens, plan 5 images from 3 real storefronts, render image 1 and stop; after a yes, deliver all 5 at Apple's current sizes. |
 | `/de-slop` | [tools/de-slop.md](tools/de-slop.md) | Render the project's screens, name 5–8 AI tells with `file:line`, set a look drawn from this app's own content (no style picker), ask, then rebuild the visuals with every function kept and re-check the renders. |
+| `/icon` | [tools/icon.md](tools/icon.md) | Read what the App does, draw 4 different icon ideas as SVG, put them on a local page next to real App icons, stop for a pick; then refine, export 1024 PNGs and install them. |
 
 ## Non-negotiable restraint
 
