@@ -62,7 +62,7 @@ class TestToolRouting(unittest.TestCase):
 
     def test_first_tools_exist(self):
         for name in ('preflight', 'paywall', 'onboarding', 'pricing', 'review-notes', 'validate', 'security-audit',
-                     'brand-style', 'screenshots', 'de-slop', 'icon', 'motion'):
+                     'brand-style', 'screenshots', 'de-slop', 'icon', 'motion', 'aso-copy'):
             self.assertIn(name, tool_names())
 
     def test_every_tool_file_is_routed_and_every_route_resolves(self):
@@ -532,6 +532,49 @@ class TestBrandStyleToolContract(unittest.TestCase):
         light, dark = re.search(r'\| Secondary label \| `(#\w{6})` \| `(#\w{6})` \|', self.apple).groups()
         self.assertGreaterEqual(contrast(light, '#F2F2F7'), 4.5)
         self.assertGreaterEqual(contrast(dark, '#1C1C1E'), 4.5)
+
+class TestAsoCopyToolContract(unittest.TestCase):
+    def setUp(self):
+        self.text = read(os.path.join(TOOLS, 'aso-copy.md'))
+
+    def test_reuses_the_aso_track_and_the_bundled_script(self):
+        self.assertIn('(../references/aso.md)', self.text)
+        self.assertIn('python3 <skill-dir>/scripts/aso-copy.py rank', self.text)
+        self.assertIn('python3 <skill-dir>/scripts/aso-copy.py check', self.text)
+        self.assertIn('two calls at most', self.text)                 # the free trial belongs to the user
+
+    def test_steps_come_in_contract_order(self):
+        order = ['## 1. Read what the app does', '## 2. Look the words up', "## 3. Check today's rules",
+                 '## 4. Write two versions', '## 5. Turn 1', '## 6. Turn 2']
+        positions = [self.text.index(h) for h in order]
+        self.assertEqual(positions, sorted(positions))
+
+    def test_no_invented_popularity_and_no_promise(self):
+        self.assertIn('No number means "no data", never "low", and never a number of your own', self.text)
+        self.assertIn('go on with `rank` alone', self.text)
+        self.assertIn('ranking and downloads cannot be promised', self.text)
+
+    def test_limits_match_the_script_and_apples_page_is_read_each_time(self):
+        script = runpy.run_path(os.path.join(SKILL, 'scripts', 'aso-copy.py'))
+        limits = script['LIMITS']
+        self.assertIn('name %d, subtitle %d, keywords %d, promotional text %d' % tuple(
+            limits[k] for k in ('name', 'subtitle', 'keywords', 'promotional_text')), self.text)
+        self.assertIn('https://developer.apple.com/app-store/search/', self.text)
+        self.assertIn('If the page now says something else, follow the page', self.text)
+        self.assertIn('Never state a count you did not get from it', self.text)
+
+    def test_first_turn_is_short_and_writes_nothing(self):
+        first = self.text[self.text.index('## 5. Turn 1'):self.text.index('## 6. Turn 2')]
+        self.assertRegex(first, r'At most \d+ lines')
+        self.assertIn('**Left alone on purpose**', first)
+        self.assertIn('Write no project file in this turn', first)
+
+    def test_second_turn_follows_the_projects_own_layout_and_one_language(self):
+        second = self.text[self.text.index('## 6. Turn 2'):]
+        for anchor in ('fastlane/metadata/<locale>/', '`app-store-copy.md`', 'Leave the other files alone',
+                       'never translate the keyword box', 'Do not write other languages unless asked'):
+            self.assertIn(anchor, second)
+
 
 class TestScreenshotsToolContract(unittest.TestCase):
     def setUp(self):
