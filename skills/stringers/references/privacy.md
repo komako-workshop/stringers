@@ -66,7 +66,7 @@ One JSON file drives the check, both pages and the manifest. Keep it outside the
  "skipped": [{"what": "a place the scan listed that sends nothing about the user, and why", "evidence": ["file:line"]}],
  "apis": {"UserDefaults": ["CA92.1"]},
  "tracking_domains": [],
- "policy": {"zh": {"title": "", "updated": "", "sections": [{"h": "heading", "p": ["paragraph", ["list item", "list item"]]}]}, "en": {}}}
+ "policy": {"zh": {"title": "", "updated": "更新日期：2026-12-23", "sections": [{"h": "heading", "p": ["paragraph", ["list item", "list item"]]}]}, "en": {}}}
 ```
 
-One row per Apple type: merge several sources into one row with all receivers, purposes and lines. `own_code` is true when the app's own code sends it to its own backend or an API it calls; such rows go into the app's manifest. `source` is required for rows that exist because of an SDK. `policy` is added in round two; its first language is the page's default.
+One row per Apple type: merge several sources into one row with all receivers, purposes and lines. `own_code` is true when the app's own code sends it to its own backend or an API it calls; such rows go into the app's manifest. `source` is required for rows that exist because of an SDK. `policy` is added in round two; its first language is the page's default, and `updated` is printed as it is.

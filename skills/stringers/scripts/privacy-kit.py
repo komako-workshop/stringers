@@ -53,9 +53,10 @@ SDKS = [
 ]
 CODE = ('.swift', '.m', '.mm', '.h', '.kt', '.java', '.ts', '.tsx', '.js', '.jsx', '.mjs', '.dart')
 DEPS = ('package.json', 'Podfile', 'Podfile.lock', 'Package.resolved', 'Package.swift', 'pubspec.yaml', 'project.pbxproj')
-SKIP = {'node_modules', '.git', 'Pods', 'build', 'dist', '.claude', '.cursor', '.agents', '.build', 'DerivedData', '.expo', '.dart_tool', 'privacy', '__tests__', 'tests'}
+SKIP = {'node_modules', '.git', 'Pods', 'build', 'dist', '.claude', '.cursor', '.agents', '.build', 'DerivedData', '.expo', '.dart_tool', 'privacy', '__tests__', '__e2e__', '__mocks__', 'e2e', 'test', 'tests', 'Tests'}
+TEST_FILE = r'\.(?:test|spec|stories)\.\w+$|Tests?\.swift$|_test\.dart$'
 SENDS = [  # what a line does when it matches; each one needs a row in the inventory or a reason why not
-    ('network request', r'\bfetch\s*\(|\baxios\b[.(]|URLSession\b|URLRequest\s*\(|\bAF\.(?:request|upload)|\bhttp\.(?:get|post|put)\s*\(|\bdio\.\w+\s*\(|new WebSocket\(|new XMLHttpRequest'),
+    ('network request', r'(?<![.\w])fetch\s*\(|(?:window|globalThis)\.fetch\s*\(|\baxios\b[.(]|URLSession\b|URLRequest\s*\(|\bAF\.(?:request|upload)|\bhttp\.(?:get|post|put)\s*\(|\bdio\.\w+\s*\(|new WebSocket\(|new XMLHttpRequest'),
     ('database write', r'\.(?:insert|upsert|update)\s*\(\s*[\{\[]|\.(?:addDoc|setDoc|updateDoc)\s*\(|\b(?:addDoc|setDoc|updateDoc)\s*\('),
     ('file upload', r'\.upload\s*\(|\buploadBytes\w*\s*\(|\.putFile\s*\('), ('server function call', r'functions\.invoke\s*\(|httpsCallable\s*\('),
     ('sign-in', r'signInWith\w+\s*\(|\bsignUp\s*\(|createUser\w*\s*\('), ('identity handed to an SDK', r'\bsetUser\s*\(|\bidentify\s*\(|\.logIn\s*\(|setUserId\s*\(|setUserID\s*\(|setExternalUserId'),
@@ -67,7 +68,7 @@ NEVER = r'updateMany|hash\.update'
 
 def walk(root):
     for d, dirs, names in os.walk(root):
-        dirs[:] = sorted(x for x in dirs if x not in SKIP)
+        dirs[:] = sorted(x for x in dirs if x not in SKIP and not re.search(r'(?:UI|Unit)?Tests$', x))
         for n in sorted(names):
             yield os.path.relpath(os.path.join(d, n), root), n
 
@@ -91,13 +92,13 @@ def scan(root):
                 for sdk, pkg, _ in SDKS:
                     if re.search(pkg, line, re.I) and not line.lstrip().startswith(('#', '//')):
                         installed.setdefault(sdk, '%s:%d' % (rel, i))
-        if name.endswith(CODE):
+        if name.endswith(CODE) and not re.search(TEST_FILE, name):
             for i, line in code_lines(text_of(root, rel)):
                 for sdk, _, pat in SDKS:
                     if re.search(pat, line, re.I):
                         used.setdefault(sdk, '%s:%d' % (rel, i))
                 for kind, pat in SENDS:
-                    if re.search(pat, line) and not re.search(NEVER, line) and not re.match(r'\s*(import|export (?:async )?function|func|function)\b', line):
+                    if re.search(pat, line) and not re.search(NEVER, line) and not re.match(r'\s*(?:import|(?:export |public |private |static |async )*(?:func|function))\b', line):
                         sends.append((rel, i, kind, line.strip()[:110]))
                         break
     return {'used': used, 'unused': {k: v for k, v in installed.items() if k not in used}, 'sends': sends}
@@ -232,7 +233,7 @@ def labels_html(inv, lang):
              L('选<b>「否，我们不会从此 App 中收集数据」</b>，保存，再点发布。后面没有别的问题了。', 'First question, "Do you or your third-party partners collect data from this app?": <b>No</b>. Publish. Done.'))
     local = ''.join('<li>%s<span class="ev">%s</span></li>' % (e(r['what']), e(' · '.join(r['evidence']))) for r in (inv.get('local') or []) + (inv.get('skipped') or []))
     css = CSS + '''main{max-width:860px}.phone{background:#f5f5f7;border-radius:22px;padding:22px;margin:26px 0;display:grid;gap:14px}.card{background:#fff;color:#1d1d1f;border-radius:16px;padding:18px 20px;text-align:center}.card b{font-size:18px}.card p{margin:6px 0 0;color:#6e6e73}.card ul{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px 14px;text-align:left;font-size:15px}.card li::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#0071e3;margin-right:8px;vertical-align:2px}
-section{border-top:1px solid #d2d2d7;padding:20px 0}h3{margin:0 0 4px;font-size:20px}h3 i{font-style:normal;color:#fff;background:#0071e3;border-radius:6px;font-size:13px;padding:3px 6px;margin-right:9px;vertical-align:3px}h3 small{font-weight:400;font-size:14px;color:#6e6e73;margin-left:10px}dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:8px 0}dt{color:#6e6e73;font-size:15px}dd{margin:0}.t{display:inline-block;background:#e8e8ed;color:#1d1d1f;border-radius:7px;font-size:14px;line-height:1.5;padding:2px 9px;margin:0 6px 4px 0}.y{background:#0071e3;color:#fff}.ev{font:13px/1.6 ui-monospace,Menlo,monospace;color:#6e6e73;margin:4px 0 0}li .ev{display:block}'''
+section{border-top:1px solid #d2d2d7;padding:16px 0}h3{margin:0 0 4px;font-size:20px}h3 i{font-style:normal;color:#fff;background:#0071e3;border-radius:6px;font-size:13px;padding:3px 6px;margin-right:9px;vertical-align:3px}h3 small{font-weight:400;font-size:14px;color:#6e6e73;margin-left:10px}section>p{margin:0}dl{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;margin:8px 0 2px}dt{color:#6e6e73;font-size:14px}dd{margin:0 14px 0 0}.t{display:inline-block;background:#e8e8ed;color:#1d1d1f;border-radius:7px;font-size:14px;line-height:1.5;padding:2px 9px;margin:0 4px 0 0}.y{background:#0071e3;color:#fff}.ev{font:13px/1.6 ui-monospace,Menlo,monospace;color:#6e6e73;margin:4px 0 0}li .ev{display:block}'''
     title = L('%s 的 App 隐私标签填写表', '%s: App Privacy answers') % inv['app']
     return ('<!doctype html>\n<html lang="%s"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>%s</title><style>%s</style></head><body><main><h1>%s</h1><p class="meta">%s</p><h2>%s</h2><div class="phone">%s</div><h2>%s</h2><p>%s</p>%s%s</main></body></html>\n' % (
         'zh-CN' if z else 'en', e(title), css, e(title), L('自己用的工作单，不用放上网。位置：App Store Connect → 你的 App → App 隐私。', 'A worksheet for you, not for publishing. Where: App Store Connect → your app → App Privacy.'),
