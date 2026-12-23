@@ -31,12 +31,12 @@ python3 <skill-dir>/scripts/privacy-kit.py check /tmp/privacy-<app>.json .
 
 ## 2. First reply, then stop
 
-Nothing in the project has changed yet. Reply in the language the user wrote in, answer first, at most 45 lines and about 1,400 Chinese characters (700 English words); half that when nothing is collected.
+Nothing in the project has changed yet. Reply in the language the user wrote in, answer first. Hard limit: 40 lines and 1,500 characters in Chinese (700 words in English), half that when nothing is collected. Count before sending; cut words, not rows.
 
 1. **The answer in one line**: "Tick 12 of Apple's data types, 11 linked to the user, none for tracking", or "Choose *Data Not Collected*".
-2. **One table**, a row per Apple type: the type in Apple's own words, what it is in this app, who gets it, linked or not, `file:line`. Mark rows that come from an SDK's official page instead of the code. If tracking is "no" throughout, say it once above the table. Nothing collected means no table, just two or three lines on what looks like collection and why it is not.
+2. **One table**, every Apple type in Apple's own words, what it is in this app, who gets it, one `file:line`. Types with the same receiver and source share a row (crash, performance and diagnostics to Sentry are one). Mark rows that come from an SDK's official page instead of the code. Say linked / not linked once above the table and only mark the exceptions. If tracking is "no" throughout, say it once above the table. Nothing collected means no table, just two or three lines on what looks like collection and why it is not.
 3. **What is missing**: manifest and reason codes, in one or two lines.
-4. **What the policy will have to admit** (at most 3): things in the code a user would mind, such as files that survive account deletion, or data sent to an AI company with no consent screen. Give `file:line`; do not fix them.
+4. **What the policy will have to admit** (at most 3, one sentence each): things in the code a user would mind, such as files that survive account deletion, or data sent to an AI company with no consent screen. Give `file:line`; do not fix them.
 5. **3–5 questions, all at once, numbered**, each answerable in a few words, with your default where one is safe. Only what the code cannot tell: name and contact email for the policy, how long data is kept, countries and languages, whether children use it, vendor settings that change an answer (AI log retention, GeoIP).
 
 End with: this is not legal advice. Add one line, only if it applies, that children, health data or EU users are a reason to have someone qualified read it. Then wait.
@@ -72,8 +72,9 @@ At most 25 lines:
 1. The files, one line each on what to do with it.
 2. What the policy says that they should read twice: the uncomfortable parts, and anything taken from their answers.
 3. What only they can do, in order: put the page online, paste the URL into App Store Connect **and** link it inside the app (say whether the app has a link today and where), click through the labels.
-4. What you did not check: vendor dashboards, the built archive (Xcode's Generate Privacy Report shows what the SDKs declare).
-5. Not legal advice, once.
+4. If they named countries: any AI vendor in the code that does not serve one of them, checked on its own supported-countries page.
+5. What you did not check: vendor dashboards, the built archive (Xcode's Generate Privacy Report shows what the SDKs declare).
+6. Not legal advice, once.
 
 ## Later
 

@@ -916,7 +916,7 @@ class TestPrivacyToolContract(unittest.TestCase):
         positions = [self.text.index(h) for h in order]
         self.assertEqual(positions, sorted(positions))
         first = self.text[positions[1]:positions[2]]
-        for anchor in ('Nothing in the project has changed yet', '3–5 questions, all at once', 'at most 45 lines', 'Then wait', 'not legal advice'):
+        for anchor in ('Nothing in the project has changed yet', '3–5 questions, all at once', 'Hard limit: 40 lines', 'Then wait', 'not legal advice'):
             self.assertIn(anchor, first)
 
     def test_no_padding_no_promises_no_publishing(self):
@@ -960,6 +960,11 @@ class TestPrivacyKit(unittest.TestCase):
         self.assertEqual(list(found['used']), ['Sentry'])
         self.assertEqual(list(found['unused']), ['Contacts'])
         self.assertEqual([(s[0], s[1]) for s in found['sends']], [('app.ts', 3), ('app.ts', 9)])
+
+    def test_scan_leaves_out_tests_and_local_database_reads(self):
+        self.put('app.test.ts', "fetch('https://x.example')\n")
+        self.put('Store.swift', 'let rows = try context.fetch(descriptor)\nlet d = try await URLSession.shared.data(from: url)\n')
+        self.assertEqual([(s[0], s[1]) for s in self.kit['scan'](self.root)['sends'] if s[0] != 'app.ts'], [('Store.swift', 2)])
 
     def test_check_passes_a_true_inventory_and_names_each_kind_of_lie(self):
         check = self.kit['check']
