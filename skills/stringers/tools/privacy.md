@@ -23,7 +23,7 @@ Four places people get caught:
 - **What the vendor adds.** Country from an IP address appears in no source file.
 - **What "delete" leaves behind.** Read the deletion code and the schema: which tables, stored files and outside services does it not reach? The policy may only promise what it does.
 
-Write the inventory JSON to `/tmp/privacy-<app>.json` and run the check until it is clean. A complaint about a line that really sends nothing goes in `skipped` with the reason; never cite a line to silence it.
+Write a fresh inventory to `/tmp/privacy-<app>.json` (overwrite one left from an earlier run without reading it) and run the check until it is clean. A complaint about a line that really sends nothing goes in `skipped` with the reason; never cite a line to silence it.
 
 ```bash
 python3 <skill-dir>/scripts/privacy-kit.py check /tmp/privacy-<app>.json .
