@@ -61,17 +61,8 @@ class TestToolRouting(unittest.TestCase):
         self.assertLess(self.skill.index('## Tool Commands'), self.skill.index('## Non-negotiable restraint'))
 
     def test_first_tools_exist(self):
-        for name in ('preflight', 'paywall', 'onboarding', 'pricing', 'review-notes', 'validate'):
-
-        for name in ('preflight', 'paywall', 'onboarding', 'pricing', 'review-notes', 'security-audit'):
-
-        for name in ('preflight', 'paywall', 'onboarding', 'pricing', 'review-notes', 'brand-style'):
-
-        for name in ('preflight', 'paywall', 'onboarding', 'pricing', 'review-notes', 'screenshots'):
-
-        for name in ('preflight', 'paywall', 'onboarding', 'pricing', 'review-notes', 'de-slop'):
-
-        for name in ('preflight', 'paywall', 'onboarding', 'pricing', 'review-notes', 'icon'):
+        for name in ('preflight', 'paywall', 'onboarding', 'pricing', 'review-notes', 'validate', 'security-audit',
+                     'brand-style', 'screenshots', 'de-slop', 'icon', 'motion'):
             self.assertIn(name, tool_names())
 
     def test_every_tool_file_is_routed_and_every_route_resolves(self):
