@@ -5,9 +5,11 @@ These tests keep the suite cheap and honest: the always-on skill description doe
 every tool with a few lines, each tool file stays small and points at the track it reuses instead of copying
 it, no link is dead, and the bundled scanner really runs offline and read-only the way `/preflight` calls it.
 """
+import contextlib
 import hashlib
 import importlib.machinery
 import importlib.util
+import io
 import json
 import os
 import re
@@ -18,6 +20,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import unittest.mock
 import zlib
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -62,7 +65,7 @@ class TestToolRouting(unittest.TestCase):
 
     def test_first_tools_exist(self):
         for name in ('preflight', 'paywall', 'onboarding', 'pricing', 'review-notes', 'validate', 'security-audit',
-                     'brand-style', 'screenshots', 'de-slop', 'icon', 'motion'):
+                     'brand-style', 'screenshots', 'de-slop', 'icon', 'motion', 'early-birds'):
             self.assertIn(name, tool_names())
 
     def test_every_tool_file_is_routed_and_every_route_resolves(self):
@@ -460,6 +463,169 @@ class TestValidateToolContract(unittest.TestCase):
         for anchor in ('429', 'https://stringers.io/start.html#key', 'https://stringers.io/en/start.html#key',
                        'based on partial data', 'never paste it into the chat', 'give no verdict from memory'):
             self.assertIn(anchor, out)
+
+class TestEarlyBirdsToolContract(unittest.TestCase):
+    def setUp(self):
+        self.text = read(os.path.join(TOOLS, 'early-birds.md'))
+
+    def test_reuses_the_market_track_and_needs_no_key_for_the_list(self):
+        self.assertIn('(../references/market.md)', self.text)
+        self.assertIn('python3 <skill-dir>/scripts/early-birds.py', self.text)
+        self.assertIn('no key, no daily limit', self.text)
+        self.assertIn('For up to 3 finalists with neither, one live call each', self.text)
+        market = read(os.path.join(SKILL, 'references', 'market.md'))
+        trial = re.search(r'18 live read-only tools work immediately with zero login\*\*: (.*)', market).group(1)
+        called = set(re.findall(r'"tool":"([a-z_]+)"', self.text))
+        self.assertEqual(called, {'get_app'})
+        self.assertIn('`get_app`', trial)
+
+    def test_answers_in_one_turn_whatever_limit_the_user_gave(self):
+        self.assertIn('no questions first, no files written', self.text)
+        for option in ('--genre', '--match', '--exclude', '--skip', '--limit 30'):
+            self.assertIn(option, self.text)
+        order = ['## 1. Get the list', '## 2. What the script takes out', '## 3. Why did it take off?',
+                 '## 4. Can one person build it?', '## 5. Reply']
+        positions = [self.text.index(h) for h in order]
+        self.assertEqual(positions, sorted(positions))
+
+    def test_the_stated_rules_are_the_ones_the_script_applies(self):
+        kit = load_early_birds()
+        self.assertEqual((kit.MAX_AGE, kit.MIN_REVENUE, kit.MAX_REVENUE), (365, 1000, 100000))
+        for constant, words in ((kit.FILLER_REPEATS, 'shared by %d or more apps'), (kit.MIN_RATINGS, 'under %d ratings'),
+                                (kit.MIN_STARS, 'under %d stars'), (kit.MAX_NEW_SIBLINGS, '%d+ other launches this year'),
+                                (kit.MAX_OTHER_APPS + 1, '%d+ other apps')):
+            self.assertIn(words % constant, self.text)
+        self.assertIn('%s+ ratings on older apps' % format(kit.OLD_AUDIENCE, ','), self.text)
+
+    def test_a_reason_needs_evidence_and_the_reply_stays_short(self):
+        for anchor in ('What the app does well is not a reason', '"plays look bought" means the reach was paid for', 'no line before it', '"can\'t tell why"', 'At most 900 Chinese characters',
+                       'data as of the date the script printed', 'third-party estimate', '**6–8 apps**', '**If it were me**',
+                       '**Left out**', '`/validate`', 'Every figure comes from this turn', 'never on top',
+                       'never pad with apps that failed', 'Do not forecast what the user would earn'):
+            self.assertIn(anchor, self.text)
+        self.assertIn('https://stringers.io/start.html#key', self.text)
+
+
+def load_early_birds():
+    path = os.path.join(SKILL, 'scripts', 'early-birds.py')
+    loader = importlib.machinery.SourceFileLoader('early_birds', path)
+    module = importlib.util.module_from_spec(importlib.util.spec_from_loader('early_birds', loader))
+    loader.exec_module(module)
+    return module
+
+
+class TestEarlyBirdsScript(unittest.TestCase):
+    """The whole run against a made-up library and a made-up App Store: no network."""
+
+    def setUp(self):
+        self.kit = load_early_birds()
+        self.cache = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.cache)
+        self.kit.CACHE_DIR = self.cache
+        self.solo, self.store = [], []
+        self.niches = []
+        self.videos = []
+        self.kit.download = self.fake_download
+
+    def add(self, app_id, name, revenue=None, launched='2026-10-01', ratings=300, stars=4.7, developer=None, genre='Utilities',
+            library=True, description='A plain tool.', **row):
+        developer = developer or 'Dev %d' % app_id
+        revenue = revenue or 5000 + app_id               # distinct figures, so none is filler by accident
+        if library:
+            self.solo.append(dict({'k': 'ios_%d' % app_id, 'n': name, 'name': name, 'zh': name, 'rel': '2026-10', 'rv': revenue,
+                                   'lo': revenue / 2, 'hi': revenue * 2, 'pos': '', 'ana': ''}, **row))
+        self.store.append({'kind': 'software', 'trackId': app_id, 'trackName': name, 'releaseDate': launched + 'T07:00:00Z',
+                           'artistId': developer, 'artistName': developer, 'sellerName': developer, 'primaryGenreName': genre,
+                           'genres': [genre], 'userRatingCount': ratings, 'averageUserRating': stars, 'description': description,
+                           'trackViewUrl': 'https://apps.apple.com/us/app/id%d?uo=4' % app_id})
+
+    def fake_download(self, url, timeout=0):
+        if url == self.kit.SOURCE:
+            return json.dumps({'asof': '2026-12-22', 'solo': self.solo, 'rows': self.niches})
+        if url == self.kit.PROMOS:
+            return json.dumps({'organic': self.videos, 'paid': [{'app': 'Quiet App: Notes', 'days': 90}, {'app': 'Quiet App', 'days': 120}]})
+        query = dict(p.split('=', 1) for p in url.split('?', 1)[1].split('&'))
+        wanted = self.kit.urllib.parse.unquote_plus(query['id']).split(',')
+        field = 'artistId' if query.get('entity') == 'software' else 'trackId'
+        return json.dumps({'results': [r for r in self.store if str(r[field]) in wanted]})
+
+    def run_script(self, *args):
+        out, err, code = io.StringIO(), io.StringIO(), 0
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err), unittest.mock.patch.object(sys, 'argv', ['early-birds.py', *args]):
+            try:
+                self.kit.main()
+            except SystemExit as exc:
+                code = exc.code
+        return out.getvalue(), err.getvalue(), code
+
+    def test_each_kind_of_fake_newcomer_is_taken_out_with_its_reason(self):
+        self.add(1, 'Honest Little Tool')
+        self.add(2, 'Old App Again', launched='2024-03-01')
+        self.add(3, 'Mega Hit', revenue=400000)
+        self.add(4, 'Nobody Rated', ratings=3)
+        self.add(5, 'Bought Installs', stars=1.4)
+        self.add(6, 'City Water Bills', cloneable=False)
+        self.add(7, 'Studio Spin-off', developer='Big Studio')
+        self.add(70, 'Studio Classic', developer='Big Studio', launched='2020-01-01', ratings=90000, library=False)
+        self.add(8, 'Reskin A', developer='Batch')
+        for i in range(4):
+            self.add(80 + i, 'Reskin %d' % i, developer='Batch', library=False)
+        self.add(9, 'Second Life: Notes', developer='Relister')
+        self.add(90, 'Second Life', developer='Relister', launched='2023-05-01', ratings=10, library=False)
+        for i in range(6):
+            self.add(100 + i, 'Default %d' % i, revenue=1160)
+        self.solo.append({'k': 'play_x.y', 'n': 'Port Of Call', 'rel': '2024-01', 'rv': 10})
+        self.add(11, 'Port Of Call')
+        out, _, code = self.run_script()
+        self.assertEqual(code, 0)
+        shown, taken_out = out.split('taken out:')
+        self.assertEqual(re.findall(r'^\d+\. (.*?) \|', shown, re.M), ['Honest Little Tool'])
+        for name, reason in (('Old App Again', 'launched 2024-03-01'), ('Mega Hit', 'not a small app'), ('Nobody Rated', 'only 3 ratings'),
+                             ('Bought Installs', '1.4 stars'), ('City Water Bills', 'official app'), ('Studio Spin-off', '90000 ratings on older apps'),
+                             ('Reskin A', '4 other apps within a year'), ('Second Life', 'same app by the same developer since 2023-05-01'),
+                             ('Port Of Call', 'Google Play since 2024-01')):
+            self.assertRegex(taken_out, r'- %s[^\n]*%s' % (name, re.escape(reason)))
+        self.assertIn('taken out: 15', out)
+        self.assertIn('data date: 2026-12-22', out)
+
+    def test_limits_narrow_the_list_and_a_second_batch_differs(self):
+        self.add(1, 'Sleep Sounds', genre='Health & Fitness')
+        self.add(2, 'Step Buddy', genre='Health & Fitness', description='An AI coach.')
+        self.add(3, 'Tip Splitter')
+        names = lambda *a: set(re.findall(r'^\d+\. (.*?) \|', self.run_script(*a)[0], re.M))
+        self.assertEqual(names('--genre', 'health & fitness'), {'Sleep Sounds', 'Step Buddy'})
+        self.assertEqual(names('--match', 'sleep|睡眠'), {'Sleep Sounds'})
+        self.assertEqual(names('--exclude', r'\bAI\b'), {'Sleep Sounds', 'Tip Splitter'})
+        self.assertEqual(names('--skip', 'ios_1,3'), {'Step Buddy'})
+        _, err, code = self.run_script('--genre', 'Healthy')
+        self.assertEqual(code, 2)
+        self.assertIn('Health & Fitness (2)', err)         # a wrong name prints the valid ones
+
+    def test_evidence_is_the_most_played_video_and_bought_plays_are_named(self):
+        self.add(1, 'Quiet App')
+        self.add(2, 'Loud App')
+        for plays, boost in ((900, False), (1200000, True)):
+            self.videos.append({'app_key': 'ios_2', 'plays': plays, 'time': '2026-11-02', 'plat': 'tiktok', 'label': 'official',
+                                'boost': boost, 'url': 'https://example.com/%d' % plays, 'one': 'A demo.'})
+        out = self.run_script()[0]
+        self.assertEqual(out.count('evidence:'), 2)
+        self.assertIn('one Meta ad has been running for 120 days', out)
+        self.assertRegex(out, r"1,200,000 plays on tiktok, posted 2026-11-02 by the developer's own account, plays look bought, "
+                              r"https://example.com/1200000 \(2 such videos on file\)")
+
+    def test_one_niche_and_one_category_cannot_fill_the_list(self):
+        for i in range(1, 7):
+            self.add(i, 'Notes %d' % i)
+        members = []
+        for i in range(20, 23):
+            self.add(i, 'Alarm %d' % i, genre='Productivity', library=False)
+            members.append({'k': 'ios_%d' % i, 'n': 'Alarm %d' % i, 'rel': '2026-10', 'rv': 4000 + i})
+        self.niches.append(dict(members[0], name='push-up alarms', f=members[1:], co=[]))
+        out = self.run_script()[0]
+        self.assertEqual(len(re.findall(r'^\d+\. Notes', out, re.M)), 3)
+        self.assertEqual(len(re.findall(r'^\d+\. Alarm', out, re.M)), 1)
+        self.assertIn('niche: push-up alarms, 3 apps in it', out)
+
 
 class TestBrandStyleToolContract(unittest.TestCase):
     def setUp(self):
