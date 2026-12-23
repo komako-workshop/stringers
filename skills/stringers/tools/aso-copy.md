@@ -30,7 +30,7 @@ How to read it:
 - **Popularity** exists only for terms in Apple's top list, and only in some countries. No number means "no data", never "low", and never a number of your own.
 - **Who is in front** tells you if there is room. All ten with thousands of ratings: a new app will not be seen there. Several under 100 ratings, or released this year: there is room.
 - **Intent**: do the first apps do the same job as this one? If not, the term brings the wrong people, however popular.
-- **The app's own name**: another app with the same name for the same job is the most important thing you can find. It goes right under the first sentence of the reply, and neither version may come close to that app's full name.
+- **The app's own name**: another app for the same job whose name is the same, or one or two characters away, is your most important finding. It always goes right under the first sentence of the reply, and neither version may come close to its full name.
 - A suggestion that is an app's name proves the app exists, not that people search the words.
 
 Drop: names of other apps, anything the app does not do, and hot words with no room. Keep the dropped hot words; the reply names them.
