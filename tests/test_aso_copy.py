@@ -108,6 +108,24 @@ class TestCommandLine(unittest.TestCase):
         self.assertIn('suggested by the search box: yes', out)
         self.assertIn('not a popularity score', out)
 
+    def test_namesakes_are_found_beyond_the_first_rows(self):
+        for mine, other in (('Twofold', 'Twofold: Couples Budget'), ('Twofold', 'Two Fold: Uno\'s Quest'), ('Twofold', 'twofold inc.'),
+                            ('先吃这个', '先吃它-食材保质期管理'), ('先吃这个', '先吃')):
+            self.assertTrue(aso.looks_alike(mine, other), other)
+        for mine, other in (('Twofold', 'Honeydue: Couples Finance'), ('Twofold', 'Threefold'), ('先吃这个', '过期啦 - 保质期提醒')):
+            self.assertFalse(aso.looks_alike(mine, other), other)
+        apps = [{'trackName': 'Other %d' % i} for i in range(20)] + [{'trackName': 'Twofold: Couples Budget', 'primaryGenreName': 'Finance'}]
+        with mock.patch.object(aso, 'get', return_value=json.dumps({'results': apps}).encode()):
+            self.assertEqual([a['category'] for a in aso.namesakes('Twofold', 'us')['apps']], ['Finance'])
+            self.assertIn('Twofold: Couples Budget · Finance', run('rank', 'rent', '--name', 'Twofold')[1])
+            self.assertIn('none in the first 50 results', run('rank', 'rent', '--name', 'Zebrafish')[1])
+
+    def test_a_chinese_name_is_also_searched_by_its_first_two_characters(self):
+        def fake(term, country, limit):
+            return [{'trackName': '先吃它：食品日期提醒'}] if term == '先吃' else []
+        with mock.patch.object(aso, 'search', side_effect=fake):
+            self.assertEqual([a['name'] for a in aso.namesakes('先吃这个', 'cn')['apps']], ['先吃它：食品日期提醒'])
+
     def test_rank_says_so_when_apple_cannot_be_reached(self):
         with mock.patch.object(aso, 'get', side_effect=OSError('offline')):
             code, out = run('rank', 'split expenses')
