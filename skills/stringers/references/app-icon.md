@@ -13,7 +13,7 @@ SVG icons look cheap for five reasons, and each has a concrete cure: flat shapes
   1. **The thing itself**, close up: the physical object the user handles, cropped or seen from an unusual side.
   2. **The moment**: the change the App causes, frozen halfway (rising, opening, splitting, filling).
   3. **A character**: an animal or object with a minimal face, if the App has any warmth. Two eyes and one feature; no arms, no smile by default.
-  4. **The mechanism as pure form**: the App's logic as 2–4 geometric solids, with no literal object at all.
+  4. **The mechanism as pure form**: the App's logic as 2–4 geometric solids, with no literal object at all. The hardest of the four, and the usual weak spot of a set. Something has to happen between the solids: one holds, splits, lifts or completes another, with a real overlap and a contact shadow. Stripes, rainbows, concentric rings, orbiting dots and stacked bars are wallpaper; if that is all you find, take a second idea from another route.
 - No words, letters, numbers or currency signs. No screenshots or UI parts. No Apple hardware. Nothing that resembles an existing App's icon or another company's mark, including the ones you looked at for comparison.
 
 ## 2. Form and proportion (1024 canvas)
@@ -30,7 +30,7 @@ SVG icons look cheap for five reasons, and each has a concrete cure: flat shapes
 
 One light, straight above and slightly in front, for every shape. Three effects do the work, always tinted with the scene's own hue and never pure black or gray:
 
-1. **Body gradient**: lighter on top, darker at the bottom, 10–18 points of lightness apart; shift the hue a little too (toward yellow in the light, toward red or blue in the shade). `gradientUnits="userSpaceOnUse"`.
+1. **Body gradient**: lighter on top, darker at the bottom, 10–18 points of lightness apart; shift the hue a little too (toward yellow in the light, toward red or blue in the shade). `gradientUnits="userSpaceOnUse"`. Keep the shade **saturated**: coral goes to `#D9432B`, not to maroon `#8E2230`; a dark, dull lower half is what makes a drawing look dirty. Dark enough to separate comes from the shadow under the part, not from the part itself.
 2. **Edge light and core shade** inside the shape: a thin bright line along the top edge, a soft dark band along the bottom.
 3. **Contact shadow**: where one part rests on another, short and soft; the whole subject on the background, longer and softer. A shadow falls only downward.
 
@@ -56,7 +56,9 @@ Reusable filters. Set the three colors for your palette; keep `dy` and blur in t
 - **Carved in** instead of raised: same filter with the shade offset downward (`dy="14"`) and no edge light.
 - **Glass or liquid**: fill opacity 35–65%, a clearly visible object behind it, a brighter top edge. If nothing is behind it, it is just a pale shape.
 - **Shapes cut by another** (liquid in a jar, a face in a hood): `clip-path` on an outer group, the filter on the shape inside, so shadows are not cut off square.
-- Volume on the 2–3 large masses only. Small accents stay flat with at most a contact shadow. Bevel, gloss blobs, lens flares, sparkles and long shadows are what makes it look like 2009 or like clip art.
+- **One material cue**, on the one part that has it: wet, glassy or polished things (an egg yolk, an eye, a bead, a droplet, enamel) get a single small soft highlight at the upper left, an ellipse or short curved stroke of about 3–6% of that part, white at 70–90%, clear of the edge. Paper gets a curl or a fold with its lighter back side; cloth and rubber get nothing. Eyes always get the catchlight; without it they look dead.
+- **Air behind the subject**: a wide radial gradient in the background, centered behind the upper half of the subject, 5–8 points lighter than the rest. It lifts the subject without a glow.
+- Volume on the 2–3 large masses only. Small accents stay flat with at most a contact shadow. Bevel, glossy bands across the whole shape, lens flares, sparkles and long shadows are what makes it look like 2009 or like clip art.
 - A flat direction is legitimate: then no filter anywhere, and the shape has to be strong enough alone.
 
 ## 4. Color
@@ -80,7 +82,7 @@ Reusable filters. Set the three colors for your palette; keep `dy` and blur in t
 Look at the picture, not at the code. Go through every icon and answer honestly:
 
 1. At 60 px, what is it? If you have to say "you can tell because…", it fails.
-2. Would it look at home between the neighbor icons, or like a sticker among products? Name the reason: too small, too many parts, thin parts, wrong proportions, muddy shadow, no volume, dead background.
+2. Look at the bottom strip: does it hold its own between the real icons, or is it the amateur in the row? Name the reason: too small, too many parts, thin parts, wrong proportions, muddy or maroon shade, no volume, dead background.
 3. Is any part drawn wrong: a handle that does not connect, uneven gaps, a kink in a curve, a shadow with a straight edge, something accidentally looking like something else (a face, a body part, another App)?
 4. With color removed and blurred, is there still one clear shape?
 5. Are the four really four ideas?

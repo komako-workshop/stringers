@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Neighbours, pick board and export for App icons drawn as SVG. Standard library + headless Chrome.
 
-    icon-kit.py neighbors "Food & Drink" -o design/icon/neighbors     # real icons of top-earning apps in a category
+    icon-kit.py neighbors --search "cat food scanner" -o design/icon/neighbors    # real icons a user would see next to it
+    icon-kit.py neighbors "Food & Drink" -o design/icon/neighbors     # or: top-earning apps in a category
     icon-kit.py board design/icon                                     # board.json + *.svg -> index.html + sheet.png
     icon-kit.py export design/icon/final/icon.svg --dark design/icon/final/icon-dark.svg \\
         --xcode App/Assets.xcassets/AppIcon.appiconset                # or: --expo assets/icon
@@ -21,6 +22,7 @@ import struct
 import subprocess
 import sys
 import tempfile
+import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
 import zlib
@@ -31,6 +33,7 @@ ET.register_namespace('', SVG)
 ET.register_namespace('xlink', 'http://www.w3.org/1999/xlink')
 SLIM = 'https://stringers.io/en/aso/aso_1000_slim.json'
 LOOKUP = 'https://itunes.apple.com/lookup?country=us&id='
+SEARCH = 'https://itunes.apple.com/search?country=us&entity=software&limit=%d&term=%s'
 
 
 def find_chrome():
@@ -60,8 +63,16 @@ def shoot(chrome, page, png, w, h, transparent=False):
                '--screenshot=' + os.path.abspath(png)]
         if transparent:
             cmd.append('--default-background-color=00000000')
-        subprocess.run(cmd + ['file://' + src], check=True, timeout=120, stdout=subprocess.DEVNULL,
-                       stderr=subprocess.DEVNULL, env=dict(os.environ, TMPDIR=tmp))
+        for last in (False, True):       # Chrome sometimes dies or hangs at start-up on a busy machine
+            try:
+                code = subprocess.run(cmd + ['file://' + src], timeout=45, stdout=subprocess.DEVNULL,
+                                      stderr=subprocess.DEVNULL, env=dict(os.environ, TMPDIR=tmp)).returncode
+            except subprocess.TimeoutExpired:
+                code = 'timeout'
+            if code == 0 and os.path.exists(png):
+                break
+            if last:
+                sys.exit('error: %s could not render %s (%s). Run the same command again.' % (chrome, png, code))
     crop(png, w, h, transparent)         # the headless viewport is shorter than the window, so shoot larger and cut
 
 
@@ -187,7 +198,11 @@ def get(url):
 
 
 def neighbors(args):
-    if args.ids:
+    results = None
+    if args.search:
+        results = json.loads(get(SEARCH % (args.n + 4, urllib.parse.quote(args.search))))['results']
+        ids = [str(r['trackId']) for r in results]
+    elif args.ids:
         ids = args.ids.split(',')
     else:
         apps = json.loads(get(SLIM))['apps']
@@ -196,7 +211,9 @@ def neighbors(args):
             sys.exit('error: category must be one of: ' + ', '.join(cats))
         ids = [a['id'] for a in sorted((a for a in apps if a['cat'] == args.category), key=lambda a: -a['rev'])][:args.n + 4]
     os.makedirs(args.out, exist_ok=True)
-    found = {str(r['trackId']): r for r in json.loads(get(LOOKUP + ','.join(ids)))['results'] if r.get('artworkUrl512')}
+    found = {str(r['trackId']): r for r in results or json.loads(get(LOOKUP + ','.join(ids)))['results'] if r.get('artworkUrl512')}
+    if len(found) < 5:
+        sys.exit('error: only %d apps found, use a broader search or a category' % len(found))
     rows = []
     for i in [i for i in ids if i in found][:args.n]:
         name = re.split(r'\s*[:\-–—|]\s+|:', found[i]['trackName'])[0].strip()
@@ -292,9 +309,13 @@ def board(args):
                 n, k(u, 'width:480px;height:480px'), small, k(d, 'width:150px;height:150px'), k(u, 'width:150px;height:150px;filter:grayscale(1)'),
                 k(u, 'width:150px;height:150px;filter:blur(5px)'))
         w = 2 if len(options) > 1 else 1
+        if near:                                       # every option between two real icons, all the same size
+            row = [x for n, u in enumerate(icon) for x in (near[2 * n % len(near)][0], u, near[(2 * n + 1) % len(near)][0])]
+            size = (480 * w + 36 * (w - 1) - 10 * (len(row) - 1)) // len(row)
+            cells += '<div class="s" style="grid-column:1/-1;gap:10px;margin:0">%s</div>' % ''.join(k(u, 'width:%dpx;height:%dpx' % (size, size)) for u in row)
         shoot(chrome, '<!doctype html><style>body{margin:0;padding:20px;display:grid;grid-template-columns:repeat(%d,480px);gap:36px;background:#e9e8e4;font:20px sans-serif}'
               'i.k{display:block;background-size:cover;-webkit-mask:url(%s) 0 0/100%% 100%%}u{display:block;width:150px;height:150px;image-rendering:pixelated!important}.s{display:flex;gap:15px;margin-top:14px}</style>%s' % (w, squircle(), cells),
-              os.path.join(root, 'sheet.png'), 40 + 480 * w + 36 * (w - 1), 20 + 880 * math.ceil(len(options) / w))
+              os.path.join(root, 'sheet.png'), 40 + 480 * w + 36 * (w - 1), 20 + 868 * math.ceil(len(options) / w) + (size + 20 if near else 0))
     print(os.path.join(root, 'sheet.png'))
 
 
@@ -328,7 +349,7 @@ def export(args):
                  ('adaptive-background.png', full_page(layer_svg(args.svg, lambda i: i == 'background')), False)]
     for name, _, _ in jobs:
         keep_old(os.path.join(out, name), backup)
-    with ThreadPoolExecutor(3) as pool:
+    with ThreadPoolExecutor(2) as pool:
         list(pool.map(lambda j: shoot(args.chrome, j[1], os.path.join(out, j[0]), 1024, 1024, j[2]), jobs))
     for name, _, transparent in jobs:
         path = os.path.join(out, name)
@@ -364,6 +385,7 @@ def main():
     sub = ap.add_subparsers(dest='cmd', required=True)
     p = sub.add_parser('neighbors')
     p.add_argument('category', nargs='?', default='')
+    p.add_argument('--search', help='App Store search words instead of a category')
     p.add_argument('--ids', help='comma-separated App Store ids instead of a category')
     p.add_argument('-n', type=int, default=11)
     p.add_argument('-o', '--out', required=True)
