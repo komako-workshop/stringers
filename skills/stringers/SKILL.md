@@ -39,6 +39,7 @@ When the message names a command from the table below (`/paywall`, or with the p
 | `/review-notes` | [tools/review-notes.md](tools/review-notes.md) | Read the sign-in, permission and purchase code, write `REVIEW_NOTES.md` (only that file) from what the code shows, leave what only the user knows as visible TODOs, and list them. |
 | `/security-audit` | [tools/security-audit.md](tools/security-audit.md) | Run the read-only scan, read what it cannot decide (paid checks, server functions), list leaks and open data by damage, name what is fine, then wait for the user to pick what to fix. |
 | `/brand-style` | [tools/brand-style.md](tools/brand-style.md) | Read every screen, plan a rebuild in Apple's iOS system style (or a named brand's), one screen pattern each, then ask; once agreed, rewrite only the visual layer and check every feature is still there. |
+| `/screenshots` | [tools/screenshots.md](tools/screenshots.md) | Read the app, use only its real screens, plan 5 images from 3 real storefronts, render image 1 and stop; after a yes, deliver all 5 at Apple's current sizes. |
 
 ## Non-negotiable restraint
 

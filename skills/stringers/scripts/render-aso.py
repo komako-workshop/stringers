@@ -2,19 +2,25 @@
 """Render HTML slides to App Store screenshots: exact 1290x2796 RGB PNGs.
 
     python3 render-aso.py slide1.html slide2.html slide3.html -o out/
+    python3 render-aso.py out/1290x2796/*.png -o out/1206x2622 --size 1206x2622   # same images, another accepted size
+    python3 render-aso.py slides/*.html -o out/1290x2796 --strip out/set.png   # plus the whole set in one row
     python3 render-aso.py --compare out/option-1 out/option-2 out/option-3 -o out/compare_options.png
 
-Uses headless Chrome / Chromium (auto-detected, or pass --chrome). With Pillow installed the
-alpha channel is stripped and, given 3+ slides, a search_3up_preview.png is stitched.
+Uses headless Chrome / Chromium (auto-detected, or pass --chrome). Every PNG is checked before it is
+reported: exact pixels, 8-bit RGB, no alpha (App Store Connect rejects alpha). With Pillow installed,
+3+ slides also get a search_3up_preview.png, or the --strip sheet when that is asked for.
 """
 import argparse
 import glob
 import os
 import shutil
+import signal
 import struct
 import subprocess
 import sys
 import tempfile
+import zlib
+from concurrent.futures import ThreadPoolExecutor
 
 W, H = 1290, 2796
 
@@ -40,23 +46,129 @@ def find_chrome():
     return None
 
 
-def png_size(path):
+def png_info(path):
+    """(width, height, bit depth, colour type, has a tRNS chunk). Colour type 2 is RGB, 6 is RGBA."""
     with open(path, 'rb') as f:
-        return struct.unpack('>II', f.read(24)[16:24])
+        data = f.read()
+    w, h, depth, colour = struct.unpack('>IIBB', data[16:26])
+    return w, h, depth, colour, b'tRNS' in (tag for tag, _ in png_chunks(data))
 
 
-def render(chrome, html, png):
-    with tempfile.TemporaryDirectory() as profile:
-        subprocess.run([chrome, '--headless', '--no-sandbox', '--disable-gpu', '--hide-scrollbars',
-                        '--force-device-scale-factor=1', '--window-size=%d,%d' % (W, H),
-                        '--user-data-dir=' + profile, '--screenshot=' + png,
-                        'file://' + os.path.abspath(html)],
-                       check=True, timeout=120, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    if Image:
-        with Image.open(png) as im:
-            im.convert('RGB').save(png)
-    if png_size(png) != (W, H):
-        sys.exit('error: %s is %dx%d, expected %dx%d' % ((png,) + png_size(png) + (W, H)))
+def png_chunks(data):
+    pos = 8
+    while pos < len(data):
+        size, tag = struct.unpack('>I4s', data[pos:pos + 8])
+        yield tag, data[pos + 8:pos + 8 + size]
+        pos += size + 12
+
+
+def drop_alpha(path):
+    """RGBA -> RGB with the standard library only, for machines without Pillow. Slides are opaque."""
+    with open(path, 'rb') as f:
+        chunks = list(png_chunks(f.read()))
+    w, h, depth, colour = struct.unpack('>IIBB', chunks[0][1][:10])
+    if (depth, colour) != (8, 6):
+        return
+    raw = zlib.decompress(b''.join(body for tag, body in chunks if tag == b'IDAT'))
+    stride, prev, out = w * 4, bytearray(w * 4), bytearray()
+    for y in range(h):
+        kind = raw[y * (stride + 1)]
+        line = bytearray(raw[y * (stride + 1) + 1:(y + 1) * (stride + 1)])
+        if kind == 2:
+            line = bytearray((a + b) & 255 for a, b in zip(line, prev))
+        elif kind:
+            for i in range(stride):
+                left, up = (line[i - 4] if i >= 4 else 0), prev[i]
+                if kind == 1:
+                    guess = left
+                elif kind == 3:
+                    guess = (left + up) >> 1
+                else:
+                    corner = prev[i - 4] if i >= 4 else 0
+                    base = left + up - corner
+                    pa, pb, pc = abs(base - left), abs(base - up), abs(base - corner)
+                    guess = left if pa <= pb and pa <= pc else up if pb <= pc else corner
+                line[i] = (line[i] + guess) & 255
+        prev = line
+        rgb = bytearray(w * 3)
+        rgb[0::3], rgb[1::3], rgb[2::3] = line[0::4], line[1::4], line[2::4]
+        out += b'\0' + rgb
+    with open(path, 'wb') as f:
+        f.write(b'\x89PNG\r\n\x1a\n')
+        for tag, body in ((b'IHDR', struct.pack('>IIBBBBB', w, h, 8, 2, 0, 0, 0)),
+                          (b'IDAT', zlib.compress(bytes(out), 6)), (b'IEND', b'')):
+            f.write(struct.pack('>I', len(body)) + tag + body + struct.pack('>I', zlib.crc32(tag + body)))
+
+
+def shoot(chrome, url, png, w, h, tries=3, wait=30):
+    """One screenshot. Headless Chrome sometimes hangs without using CPU, so a stuck one is killed and retried."""
+    code = None
+    for _ in range(tries):
+        if os.path.exists(png):
+            os.remove(png)
+        profile = tempfile.mkdtemp()
+        proc = subprocess.Popen([chrome, '--headless', '--no-sandbox', '--disable-gpu', '--hide-scrollbars',
+                                 '--no-first-run', '--disable-extensions', '--disable-sync',
+                                 '--disable-background-networking', '--disable-component-update',
+                                 '--force-device-scale-factor=1', '--window-size=%d,%d' % (w, h),
+                                 '--user-data-dir=' + profile, '--screenshot=' + png, url],
+                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+        try:
+            code = proc.wait(timeout=wait)
+        except subprocess.TimeoutExpired:
+            code = 'no answer in %ds' % wait
+            if hasattr(os, 'killpg'):
+                os.killpg(proc.pid, signal.SIGKILL)      # its helper processes too
+            else:
+                proc.kill()
+            proc.wait()
+        shutil.rmtree(profile, ignore_errors=True)
+        if os.path.exists(png):
+            with open(png, 'rb') as f:
+                if f.read()[-8:-4] == b'IEND':               # complete, even if Chrome hung on the way out
+                    return
+    sys.exit('error: Chrome made no screenshot of %s in %d tries (last: %s)' % (url, tries, code))
+
+
+def render(chrome, src, png, size=(W, H)):
+    """src is a slide (.html, always laid out at 1290x2796) or a finished 1290x2796 .png.
+    Another size is that image scaled, so nothing reflows."""
+    with tempfile.TemporaryDirectory() as tmp:
+        master = os.path.join(tmp, 'master.png')
+        if src.lower().endswith('.png'):
+            shutil.copy(src, master)
+        else:
+            shoot(chrome, 'file://' + os.path.abspath(src), master, W, H)
+        if Image:
+            with Image.open(master) as im:
+                im = im.convert('RGB')
+                (im if im.size == size else im.resize(size, Image.LANCZOS)).save(png)
+        elif png_info(master)[:2] == size:
+            shutil.copy(master, png)
+            drop_alpha(png)
+        else:
+            page = os.path.join(tmp, 'page.html')
+            with open(page, 'w') as f:
+                f.write('<body style="margin:0"><img src="master.png" style="display:block;width:%dpx;height:%dpx">' % size)
+            shoot(chrome, 'file://' + page, png, *size)
+            drop_alpha(png)
+    info = png_info(png)
+    if info != size + (8, 2, False):
+        sys.exit('error: %s is %dx%d, %d-bit, colour type %d, tRNS %s; expected %dx%d 8-bit RGB without alpha'
+                 % ((png,) + info + size))
+
+
+def strip(pngs, out):
+    """The whole set in one row, the way it reads when someone swipes the product page."""
+    tw, gap = 400, 28
+    rows = [Image.open(p) for p in pngs]
+    th = tw * rows[0].height // rows[0].width
+    sheet = Image.new('RGB', (len(rows) * (tw + gap) + gap, th + 2 * gap), 'white')
+    for i, im in enumerate(rows):
+        sheet.paste(im.resize((tw, th), Image.LANCZOS), (gap + i * (tw + gap), gap))
+        im.close()
+    os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
+    sheet.save(out)
 
 
 def preview_3up(pngs, out):
@@ -100,9 +212,12 @@ def compare_grid(dirs, out):
 
 def main():
     ap = argparse.ArgumentParser(description='Render HTML slides to 1290x2796 RGB App Store screenshots.')
-    ap.add_argument('slides', nargs='*', help='HTML slide file(s), in gallery order')
+    ap.add_argument('slides', nargs='*', help='HTML slides (or finished 1290x2796 PNGs), in gallery order')
     ap.add_argument('--compare', nargs='+', metavar='DIR', help='stitch rendered option dirs into one comparison PNG')
     ap.add_argument('-o', '--out', default='.', help='output directory (or PNG path with --compare)')
+    ap.add_argument('--size', default='%dx%d' % (W, H), metavar='WxH',
+                    help='output pixels; the 1290x2796 layout is scaled to it (e.g. 1206x2622)')
+    ap.add_argument('--strip', metavar='PNG', help='also stitch every slide into one row at this path (needs Pillow)')
     ap.add_argument('--chrome', help='path to a Chrome / Chromium binary (default: auto-detect)')
     args = ap.parse_args()
 
@@ -113,21 +228,31 @@ def main():
     if not args.slides:
         ap.error('slides are required unless --compare is given')
 
+    try:
+        size = tuple(int(n) for n in args.size.lower().split('x'))
+        ratio = size[0] / size[1]
+    except (ValueError, IndexError, ZeroDivisionError):
+        ap.error('--size takes WIDTHxHEIGHT, e.g. 1206x2622')
+    if len(size) != 2 or abs(ratio / (W / H) - 1) > 0.01:
+        ap.error('--size %s has another aspect ratio than %dx%d; lay the slides out again for it' % (args.size, W, H))
+
     chrome = args.chrome or find_chrome()
     if not chrome:
         sys.exit('error: no Chrome / Chromium found; install one or pass --chrome /path/to/chrome')
     if not Image:
-        print('warning: Pillow not installed - PNGs may keep an alpha channel and no 3-up preview '
-              'is made (pip install pillow)', file=sys.stderr)
+        print('warning: Pillow not installed - no preview sheet is made (pip install pillow)', file=sys.stderr)
 
     os.makedirs(args.out, exist_ok=True)
-    pngs = []
-    for html in args.slides:
-        png = os.path.join(os.path.abspath(args.out), os.path.splitext(os.path.basename(html))[0] + '.png')
-        render(chrome, html, png)
-        pngs.append(png)
-        print(png)
-    if Image and len(pngs) >= 3:
+    pngs = [os.path.join(os.path.abspath(args.out), os.path.splitext(os.path.basename(html))[0] + '.png')
+            for html in args.slides]
+    with ThreadPoolExecutor(3) as pool:          # each slide is its own Chrome with its own profile
+        list(pool.map(lambda job: render(chrome, job[0], job[1], size), zip(args.slides, pngs)))
+    for png in pngs:
+        print('%s  %dx%d, 24-bit RGB, no alpha' % ((png,) + size))
+    if Image and args.strip:
+        strip(pngs, args.strip)
+        print(os.path.abspath(args.strip))
+    elif Image and len(pngs) >= 3 and size == (W, H):
         preview = os.path.join(os.path.abspath(args.out), 'search_3up_preview.png')
         preview_3up(pngs, preview)
         print(preview)
