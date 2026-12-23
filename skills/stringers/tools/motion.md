@@ -15,9 +15,9 @@ Find the stack (`package.json`, or the deployment target for SwiftUI), the theme
 
 A wait that ends in a finish (a button that submits, then a success screen) is **one** moment, usually the best in the app. Plan it from the tap to the settled result, so what they pressed turns into what they got; polishing only the last frame leaves the dead wait and the hard cut in place.
 
-Test each candidate: how often does one person see it in a day, and what does the motion tell them that a still screen does not? Many times an hour, or no answer to the second question, means leave it alone. So do tab bars, long lists, settings, text being read or typed, system controls, and warnings, errors or prices at the moment of paying.
+Test each candidate: how often does one person see it in a day, and what does the motion tell them that a still screen does not? Many times an hour, or no answer, means leave it alone. So do tab bars, long lists, settings, text being read or typed, system controls, and warnings, errors or prices at the moment of paying.
 
-Keep 1–3, normally two, and at most one celebration in the whole app. If nothing passes, say so and stop; that is a real answer.
+Keep 1–3, normally two, and at most one celebration in the whole app. If nothing passes, say so and stop.
 
 ## 2. Match each one to the library
 
@@ -39,12 +39,12 @@ In the user's language, short enough to read on one screen. No code, no spring c
 2. For each pick, a numbered block of four short lines:
    - **Where**: the moment in the user's words, plus `file:line` (from numbered output, never counted by hand).
    - **Now → then**: what happens today; what they will see, hear or feel, and about how long it lasts. The time comes from the source; if you shortened it for this screen, say so.
-   - **From**: the motion's name as a link, `https://stringers.io/motion/?m=<slug>` (`/en/motion/` for English), what to look at there, and what will *not* come along (the oranges, the ocean, the 3D). The preview is a showpiece; without this line they expect all of it.
+   - **From**: the motion's name as a link, `https://stringers.io/motion/?m=<slug>` (`/en/motion/` for English), what to look at there, and what will *not* come along (the oranges, the ocean, the 3D). Without this line they expect all of it.
    - **Cost**: new packages (aim for none) and files touched.
 3. **Leave these alone**: two to four places in *this* app, each with its reason in a few words.
 4. One question: which ones to wire in.
 
-Then wait. Do not edit any file in this turn, even when the request says to wire it in: feel is personal, and the preview link is there so they can try it first.
+Then wait. Do not edit any file in this turn, even when the request says to wire it in: feel is personal, and the preview lets them try it first.
 
 ## 4. After they answer: wire it in
 
