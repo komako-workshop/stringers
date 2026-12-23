@@ -36,6 +36,7 @@ When the message names a command from the table below (`/paywall`, or with the p
 | `/onboarding` | [tools/onboarding.md](tools/onboarding.md) | Map the project's first run step by step, pull 3 real pre-paywall flows plus library-wide playbook figures, name 3–6 flaws and a screen-by-screen rebuilt sequence up to the wall, then ask before coding. |
 | `/pricing` | [tools/pricing.md](tools/pricing.md) | Pull what 5–8 comparable apps really charge (est. revenue, paywall-backlash %), recommend a price ladder and wall type with each number traced to an app or playbook sample, then ask before changing products. |
 | `/review-notes` | [tools/review-notes.md](tools/review-notes.md) | Read the sign-in, permission and purchase code, write `REVIEW_NOTES.md` (only that file) from what the code shows, leave what only the user knows as visible TODOs, and list them. |
+| `/icon` | [tools/icon.md](tools/icon.md) | Read what the App does, draw 4 different icon ideas as SVG, put them on a local page next to real App icons, stop for a pick; then refine, export 1024 PNGs and install them. |
 
 ## Non-negotiable restraint
 
