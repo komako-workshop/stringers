@@ -54,7 +54,7 @@ The downloaded source is a self-contained demo file so anyone can preview it sta
 
 1. **Extract the reusable component, drop demo scaffolding:**
    - On SwiftUI, remove `@main struct MotionDemoApp` and extract the core scene/component view with clean props (value, action callbacks, trigger state).
-   - On Expo / React Native, extract the reusable component, remove standalone demo timers/auto-loop harness unless requested, and check `package.json` first for required libraries (`react-native-reanimated`, `react-native-gesture-handler`, `@shopify/react-native-skia`, `expo-haptics`). If a motion uses Skia shaders and the project doesn't have `@shopify/react-native-skia`, tell the user before adding a native dependency — or pick a pure Reanimated alternative from `index.tsv`.
+   - On Expo / React Native, extract the reusable component, remove standalone demo timers/auto-loop harness unless requested, and check `package.json` first for required libraries (`react-native-reanimated`, `react-native-gesture-handler`, `@shopify/react-native-skia`, `expo-haptics`). If a motion uses Skia shaders and the project doesn't have `@shopify/react-native-skia`, tell the user before adding a native dependency — or keep the motion's springs, timings and states and redraw it with the project's own views. Nearly every Expo file draws with Skia, so there is rarely a pure Reanimated alternative to switch to.
 2. **Inherit the project's visual identity:**
    - Replace the demo file's hardcoded `Palette` / colors, fonts, and corner radii with the project's existing `DESIGN.md` or theme tokens.
    - Preserve all existing product features, navigation, and data bindings.

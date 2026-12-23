@@ -42,6 +42,7 @@ When the message names a command from the table below (`/paywall`, or with the p
 | `/screenshots` | [tools/screenshots.md](tools/screenshots.md) | Read the app, use only its real screens, plan 5 images from 3 real storefronts, render image 1 and stop; after a yes, deliver all 5 at Apple's current sizes. |
 | `/de-slop` | [tools/de-slop.md](tools/de-slop.md) | Render the project's screens, name 5–8 AI tells with `file:line`, set a look drawn from this app's own content (no style picker), ask, then rebuild the visuals with every function kept and re-check the renders. |
 | `/icon` | [tools/icon.md](tools/icon.md) | Read what the App does, draw 4 different icon ideas as SVG, put them on a local page next to real App icons, stop for a pick; then refine, export 1024 PNGs and install them. |
+| `/motion` | [tools/motion.md](tools/motion.md) | Read the screens, pick the 1–3 moments that deserve motion and name what to leave still, match each to a library motion with a preview link, then ask; wire in the real source only after the user agrees. |
 
 ## Non-negotiable restraint
 
