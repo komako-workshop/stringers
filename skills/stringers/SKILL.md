@@ -38,6 +38,7 @@ When the message names a command from the table below (`/paywall`, or with the p
 | `/pricing` | [tools/pricing.md](tools/pricing.md) | Pull what 5–8 comparable apps really charge (est. revenue, paywall-backlash %), recommend a price ladder and wall type with each number traced to an app or playbook sample, then ask before changing products. |
 | `/review-notes` | [tools/review-notes.md](tools/review-notes.md) | Read the sign-in, permission and purchase code, write `REVIEW_NOTES.md` (only that file) from what the code shows, leave what only the user knows as visible TODOs, and list them. |
 | `/security-audit` | [tools/security-audit.md](tools/security-audit.md) | Run the read-only scan, read what it cannot decide (paid checks, server functions), list leaks and open data by damage, name what is fine, then wait for the user to pick what to fix. |
+| `/brand-style` | [tools/brand-style.md](tools/brand-style.md) | Read every screen, plan a rebuild in Apple's iOS system style (or a named brand's), one screen pattern each, then ask; once agreed, rewrite only the visual layer and check every feature is still there. |
 
 ## Non-negotiable restraint
 

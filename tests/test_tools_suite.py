@@ -59,6 +59,8 @@ class TestToolRouting(unittest.TestCase):
         for name in ('preflight', 'paywall', 'onboarding', 'pricing', 'review-notes', 'validate'):
 
         for name in ('preflight', 'paywall', 'onboarding', 'pricing', 'review-notes', 'security-audit'):
+
+        for name in ('preflight', 'paywall', 'onboarding', 'pricing', 'review-notes', 'brand-style'):
             self.assertIn(name, tool_names())
 
     def test_every_tool_file_is_routed_and_every_route_resolves(self):
@@ -456,6 +458,78 @@ class TestValidateToolContract(unittest.TestCase):
         for anchor in ('429', 'https://stringers.io/start.html#key', 'https://stringers.io/en/start.html#key',
                        'based on partial data', 'never paste it into the chat', 'give no verdict from memory'):
             self.assertIn(anchor, out)
+
+class TestBrandStyleToolContract(unittest.TestCase):
+    def setUp(self):
+        self.text = read(os.path.join(TOOLS, 'brand-style.md'))
+        self.apple = read(os.path.join(SKILL, 'references', 'apple-ios.md'))
+
+    def test_apple_is_the_default_and_its_spec_stays_in_the_reference(self):
+        self.assertIn('| `/brand-style` |', routing_block())
+        for link in ('(../references/apple-ios.md)', '(../references/craft-floor.md)', '(../references/mobile-stacks.md)'):
+            self.assertIn(link, self.text)
+        self.assertIn('Apple is the default', self.text)
+        self.assertNotRegex(self.text, r'#[0-9A-Fa-f]{6}')      # values have one home: the reference or the brand's file
+
+    def test_other_brands_come_from_the_public_library(self):
+        for url in ('https://stringers.io/brands/index.md', 'https://stringers.io/brands/md/<slug>.md',
+                    'https://stringers.io/brands/refs-zh/<slug>.jpg'):
+            self.assertIn(url, self.text)
+        self.assertIn('describes one particular app', self.text)      # the library's own apple card is not this spec
+
+    def test_steps_come_in_contract_order(self):
+        order = ['## 1. Read the project', '## 2. Decide', '## 3. First reply: the plan, then stop',
+                 '## 4. Build, once they agree', '## 5. Check, then report']
+        positions = [self.text.index(h) for h in order]
+        self.assertEqual(positions, sorted(positions))
+
+    def test_first_turn_reports_with_file_and_line_and_edits_nothing(self):
+        first = self.text[self.text.index('## 3.'):self.text.index('## 4.')]
+        self.assertIn('`file:line`', first)
+        self.assertIn('Then wait', first)
+        self.assertRegex(first, r'no file is edited, created or deleted in this turn')
+
+    def test_features_are_inventoried_before_and_checked_after(self):
+        self.assertIn('**Feature inventory:**', self.text[:self.text.index('## 2.')])
+        self.assertIn('Walk the feature inventory line by line', self.text[self.text.index('## 5.'):])
+        self.assertIn('**Never invent**', self.text)
+        self.assertIn('**No brand assets:**', self.text)
+
+    def test_reference_covers_every_part_the_tool_points_to(self):
+        for section in ('## 2. Pick the archetype', '## 3. Type', '## 4. Color, shape, spacing', '## 5. Parts',
+                        '## 6. Glass, per stack', '## 7. Tells'):
+            self.assertIn(section, self.apple)
+        for archetype in ('**Summary**', '**Log**', '**Chart page**', '**Browse**', '**Detail**', '**Agenda**',
+                          '**Checklist**', '**Settings**', '**Form sheet**'):
+            self.assertIn(archetype, self.apple)
+        self.assertIn('Content never becomes glass', self.apple)
+        self.assertIn('Apple does not publish them', self.apple)      # own working values are labelled as such
+
+    def test_lessons_from_real_runs_stay_in(self):
+        # Two apps rebuilt with a component called `Symbol` type-checked, bundled, and opened to a white screen.
+        self.assertIn('none takes the name of a JavaScript or framework global', self.text)
+        self.assertIn('does not prove that the app opens', self.text)
+        self.assertIn('Call the wrapper `Icon`, never `Symbol`', self.apple)
+        # A floating button above the tab bar covered the amounts in a list.
+        self.assertIn('over rows it hides the amounts', self.apple)
+
+    def test_text_colors_in_the_reference_are_readable(self):
+        def luminance(h):
+            c = [int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+            r, g, b = [v / 12.92 if v <= 0.03928 else ((v + 0.055) / 1.055) ** 2.4 for v in c]
+            return 0.2126 * r + 0.7152 * g + 0.0722 * b
+
+        def contrast(a, b):
+            hi, lo = sorted((luminance(a), luminance(b)), reverse=True)
+            return (hi + 0.05) / (lo + 0.05)
+
+        rows = re.findall(r'(?m)^\| \w+ \| `#\w{6}` \| `(#\w{6})` \| `#\w{6}` \|$', self.apple)
+        self.assertGreaterEqual(len(rows), 8)
+        for text_tint in rows:
+            self.assertGreaterEqual(contrast(text_tint, '#FFFFFF'), 4.5, text_tint)
+        light, dark = re.search(r'\| Secondary label \| `(#\w{6})` \| `(#\w{6})` \|', self.apple).groups()
+        self.assertGreaterEqual(contrast(light, '#F2F2F7'), 4.5)
+        self.assertGreaterEqual(contrast(dark, '#1C1C1E'), 4.5)
 
 
 FIXTURE = {
