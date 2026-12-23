@@ -2,7 +2,7 @@
 
 The user is about to submit and does not know what to put in the name, subtitle and keyword boxes. They want text to paste and a reason to trust it. Two turns: a recommendation from today's search results, then, after a yes, the files.
 
-Turn 1 changes nothing in the project. Drafts and lookups go to `/tmp/stringers-aso-copy/`.
+Turn 1 changes nothing in the project. Drafts and lookups go to `/tmp/stringers-aso-copy/<project>/`.
 
 ## 1. Read what the app does
 
@@ -17,7 +17,7 @@ Country: the one the project names; otherwise US for an English app and CN for a
 Write 10–14 candidate terms a stranger would type: the job, the problem, the object, the audience. Then get facts, in this order:
 
 ```bash
-mkdir -p /tmp/stringers-aso-copy && cd /tmp/stringers-aso-copy
+mkdir -p /tmp/stringers-aso-copy/<project> && cd /tmp/stringers-aso-copy/<project>
 python3 <skill-dir>/scripts/aso-copy.py rank "term one" "term two" … --name "App Name" --country us --save rank.json
 ```
 
