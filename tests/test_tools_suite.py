@@ -447,7 +447,7 @@ class TestMotionToolContract(unittest.TestCase):
     def test_wiring_is_safe_in_a_real_app(self):
         for rule in ('**Reduce Motion is your job**', 'useReducedMotion()', 'accessibilityReduceMotion',
                      'AccessibilityInfo.isReduceMotionEnabled()', 'Not on mount', 'exactly as long as the real wait',
-                     'what you did not verify'):
+                     'what you did not verify', '`react-native-web`'):
             self.assertIn(rule, self.after)
 
 

@@ -1,6 +1,6 @@
 # `/motion` — add motion where it earns its place
 
-The user's app works but feels dead: things snap, numbers jump, finishing something feels like nothing. They want to be told which one or two moments deserve motion, see what it would feel like, and then have it wired in with their own colors and data. Too much motion is a worse result than none, so most of the job is choosing.
+The user's app works but feels dead: things snap, numbers jump, finishing something feels like nothing. They want to know which one or two moments deserve motion, feel it first, then have it wired in with their own colors and data. Too much motion is worse than none, so most of the job is choosing.
 
 The catalog, preview links and performance rules live in [../references/motion.md](../references/motion.md). Read it now. Where it says to implement at once or offer three candidates, this file wins.
 
@@ -82,6 +82,6 @@ Put the values in named constants at the top of the component, with one comment 
 - **Reduce Motion is your job**; the Expo files ignore it. Remove travel, bounce, rolling and particles; keep the final state and a short fade. Reanimated `useReducedMotion()`, React Native `AccessibilityInfo.isReduceMotionEnabled()` plus its `reduceMotionChanged` event, SwiftUI `accessibilityReduceMotion`.
 - One light haptic at the finish, only if the haptics package is already there.
 
-**Check it.** Run the project's typecheck or build. Read the diff once against the list above and confirm the dependency list did not change.
+**Check it.** Run the project's typecheck or build, re-read the diff against the list above, and confirm no dependency was added. If the project has `react-native-web`, also check that every React Native export you use exists there (`useAnimatedValue` does not): types pass, and the screen goes blank.
 
-**Reply**, short: what now moves and how to see it (which screen, which taps), files changed, the one constant to change if it feels too fast or too bouncy, and what you did not verify. Feel on a real phone is always in that last part, because you have not held it.
+**Reply**, short: what now moves and how to see it (which screen, which taps), files changed, the one constant to change if it feels too fast or too bouncy, and what you did not verify. Feel on a real phone is always in that last part.
