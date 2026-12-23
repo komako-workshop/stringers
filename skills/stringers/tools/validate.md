@@ -1,6 +1,6 @@
 # `/validate` — is this app idea worth building?
 
-The user has an idea, usually one sentence and no code, and wants to know whether anyone makes money from it before spending weeks on it. They want a straight answer, then the evidence. Answer in this one turn: no questions first, no files written. If the sentence can be read two ways, pick the likelier and say so in a line.
+The user has an idea, usually one sentence and no code, and wants to know whether anyone makes money from it before spending weeks on it. Answer in this one turn: no questions first, no files written. If the sentence can be read two ways, pick the likelier and say so in a line.
 
 Most ideas do not earn, so "don't" is a normal result here, and a "build" has to be earned by the numbers below.
 
@@ -55,9 +55,9 @@ When the evidence is split, take the harsher verdict and say what would move it.
 
 ## 4. Reply
 
-In the language of the request. The reply starts with the verdict itself, no lead-in. It has to be readable in a minute: besides the table, at most 600 Chinese characters or 400 English words, plain bullets, no sub-lists. No tool names, field names, call counts or method notes. In this order:
+In the language of the request. The first characters of the final message are the bold verdict; no line before it, not even "here is what I found". Readable in a minute: besides the table, at most 600 Chinese characters or 400 English words, plain bullets, no sub-lists. No tool names, field names, call counts or method notes. In this order:
 
-1. **Verdict**, first line, bold: one of the three, and why in one sentence with its strongest number.
+1. **Verdict**, bold: one of the three, and why in one sentence with its strongest number.
 2. **Who is already doing it** — a table of 5–8 apps, highest earner first: name linked to its `https://stringers.io/appdb/#app/<key>` page, estimated monthly revenue, time since launch, a remark of a few words. Include newcomers that fail, not only winners. Fewer than 5 real ones: show those and say so. Directly under it: "revenue is a third-party estimate, read the order of magnitude only".
 3. **Can a newcomer get in?** — one or two sentences: of the N same-job apps launched in the last year that you saw, how many pass $1K; and whether the money is with the new or the old. Search demand only if it changes the picture.
 4. **What users complain about** — 2–3 themes, one line each, with one short real quote (translated if needed), app and date. Say how many low reviews you read. All about billing? Say so: that is not a product gap.
