@@ -2,7 +2,7 @@
 """Render HTML slides to App Store screenshots: exact 1290x2796 RGB PNGs.
 
     python3 render-aso.py slide1.html slide2.html slide3.html -o out/
-    python3 render-aso.py slides/*.html -o out/1206x2622 --size 1206x2622      # same layout, another accepted size
+    python3 render-aso.py out/1290x2796/*.png -o out/1206x2622 --size 1206x2622   # same images, another accepted size
     python3 render-aso.py slides/*.html -o out/1290x2796 --strip out/set.png   # plus the whole set in one row
     python3 render-aso.py --compare out/option-1 out/option-2 out/option-3 -o out/compare_options.png
 
@@ -130,24 +130,28 @@ def shoot(chrome, url, png, w, h, tries=3, wait=30):
     sys.exit('error: Chrome made no screenshot of %s in %d tries (last: %s)' % (url, tries, code))
 
 
-def render(chrome, html, png, size=(W, H)):
-    """Slides are always laid out at 1290x2796; another size is that render scaled, so nothing reflows."""
-    shoot(chrome, 'file://' + os.path.abspath(html), png, W, H)
-    if size != (W, H) and Image:
-        with Image.open(png) as im:
-            im.convert('RGB').resize(size, Image.LANCZOS).save(png)
-    elif size != (W, H):
-        with tempfile.TemporaryDirectory() as tmp:
-            master, page = os.path.join(tmp, 'master.png'), os.path.join(tmp, 'page.html')
-            shutil.move(png, master)
+def render(chrome, src, png, size=(W, H)):
+    """src is a slide (.html, always laid out at 1290x2796) or a finished 1290x2796 .png.
+    Another size is that image scaled, so nothing reflows."""
+    with tempfile.TemporaryDirectory() as tmp:
+        master = os.path.join(tmp, 'master.png')
+        if src.lower().endswith('.png'):
+            shutil.copy(src, master)
+        else:
+            shoot(chrome, 'file://' + os.path.abspath(src), master, W, H)
+        if Image:
+            with Image.open(master) as im:
+                im = im.convert('RGB')
+                (im if im.size == size else im.resize(size, Image.LANCZOS)).save(png)
+        elif png_info(master)[:2] == size:
+            shutil.copy(master, png)
+            drop_alpha(png)
+        else:
+            page = os.path.join(tmp, 'page.html')
             with open(page, 'w') as f:
                 f.write('<body style="margin:0"><img src="master.png" style="display:block;width:%dpx;height:%dpx">' % size)
             shoot(chrome, 'file://' + page, png, *size)
-    if Image:
-        with Image.open(png) as im:
-            im.convert('RGB').save(png)
-    else:
-        drop_alpha(png)
+            drop_alpha(png)
     info = png_info(png)
     if info != size + (8, 2, False):
         sys.exit('error: %s is %dx%d, %d-bit, colour type %d, tRNS %s; expected %dx%d 8-bit RGB without alpha'
@@ -208,7 +212,7 @@ def compare_grid(dirs, out):
 
 def main():
     ap = argparse.ArgumentParser(description='Render HTML slides to 1290x2796 RGB App Store screenshots.')
-    ap.add_argument('slides', nargs='*', help='HTML slide file(s), in gallery order')
+    ap.add_argument('slides', nargs='*', help='HTML slides (or finished 1290x2796 PNGs), in gallery order')
     ap.add_argument('--compare', nargs='+', metavar='DIR', help='stitch rendered option dirs into one comparison PNG')
     ap.add_argument('-o', '--out', default='.', help='output directory (or PNG path with --compare)')
     ap.add_argument('--size', default='%dx%d' % (W, H), metavar='WxH',
@@ -248,7 +252,7 @@ def main():
     if Image and args.strip:
         strip(pngs, args.strip)
         print(os.path.abspath(args.strip))
-    elif Image and len(pngs) >= 3:
+    elif Image and len(pngs) >= 3 and size == (W, H):
         preview = os.path.join(os.path.abspath(args.out), 'search_3up_preview.png')
         preview_3up(pngs, preview)
         print(preview)
