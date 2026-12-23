@@ -1,6 +1,6 @@
 # `/aso-copy` — App Store name, subtitle and keywords that people really search for
 
-The user is about to submit and does not know what to put in the name, subtitle and keyword boxes. They fear nobody will find the app. They want text to paste, and a reason to believe in it. Two turns: a recommendation from today's search results, then, after a yes, the files.
+The user is about to submit and does not know what to put in the name, subtitle and keyword boxes. They want text to paste and a reason to trust it. Two turns: a recommendation from today's search results, then, after a yes, the files.
 
 Turn 1 changes nothing in the project. Drafts and lookups go to `/tmp/stringers-aso-copy/`.
 
@@ -21,9 +21,9 @@ mkdir -p /tmp/stringers-aso-copy && cd /tmp/stringers-aso-copy
 python3 <skill-dir>/scripts/aso-copy.py rank "term one" "term two" … --country us --save rank.json
 ```
 
-This is Apple's public search: the first apps, their rating counts, their age, and whether the search box itself suggests the term. It needs no key. Its order is close to the phone's, not identical.
+This is Apple's public search: the first apps, their rating counts, their age, and whether the search box itself suggests the term. It needs no key. Its order is close to the phone's.
 
-Then popularity: `check_aso_keywords`, called as in [../references/aso.md](../references/aso.md) Step 2 (open it for the call only; the screenshot steps are another command). Send the best 5–10 terms, 5 per call, two calls at most, since the free trial has a daily limit. If it answers 401, 403 or 429, go on with `rank` alone and say in one line that popularity could not be read today, with the key link from `SKILL.md`. "Not read today" and "no data" are different facts; do not swap them.
+Then popularity: `check_aso_keywords`, called as in [../references/aso.md](../references/aso.md) Step 2 (for the call only). Send the best 5–10 terms, 5 per call, two calls at most, since the free trial has a daily limit. If it answers 401, 403 or 429, go on with `rank` alone and say in one line that popularity could not be read today, with the key link from `SKILL.md`. "Not read today" and "no data" are different facts; do not swap them.
 
 How to read it:
 
@@ -41,7 +41,7 @@ Drop: names of other apps, anything the app does not do, and hot words with no r
 curl -sL https://developer.apple.com/app-store/search/ | python3 -c 'import re,sys,html; t=re.sub(r"\s+"," ",html.unescape(re.sub(r"<[^>]+>"," ",sys.stdin.read()))); i=t.find("Keywords are limited"); print(t[i:i+1500])'
 ```
 
-As read on 2026-12-23: name 30, subtitle 30, keywords 100, promotional text 170. Commas without spaces; a space only inside a phrase. A plural is a duplicate of its singular. No word twice across name, subtitle, keywords and category. No other app's name, and no price in name or subtitle (Guideline 2.3.7). Promotional text does not affect search. Apple's pages disagree on the keyword box: "100 characters" here, "100 bytes" and "more than two characters" each in App Store Connect Help. That matters for Chinese, where one character is three bytes: put the strongest terms first, use the box up to 100 characters anyway, and pass on the cut-off the script prints in case App Store Connect refuses it. If the page now says something else, follow the page.
+As read on 2026-12-23: name 30, subtitle 30, keywords 100, promotional text 170. Commas without spaces; a space only inside a phrase. A plural is a duplicate of its singular. No word twice across name, subtitle, keywords and category. No other app's name, and no price in name or subtitle (Guideline 2.3.7). Promotional text does not affect search. Apple's pages disagree on the keyword box: "100 characters" here, "100 bytes" and "more than two characters" each in App Store Connect Help. For Chinese, one character is three bytes: put the strongest terms first, use the 100 characters anyway, and pass on the cut-off the script prints. If the page now says something else, follow the page.
 
 ## 4. Write two versions
 
@@ -49,7 +49,7 @@ As read on 2026-12-23: name 30, subtitle 30, keywords 100, promotional text 170.
 
 - **Name**: brand, then the one term with the best mix of fit and room. It must still read as a name.
 - **Subtitle**: the next term, as a phrase a person would say. Not a list of nouns, no claim the code cannot back.
-- **Keywords**: single words that combine with the name and subtitle into more searches; fill the box, but never with a word that brings the wrong people. Chinese: whole terms, no piece already used above.
+- **Keywords**: single words that combine with the name and subtitle into more searches; below 85 of 100 the box is unfinished. Fill it from the screens (objects, places, moments, other ways to say the job), never with a word that brings the wrong people. Chinese: short terms of 2–4 characters, no piece already used above.
 - **Promotional text** (one or two sentences) and the **first three lines of the description**: what is better in the user's life, then how, then what makes this app different. Shared by both versions.
 
 Save both as `draft.json` (the format is in the script's `--help`), and let the script count. Never state a count you did not get from it:
@@ -62,7 +62,7 @@ Fix every `MUST FIX`. Fix each `LOOK AT` or have a reason: an everyday word that
 
 ## 5. Turn 1: the reply
 
-In the user's language; the store text stays in the app's language. **At most 40 lines (blank ones not counted) and 400 words (or 650 Chinese characters), store text included.** The user reads it once and decides; whatever does not change the decision goes. No field names, file formats or script output. In this order:
+In the user's language; the store text stays in the app's language. **At most 35 lines (blank ones not counted) and 350 words (or 600 Chinese characters), store text included.** The user reads it once and decides; whatever does not change the decision goes, code problems included unless a claim in the text depends on them. No field names, file formats or script output. In this order:
 
 1. One sentence: what to bet on, and why that and not the hot word.
 2. **Recommended**: three lines, one each for name, subtitle and keywords: the label, the text in `inline code`, the count (27/30).
@@ -70,7 +70,7 @@ In the user's language; the store text stays in the app's language. **At most 40
 4. **Left alone on purpose**: 2–3 hot words or brands, half a line each with the fact that decided it.
 5. **Alternative**: the same three fields, and one line on when to prefer it.
 6. Promotional text with its count, and the three description lines, as plain quoted lines.
-7. One line: country, date and source; ranking and downloads cannot be promised.
+7. One line: country, date and source; for Chinese or Japanese, the keyword to stop after if the box counts bytes; ranking and downloads cannot be promised.
 
 End with one question: use the recommended version, the alternative, or change a word? Then stop. Write no project file in this turn.
 
