@@ -1,0 +1,676 @@
+#!/usr/bin/env python3
+"""stringer-security: a deterministic, read-only security scan for mobile apps before launch.
+Standard library only, one file. Part of komako-workshop/stringers (MIT).
+
+  stringer-security [PROJECT_DIR]     scan an Expo / React Native / SwiftUI / Flutter app and its backend folder
+  stringer-security . --json          the same report, machine-readable
+
+Exit codes: 0 = no CRITICAL finding, 1 = usage or scanner error, 2 = at least one CRITICAL finding.
+
+It reads files and the local git history, and nothing else: no network, no database, no writes. Secret values
+are never printed, only their first characters. The report has four parts:
+  findings   what the text of the code or rules proves
+  read       places where the answer depends on what the code means; somebody has to open them
+  cleared    things that look like a leak and are not (public client keys, public read-only content)
+  not seen   what this repository cannot show (tables or rules that only exist in a dashboard)"""
+import base64, json, os, re, subprocess, sys, time
+
+VERSION = '1.0.0'
+SEVERITIES = ('CRITICAL', 'HIGH', 'WARN')
+MAX_FILE_BYTES = 500000
+SKIP_DIRS = {'node_modules', 'Pods', 'Carthage', 'DerivedData', 'build', 'dist', 'vendor', 'venv', '__pycache__',
+             'coverage', 'SourcePackages', 'xcuserdata', '.git', '.expo', '.next', '.dart_tool', '.gradle', '.build',
+             '.claude', '.cursor', '.codex', '.agents'}
+SKIP_DIR_SUFFIXES = ('.framework', '.xcframework', '.xcassets', '.xcarchive', '.app', '.bundle', '.dSYM')
+SERVER_DIRS = {'supabase', 'functions', 'server', 'backend', 'api', 'cloudfunctions', 'workers', 'worker'}
+TOOLING_DIRS = {'scripts', 'tools', 'ci', '.github', 'docs'}
+TEST_RE = re.compile(r'(?:^|/)(?:tests?|__tests__|__mocks__|e2e|fixtures|[A-Za-z]*(?:UI)?Tests)/|\.(?:test|spec)\.[jt]sx?$|Tests?\.swift$')
+CODE_EXTS = {'.js', '.jsx', '.ts', '.tsx', '.mjs', '.cjs', '.swift', '.m', '.mm', '.h', '.dart', '.kt', '.java', '.py'}
+CONFIG_EXTS = {'.json', '.plist', '.xcconfig', '.yaml', '.yml', '.toml', '.xml', '.gradle', '.properties', '.sql', '.rules'}
+LOCKFILES = {'package-lock.json', 'yarn.lock', 'pnpm-lock.yaml', 'Podfile.lock', 'Package.resolved', 'pubspec.lock'}
+ENV_RE = re.compile(r'^\.env(?:\..+)?$|^.+\.env$')
+ENV_TEMPLATE_RE = re.compile(r'example|sample|template|dist$', re.I)
+CREDENTIAL_FILE_RE = re.compile(r'(?:^|/)(?:[^/]*service[-_]?account[^/]*\.json|[^/]*firebase-adminsdk[^/]*\.json|'
+                                r'AuthKey_[^/]+\.p8|[^/]+\.(?:p12|jks|keystore))$', re.I)
+PLACEHOLDER_RE = re.compile(r'your|example|placeholder|x{4,}|\.\.\.|<[^>]*>|change[-_]?me|redacted|dummy|0{8,}', re.I)
+
+# label, pattern. These grant server-side power or spend money; none of them may sit in an app.
+SECRETS = [
+    ('Anthropic API key', r'sk-ant-[A-Za-z0-9_-]{16,}'),
+    ('OpenRouter API key', r'sk-or-(?:v1-)?[A-Za-z0-9_-]{16,}'),
+    ('OpenAI API key', r'sk-(?!ant-|or-)(?:proj-|svcacct-|admin-)?[A-Za-z0-9_-]{20,}'),
+    ('Stripe secret key', r'[sr]k_(?:live|test)_[A-Za-z0-9_]{12,}'),
+    ('Stripe webhook secret', r'whsec_[A-Za-z0-9_]{16,}'),
+    ('Supabase secret key', r'sb_secret_[A-Za-z0-9_-]{12,}'),
+    ('AWS access key', r'\b(?:AKIA|ASIA)[A-Z0-9]{16}\b'),
+    ('GitHub token', r'gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}'),
+    ('Slack token', r'xox[abprs]-[A-Za-z0-9-]{16,}'),
+    ('Groq API key', r'\bgsk_[A-Za-z0-9]{24,}'),
+    ('Replicate token', r'\br8_[A-Za-z0-9]{24,}'),
+    ('Hugging Face token', r'\bhf_[A-Za-z0-9]{24,}'),
+    ('SendGrid API key', r'\bSG\.[A-Za-z0-9_-]{16,}\.[A-Za-z0-9_-]{16,}'),
+    ('private key', r'-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----'),
+]
+SECRET_RE = [(label, re.compile(p)) for label, p in SECRETS]
+JWT_RE = re.compile(r'eyJ[A-Za-z0-9_-]{8,}\.(eyJ[A-Za-z0-9_-]{8,})\.[A-Za-z0-9_-]{8,}')
+PUBLIC_KEYS = [
+    ('Supabase publishable key', re.compile(r'sb_publishable_[A-Za-z0-9_-]{8,}'),
+     'made to ship in the app; row level security is what protects the data'),
+    ('RevenueCat public SDK key', re.compile(r'\b(?:appl|goog|amzn)_[A-Za-z0-9]{12,}'),
+     'made to ship in the app; it cannot grant a purchase'),
+    ('Stripe publishable key', re.compile(r'\bpk_(?:live|test)_[A-Za-z0-9]{12,}'), 'made to ship in the app'),
+    ('PostHog project key', re.compile(r'\bphc_[A-Za-z0-9]{20,}'), 'write-only analytics key, made to ship in the app'),
+]
+GOOGLE_KEY_RE = re.compile(r'AIza[A-Za-z0-9_-]{30,}')
+GEMINI_RE = re.compile(r'generativelanguage\.googleapis\.com|@google/generative-ai|@google/genai|GoogleGenerativeAI|GenerativeModel\(')
+BUNDLED_ENV_RE = re.compile(r'\b((?:EXPO_PUBLIC|NEXT_PUBLIC|VITE|REACT_APP)_[A-Z0-9_]+)\b')
+SECRET_NAME_RE = re.compile(r'SERVICE_ROLE|SECRET|PRIVATE_KEY|PASSWORD|(?:OPENAI|ANTHROPIC|CLAUDE|OPENROUTER|GEMINI|GROQ|DEEPSEEK|'
+                            r'MISTRAL|REPLICATE|ELEVENLABS|STABILITY|FAL|PERPLEXITY|SENDGRID|RESEND|TWILIO)\w*(?:KEY|TOKEN)')
+
+AI_HOST = (r'api\.openai\.com|api\.anthropic\.com|openrouter\.ai|api\.groq\.com|api\.deepseek\.com|api\.mistral\.ai|'
+           r'generativelanguage\.googleapis\.com|api\.replicate\.com|api\.elevenlabs\.io|fal\.run|api\.x\.ai')
+PAID_CALL_RE = re.compile(AI_HOST + r'|new OpenAI\(|new Anthropic\(|new GoogleGenerativeAI\(|twilio\(|api\.resend\.com')
+AUTH_CHECK_RE = re.compile(r'auth\.getUser\(|auth\.getClaims\(|verifyIdToken\(|(?:context|request|req)\.auth\b|jwtVerify\(|'
+                           r'verifyJWT|jwt\.verify\(|requireAuth|supabase\.auth\.')
+LIMIT_RE = re.compile(r'rate[-_ ]?limit|ratelimit|\bquota|\bcredits?\b|usage|daily|per_?day|throttl|too many|\b429\b|maxInstances', re.I)
+SIGNATURE_RE = re.compile(r'constructEvent|createHmac|timingSafeEqual|signature|(?:headers\.get\(|headers\[)\s*["\'](?:authorization|x-[\w-]+)', re.I)
+
+TOKEN_NAME = r'(?:access|refresh|auth|id|session|bearer|user|api)[-_]?token|jwt|password|passcode|(?<![a-z])token(?![a-z])|session(?!s|[-_]?count)|secret|api[-_]?key'
+TOKEN_NAME_RE = re.compile(TOKEN_NAME, re.I)
+NOT_TOKEN_RE = re.compile(r'push|device|fcm|apns|token[-_]?(?:count|usage|limit)|design|seen|last|count|date|start', re.I)
+PLAIN_STORE = [
+    ('AsyncStorage', re.compile(r'AsyncStorage\.(?:setItem|mergeItem)\(\s*([^,\n]+),([^\n]*)')),
+    ('MMKV', re.compile(r'\b(?:storage|mmkv)\.set\(\s*([^,\n]+),([^\n]*)', re.I)),
+    ('UserDefaults', re.compile(r'(?:UserDefaults\.\w+|defaults)\.set(?:Value)?\(\s*([^,\n]+),\s*forKey:\s*([^\n)]*)')),
+    ('@AppStorage', re.compile(r'@AppStorage\(\s*("[^"]+")\s*\)([^\n]*)')),
+    ('SharedPreferences', re.compile(r'\bprefs?\.setString\(\s*([^,\n]+),([^\n]*)')),
+]
+PAID_FLAG = (r'\b(?:is|has)[-_]?(?:pro|premium|paid|plus|subscribed|subscriber|vip|unlocked|lifetime)\b|'
+             r'\b(?:premium|pro|subscription)[-_]?(?:status|active|unlocked|user|enabled)\b')
+PAID_FLAG_RE = re.compile(PAID_FLAG, re.I)
+PAID_COLUMN_RE = re.compile(r'^(?:is_?(?:pro|premium|paid|admin|subscribed|vip)|has_?(?:pro|premium)|premium\w*|pro_until|plan|tier|role|'
+                            r'subscription\w*|entitlement\w*|credits?\w*|\w+_credits|\w*quota\w*|\w*balance)$', re.I)
+PERSONAL_COLUMN_RE = re.compile(r'^(?:email|phone\w*|full_name|birth\w*|dob|address|user_id|owner_id|author_id|customer_id|token|push_token|'
+                                r'ip|lat|lng|latitude|longitude|password\w*|stripe_customer_id|body|message|mood)$', re.I)
+PERSONAL_PATH_RE = re.compile(r'user|profile|account|member|message|chat|order|payment|purchase|document|passport|health|journal|entr(?:y|ies)|'
+                              r'note|diary|private|receipt|medical|trip|photo|upload|scan|avatar', re.I)
+
+
+class ScanError(Exception):
+    pass
+
+
+def mask(value):
+    """First characters only: enough to recognise the key in a provider's dashboard, useless to anyone else."""
+    if value.startswith('-----'):
+        return 'PEM block'
+    m = re.match(r'(?:sk-ant-|sk-or-|sk-proj-|sb_secret_|sb_publishable_|[srp]k_(?:live|test)_|github_pat_|[a-z]{2,5}[_-])', value)
+    return value[:max(6, min((m.end() if m else 0) + 2, 12))] + '…'
+
+
+def line_of(text, pos):
+    return text.count('\n', 0, pos) + 1
+
+
+def blank(s):
+    return re.sub(r'[^\n]', ' ', s)
+
+
+def strip_comments(text, ext):
+    """Blank comments but keep offsets and line numbers. Strings survive, so a URL's // is not a comment."""
+    if ext == '.sql':
+        pat = r"(?P<c>--[^\n]*|/\*.*?\*/)|'(?:''|[^'])*'"
+    elif ext in ('.py', '.yaml', '.yml', '.toml'):
+        pat = r'(?P<c>(?<![^\s])#[^\n]*)|"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])*\''
+    elif ext in ('.plist', '.xml'):
+        pat = r'(?P<c><!--.*?-->)'
+    else:
+        pat = r'(?P<c>//[^\n]*|/\*.*?\*/)|"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])*\'|`(?:\\.|[^`\\])*`'
+    return re.sub(pat, lambda m: blank(m.group()) if m.group('c') else m.group(), text, flags=re.S)
+
+
+def jwt_role(match):
+    body = match.group(1)
+    try:
+        return str(json.loads(base64.urlsafe_b64decode(body + '=' * (-len(body) % 4))).get('role', ''))
+    except (ValueError, AttributeError):
+        return ''
+
+
+class Scan:
+    def __init__(self, root):
+        self.root = os.path.abspath(root)
+        self.files = {}            # rel path -> text
+        self.findings, self.read, self.cleared, self.unseen = [], [], [], []
+        self._seen, self.env_lines = {}, []
+        self.git = 'not a git repository'
+
+    # ---- reporting
+    def add(self, sev, rule, title, where, why, fix, key=None):
+        """One finding per problem. The same secret, variable or table in more places adds a location."""
+        k = (rule, key or where)
+        old = self._seen.get(k)
+        if old:
+            if where not in old['where']:
+                old['where'].append(where)
+            return
+        f = {'severity': sev, 'rule': rule, 'title': title, 'where': [where], 'why': why, 'fix': fix}
+        self._seen[k] = f
+        self.findings.append(f)
+
+    def note(self, bucket, what, where, why):
+        item = {'what': what, 'where': where, 'why': why}
+        if item not in bucket:
+            bucket.append(item)
+
+    # ---- files
+    def load(self):
+        for d, dirs, names in os.walk(self.root):
+            dirs[:] = sorted(x for x in dirs if x not in SKIP_DIRS and not x.endswith(SKIP_DIR_SUFFIXES))
+            for n in sorted(names):
+                ext = os.path.splitext(n)[1].lower()
+                if n in LOCKFILES or not (ext in CODE_EXTS or ext in CONFIG_EXTS or ENV_RE.match(n)):
+                    continue
+                p = os.path.join(d, n)
+                try:
+                    if os.path.islink(p) or os.path.getsize(p) > MAX_FILE_BYTES:
+                        continue
+                    with open(p, encoding='utf-8', errors='replace') as f:
+                        self.files[os.path.relpath(p, self.root).replace(os.sep, '/')] = f.read()
+                except OSError:
+                    continue
+
+    def zone(self, rel):
+        parts = rel.split('/')[:-1]
+        if TEST_RE.search(rel):
+            return 'test'
+        if any(p in SERVER_DIRS for p in parts):
+            return 'server'
+        if any(p in TOOLING_DIRS for p in parts):
+            return 'tooling'
+        return 'app'
+
+    # ---- 1. keys
+    def scan_keys(self):
+        bundles_env = 'react-native-config' in self.files.get('package.json', '')
+        for rel, raw in self.files.items():
+            name = rel.rsplit('/', 1)[-1]
+            is_env, zone = bool(ENV_RE.match(name)), self.zone(rel)
+            if is_env:
+                self.scan_env(rel, raw, bundles_env and zone == 'app')
+                continue
+            if CREDENTIAL_FILE_RE.search(rel):
+                continue            # reported once, by the git check or scan_credential_files
+            text = raw              # comments included on purpose: a key in a comment is in the repository too
+            for label, value, pos in self.secret_values(text):
+                self.report_secret(label, value, '%s:%d' % (rel, line_of(text, pos)), zone)
+            for m in JWT_RE.finditer(text):
+                if jwt_role(m) == 'anon':
+                    self.note(self.cleared, 'Supabase anon key', '%s:%d' % (rel, line_of(text, m.start())),
+                              'made to ship in the app; row level security is what protects the data')
+            for label, pat, why in PUBLIC_KEYS:
+                for m in pat.finditer(text):
+                    self.note(self.cleared, label, '%s:%d' % (rel, line_of(text, m.start())), why)
+            for m in GOOGLE_KEY_RE.finditer(text):
+                where = '%s:%d' % (rel, line_of(text, m.start()))
+                if zone == 'app' and GEMINI_RE.search(text):
+                    self.report_secret('Google AI (Gemini) key', m.group(), where, zone)
+                elif re.match(r'GoogleService-Info.*\.plist$|google-services\.json$', name) or re.search(r'firebaseapp\.com|authDomain', text):
+                    self.note(self.cleared, 'Firebase config key', where,
+                              'identifies the project and ships in every Firebase app; security rules are what protects the data')
+            if zone == 'app' and os.path.splitext(name)[1].lower() in CODE_EXTS | {'.json', '.plist', '.xcconfig'}:
+                for m in BUNDLED_ENV_RE.finditer(strip_comments(text, os.path.splitext(name)[1].lower())):
+                    self.report_env_name(m.group(1), '%s:%d' % (rel, line_of(text, m.start())))
+
+        for var, where in self.env_lines:
+            if ('KEY-IN-APP', var) in self._seen:
+                self.report_env_name(var, where)
+            elif SECRET_NAME_RE.search(var) and not re.search(r'PUBLISHABLE|ANON', var):
+                self.add('WARN', 'ENV-UNUSED', '%s is still in the env file, but no code reads it' % var, where,
+                         'It is not in the bundle today; the first line of code that reads it puts it there.', 'Delete the line.', var)
+
+    @staticmethod
+    def secret_values(text):
+        for label, pat in SECRET_RE:
+            for m in pat.finditer(text):
+                if label == 'private key' or not PLACEHOLDER_RE.search(m.group()):
+                    yield label, m.group(), m.start()
+        for m in JWT_RE.finditer(text):
+            if jwt_role(m) == 'service_role':
+                yield 'Supabase service_role key', m.group(), m.start()
+
+    def report_secret(self, label, value, where, zone):
+        shown = '%s %s' % (label, mask(value))
+        if zone == 'app':
+            self.add('CRITICAL', 'KEY-IN-APP', '%s is inside the app' % shown, where,
+                     'Anyone can unpack the installed app and read it. ' + self.power(label),
+                     'Revoke this key in the provider dashboard and create a new one that only your server knows; '
+                     'move the call behind a server function that checks who is asking.', value)
+        else:
+            self.add('HIGH', 'KEY-IN-REPO', '%s is written into the repository' % shown, where,
+                     'It does not ship in the app, but everyone with access to the repository or a leaked copy has it. ' + self.power(label),
+                     'Revoke it, then read the new one from a server secret or environment variable.', value)
+
+    @staticmethod
+    def power(label):
+        if 'Supabase' in label:
+            return 'It skips row level security: read, change and delete every row of every table.'
+        if re.search(r'OpenAI|Anthropic|OpenRouter|Groq|Gemini|Replicate|Hugging', label):
+            return 'They can run their own AI requests on your bill.'
+        return 'It acts with your account.'
+
+    def report_env_name(self, var, where):
+        if SECRET_NAME_RE.search(var) and not re.search(r'PUBLISHABLE|ANON', var):
+            self.add('CRITICAL', 'KEY-IN-APP', '%s is compiled into the app' % var, where,
+                     'Variables with this prefix are copied into the bundle at build time, so the value ships to every phone '
+                     'even though it never appears in the source.',
+                     'Revoke the key, store the new one as a server secret without the public prefix, and call it from a server function.', var)
+
+    def scan_env(self, rel, text, bundled):
+        if ENV_TEMPLATE_RE.search(rel):
+            values = [v for v in self.secret_values(text)]
+            if values:
+                self.report_secret(values[0][0], values[0][1], '%s:%d' % (rel, line_of(text, values[0][2])), 'server')
+            else:
+                self.note(self.cleared, 'environment template', rel, 'holds names and placeholders, no real value')
+            return
+        for m in re.finditer(r'^\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(\S+)', text, re.M):
+            var, where = m.group(1), '%s:%d' % (rel, line_of(text, m.start(1)))
+            if BUNDLED_ENV_RE.fullmatch(var):
+                self.env_lines.append((var, where))
+            elif bundled:
+                for label, value, _ in self.secret_values(m.group(2)):
+                    self.report_secret(label, value, where, 'app')
+
+    # ---- 2. Supabase
+    def scan_sql(self):
+        sql = [r for r in self.files if r.endswith('.sql') and not TEST_RE.search(r)]
+        sql.sort(key=lambda r: (0 if '/migrations/' in '/' + r else 1, r))
+        tables, policies, dynamic = {}, {}, None
+        name = r'(?:"?(\w+)"?\.)?"?(\w+)"?'
+        for rel in sql:
+            text = strip_comments(self.files[rel], '.sql')
+            at = lambda pos: '%s:%d' % (rel, line_of(text, pos))
+            if re.search(r'execute\s+format\([^;]*enable\s+row\s+level\s+security', text, re.I):
+                dynamic = rel
+            events = []
+            for m in re.finditer(r'\bcreate\s+table\s+(?:if\s+not\s+exists\s+)?' + name + r'\s*\(', text, re.I):
+                events.append((m.start(), 'table', m))
+            for kind, pat in (('drop', r'\bdrop\s+table\s+(?:if\s+exists\s+)?' + name),
+                              ('rls', r'\balter\s+table\s+(?:if\s+exists\s+)?(?:only\s+)?' + name + r'\s+(enable|disable)\s+row\s+level\s+security'),
+                              ('column', r'\balter\s+table\s+(?:if\s+exists\s+)?(?:only\s+)?' + name + r'\s+((?:add\s+(?:column\s+)?[^;]*))'),
+                              ('policy', r'\bcreate\s+policy\s+("[^"]+"|\w+)\s+on\s+' + name + r'([^;]*)'),
+                              ('nopolicy', r'\bdrop\s+policy\s+(?:if\s+exists\s+)?("[^"]+"|\w+)\s+on\s+' + name),
+                              ('guard', r'\b(?:revoke|grant)\s+update\s*(?:\([^)]*\))?[^;]*?\bon\s+(?:table\s+)?' + name + r'[^;]*'),
+                              ('trigger', r'\bcreate\s+(?:or\s+replace\s+)?trigger\s+\w+\s+before\s+(?:insert\s+or\s+)?update[^;]*?\bon\s+' + name)):
+                events += [(m.start(), kind, m) for m in re.finditer(pat, text, re.I)]
+            for pos, kind, m in sorted(events, key=lambda e: e[0]):
+                g = m.groups()
+                schema, table = (g[1], g[2]) if kind in ('policy', 'nopolicy') else (g[0], g[1])
+                if (schema or 'public').lower() != 'public':
+                    continue
+                table = table.lower()
+                if kind == 'table':
+                    end, depth = m.end(), 1
+                    while end < len(text) and depth:
+                        depth += {'(': 1, ')': -1}.get(text[end], 0)
+                        end += 1
+                    cols = [c.lower() for c in re.findall(r'(?:^|,)\s*"?(\w+)"?\s+\w', re.sub(r'\([^()]*\)', '', text[m.end():end - 1]))]
+                    tables.setdefault(table, {'at': at(pos), 'rls': None, 'cols': set(), 'guard': False})['cols'].update(cols)
+                elif kind == 'drop':
+                    tables.pop(table, None)
+                    policies.pop(table, None)
+                elif kind == 'policy':
+                    policies.setdefault(table, {})[g[0].strip('"')] = (g[3], at(pos))
+                elif kind == 'nopolicy':
+                    policies.get(table, {}).pop(g[0].strip('"'), None)
+                elif table in tables:
+                    if kind == 'rls':
+                        tables[table]['rls'] = (g[2].lower() == 'enable', at(pos))
+                    elif kind == 'column':
+                        tables[table]['cols'].update(c.lower() for c in re.findall(r'add\s+(?:column\s+)?(?:if\s+not\s+exists\s+)?"?(\w+)', g[2], re.I))
+                    else:
+                        tables[table]['guard'] = True
+            self.scan_buckets(text, at)
+            for m in re.finditer(r'\bcreate\s+(?:or\s+replace\s+)?function\s+' + name + r'.*?(?:\$\w*\$).*?(?:\$\w*\$)[^;]*', text, re.I | re.S):
+                if re.search(r'security\s+definer', m.group(), re.I) and not re.search(r'auth\.uid\(\)|returns\s+trigger', m.group(), re.I):
+                    self.note(self.read, 'function `%s` skips row level security and never looks at who is calling' % m.group(2), at(m.start()),
+                              'Can the app call it through rpc(), and does it return or change other people\'s rows?')
+        for table, t in sorted(tables.items()):
+            if not (t['rls'] and t['rls'][0]):
+                where = t['rls'][1] if t['rls'] else t['at']
+                if dynamic and not t['rls']:
+                    self.note(self.read, 'table `%s` has no explicit row level security' % table, where, 'A loop in %s may enable it; check that it covers this table.' % dynamic)
+                    continue
+                self.add('CRITICAL', 'TABLE-OPEN', 'table `%s` has row level security %s' % (table, 'switched off' if t['rls'] else 'never switched on'), where,
+                         'The app\'s public key is enough to read, change and delete every row in it.',
+                         'alter table public.%s enable row level security; then one policy per action, limited to the owner.' % table, table)
+                continue
+            self.scan_policies(table, t, policies.get(table, {}))
+        self.table_names(tables, bool(sql))
+
+    def scan_policies(self, table, t, policies):
+        personal = sorted(c for c in t['cols'] if PERSONAL_COLUMN_RE.match(c))
+        paid = sorted(c for c in t['cols'] if PAID_COLUMN_RE.match(c))
+        for name, (body, where) in policies.items():
+            cmd = re.search(r'\bfor\s+(select|insert|update|delete|all)\b', body, re.I)
+            cmd = cmd.group(1).lower() if cmd else 'all'
+            to = re.search(r'\bto\s+([\w,\s]+?)(?=\s+(?:using|with)\b|\s*$)', body, re.I)
+            if to and re.fullmatch(r'\s*(?:service_role|postgres|supabase_admin)\s*', to.group(1), re.I):
+                continue
+            conds = [re.sub(r'[\s()"]+', '', c).lower() for c in re.split(r'\busing\b|\bwith\s+check\b', body, flags=re.I)[1:]]
+            always = any(c in ('true', '1=1') for c in conds)
+            signed_in = any(re.fullmatch(r"(?:select)?auth\.(?:role='authenticated'|uidisnotnull)", c) for c in conds)
+            if always and to and re.fullmatch(r'\s*authenticated\s*', to.group(1), re.I):
+                always, signed_in = False, True
+            who = 'anyone with the app' if always else 'any signed-in user'
+            if always or signed_in:
+                if cmd == 'select' and not personal:
+                    self.note(self.cleared, 'table `%s` is readable by everyone' % table, where, 'read-only and has no personal columns; fine for public content')
+                elif cmd == 'select':
+                    self.add('CRITICAL' if always else 'HIGH', 'POLICY-WIDE', 'policy "%s" lets %s read all of `%s`' % (name, who, table), where,
+                             'The table holds %s for every user.' % ', '.join(personal), 'Limit it to the owner, or publish only the safe columns through a view.')
+                else:
+                    self.add('HIGH' if cmd == 'insert' else 'CRITICAL', 'POLICY-WIDE', 'policy "%s" lets %s %s rows in `%s`' % (name, who, 'read, change and delete' if cmd == 'all' else cmd, table), where,
+                             'The condition does not check whose row it is.', 'Compare auth.uid() with the owner column in both USING and WITH CHECK.')
+            elif cmd in ('update', 'all') and paid and not t['guard'] and 'auth.uid' in ''.join(conds):
+                self.add('HIGH', 'SELF-UPGRADE', 'users can edit their own `%s` in `%s`' % ('`, `'.join(paid), table), where,
+                         'Row level security limits which row, not which column. One request with the public key and the user\'s own login changes it, no purchase needed.',
+                         'Let only the server write %s: move it to a table users can only read, or grant update on the other columns only.' % ', '.join(paid), table)
+
+    def scan_buckets(self, text, at):
+        for m in re.finditer(r'insert\s+into\s+storage\.buckets\s*\(([^)]*)\)\s*values\s*([^;]*)', text, re.I):
+            cols = [c.strip().strip('"').lower() for c in m.group(1).split(',')]
+            if 'public' not in cols:
+                continue
+            for row in re.finditer(r'\(([^)]*)\)', m.group(2)):
+                vals = [v.strip().strip("'") for v in row.group(1).split(',')]
+                if len(vals) == len(cols) and vals[cols.index('public')].lower() == 'true':
+                    self.note(self.read, 'storage bucket `%s` is public' % vals[0], at(m.start()), 'Every file has a link that works without a login. Is any of it private?')
+
+    def table_names(self, tables, has_sql):
+        used = {}
+        for rel, text in self.files.items():
+            if os.path.splitext(rel)[1] in CODE_EXTS and re.search(r'supabase', text, re.I):
+                for m in re.finditer(r'(?<!storage)(?<!Array)(?<!Buffer)\s*\.from\(\s*["\'`](\w+)["\'`]\s*\)', text):
+                    if not re.search(r'storage\s*$', text[max(0, m.start() - 12):m.start()]):
+                        used.setdefault(m.group(1).lower(), '%s:%d' % (rel, line_of(text, m.start(1))))
+        missing = sorted(t for t in used if t not in tables)
+        if missing:
+            self.note(self.unseen, 'Supabase table(s) %s' % ', '.join('`%s`' % t for t in missing), used[missing[0]],
+                      ('no SQL in this repository creates them' if has_sql else 'this repository has no SQL at all')
+                      + ', so row level security can only be checked in the Supabase dashboard')
+
+    # ---- 3. Firebase
+    def scan_firebase(self):
+        found = False
+        for rel, raw in self.files.items():
+            if rel.endswith('.rules'):
+                found = True
+                self.scan_rules(rel, strip_comments(raw, '.rules'))
+            elif rel.endswith('.json') and re.search(r'"\.(?:read|write)"', raw):
+                found = True
+                for m in re.finditer(r'"\.(read|write)"\s*:\s*(true|"[^"]*")', strip_comments(raw, '.json')):
+                    cond, where = m.group(2).strip('"').replace(' ', ''), '%s:%d' % (rel, line_of(raw, m.start()))
+                    if cond == 'true':
+                        self.add('CRITICAL', 'RULES-OPEN', 'Realtime Database `.%s` is open to everyone' % m.group(1), where,
+                                 'No login needed.', 'Move the rule down to $uid and compare it with auth.uid.')
+                    elif cond in ('auth!=null', 'auth.uid!=null'):
+                        self.add('HIGH', 'RULES-WIDE', 'Realtime Database `.%s` only asks for a login' % m.group(1), where,
+                                 'Every account reaches the data under this path.', 'Compare auth.uid with the owner of the node.')
+        uses = next((r for r, t in self.files.items() if self.zone(r) == 'app' and re.search(r'Firestore\.firestore\(|getFirestore\(|FirebaseFirestore\.instance|firestore\(\)', t)), None)
+        if uses and not found:
+            self.note(self.unseen, 'Firestore security rules', uses, 'the app uses Firestore but no .rules file is in this repository; check the rules in the Firebase console')
+
+    def scan_rules(self, rel, text):
+        funcs = {m.group(1): m.group(2) for m in re.finditer(r'\bfunction\s+(\w+)\s*\([^)]*\)\s*\{(.*?)\}', text, re.S)}
+        token = re.compile(r'\bmatch\s+(\S+)\s*\{|\ballow\s+([\w,\s]+?)\s*(?::\s*if\s+([^;]+?))?\s*;|[{}]')
+        stack, service = [], 'Storage' if 'firebase.storage' in text else 'Firestore'
+        rows = {}
+        for m in token.finditer(text):
+            if m.group(1):
+                stack.append(m.group(1))
+            elif m.group(2):
+                path = re.sub(r'^/databases/\{\w+\}/documents|^/b/\{\w+\}/o', '', ''.join(s for s in stack if s)) or '/'
+                rows.setdefault(path, []).append((re.split(r'[,\s]+', m.group(2).strip()), m.group(3) or 'true', '%s:%d' % (rel, line_of(text, m.start()))))
+            elif m.group() == '{':
+                stack.append('')
+            elif stack:
+                stack.pop()
+        for path, allows in rows.items():
+            for ops, cond, where in allows:
+                full = cond
+                for name, body in funcs.items():
+                    if re.search(r'\b%s\s*\(' % name, cond):
+                        full += ' ' + body
+                flat = re.sub(r'[\s()]+', '', cond)
+                body = re.sub(r'\s+|return|;|[()]', '', funcs.get(re.sub(r'\W.*', '', cond.strip()), '')) if re.fullmatch(r'\w+\s*\([^()]*\)', cond.strip()) else flat
+                writes = bool(set(ops) & {'write', 'create', 'update', 'delete'})
+                sensitive = '**' in path or bool(PERSONAL_PATH_RE.search(path))
+                verb = 'read and write' if writes and set(ops) & {'read', 'get', 'list'} else 'write' if writes else 'read'
+                if body == 'true' or (re.search(r'request\.time\s*<', full) and 'request.auth' not in full):
+                    if not writes and not sensitive:
+                        self.note(self.cleared, '%s `%s` is readable by everyone' % (service, path), where, 'read-only and the name does not suggest personal data; fine for public content')
+                    else:
+                        self.add('CRITICAL', 'RULES-OPEN', '%s lets anyone %s `%s`%s' % (service, verb, path, '' if body == 'true' else ' until a date'), where,
+                                 'No login needed; the project id in the app is enough.', 'Put the owner\'s uid in the path and allow only request.auth.uid == uid.')
+                elif body in ('request.auth!=null', 'request.auth.uid!=null'):
+                    if sensitive or writes and set(ops) != {'create'}:
+                        self.add('HIGH' if not sensitive else 'CRITICAL', 'RULES-WIDE', '%s lets any signed-in user %s `%s`' % (service, verb, path), where,
+                                 'It checks that somebody is logged in, not that the data is theirs. A new free account reaches everyone\'s.',
+                                 'Compare request.auth.uid with the uid in the path or the owner field.')
+                elif writes and re.search(r'request\.auth\.uid\s*==', full) and re.search(r'/(?:users?|profiles?|accounts?)/\{\w+\}$', path) \
+                        and not re.search(r'affectedKeys|hasOnly|hasAny|hasAll', full):
+                    hit = self.paid_field()
+                    if hit and hit[0] not in full:      # a rule that names the field is guarding it
+                        self.add('HIGH', 'SELF-UPGRADE', 'users can edit every field of their own `%s`, and `%s` is one the code relies on' % (path, hit[0]), where,
+                                 'They can set it themselves from a script, no purchase needed. It is used at %s.' % hit[1],
+                                 'Block that field with affectedKeys().hasAny([...]) in the update rule and let only the server write it.')
+
+    def paid_field(self):
+        """A paid-status or credit field that code reads from or writes to a Firestore document."""
+        pat = re.compile(r'''(?:data\(\)[?!]?(?:\.|\[["'])|\.get\(["']|\[["'])(isPro|isPremium|plan|tier|role|credits|\w*Credits|premiumUntil|proUntil)\b''')
+        hits = []
+        for rel, text in self.files.items():
+            if self.zone(rel) in ('app', 'server') and re.search(r'firestore', text, re.I):
+                m = pat.search(text)
+                if m:
+                    hits.append((self.zone(rel) != 'server', m.group(1), '%s:%d' % (rel, line_of(text, m.start(1)))))
+        return min(hits)[1:] if hits else None
+
+    # ---- 4. what the app stores and trusts, 5. paid endpoints
+    def scan_code(self):
+        jwt_off = {}
+        for rel, text in self.files.items():
+            if rel.endswith('supabase/config.toml'):
+                section = None
+                for i, line in enumerate(strip_comments(text, '.toml').split('\n'), 1):
+                    m = re.match(r'\s*\[functions\.["\']?([\w-]+)', line)
+                    section = m.group(1) if m else None if line.strip().startswith('[') else section
+                    if section and re.match(r'\s*verify_jwt\s*=\s*false', line):
+                        jwt_off[section] = '%s:%d' % (rel, i)
+        for rel, raw in self.files.items():
+            ext = os.path.splitext(rel)[1].lower()
+            if ext not in CODE_EXTS:
+                continue
+            zone, text = self.zone(rel), strip_comments(raw, ext)
+            if zone == 'app':
+                self.scan_storage(rel, text)
+                m = re.search(AI_HOST, text)
+                if m:
+                    self.note(self.read, 'the app talks to %s directly' % m.group(), '%s:%d' % (rel, line_of(text, m.start())), 'Which key does it send? Whatever it is, it is on the phone.')
+            elif zone == 'server':
+                self.scan_endpoint(rel, text, jwt_off)
+
+    def scan_storage(self, rel, text):
+        for store, pat in PLAIN_STORE:
+            for m in pat.finditer(text):
+                where = '%s:%d' % (rel, line_of(text, m.start()))
+                key = m.group(2) if store == 'UserDefaults' else m.group(1)
+                both = m.group(1) + ' ' + m.group(2)
+                if PAID_FLAG_RE.search(re.sub(r'(?<=[a-z])(?=[A-Z])', '_', both)) or PAID_FLAG_RE.search(both):
+                    self.note(self.read, 'paid status is saved on the phone (%s %s)' % (store, key.strip()), where, 'Is this copy what unlocks paid features, or only a cache of a receipt / server check?')
+                elif TOKEN_NAME_RE.search(key) and not NOT_TOKEN_RE.search(key):
+                    self.add('HIGH', 'TOKEN-PLAIN', 'a login token or password is saved in %s (%s)' % (store, key.strip()), where,
+                             'It is an unencrypted file that a device backup or a jailbroken phone exposes, and it logs in as the user.',
+                             'Keep it in the Keychain (SwiftUI) or expo-secure-store / flutter_secure_storage, and delete the old copy on next launch.', rel + store)
+
+    def local_imports(self, rel, text):
+        """Text of the project files this one imports by relative path: login checks often live in a shared helper."""
+        out = []
+        for m in re.finditer(r'''(?:from\s+|require\(\s*|import\s+)["'](\.{1,2}/[^"']+)["']''', text):
+            base = os.path.normpath(os.path.join(os.path.dirname(rel), m.group(1))).replace(os.sep, '/')
+            for path in (base, base + '.ts', base + '.js', base + '.mjs', base + '/index.ts', base + '/index.js'):
+                if path in self.files:
+                    out.append(strip_comments(self.files[path], os.path.splitext(path)[1]))
+                    break
+        return '\n'.join([''] + out)
+
+    def scan_endpoint(self, rel, text, jwt_off):
+        m = re.search(r'(?:^|/)functions/([\w-]+)/', rel)
+        off = jwt_off.get(m.group(1)) if m else None
+        public = re.search(r'\b(?:Deno\.serve|serve)\s*\(|onRequest\s*\(|export\s+default\s+async\s+function|\bapp\.(?:post|get)\(|\brouter\.(?:post|get)\(', text)
+        callable_fn = re.search(r'\bonCall\s*\(', text)
+        paid = PAID_CALL_RE.search(text)
+        checks = text + self.local_imports(rel, text)
+        authed, limited = bool(AUTH_CHECK_RE.search(checks)), bool(LIMIT_RE.search(checks))
+        if paid and (public or callable_fn):
+            where = '%s:%d' % (rel, line_of(text, paid.start()))
+            if not authed and (off or 'supabase/functions/' not in rel):
+                self.add('HIGH', 'PAID-OPEN', 'a server function spends your AI money and never checks who is calling', where,
+                         'Its address is in the app. Anyone can call it in a loop on your bill.%s' % (' The login check is switched off at %s.' % off if off else ''),
+                         'Verify the user\'s token first, then count calls per user per day and refuse above the limit.')
+            elif not limited:
+                self.add('WARN', 'PAID-NO-LIMIT', 'a server function spends your AI money with no visible limit per user', where,
+                         'One account can call it in a loop.', 'Count calls per user per day on the server and refuse above the limit.')
+        elif off and not authed:
+            if SIGNATURE_RE.search(checks):
+                self.note(self.cleared, 'function `%s` runs without the login check' % m.group(1), off, 'it is a webhook and the code checks a shared secret or signature instead (%s)' % rel)
+            else:
+                self.note(self.read, 'function `%s` runs without the login check' % m.group(1), off, 'What can a stranger make it do? See %s.' % rel)
+
+    # ---- 6. git
+    def run_git(self, *args):
+        try:
+            r = subprocess.run(['git', '-C', self.root, '--no-pager', *args], capture_output=True, timeout=30)
+        except (OSError, subprocess.TimeoutExpired):
+            return None
+        return r.stdout.decode('utf-8', 'replace') if r.returncode == 0 else None
+
+    def scan_git(self):
+        tracked = self.run_git('ls-files', '-z', '--', '.')
+        if tracked is None:
+            self.note(self.unseen, 'git history', '.', 'no git repository here (or git did not answer), so an old committed .env cannot be ruled out')
+            self.scan_credential_files(set())
+            return
+        tracked = set(tracked.split('\0'))
+        self.git = '%s commits' % (self.run_git('rev-list', '--all', '--count') or '0').strip()
+        if (self.run_git('rev-parse', '--is-shallow-repository') or '').strip() == 'true':
+            self.git += ' (shallow clone)'
+            self.note(self.unseen, 'older git history', '.', 'this is a shallow clone; run the scan in a full clone')
+        prefix = (self.run_git('rev-parse', '--show-prefix') or '').strip()
+        log = self.run_git('log', '--all', '--diff-filter=AM', '--name-only', '--format=%x01%h', '--', '.') or ''
+        commits, sha = {}, ''
+        for line in log.split('\n'):
+            if line.startswith('\x01'):
+                sha = line[1:]
+            elif line.startswith(prefix):
+                rel = line[len(prefix):]
+                base = rel.rsplit('/', 1)[-1]
+                if rel and (ENV_RE.match(base) and not ENV_TEMPLATE_RE.search(base) or CREDENTIAL_FILE_RE.search(rel)):
+                    commits.setdefault(rel, []).append(sha)
+        for rel, shas in sorted(commits.items()):
+            secrets = {}
+            if not CREDENTIAL_FILE_RE.search(rel):
+                for sha in shas[:20]:
+                    body = self.run_git('show', '%s:%s%s' % (sha, prefix, rel)) or ''
+                    for label, value, _ in self.secret_values(body):
+                        secrets[value] = '%s %s' % (label, mask(value))
+                    for m in re.finditer(r'^\s*(\w+)\s*=\s*(\S{8,})', body, re.M):
+                        if SECRET_NAME_RE.search(m.group(1)) and not PLACEHOLDER_RE.search(m.group(2)) and m.group(2).strip('"\'') not in secrets:
+                            secrets[m.group(2).strip('"\'')] = '%s %s' % (m.group(1), mask(m.group(2).strip('"\'')))
+                if not secrets:
+                    self.note(self.cleared, '`%s` in git history' % rel, 'commit %s' % shas[-1], 'no secret value recognised in it')
+                    continue
+            else:
+                m = re.search(r'"private_key_id"\s*:\s*"(\w{6})', self.run_git('show', '%s:%s%s' % (shas[0], prefix, rel)) or '')
+                if m:
+                    secrets['id'] = 'key id %s…' % m.group(1)
+            still = rel in tracked
+            self.add('HIGH', 'SECRET-IN-GIT', '`%s` %s git%s' % (rel, 'is committed to' if still else 'was deleted but is still in the history of',
+                                                                ': ' + ', '.join(sorted(secrets.values())) if secrets else ''),
+                     'commit %s' % shas[-1], 'Deleting the file or adding it to .gitignore does not remove it from old commits. Everyone who can clone the repository has it.',
+                     'Revoke every key in it first; that is what makes the old commit harmless.%s' % (' Then git rm --cached and ignore it.' if still else ''), rel)
+        self.scan_credential_files(set(commits))
+        for rel in self.files:
+            base = rel.rsplit('/', 1)[-1]
+            if ENV_RE.match(base) and not ENV_TEMPLATE_RE.search(base) and rel not in tracked and self.run_git('check-ignore', '-q', '--', rel) is None:
+                self.add('WARN', 'ENV-NOT-IGNORED', '`%s` is not in .gitignore' % rel, rel, 'The next `git add .` commits it.', 'Add it to .gitignore.')
+
+    def scan_credential_files(self, reported):
+        for rel in self.files:
+            if CREDENTIAL_FILE_RE.search(rel) and rel not in reported and 'private_key' in self.files[rel]:
+                self.add('WARN', 'CREDENTIAL-FILE', '`%s` is a server credential inside the project folder' % rel, rel,
+                         'It is not committed, but one `git add .` or a build script away from leaking.', 'Keep it outside the project.')
+
+    def run(self):
+        self.load()
+        if not self.files:
+            raise ScanError('no source files found in %s' % self.root)
+        for step in (self.scan_keys, self.scan_sql, self.scan_firebase, self.scan_code, self.scan_git):
+            step()
+        self.findings.sort(key=lambda f: SEVERITIES.index(f['severity']))
+
+
+def render(s, ms):
+    n = {sev: sum(f['severity'] == sev for f in s.findings) for sev in SEVERITIES}
+    out = ['Result: %d critical, %d high, %d warn' % tuple(n[x] for x in SEVERITIES),
+           'Scanned %d files, git: %s, %dms. Nothing left this computer.' % (len(s.files), s.git, ms)]
+    i = 0
+    for sev in SEVERITIES:
+        if n[sev]:
+            out += ['', '%s (%d)' % (sev, n[sev])]
+        for f in (f for f in s.findings if f['severity'] == sev):
+            i += 1
+            out += ['%d. [%s] %s' % (i, f['rule'], f['title']), '   where: ' + ', '.join(f['where']), '   why:   ' + f['why'], '   fix:   ' + f['fix']]
+    for title, bucket in (('READ THESE (the scan cannot decide; open the file)', s.read), ('CLEARED (looks like a leak, is not)', s.cleared),
+                          ('NOT SEEN (not in this repository)', s.unseen)):
+        if bucket:
+            out += ['', title] + ['- %s  %s\n  %s' % (b['where'], b['what'], b['why']) for b in bucket]
+    return '\n'.join(out)
+
+
+def main(argv):
+    args = [a for a in argv if not a.startswith('--')]
+    flags = {a for a in argv if a.startswith('--')}
+    if '--version' in flags:
+        print('stringer-security ' + VERSION)
+        return 0
+    if '--help' in flags or '-h' in argv:
+        print(__doc__)
+        return 0
+    if flags - {'--json'} or len(args) > 1:
+        print('usage: stringer-security [PROJECT_DIR] [--json]', file=sys.stderr)
+        return 1
+    root = args[0] if args else '.'
+    if not os.path.isdir(root):
+        print('stringer-security: not a directory: %s' % root, file=sys.stderr)
+        return 1
+    start = time.time()
+    scan = Scan(root)
+    try:
+        scan.run()
+    except ScanError as e:
+        print('stringer-security: %s' % e, file=sys.stderr)
+        return 1
+    ms = int((time.time() - start) * 1000)
+    if '--json' in flags:
+        print(json.dumps({'version': VERSION, 'files': len(scan.files), 'git': scan.git, 'ms': ms, 'findings': scan.findings,
+                          'read': scan.read, 'cleared': scan.cleared, 'not_seen': scan.unseen}, ensure_ascii=False, indent=2))
+    else:
+        print(render(scan, ms))
+    return 2 if any(f['severity'] == 'CRITICAL' for f in scan.findings) else 0
+
+
+if __name__ == '__main__':
+    sys.exit(main(sys.argv[1:]))

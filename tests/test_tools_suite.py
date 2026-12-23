@@ -57,6 +57,8 @@ class TestToolRouting(unittest.TestCase):
 
     def test_first_tools_exist(self):
         for name in ('preflight', 'paywall', 'onboarding', 'pricing', 'review-notes', 'validate'):
+
+        for name in ('preflight', 'paywall', 'onboarding', 'pricing', 'review-notes', 'security-audit'):
             self.assertIn(name, tool_names())
 
     def test_every_tool_file_is_routed_and_every_route_resolves(self):
@@ -485,6 +487,43 @@ OFFLINE_RUNNER = (
     "socket.socket = socket.create_connection = socket.getaddrinfo = blocked\n"
     "sys.argv = sys.argv[1:]\n"
     "runpy.run_path(sys.argv[0], run_name='__main__')\n")
+
+
+class TestSecurityAuditToolContract(unittest.TestCase):
+    def setUp(self):
+        self.text = read(os.path.join(TOOLS, 'security-audit.md'))
+
+    def test_runs_the_bundled_scan_and_never_reaches_a_live_system(self):
+        self.assertIn('python3 <skill-dir>/scripts/stringer-security .', self.text)
+        self.assertIn('No request to the live app, its database, or its API', self.text)
+        self.assertRegex(self.text, r'Do not deploy, push a migration, or run anything that reaches the live project')
+        self.assertNotRegex(self.text, r'\bcurl\b')
+
+    def test_secrets_stay_out_of_the_chat(self):
+        self.assertIn('**Never open a file that holds secrets**', self.text)
+        self.assertIn('only the first characters', self.text)
+
+    def test_report_leads_with_the_verdict_and_ranks_by_damage(self):
+        report = self.text[self.text.index('## 3. Report'):self.text.index('## 4. Stop and ask')]
+        positions = [report.index(s) for s in ("Don't ship yet", 'Fix before launch', 'Fix soon', 'Can wait', 'Checked, fine',
+                                               'Could not check', 'Only you can do', 'Which ones should I fix?')]
+        self.assertEqual(positions, sorted(positions))
+        for anchor in ('Reply in the language', '**The title is the consequence**', '**Order by damage.**', 'changing the code does not un-leak it'):
+            self.assertIn(anchor, report)
+
+    def test_names_the_four_parts_the_scan_prints(self):
+        scan = read(os.path.join(SKILL, 'scripts', 'stringer-security'))
+        for part in ('READ THESE', 'CLEARED', 'NOT SEEN'):
+            self.assertIn('`%s`' % part, self.text)
+            self.assertIn("'%s (" % part, scan)
+
+    def test_stops_before_any_edit_and_then_fixes_only_what_was_approved(self):
+        stop = self.text[self.text.index('## 4. Stop and ask'):self.text.index('## After the user answers')]
+        self.assertIn('and wait', stop)
+        self.assertIn('Edit nothing before the answer', stop)
+        after = self.text[self.text.index('## After the user answers'):]
+        for anchor in ('only the approved numbers', 'never edit one that may have run', 'never rewrite git history', 'run the scan again', 'revoke the old key'):
+            self.assertIn(anchor, after)
 
 
 class TestPreflightCommandRunsOffline(unittest.TestCase):
