@@ -413,6 +413,11 @@ class TestIconToolContract(unittest.TestCase):
         for call in ('neighbors "', 'board design/icon', 'export design/icon/final/icon.svg'):
             self.assertIn('python3 <skill-dir>/scripts/icon-kit.py ' + call, self.text)
 
+    def test_neighbours_are_for_comparison_only(self):
+        self.assertIn('neighbors --search "', self.text)
+        self.assertIn('comparison only, never a source of shapes', self.text)
+        self.assertIn("neighbors/\\nindex.html\\nsheet.png", read(os.path.join(SKILL, 'scripts', 'icon-kit.py')))   # never committed
+
     def test_steps_come_in_contract_order(self):
         order = ['## 1. Understand the App', '## 2. Draw four directions', '## 3. Hand over the page and stop', '## 4. After they pick']
         positions = [self.text.index(h) for h in order]
@@ -481,6 +486,11 @@ class TestIconKit(unittest.TestCase):
         self.assertIn('circle', front)
         self.assertNotIn('rect', front)
         self.assertIn('viewBox="-256 -256 1536 1536"', front)
+
+    def test_layers_for_icon_composer_carry_no_baked_effects(self):
+        path = self.svg(ICON.replace('<g id="mark">', '<g id="mark" filter="url(#cast)">'))
+        self.assertIn('filter=', self.kit.layer_svg(path, lambda i: True))
+        self.assertNotIn('filter=', self.kit.layer_svg(path, lambda i: True, effects=False))
 
     def test_png_is_cropped_and_loses_its_alpha_without_pillow(self):
         # 4x3 RGBA, one row per filter type that Chrome uses most, pixel value encodes its position

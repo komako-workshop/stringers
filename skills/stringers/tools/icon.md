@@ -72,7 +72,7 @@ python3 <skill-dir>/scripts/icon-kit.py export design/icon/final/icon.svg --dark
 
 Open the exported 1024 PNG once: full square, nothing cut off, no transparent corner.
 
-Reply with where the icon is now, which files changed, where the old one was saved, and the editable source. Then what is left to them: rebuild to see it (Expo Go keeps showing its own icon, a new native build is needed), and optionally assemble `design/icon/final/layers/` in Apple's Icon Composer for the layered glass look on iOS 26, which only works on a Mac. Say that you have not seen it on a device, and that you did not run a trademark search.
+Reply in at most ten short lines: the path of the finished 1024 PNG first, what you changed on the drawing in one sentence, which project files changed, where the old icon and the editable source are. Then what is left to them: rebuild to see it (Expo Go keeps showing its own icon, a new native build is needed), and optionally assemble `design/icon/final/layers/` in Apple's Icon Composer for the layered glass look on iOS 26, which only works on a Mac. Say that you have not seen it on a device, and that you did not run a trademark search.
 
 - **They want changes, not a pick** → change what they named, keep the numbers of the untouched directions, run `board` again, stop again.
 - **"None of these"** → ask nothing; use their reason, draw four new ideas, and do not recycle a rejected one in another color.
