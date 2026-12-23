@@ -399,6 +399,53 @@ class TestReviewNotesToolContract(unittest.TestCase):
             self.assertIn(anchor, after)
 
 
+class TestMotionToolContract(unittest.TestCase):
+    def setUp(self):
+        self.text = read(os.path.join(TOOLS, 'motion.md'))
+        self.stop = self.text[self.text.index('## 3. Reply, then stop'):self.text.index('## 4. After they answer')]
+        self.after = self.text[self.text.index('## 4. After they answer'):]
+
+    def test_reuses_the_motion_track_and_the_zero_login_library(self):
+        self.assertIn('(../references/motion.md)', self.text)
+        for url in ('https://stringers.io/motion/index.tsv', 'https://stringers.io/motion/posters/<slug>.webp',
+                    'https://stringers.io/motion/code/expo/<slug>.tsx', 'https://stringers.io/motion/?m=<slug>'):
+            self.assertIn(url, self.text)
+
+    def test_steps_come_in_contract_order(self):
+        order = ['## 1. Read the screens', '## 2. Match each one to the library', '## 3. Reply, then stop',
+                 '## 4. After they answer']
+        positions = [self.text.index(h) for h in order]
+        self.assertEqual(positions, sorted(positions))
+
+    def test_picks_few_moments_and_names_what_stays_still(self):
+        self.assertIn('Keep 1–3', self.text)
+        self.assertIn('at most one celebration', self.text)
+        for kind in ('**Finishing**', '**A number they caused**', '**A switch**', '**A wait**'):
+            self.assertIn(kind, self.text)
+        self.assertIn('**Leave these alone**', self.stop)
+        self.assertIn('If nothing passes, say so and stop', self.text)
+
+    def test_first_reply_is_short_plain_and_edits_nothing(self):
+        for part in ('**Where**', '**Now → then**', '**From**', '**Cost**', 'will *not* come along', '`file:line`'):
+            self.assertIn(part, self.stop)
+        self.assertIn('Then wait', self.stop)
+        self.assertRegex(self.stop, r'Do not edit any file in this turn, even when the request says to wire it in')
+
+    def test_wiring_takes_the_behaviour_without_the_demo_or_new_packages(self):
+        self.assertIn('**Take the behaviour, leave the stage.**', self.after)
+        for leftover in ('simulated finger', 'autoplay loop', 'letter outlines', 'sample data'):
+            self.assertIn(leftover, self.after)
+        self.assertIn('Do not add it, or anything else, unless they agreed', self.after)
+        for formula in ('stiffness `w²`, damping `2·z·w`', 'stiffness `(2π/r)²`, damping `4π·z/r`'):
+            self.assertIn(formula, self.after)
+
+    def test_wiring_is_safe_in_a_real_app(self):
+        for rule in ('**Reduce Motion is your job**', 'useReducedMotion()', 'accessibilityReduceMotion',
+                     'AccessibilityInfo.isReduceMotionEnabled()', 'Not on mount', 'exactly as long as the real wait',
+                     'what you did not verify'):
+            self.assertIn(rule, self.after)
+
+
 FIXTURE = {
     'package.json': json.dumps({'name': 'demo', 'dependencies': {
         'expo': '~52.0.0', 'react': '18.3.1', 'react-native': '0.76.0', 'expo-camera': '~16.0.0',
