@@ -411,6 +411,7 @@ class TestValidateToolContract(unittest.TestCase):
 
     def test_fits_the_zero_login_trial_and_uses_only_trial_tools(self):
         self.assertIn('at most 6 per answer, retries included', self.text)
+        self.assertIn('First, on its own, before any call: is there a key', self.text)   # a key owner's trial stays untouched
         market = read(os.path.join(SKILL, 'references', 'market.md'))
         trial = re.search(r'18 live read-only tools work immediately with zero login\*\*: (.*)', market).group(1)
         called = re.findall(r'"tool":"([a-z_]+)"', self.text)
@@ -438,7 +439,8 @@ class TestValidateToolContract(unittest.TestCase):
             self.assertIn(verdict, decide)
         self.assertIn('at least 3 same-job apps from different developers', decide)
         self.assertIn('A cut with no earner behind it is a guess', decide)
-        self.assertIn('take the harsher one', decide)
+        self.assertIn('take the harsher verdict', decide)
+        self.assertIn('if both build conditions hold, say build it', decide)
         self.assertIn('**Few competitors is not good news.**', self.text)
 
     def test_guards_against_the_known_traps_in_the_data(self):

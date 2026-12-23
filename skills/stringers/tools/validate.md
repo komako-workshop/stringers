@@ -1,6 +1,6 @@
 # `/validate` — is this app idea worth building?
 
-The user has an idea, usually one sentence and no code, and wants to know whether anyone makes money from it before spending weeks on it. They want a straight answer, then the evidence. Answer in this one turn: no questions first, no files written. If the sentence can be read two ways, pick the likelier one, say which in a line, and go.
+The user has an idea, usually one sentence and no code, and wants to know whether anyone makes money from it before spending weeks on it. They want a straight answer, then the evidence. Answer in this one turn: no questions first, no files written. If the sentence can be read two ways, pick the likelier and say so in a line.
 
 Most ideas do not earn, so "don't" is a normal result here, and a "build" has to be earned by the numbers below.
 
@@ -8,14 +8,14 @@ Every call you need is here; open [../references/market.md](../references/market
 
 ## 1. Look it up: at most 6 live calls
 
-First check for a key: `$STRINGERS_API_KEY`, or the file `~/.config/stringers/key`. If there is one, use it; never print it.
+First, on its own, before any call: is there a key in `$STRINGERS_API_KEY` or `~/.config/stringers/key`? If so, every call uses it and none goes to the trial; never print it.
 
 ```bash
 curl -sX POST https://stringers.io/mcp/call -H "Authorization: Bearer $(cat ~/.config/stringers/key)" -H 'Content-Type: application/json' -d '<body>'   # with a key
 curl -sX POST https://stringers.io/mcp/trial/call -H 'Content-Type: application/json' -d '<body>'   # without
 ```
 
-Without a key there are 20 calls a day and 10 rows per search. Spend at most 6 per answer, retries included, one command each.
+Without a key: 20 calls a day, 10 rows per search. Spend at most 6 per answer, retries included, one command each.
 
 | # | `<body>` | What it settles |
 |---|---|---|
@@ -25,7 +25,7 @@ Without a key there are 20 calls a day and 10 rows per search. Spend at most 6 p
 | 4 | `{"tool":"get_app","args":{"key":"<key>","sections":"research"}}` on the most instructive earner, ideally a newcomer marked 有调查稿 | where its users really came from |
 | 5–6 | spare: call 2 with `"offset":10` for more newcomers; one reworded search if most rows do another job; or call 2 with `"rev_min":1000` for the neighbouring cut you may recommend | a count you can stand behind, proof for the better cut |
 
-Then, at no cost to the quota:
+Then, free of quota:
 
 ```bash
 # newest App Store reviews, 1–2★ only; <id> = the digits of an ios_ key, or the id in a keyword result; change "us" for an app that sells elsewhere
@@ -38,20 +38,20 @@ Read reviews for the 2–3 best-earning iOS apps that do the same job. Zero revi
 
 ## 2. Read the numbers without fooling yourself
 
-- **Count rows, not hits.** Search is fuzzy: it pads a thin niche with other jobs, and a filter can make the "about N matches" line go *up*. Go through the list, keep the rows that do the same job for the same person, and count those. Never divide one hit count by another.
-- **Identical revenue is filler.** The same figure on three or more apps (a row of $378s) is a model default for apps with too little data. Treat it as unknown, never as earnings.
+- **Count rows, not hits.** Search is fuzzy: it pads a thin niche with other jobs, and a filter can make the "about N matches" line go *up*. Keep the rows that do the same job for the same person and count those. Never divide one hit count by another.
+- **Identical revenue is filler.** The same figure on three or more apps (a row of $378s) is a model default for lack of data: unknown, never earnings.
 - **Same app, two stores** is one competitor. Five clones by one developer count once.
-- **The bar is $1K a month.** For scale: across the 450 niches in [this playbook](https://stringers.io/playbooks/category-timing-early-vs-saturated/), about 30% of followers launched 4–12 months ago had reached it. Far below that, newcomers are not getting in.
+- **The bar is $1K a month.** For scale: across the 450 niches in [this playbook](https://stringers.io/playbooks/category-timing-early-vs-saturated/), about 30% of followers launched 4–12 months ago had reached it.
 - **Revenue is a third-party estimate** of in-app purchases, off by a multiple either way. It tells $300 from $30K, not $20K from $30K. Ad income and web sales are not in it.
 - **Few competitors is not good news.** An empty niche usually means nobody pays. It counts in favour only when a neighbouring job for the same people already earns.
 
 ## 3. Decide
 
 - **Build it** — at least 3 same-job apps from different developers launched in the last 12 months earn over $1K, *and* you can name an opening: a complaint the earners leave unfixed, or a group they ignore.
-- **Build a different cut** — the money is real, but it sits with old or heavily advertised apps, or in a neighbouring job. Name the cut, and show at least one app already earning from it. A cut with no earner behind it is a guess: then the verdict is "don't".
+- **Build a different cut** — the money is real, but it sits with old or heavily advertised apps, or in a neighbouring job. Name the cut, and show at least one app already earning from it. A cut with no earner behind it is a guess: then it is "don't".
 - **Don't** — same-job newcomers sit almost entirely under $1K, or nobody earns from this job at all. Say so. No "but with good execution…".
 
-Between two verdicts, take the harsher one and say what evidence would move it.
+When the evidence is split, take the harsher verdict and say what would move it. But do not hedge a good idea either: if both build conditions hold, say build it, and put the narrowing in "If it were me".
 
 ## 4. Reply
 
@@ -64,13 +64,13 @@ In the language of the request. The reply starts with the verdict itself, no lea
 5. **If it were me** — three lines: for whom; what the first version does and leaves out; which row above shows it can earn. After a "don't", one line: the nearest thing that does earn, or that you found none.
 6. **Test it this week** — three lines: one check with strangers and real money or effort, no app needed (a price page, a pre-order, doing the job by hand for 5 people); the result that means go; the result that means stop. The threshold is your judgement; say so.
 
-Every figure comes from something you fetched in this turn. What you could not find, say in plain words where it matters ("no download data", "only on Android, so no reviews"). Do not fill the hole from general knowledge, and do not forecast what the user would earn.
+Every figure comes from something you fetched in this turn. Say in plain words what you could not find, where it matters ("only on Android, so no reviews"). Do not fill gaps from general knowledge, and do not forecast what the user would earn.
 
 End there. If they want to go on: what to charge is [pricing.md](pricing.md).
 
 ## When the data runs out
 
-- **429, daily limit reached**: stop calling. Answer from what you have, put "based on partial data" in the verdict line and name the missing part. Then: a free key takes about 30 seconds at `https://stringers.io/start.html#key` (English: `https://stringers.io/en/start.html#key`); they save it on their own machine as that page says, never paste it into the chat, and ask again. "Too many calls" is only the per-minute limit: wait a minute, retry once.
+- **429, daily limit reached**: stop calling. Answer from what you have, put "based on partial data" in the verdict line and name the missing part. Then: a free key takes about 30 seconds at `https://stringers.io/start.html#key` (English: `https://stringers.io/en/start.html#key`); they save it on their own machine, never paste it into the chat, and ask again. "Too many calls" is only the per-minute limit: wait a minute, retry once.
 - **Limit already used up before the first call**: give no verdict from memory. Say so, give the link, and offer what the free sources show (a niche playbook, reviews of an app they name).
 - **Not a mobile app** (a website, a B2B service): say the data covers the two app stores only, and judge just the app side.
 
