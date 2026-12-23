@@ -65,7 +65,7 @@ def shoot(chrome, page, png, w, h, transparent=False):
             cmd.append('--default-background-color=00000000')
         for last in (False, True):       # Chrome sometimes dies or hangs at start-up on a busy machine
             try:
-                code = subprocess.run(cmd + ['file://' + src], timeout=45, stdout=subprocess.DEVNULL,
+                code = subprocess.run(cmd + ['file://' + src], timeout=90, stdout=subprocess.DEVNULL,
                                       stderr=subprocess.DEVNULL, env=dict(os.environ, TMPDIR=tmp)).returncode
             except subprocess.TimeoutExpired:
                 code = 'timeout'
