@@ -14,14 +14,14 @@ Country: the one the project names; otherwise US for an English app and CN for a
 
 ## 2. Look the words up
 
-Write 10–14 candidate terms a stranger would type: the job, the problem, the object, the audience. Add the app's own name as one more term. Then get facts, in this order:
+Write 10–14 candidate terms a stranger would type: the job, the problem, the object, the audience. Then get facts, in this order:
 
 ```bash
 mkdir -p /tmp/stringers-aso-copy && cd /tmp/stringers-aso-copy
-python3 <skill-dir>/scripts/aso-copy.py rank "term one" "term two" … --country us --save rank.json
+python3 <skill-dir>/scripts/aso-copy.py rank "term one" "term two" … --name "App Name" --country us --save rank.json
 ```
 
-This is Apple's public search: the first apps, their rating counts, their age, and whether the search box itself suggests the term. It needs no key. Its order is close to the phone's.
+This is Apple's public search: apps already called that, then per term the first apps, their rating counts and age, and whether the search box suggests it. It needs no key. Its order is close to the phone's.
 
 Then popularity: `check_aso_keywords`, called as in [../references/aso.md](../references/aso.md) Step 2 (for the call only). Send the best 5–10 terms, 5 per call, two calls at most, since the free trial has a daily limit. If it answers 401, 403 or 429, go on with `rank` alone and say in one line that popularity could not be read today, with the key link from `SKILL.md`. "Not read today" and "no data" are different facts; do not swap them.
 
@@ -30,7 +30,7 @@ How to read it:
 - **Popularity** exists only for terms in Apple's top list, and only in some countries. No number means "no data", never "low", and never a number of your own.
 - **Who is in front** tells you if there is room. All ten with thousands of ratings: a new app will not be seen there. Several under 100 ratings, or released this year: there is room.
 - **Intent**: do the first apps do the same job as this one? If not, the term brings the wrong people, however popular.
-- **The app's own name**: another app for the same job whose name is the same, or one or two characters away, is your most important finding. It always goes right under the first sentence of the reply, and neither version may come close to its full name.
+- **The app's own name**: another app for the same job with the same or nearly the same name is your most important finding. It always goes right under the first sentence of the reply, and neither version may come close to its full name.
 - A suggestion that is an app's name proves the app exists, not that people search the words.
 
 Drop: names of other apps, anything the app does not do, and hot words with no room. Keep the dropped hot words; the reply names them.

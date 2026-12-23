@@ -540,6 +540,7 @@ class TestAsoCopyToolContract(unittest.TestCase):
     def test_reuses_the_aso_track_and_the_bundled_script(self):
         self.assertIn('(../references/aso.md)', self.text)
         self.assertIn('python3 <skill-dir>/scripts/aso-copy.py rank', self.text)
+        self.assertIn('--name "App Name"', self.text)
         self.assertIn('python3 <skill-dir>/scripts/aso-copy.py check', self.text)
         self.assertIn('two calls at most', self.text)                 # the free trial belongs to the user
 
@@ -552,7 +553,7 @@ class TestAsoCopyToolContract(unittest.TestCase):
     def test_no_invented_popularity_and_no_promise(self):
         self.assertIn('No number means "no data", never "low", and never a number of your own', self.text)
         self.assertIn('go on with `rank` alone', self.text)
-        self.assertIn('one or two characters away, is your most important finding', self.text)
+        self.assertIn('the same or nearly the same name is your most important finding', self.text)
         self.assertIn('ranking and downloads cannot be promised', self.text)
 
     def test_limits_match_the_script_and_apples_page_is_read_each_time(self):
