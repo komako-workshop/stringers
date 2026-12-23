@@ -471,7 +471,8 @@ class TestTeardownToolContract(unittest.TestCase):
         self.assertIn('(../references/market.md)', self.text)
         self.assertIn('do not run it twice for the same app', self.text)          # the free trial is 20 calls a day
         self.assertIn('Never take apart a different app', self.text)
-        self.assertIn('at most two web searches', self.text)
+        self.assertIn('at most two web searches, one on each', self.text)
+        self.assertIn('pulled from the store, bought, sued, leaked', self.text)
 
     def test_answers_in_one_turn_in_a_fixed_order_and_length(self):
         self.assertIn('no questions first, no files written', self.text[:self.text.index('## 1.')])

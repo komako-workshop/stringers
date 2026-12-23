@@ -21,7 +21,7 @@ Then look at the pictures it saved, with the Read tool: the first store screensh
 curl -s https://stringers.io/en/ads/reports/<rid>.md | head -60     # /ads/ instead of /en/ads/ for Chinese
 ```
 
-One question the output often leaves open: where the first users came from. If the live record has no write-up on it and no video explains it, spend at most two web searches on that question alone, and link the page you rely on. That is all the research. Something you "know" about this app and did not fetch now stays out.
+Two questions the output often leaves open: where the first users came from, and whether something big happened to the app in the last year (pulled from the store, bought, sued, leaked). Spend at most two web searches, one on each, and link the page you rely on. An app with a handful of ratings needs neither. That is all the research. Something you "know" about this app and did not fetch now stays out.
 
 ## 2. Read them without fooling yourself
 
@@ -45,7 +45,7 @@ One question the output often leaves open: where the first users came from. If t
 In the language of the request. The first characters of the final message are the bold verdict, with no line before it, not even "here is what I found". Readable in a minute: at most 900 Chinese characters or 550 English words, links and original-language quotes not counted. No sub-lists, no tool or field names, no method notes. Seven parts, in this order:
 
 1. **Verdict**, bold, one or two sentences: what it most likely rose on, and whether the user can do the same.
-2. **At a glance** — a small two-column table: which app (name linked to the store, maker), what it says it is (its first store image, linked), estimated revenue a month, time on sale, how it charges and where the wall is.
+2. **At a glance** — a small two-column table: which app (name linked to the store, maker), what it says it is (its first store image, linked), estimated revenue a month, time on sale, how it charges and where the wall is, and the big event of the last year if you found one, linked. If that event was about how it charges, it also belongs in the verdict or the openings as what not to copy.
 3. **What a new user goes through** — a table of 4–6 stages: screens (such as 13–20), what happens, a link to one real screen. The last row is the wall. Under it, the link to the whole flow. Not in the library: one sentence saying so, plus what reviewers say about the first minutes, if they do.
 4. **How it gets users** — the 1–3 videos or ads that matter: views or days run, what it does in the first seconds, link. None: one sentence.
 5. **What users say** — one or two lines of praise and two or three of anger. Each is one sentence in the reviewer's own words, copied exactly, then a translation if the reply is in another language, then stars and date.
