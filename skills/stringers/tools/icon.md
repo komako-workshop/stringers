@@ -19,10 +19,11 @@ No project, only an idea? Work from what they describe and skip the installing p
 Then fetch the icons it will sit among, and look at the picture:
 
 ```bash
-python3 <skill-dir>/scripts/icon-kit.py neighbors "Food & Drink" -o design/icon/neighbors    # any App Store category; writes neighbors.png
+python3 <skill-dir>/scripts/icon-kit.py neighbors --search "cat food scanner" -o design/icon/neighbors   # what a user would type in the App Store; writes neighbors.png
+python3 <skill-dir>/scripts/icon-kit.py neighbors "Food & Drink" -o design/icon/neighbors                # fallback: top earners of a category
 ```
 
-Note which colors and symbols are already everywhere in the category, so yours are not. These icons are other companies' work: comparison only, never a source of shapes. If the download fails, carry on without them and say so.
+Note which colors and symbols are already everywhere, so yours are not. These icons are other companies' work: comparison only, never a source of shapes. If the download fails, carry on without them and say so.
 
 ## 2. Draw four directions
 
@@ -39,7 +40,7 @@ Draw each as `design/icon/1.svg` … `4.svg`: `viewBox="0 0 1024 1024"`, first g
 python3 <skill-dir>/scripts/icon-kit.py board design/icon      # checks the files, writes index.html (for the user) and sheet.png (for you)
 ```
 
-**Open `sheet.png` and judge it** with the last section of the reference: large, then real 60 / 40 / 29 px renders enlarged, the dark version, no color, blurred. The first drawing is almost never good enough; expect to redraw at least two of the four, and to run `board` two to four times. An icon that is unclear at 60 px does not go on the page. Stop when you would put any of the four in the App Store yourself.
+**Open `sheet.png` and judge it** with the last section of the reference: large, then real 60 / 40 / 29 px renders enlarged, the dark version, no color, blurred, and a strip where they stand between the real icons. The first drawing is almost never good enough; expect to redraw at least two of the four, and to run `board` two to four times. An icon that is unclear at 60 px does not go on the page. Stop when you would put any of the four in the App Store yourself.
 
 If the environment already has an image model the user has set up, you may offer it afterwards as an extra ("I can also render direction 2 with it"). Never make the page depend on it, and never ask for a key.
 
@@ -49,10 +50,10 @@ Reply in the user's language, short, in this order:
 
 1. The full path of `design/icon/index.html`, first line, with the command that opens it (`open …` on a Mac).
 2. The four directions: number, name, one sentence each on the idea.
-3. Your recommendation and the one reason for it. Mention an honest weakness of it if there is one.
+3. Your recommendation and the one reason for it. Mention its honest weakness. No list of flaws for the other three.
 4. The question: which number? Say that mixing is fine ("the shape of 2 in the color of 1") and that "none, because …" is a useful answer too.
 
-Then wait. The App's own files, including the current icon, are untouched in this turn, even if the request says "replace" or "redo": the choice is theirs. Do not describe gradients, filters or file formats.
+Then wait. The App's own files, including the current icon, are untouched in this turn, even if the request says "replace" or "redo": the choice is theirs. Do not describe gradients, filters or file formats. The whole reply fits on one phone screen.
 
 ## 4. After they pick
 
