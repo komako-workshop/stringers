@@ -31,6 +31,7 @@ When the message names a command from the table below (`/paywall`, or with the p
 
 | Command | Load | Contract |
 |---|---|---|
+| `/teardown` | [tools/teardown.md](tools/teardown.md) | From an app name or store link, collect real captured screens, prices, revenue estimates, promo videos and quoted reviews, then answer in one turn: what it rose on, 3 things to learn, 2 openings. |
 | `/validate` | [tools/validate.md](tools/validate.md) | From one sentence, look up who already does it, what they earn and whether newcomers get in, then answer first: build it / build a different cut / don't, with 5–8 apps, real complaints and a one-week test. |
 | `/preflight` | [tools/preflight.md](tools/preflight.md) | Run the read-only scanner, report every finding `CRITICAL → HIGH → WARN` with a minimal fix and the 5 manual checks, then wait for the user to pick what to fix. |
 | `/paywall` | [tools/paywall.md](tools/paywall.md) | Read the project's onboarding / paywall code, pull 3 real benchmarks (2 low-backlash earners + 1 high-backlash warning), name 3–5 concrete flaws and a rebuild plan, then ask before coding. |
