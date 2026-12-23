@@ -328,9 +328,11 @@ def board(args):
 # ---------------------------------------------------------------- export
 
 def keep_old(path, backup):
-    if os.path.exists(path):
+    """Copy the user's file aside once; a second export must not replace that copy with our own first one."""
+    copy = os.path.join(backup, os.path.basename(path))
+    if os.path.exists(path) and not os.path.exists(copy):
         os.makedirs(backup, exist_ok=True)
-        shutil.copy2(path, os.path.join(backup, os.path.basename(path)))
+        shutil.copy2(path, copy)
 
 
 def export(args):
