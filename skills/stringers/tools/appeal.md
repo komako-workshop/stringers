@@ -19,7 +19,7 @@ python3 <skill-dir>/scripts/apple-guideline.py --page reply appeal
 
 `--page` also has `account-deletion`, `purpose-strings`, `screenshots`, `copycat` and `bug-fix`; read the one that matches. A number the script cannot find, or a page that will not load, is reported as not checked. Never quote a clause from memory.
 
-**The code.** Search for the thing Apple says is missing or wrong, under every name it could have, then follow it from launch to the screen: is it there, can a reviewer reach it, what hides it (sign-in, a flag, a count, a region, an empty product list)? Take line numbers from numbered output (`grep -n`, the Read tool). Read the store metadata too when it is in the project; reviewers judge the listing as well.
+**The code.** Search for the thing Apple says is missing or wrong, under every name it could have, then follow it from launch to the screen: is it there, can a reviewer reach it, what hides it (sign-in, a flag, a count, a region, an empty product list)? Take line numbers from numbered output (`grep -n`, the Read tool). Walk the path once as a reviewer on a fresh install would, with the defaults the code sets; a step they can miss may be the real reason for the letter, and it goes into the message. Read the store metadata too when it is in the project; reviewers judge the listing as well.
 
 **The shelf, for 4.2 and 4.3 only.** Whether an app is "one of many" cannot be read from its code. Search the job it does, two or three wordings:
 
@@ -45,7 +45,7 @@ Compare what the code really does with what those descriptions offer. Keep the f
 
 ## 3. Round 1 reply
 
-In the user's language; paths, clause numbers and Apple's quotes stay as they are. The answer is the first line. Hard limit: 300 words (450 Chinese characters) for one item, 100 more for each further item. No table, no headings beyond this shape, no letter draft yet:
+In the user's language, labels included (Chinese: 苹果说 / 你的 App / 怎么做; verdicts 改了重交 / 回信解释就行 / 值得申诉). Paths, clause numbers and Apple's quotes stay as they are. The answer is the first line. Hard limit: 300 words (450 Chinese characters) for one item, 100 more for each further item. No table, no headings beyond this shape, no letter draft yet:
 
 ```text
 **<Verdict>.** <One plain sentence: what Apple is stuck on.>
@@ -74,7 +74,7 @@ Then stop. No file changes in this round, even when the message says "fix it".
 
 - *Reply* (App Store Connect → Reply to App Review): max 150 words. Thank them once, then per clause: what is in the build and the exact taps to see it, with labels as the code renders them.
 - *Appeal* (Apple's appeal form, only for "worth appealing"): max 250 words, a second block. Quote the letter's claim, answer it point by point with what the app does and where to see it. No other app's name, no complaint about the review, no business hardship.
-- Facts only the user has stay as `[build number]`, `[demo account is in App Review Information]`. Never write "tested", "fixed" or "deployed" for something you did not see happen; no promises about later versions.
+- If the message rests on something only the user can see (products load in the sandbox, the build number), ask for it or list it under *do before you send*. Facts only they have stay as `[build number]`, `[demo account is in App Review Information]`. Never write "tested", "fixed" or "deployed" for something you did not see happen; no promises about later versions.
 
 **Check it.** Take the message sentence by sentence and find the line of code behind each; delete what has none.
 

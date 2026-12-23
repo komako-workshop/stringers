@@ -62,7 +62,7 @@ class TestToolRouting(unittest.TestCase):
 
     def test_first_tools_exist(self):
         for name in ('preflight', 'paywall', 'onboarding', 'pricing', 'review-notes', 'validate', 'security-audit',
-                     'brand-style', 'screenshots', 'de-slop', 'icon', 'motion'):
+                     'brand-style', 'screenshots', 'de-slop', 'icon', 'motion', 'appeal'):
             self.assertIn(name, tool_names())
 
     def test_every_tool_file_is_routed_and_every_route_resolves(self):
@@ -403,6 +403,93 @@ class TestReviewNotesToolContract(unittest.TestCase):
                        'They disagree with something the code shows', 'with file and line',
                        'They ask to fix a blocker', 'changes `REVIEW_NOTES.md` only'):
             self.assertIn(anchor, after)
+
+
+class TestAppealToolContract(unittest.TestCase):
+    def setUp(self):
+        self.text = read(os.path.join(TOOLS, 'appeal.md'))
+
+    def test_reuses_the_preflight_track_and_the_bundled_guideline_reader(self):
+        self.assertIn('(../references/preflight.md)', self.text)
+        self.assertIn('python3 <skill-dir>/scripts/apple-guideline.py', self.text)
+        self.assertIn('Never quote a clause from memory', self.text)
+
+    def test_steps_come_in_contract_order(self):
+        order = ['## 1. Look before judging', '## 2. Judge each item', '## 3. Round 1 reply', '## 4. Round 2']
+        positions = [self.text.index(h) for h in order]
+        self.assertEqual(positions, sorted(positions))
+
+    def test_three_verdicts_each_with_a_condition(self):
+        for verdict in ('| **Change and resubmit** |', '| **Just reply** |', '| **Worth appealing** |'):
+            self.assertIn(verdict, self.text)
+        for name in ('改了重交', '回信解释就行', '值得申诉'):
+            self.assertIn(name, self.text)
+
+    def test_follows_apples_order_and_bans_odds_and_tricks(self):
+        for anchor in ('reply first, appeal only if the reply does not settle it', 'one appeal per rejected submission',
+                       'Never give odds', 'Never suggest hiding a feature'):
+            self.assertIn(anchor, self.text)
+
+    def test_spam_verdicts_look_at_the_real_shelf(self):
+        self.assertIn('https://itunes.apple.com/search?', self.text)
+        self.assertIn('not a test of those apps', self.text)
+
+    def test_first_reply_is_short_and_edits_nothing(self):
+        report = self.text[self.text.index('## 3.'):self.text.index('## 4.')]
+        for anchor in ('Hard limit: 300 words (450 Chinese characters)', '`file:line`', 'No file changes in this round'):
+            self.assertIn(anchor, report)
+
+    def test_the_letter_claims_only_what_the_code_backs(self):
+        letter = self.text[self.text.index('## 4.'):]
+        for anchor in ('max 150 words', 'max 250 words', '`[build number]`', 'sentence by sentence',
+                       'Never write "tested", "fixed" or "deployed"', 'do before you send'):
+            self.assertIn(anchor, letter)
+
+
+class TestAppleGuidelineReader(unittest.TestCase):
+    PAGE = ('<nav>menu</nav><ul><li id="4.2"><strong>4.2 Minimum Functionality</strong><p>Beyond a repackaged website.</p>'
+            '<ul><li id="4.2.1">4.2.1 ARKit</li><li id="4.2.10">4.2.10 Last child</li></ul></li>'
+            '<li id="4.3"><strong>4.3 Spam</strong><ul><li>(a) One&nbsp;app.</li><li>(b) Saturated &amp; copied.</li></ul></li>'
+            '<li id="4.30">4.30 Another clause</li></ul><h2>After You Submit</h2><p>Last Updated: June 8, 2026</p>')
+
+    def setUp(self):
+        path = os.path.join(SKILL, 'scripts', 'apple-guideline.py')
+        spec = importlib.util.spec_from_file_location('apple_guideline', path)
+        self.mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(self.mod)
+
+    def run_main(self, *args):
+        import contextlib
+        import io
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            code = self.mod.main(list(args))
+        return code, out.getvalue(), err.getvalue()
+
+    def test_a_clause_keeps_its_children_and_stops_at_the_next_clause(self):
+        self.assertEqual(self.mod.clause(self.PAGE, '4.2')[-1], '4.2.10 Last child')
+        self.assertEqual(self.mod.clause(self.PAGE, '4.3'), ['4.3 Spam', '(a) One app.', '(b) Saturated & copied.'])
+        self.assertEqual(self.mod.clause(self.PAGE, '4.30'), ['4.30 Another clause'])
+
+    def test_letters_print_the_parent_clause_with_date_and_link(self):
+        self.mod.fetch = lambda url: self.PAGE
+        code, out, _ = self.run_main('4.3(b)')
+        self.assertEqual(code, 0)
+        self.assertIn('last updated by Apple: June 8, 2026', out)
+        self.assertIn('/app-store/review/guidelines/#4.3\n4.3 Spam', out)
+
+    def test_unknown_clause_and_unreachable_page_are_said_not_guessed(self):
+        self.mod.fetch = lambda url: self.PAGE
+        code, out, _ = self.run_main('9.9')
+        self.assertEqual((code, 'not in the current guidelines' in out), (2, True))
+        self.assertEqual(self.run_main('--page', 'nope')[0], 2)
+
+        def offline(url):
+            raise OSError('no network')
+        self.mod.fetch = offline
+        code, out, err = self.run_main('4.3')
+        self.assertEqual((code, out), (1, ''))
+        self.assertIn('no network', err)
 
 
 class TestValidateToolContract(unittest.TestCase):
