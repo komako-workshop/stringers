@@ -34,6 +34,7 @@ import urllib.request
 
 SOURCE = 'https://stringers.io/appdb/fm.json'
 PROMOS = 'https://stringers.io/ads/ads_v2_index.json'
+FUN = 'https://stringers.io/appdb/early_fun.json'
 LOOKUP = 'https://itunes.apple.com/lookup?'
 APP_PAGE = 'https://stringers.io/appdb/#app/'
 CACHE_DIR = os.environ.get('STRINGERS_CACHE_DIR') or os.path.join(os.path.expanduser('~'), '.cache', 'stringers')
@@ -275,6 +276,8 @@ def show(c, today):
     return line + '  says: %s' % re.sub(r'\s+', ' ', fact['description'] or '')[:170]
 
 
+# "the data looks doubtful" sentences in the library's notes: they repeat old figures and say nothing about the idea
+DOUBT = re.compile(r'[^。]*(?:可疑|存疑|偏虚|保守月入|（保守|评分为 0|和估算差)[^。]*。')
 PART = 24000             # characters per file of --all, so one file is one read
 
 
@@ -307,8 +310,8 @@ def write_all(data, facts, filler, today, folder):
             aged += 1
             continue
         count = max(fact.get('userRatingCount') or 0, app.get('rat') or 0)
-        about = ' '.join(x for x in (app['zh'], app.get('pos'), app.get('ana')) if x)
-        if not app.get('ana'):                    # the library has only a few words on it: let the maker's own text speak
+        about = ' '.join(x for x in (app['zh'], app.get('hook'), app.get('pos'), DOUBT.sub('', app.get('ana') or '').strip()) if x)
+        if not app.get('hook') and not app.get('ana'):                    # the library has only a few words on it: let the maker's own text speak
             about += ' | store text: ' + re.sub(r'\s+', ' ', fact.get('description') or 'none')[:220]
         birds.append('[%s] %s | %s | launched %s | %s | %d ratings%s | %s' % (
             app['k'], app['n'][:40], fact.get('primaryGenreName') or app.get('plat') or '', launched, cash(app['rv']), count,
@@ -322,7 +325,7 @@ def write_all(data, facts, filler, today, folder):
         niches.append('[%s] %s | since %s | first: %s, %s | %d followers, %d earning over $1K%s | %s' % (
             n['k'], n.get('dir_name') or n['name'], n['rel'][:7], n['n'][:40], cash(n['rv']), len(n['f']), len(earners),
             ''.join('; [%s] %s %s' % (m['k'], m['n'][:30], cash(m['rv'])) for m in earners[:3]),
-            ' '.join(x for x in (n['zh'], n.get('pos'), n.get('twist'), n.get('ana')) if x)))
+            ' '.join(x for x in (n['zh'], n.get('pos'), n.get('twist'), DOUBT.sub('', n.get('ana') or '').strip()) if x)))
     os.makedirs(folder, exist_ok=True)
     paths = write_parts(folder, 'birds', birds) + write_parts(folder, 'niches', niches)
     print('data date: %s | early birds: %d (%d left out, launched over %d days ago) | young niches: %d (%d left out, started over a year ago)' % (
@@ -330,8 +333,16 @@ def write_all(data, facts, filler, today, folder):
     print('read every one of these files to the end:\n' + '\n'.join(paths))
 
 
+def articles():
+    """app key -> the library's own write-up in short. Missing file = no write-ups, not an error."""
+    try:
+        return cached('early-birds-fun.json', lambda: json.loads(download(FUN)))['apps']
+    except (OSError, ValueError, KeyError, TypeError):
+        return {}
+
+
 def close_look(ids, wanted, facts, filler, older, today, folder, asof):
-    saved = {}
+    saved, written = {}, articles()
     for app_id in ids:
         fact, app = facts.get(app_id), wanted.get(app_id)
         if not fact or not app:
@@ -341,6 +352,11 @@ def close_look(ids, wanted, facts, filler, older, today, folder, asof):
         c = {'id': app_id, 'app': app, 'fact': fact, 'siblings': [s for s in rows if s.get('kind') == 'software']}
         warning = quick_reject(app, fact, today, filler, older) or (developer_reject(app_id, fact, c['siblings'], today) if c['siblings'] else None)
         print(show(c, today) + '\n  warning: %s\n' % (warning or 'none'))
+        text = written.get('ios_' + app_id) or {}
+        for part in ('title', 'lead', 'fun', 'grew'):
+            if text.get(part):
+                print('  article, %s: %s' % (part, text[part]))
+        print('  %s\n' % ('whole article: ' + APP_PAGE + app['k'] if text else 'no article: read the store text and the site yourself'))
         known = app['rv'] and app['rv'] not in filler and ratings(app, fact) >= MIN_RATINGS     # else the report says it is unclear
         saved[app_id] = {'name': fact['trackName'], 'icon': fact['artworkUrl512'], 'shots': [u.replace('320x480bb', '640x1386bb') for u in (fact.get('screenshotUrls') or [])[:3]],
                          'launched': fact['releaseDate'][:10], 'days': days_since(fact['releaseDate'], today), 'genre': fact['primaryGenreName'],

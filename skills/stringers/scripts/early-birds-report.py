@@ -11,25 +11,22 @@ import glob
 import html
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
 import tempfile
 
 WORDS = {
-    'zh': dict(guide='早鸟图鉴', of='共 %d 只', you='你的情况', how='我怎么挑的', overview='一眼看完', launched='上架 %s', days='%d 天', months='%d 个月',
-               money='估算月收入', unknown='说不准', ratings='评分数', age='上架多久', grew='它靠什么起来的', why='为什么适合你', yours='换成你来做',
-               first='第一版做', skip='先不做', charge='怎么收费', users='第一批用户从哪来', risk='最大的风险', test='动手前先试', avoid='看着赚钱，但别碰',
-               deep='先试这几个', more='还有这些也值得看', catch='要当心', next='下一步', copy='复制这句给你的 Agent', note='数据截至 %s。收入是第三方估算，只看数量级；截图与图标来自 App Store，版权归各自开发者。', made='用 Stringers 生成 · stringers.io', range='区间 %s–%s', video='看视频', plays='%s 次播放'),
-    'en': dict(guide='Early Bird Field Guide', of='%d birds', you='Your situation', how='How these were picked', overview='At a glance', launched='Launched %s', days='%d days', months='%d months',
-               money='Est. revenue / month', unknown='Unclear', ratings='Ratings', age='Age', grew='How it took off', why='Why it fits you', yours='Your version',
-               first='Version one', skip='Leave out', charge='How to charge', users='First users', risk='Biggest risk', test='Test before building', avoid='Earning, but not for you',
-               deep='Try these first', more='Also worth a look', catch='Watch out', next='Next step', copy='Copy this to your agent', note='Data as of %s. Revenue is a third-party estimate: read the order of magnitude only. Icons and screenshots are from the App Store and belong to their developers.', made='Made with Stringers · stringers.io', range='range %s–%s', video='watch', plays='%s plays'),
+    'zh': dict(guide='早鸟图鉴', of='共 %d 只', you='你的情况', how='先看哪几个', overview='一眼看完', days='%d 天', months='%d 个月', launched='上架 %s',
+               money='估算月收入', unknown='说不准', ratings='评分数', fun='这个点子有趣在哪', worth='为什么值得做', why='为什么推荐给你',
+               note='数据截至 %s。收入是第三方估算，只看数量级；截图与图标来自 App Store，版权归各自开发者。', made='用 Stringers 生成 · stringers.io', video='看视频', plays='%s 次播放'),
+    'en': dict(guide='Early Bird Field Guide', of='%d birds', you='Your situation', how='Where to start', overview='At a glance', days='%d days', months='%d months', launched='Launched %s',
+               money='Est. revenue / month', unknown='Unclear', ratings='Ratings', fun='What makes the idea interesting', worth='Why it is worth doing', why='Why it is here for you',
+               note='Data as of %s. Revenue is a third-party estimate: read the order of magnitude only. Icons and screenshots are from the App Store and belong to their developers.', made='Made with Stringers · stringers.io', video='watch', plays='%s plays'),
 }
-TEXT = ('id', 'idea', 'what', 'grew', 'why', 'users', 'charge', 'risk', 'test')
-LISTS = ('first', 'skip')
-SHORT = ('id', 'idea', 'what', 'grew', 'why', 'start', 'catch')      # the entries of "more": one page each
-ON_COVER, ON_OVERVIEW = 15, 9
+FIELDS = ('id', 'hook', 'what', 'fun', 'worth', 'why')
+ON_COVER, ON_OVERVIEW, MOST = 15, 9, 40
 CSS = """
 @page{size:810px 1080px;margin:0}*{box-sizing:border-box;margin:0}html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 body{font-family:-apple-system,"PingFang SC","Noto Sans CJK SC","Noto Sans SC","Microsoft YaHei",Helvetica,Arial,sans-serif;color:#141414;background:#ddd}
@@ -65,21 +62,16 @@ def load(folder, name):
 
 
 def check(picks, facts):
-    wrong = []
-    if not 1 <= len(picks.get('picks') or []) <= 10:
-        wrong.append('picks: 1 to 10 entries')
-    for key in ('title', 'summary', 'next'):
+    wrong, seen = [], set()
+    if not 1 <= len(picks.get('picks') or []) <= MOST:
+        wrong.append('picks: 1 to %d entries' % MOST)
+    for key in ('title', 'summary'):
         if not isinstance(picks.get(key), str) or not picks[key].strip():
             wrong.append('%s: missing text' % key)
     for i, p in enumerate(picks.get('picks') or [], 1):
-        wrong += ['pick %d: "%s" is missing' % (i, k) for k in TEXT if not str(p.get(k) or '').strip()]
-        wrong += ['pick %d: "%s" must be a list' % (i, k) for k in LISTS if not isinstance(p.get(k), list) or not p[k]]
-    for i, p in enumerate(picks.get('more') or [], 1):
-        wrong += ['more %d: "%s" is missing' % (i, k) for k in SHORT if not str(p.get(k) or '').strip()]
-    seen = set()
-    for p in (picks.get('picks') or []) + (picks.get('more') or []):
+        wrong += ['pick %d: "%s" is missing' % (i, k) for k in FIELDS if not str(p.get(k) or '').strip()]
         if str(p.get('id')) not in facts['apps']:
-            wrong.append('id %s is not in facts.json, run early-birds.py --check with it' % p.get('id'))
+            wrong.append('pick %d: id %s is not in facts.json, run early-birds.py --check with it' % (i, p.get('id')))
         if p.get('id') in seen:
             wrong.append('id %s appears twice' % p.get('id'))
         seen.add(p.get('id'))
@@ -102,7 +94,6 @@ def money(v):
 def build(picks, facts):
     w = WORDS['zh' if str(picks.get('lang', 'zh')).startswith('zh') else 'en']
     chosen = [(p, facts['apps'][str(p['id'])]) for p in picks['picks']]
-    more = [(p, facts['apps'][str(p['id'])]) for p in picks.get('more') or []]
     pages = []
 
     def page(body, kind='', foot=True):
@@ -125,45 +116,32 @@ def build(picks, facts):
     def para(text):
         return '<p>%s</p>' % e(text)
 
-    pages.append('<section class="sun"><p><b>%s</b></p><h1 style="font-size:%dpx;margin-top:36px">%s</h1><p style="margin-top:28px;font-size:25px">%s</p><div class="icons">%s</div><div class="foot"><span>%s</span><span>%s</span></div></section>' % (
-        e(w['guide']), 92 if len(picks['title']) <= 16 else 68, e(picks['title']), e(w['of'] % len(chosen + more)) + ' · ' + e(facts['asof']),
-        ''.join(img(a['icon']) for _, a in (chosen + more)[:ON_COVER]), e(w['made']), e(facts['asof'])))
-    you = picks.get('you') or []
-    page('<h2>%s</h2><div style="margin-top:24px">%s</div><div class="why"><h3>%s</h3>%s</div>' % (e(w['you']), bullets(you), e(w['how']), para(picks['summary']))
-         if you else '<h2>%s</h2><div class="why">%s</div>' % (e(w['how']), para(picks['summary'])))
-    def rows(group, start):
-        return ''.join('<div class="row"><em>%02d</em>%s<div><b>%s</b><span>%s · %s</span></div><i>%s</i></div>' % (
-            n, img(a['icon'], size='width="72" height="72"'), e(p['idea']), e(a['name'].split(' - ')[0].split(':')[0]), e(age(a)), money(a['revenue']) if a['revenue'] else e(w['unknown'])) for n, (p, a) in enumerate(group, start))
+    def cash(a):
+        return money(a['revenue']) if a['revenue'] else e(w['unknown'])
 
-    page('<h2 style="margin-bottom:20px">%s</h2>%s' % (e(w['deep']), rows(chosen, 1)))
-    for at in range(0, len(more), ON_OVERVIEW):
-        page('<h2 style="margin-bottom:20px">%s</h2>%s' % (e(w['more']), rows(more[at:at + ON_OVERVIEW], len(chosen) + 1 + at)))
+    def short(name):
+        return re.split(r' [-–—|] |: ', name)[0]
+
+    pages.append('<section class="sun"><p><b>%s</b></p><h1 style="font-size:%dpx;margin-top:36px">%s</h1><p style="margin-top:28px;font-size:25px">%s</p><div class="icons">%s</div><div class="foot"><span>%s</span><span>%s</span></div></section>' % (
+        e(w['guide']), 92 if len(picks['title']) <= 16 else 68, e(picks['title']), e(w['of'] % len(chosen)) + ' · ' + e(facts['asof']),
+        ''.join(img(a['icon']) for _, a in chosen[:ON_COVER]), e(w['made']), e(facts['asof'])))
+    you = picks.get('you') or []
+    page(('<h2>%s</h2><div style="margin-top:24px">%s</div>' % (e(w['you']), bullets(you)) if you else '') + '<div class="why"><h3>%s</h3>%s</div>' % (e(w['how']), para(picks['summary'])))
+    for at in range(0, len(chosen), ON_OVERVIEW):
+        page('<h2 style="margin-bottom:20px">%s</h2>%s' % (e(w['overview']), ''.join(
+            '<div class="row"><em>%02d</em>%s<div><b>%s</b><span>%s</span></div><i>%s</i></div>' % (
+                n, img(a['icon'], size='width="72" height="72"'), e(short(a['name'])), e(p['hook']), cash(a)) for n, (p, a) in enumerate(chosen[at:at + ON_OVERVIEW], at + 1))))
     for i, (p, a) in enumerate(chosen, 1):
-        cash = '<b>%s</b>' % (money(a['revenue']) if a['revenue'] else e(w['unknown']))
-        spread = e(w['range'] % (money(a['lo']), money(a['hi']))) if a['revenue'] and a.get('lo') and a.get('hi') else ''
         video = a.get('video') or {}
         clip = ' <a href="%s">%s · %s</a>' % (link(video['url']), e(w['video']), e(w['plays'] % format(video['plays'], ','))) if video.get('url') and video.get('plays') else ''
-        shots = '<div class="shots">%s</div>' % ''.join(img(s, '') for s in a['shots']) if a['shots'] else ''
-        page('<span class="no">No.%02d</span><div class="head">%s<div><h2><a href="%s" style="text-decoration:none">%s</a></h2><p style="color:#666;font-size:17px">%s · %s</p></div></div>'
-             '<div class="stats"><div>%s<span>%s</span><span>%s</span></div><div><b>%s</b><span>%s</span></div><div><b>%s</b><span>%s</span></div></div><p>%s</p>%s%s' % (
-                 i, img(a['icon'], size='width="112" height="112"'), link(a['url']), e(a['name']), e(a['genre']), e(a['developer']),
-                 cash, e(w['money']), spread, e(age(a)), e(w['launched'] % a['launched']), format(a['ratings'] or 0, ','), e(w['ratings']),
-                 e(p['what']), box('grew', '<p>%s%s</p>' % (e(p['grew']), clip)), shots))
-        page('<span class="no">No.%02d · %s</span><h2>%s</h2><div class="why" style="margin-top:20px"><h3>%s</h3>%s</div><div class="two">%s%s</div>%s%s%s%s' % (
-            i, e(w['yours']), e(p['idea']), e(w['why']), para(p['why']), box('first', bullets(p['first'])), box('skip', bullets(p['skip'])),
-            box('users', para(p['users'])), box('charge', para(p['charge'])), box('risk', para(p['risk'])), box('test', para(p['test']))))
-    for i, (p, a) in enumerate(more, len(chosen) + 1):
-        shot = '<img src="%s" alt="" style="width:210px;height:440px;object-fit:cover;object-position:top;border-radius:18px;border:1px solid #e4e4e4">' % link(a['shots'][0]) if a['shots'] else ''
-        page('<span class="no">No.%02d</span><h2>%s</h2><div class="why" style="margin-top:20px"><h3>%s</h3>%s</div>'
-             '<div style="display:grid;grid-template-columns:1fr %s;gap:30px;margin-top:28px"><div><div class="head" style="gap:16px">%s<div><h3 style="margin:0"><a href="%s">%s</a></h3>'
-             '<p style="color:#666;font-size:17px">%s · %s</p></div></div>%s%s</div>%s</div>%s%s' % (
-                 i, e(p['idea']), e(w['why']), para(p['why']), '210px' if shot else '0', img(a['icon'], size='width="72" height="72"'), link(a['url']), e(a['name']),
-                 (money(a['revenue']) + ' / ' + e(w['money'])) if a['revenue'] else e(w['money']) + ' ' + e(w['unknown']), e(age(a)),
-                 '<div class="box">%s</div>' % para(p['what']), box('grew', para(p['grew'])), shot, box('first', para(p['start'])), box('catch', para(p['catch']))))
-    if picks.get('avoid'):
-        page('<h2>%s</h2>%s' % (e(w['avoid']), ''.join('<div class="box"><h3 style="font-size:24px">%s</h3>%s</div>' % (e(x['name']), para(x['why'])) for x in picks['avoid'])))
-    page('<h2>%s</h2><div style="margin-top:24px">%s</div><div class="box"><h3>%s</h3><code>%s</code></div><p style="margin-top:60px;font-size:16px;opacity:.65">%s</p><p style="font-size:16px;opacity:.65">%s</p>' % (
-        e(w['next']), para(picks['next']), e(w['copy']), e(picks.get('copy') or '/validate ' + picks['picks'][0]['idea']), e(w['note'] % facts['asof']), e(w['made'])), 'dark')
+        shots = '<div class="shots" style="height:300px">%s</div>' % ''.join('<img src="%s" alt="" style="height:300px">' % link(s) for s in a['shots']) if a['shots'] else ''
+        page('<div class="head">%s<div><span class="no" style="margin-bottom:6px">No.%02d</span><h2 style="font-size:38px"><a href="%s" style="text-decoration:none">%s</a></h2></div></div>'
+             '<p style="margin-top:16px">%s</p><div class="stats" style="margin:18px 0"><div><b>%s</b><span>%s</span></div><div><b>%s</b><span>%s</span></div><div><b>%s</b><span>%s</span></div></div>'
+             '<div class="why" style="margin-top:0"><h3>%s</h3><p style="font-size:23px">%s</p></div>%s%s%s' % (
+                 img(a['icon'], size='width="104" height="104"'), i, link(a['url']), e(short(a['name'])), e(p['what']),
+                 cash(a), e(w['money']), e(age(a)), e(w['launched'] % a['launched']), format(a['ratings'] or 0, ','), e(w['ratings']),
+                 e(w['fun']), e(p['fun']), box('worth', '<p>%s%s</p>' % (e(p['worth']), clip)), box('why', para(p['why'])), shots))
+    pages.append('<section class="dark"><p style="margin-top:820px;font-size:17px;opacity:.75">%s</p><p style="font-size:17px;opacity:.75;margin-top:8px">%s</p></section>' % (e(w['note'] % facts['asof']), e(w['made'])))
     return '<!doctype html><html lang="%s"><meta charset="utf-8"><meta name="viewport" content="width=810"><title>%s</title><style>%s</style><body>%s%s</body></html>' % (
         'zh-CN' if w is WORDS['zh'] else 'en', e(picks['title']), CSS, ''.join(pages), FIT), len(pages)
 
