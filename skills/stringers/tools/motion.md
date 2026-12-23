@@ -13,6 +13,8 @@ Find the stack (`package.json`, or the deployment target for SwiftUI), the theme
 - **A switch**: one state or screen replacing another with no hint of where the first went.
 - **A wait** of about a second or more on something they started.
 
+A wait that ends in a finish (a button that submits, then a success screen) is **one** moment, usually the best in the app. Plan it from the tap to the settled result, so what they pressed turns into what they got; polishing only the last frame leaves the dead wait and the hard cut in place.
+
 Test each candidate: how often does one person see it in a day, and what does the motion tell them that a still screen does not? Many times an hour, or no answer to the second question, means leave it alone. So do tab bars, long lists, settings, text being read or typed, system controls, and warnings, errors or prices at the moment of paying.
 
 Keep 1–3, normally two, and at most one celebration in the whole app. If nothing passes, say so and stop; that is a real answer.
@@ -72,9 +74,9 @@ Put the values in named constants at the top of the component, with one comment 
 **Make it safe in a real app:**
 
 - The action happens at once; motion follows. Never hold back a save, a tap or a navigation for an animation, and let a second tap retarget the first.
-- The settled frame shows the exact value and matches today's layout. Text stays real text, so it scales and screen readers get the final value, not the rolling digits.
+- The settled frame shows the exact value and matches today's layout: nothing overlaps, shifts its neighbours or gets clipped, also when a number gains a digit. Text stays real text, so it scales and screen readers get the final value, not the rolling digits.
 - A celebration fires on the change from not done to done. Not on mount, not when they come back to the tab, not when saved data loads.
-- A waiting motion runs exactly as long as the real wait, and never shows made-up progress. Failure ends it too.
+- A waiting motion runs exactly as long as the real wait, and never shows made-up progress. Failure ends it too: the control returns to where it was, ready to press again. If the code has no failure path, add the smallest one and say so.
 - **Reduce Motion is your job**; the Expo files ignore it. Remove travel, bounce, rolling and particles; keep the final state and a short fade. Reanimated `useReducedMotion()`, React Native `AccessibilityInfo.isReduceMotionEnabled()` plus its `reduceMotionChanged` event, SwiftUI `accessibilityReduceMotion`.
 - One light haptic at the finish, only if the haptics package is already there.
 
