@@ -26,7 +26,7 @@ Open every place under `READ THESE`, then answer these from the code. Each one i
 
 1. **Who decides that a user has paid?** Follow the paid check from the screen to its source. A flag saved on the phone that nothing re-checks against StoreKit / RevenueCat entitlements is a finding (refunds and expired plans stay unlocked, and the flag can be edited). A cache refreshed from entitlements on launch is not.
 2. **Whose data does each server function touch?** With an admin key or the Admin SDK, rules do not apply. If the user id comes from the request body instead of the verified token, a caller can name anyone: say whose data they get.
-3. **Does a purchase count without proof?** Look for an unlock on an unverified transaction, or an app that writes its own paid status to the database.
+3. **Does a purchase count without proof?** Look for an unlock on an unverified transaction, or an app that writes its own paid status to the database. Then check the honest path: does anything create the row the webhook updates? If not, a paying user is never recorded, and moving the check to the server locks them out.
 4. **What do the flagged keys and rows really hold?** Diaries, passports and children's data are worse than a list of colours. Put it in the finding.
 
 Confirm each scan finding by opening the line it names. If the code shows it is harmless, move it to "checked, fine" and say why. Findings you add need `file:line` from numbered output, like the rest. Stop there: no style remarks, no "consider adding", no theoretical attack that needs a stolen unlocked phone.
@@ -59,9 +59,10 @@ Which ones should I fix?
 - **The title is the consequence**, in words a non-specialist understands: what a stranger can do, to whom. The mechanism goes on the second line.
 - **Order by damage.** *Before launch*: a stranger or any free account can reach other people's data, or spend the owner's money, or holds a server key. *Soon*: users can give themselves paid features, a login token is stored unprotected, a key sits only in the repository or its history. *Can wait*: the rest. Move a scan finding up or down when what you read justifies it.
 - **One problem, one number.** The same key in the bundle and in git history is one leak with two places: one finding, both places. Omit an empty group.
+- **Short.** The whole report fits on two phone screens or so. Three lines per finding means three: details wait until the user picks it. One line per item in the last three sections.
 - **"Checked, fine" matters.** Carry over every `CLEARED` line. A Supabase anon key or a Firebase config key is meant to ship; saying so saves the user from "fixing" it.
 - **"Could not check" is not "safe".** Rules can differ from the files in the repository once somebody edits them in the dashboard; say it once.
-- **Only you can do**: one line per leaked key: its first characters, which provider's dashboard, and that changing the code does not un-leak it. If the app is already in people's hands, revoking breaks the feature for installed versions until they update; say that so they can choose the moment.
+- **Only you can do**: one line per leaked key: its first characters (or key id), which provider's dashboard, and that changing the code does not un-leak it. If the app is already in people's hands, revoking breaks the feature for installed versions until they update; say that so they can choose the moment.
 
 ## 4. Stop and ask
 
@@ -74,7 +75,7 @@ Fix only the approved numbers, smallest change that closes the hole, in this ord
 - **Before touching a rule, list what the app does with that table or path** (`grep` its name) and give each of those actions an owner policy. Closing the hole and breaking the save button is not a fix.
 - **Supabase**: a new migration file; never edit one that may have run. Owner checks in both `using` and `with check`. For paid status, take the column away from the client (`revoke update`, then `grant update` on the harmless columns) and remove the app code that wrote it, or the next purchase throws.
 - **Firebase**: the owner in the path or in a field, checked on the stored document for read / update / delete and on the incoming one for create. Queries must carry the same filter or they fail.
-- **A key in the app**: move the call into a server function that reads the key from a server secret, verifies the user's token, takes the user id from it, and counts calls per user per day in a table only the server can write. Say what limit you chose. Then delete the key and its public variable name from the app.
+- **A key in the app**: move the call into a server function that reads the key from a server secret, verifies the user's token, takes the user id from it, and counts calls per user per day in a table only the server can write. Say what limit you chose. Then delete the key and its public variable name from the app; for the leftover line in `.env`, tell the user which line to delete.
 - **Paid status**: ask StoreKit / RevenueCat entitlements on launch and after purchase; unlock only on a verified transaction. The server decides on what the store or its webhook told it.
 - **Tokens**: if the Firebase or Supabase SDK already keeps the session, delete the extra copy instead of moving it. Otherwise Keychain / SecureStore. Clear the old value on next launch.
 - **Keys and history**: never type a real key anywhere, and never rewrite git history. A revoked key in an old commit is harmless.
