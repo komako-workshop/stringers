@@ -479,10 +479,10 @@ class TestEarlyBirdsToolContract(unittest.TestCase):
                        'Mark each as seen or guessed', 'ask once, in one message', 'no real names, company names'):
             self.assertIn(anchor, self.text)
 
-    def test_reads_everything_and_keeps_five_to_ten(self):
+    def test_reads_everything_and_keeps_about_thirty(self):
         kit = load_early_birds()
         self.assertIn('launched within %d days' % kit.BIRD_AGE, self.text)
-        for anchor in ('--all --out', '--check <id,id,…> --out', '**Read every file to the end**', 'Keep 5–10', 'do not pad', 'Never answer from a shortlist by revenue'):
+        for anchor in ('--all --out', '--check <id,id,…> --out', '**Read every file to the end**', 'Keep about 30', 'When only 18 fit, show 18', '**Every entry of the report**', 'Never answer from a shortlist by revenue'):
             self.assertIn(anchor, self.text)
 
     def test_claims_need_evidence(self):
@@ -493,7 +493,7 @@ class TestEarlyBirdsToolContract(unittest.TestCase):
 
     def test_the_example_has_every_field_the_report_needs(self):
         report = load_script('early-birds-report.py')
-        for field in report.TEXT + report.LISTS + ('title', 'summary', 'next', 'you', 'avoid', 'copy'):
+        for field in report.TEXT + report.LISTS + report.SHORT + ('more',) + ('title', 'summary', 'next', 'you', 'avoid', 'copy'):
             self.assertIn('"%s"' % field, self.text)
 
 
@@ -520,6 +520,18 @@ class TestEarlyBirdsReport(unittest.TestCase):
         self.assertNotIn('<b>Tool</b>', page)
         self.assertNotIn('javascript:', page)
         self.assertIn('说不准', page)                      # an unknown revenue is never shown as a number
+
+    def test_shorter_entries_get_one_page_each_and_a_line_in_the_overview(self):
+        self.facts['apps']['3'] = dict(self.facts['apps']['1'], name='Third')
+        self.picks['more'] = [dict({k: 'more ' + k for k in self.kit.SHORT}, id='3')]
+        self.kit.check(self.picks, self.facts)
+        page, count = self.kit.build(self.picks, self.facts)
+        self.assertEqual(count, 9)
+        self.assertEqual(page.count('more idea'), 2)
+        self.picks['more'][0]['id'] = '1'
+        with contextlib.redirect_stderr(io.StringIO()) as err, self.assertRaises(SystemExit):
+            self.kit.check(self.picks, self.facts)
+        self.assertIn('id 1 appears twice', err.getvalue())
 
     def test_names_what_is_missing(self):
         self.picks['picks'][0].update(id='2', why='', first='not a list')
