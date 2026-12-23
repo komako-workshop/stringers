@@ -1,6 +1,6 @@
 # `/screenshots` — a five-image App Store set made from the app's real screens
 
-The app is nearly ready and the listing is stuck on the images: the user cannot design them, and raw captures look dull. They want images they would be proud to upload. This takes two turns: the plan and a finished **first image**, then, once they like the direction, all five at Apple's sizes.
+The app is nearly ready and the listing is stuck on the images: raw captures look dull and the user is no designer. This takes two turns: the plan and a finished **first image**, then, once they like the direction, all five at Apple's sizes.
 
 [../references/aso.md](../references/aso.md) holds the storefront library (Step 3). Read it for that; this command replaces its Step 4: one direction instead of three options, and one image before five.
 
@@ -20,7 +20,7 @@ A SwiftUI screen redrawn in HTML from reading its code is not a capture. Never r
 
 ## 2. Look at what the neighbors do
 
-Search the slim index as in `aso.md` Step 3 for the same job, then pick three storefronts that look different from one another. Download their images 1–3 and look at them. Take one layout idea from each, and note what they all have in common: that is what the first image has to break to be noticed in a row of search results. The live keyword check is not needed here; it spends the user's trial quota.
+Search the slim index as in `aso.md` Step 3 for the same job, then pick three storefronts that look different from one another. Download their images 1–3 and look at them. Take one layout idea from each, and note what they all have in common: that is what the first image has to break to be noticed in a row of search results. Skip the live keyword check; it spends the user's trial quota.
 
 ## 3. Decide what the five say
 
@@ -36,7 +36,7 @@ One idea per image. Headlines are 2–6 words, or 4–12 Chinese characters, in 
 
 - at most two show a whole phone, and never in the same position;
 - at least two enlarge one real piece of the UI until it fills the width, without a phone;
-- the headline is not always on top, and its size changes with its weight in the story;
+- the headline is not always on top, its size follows its weight in the story, it runs horizontally, and nothing covers a letter of it;
 - one image flips the ground color, and no two neighbors share a ground;
 - an object may run across the seam between two neighbors if each half still makes sense alone. A cut-off chart, card or line of text does not: it looks like a mistake.
 
