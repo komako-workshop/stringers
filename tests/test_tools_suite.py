@@ -9,11 +9,14 @@ import hashlib
 import json
 import os
 import re
+import runpy
 import shutil
+import struct
 import subprocess
 import sys
 import tempfile
 import unittest
+import zlib
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SKILL = os.path.join(ROOT, 'skills', 'stringers')
@@ -56,7 +59,7 @@ class TestToolRouting(unittest.TestCase):
         self.assertLess(self.skill.index('## Tool Commands'), self.skill.index('## Non-negotiable restraint'))
 
     def test_first_tools_exist(self):
-        for name in ('preflight', 'paywall', 'onboarding', 'pricing', 'review-notes'):
+        for name in ('preflight', 'paywall', 'onboarding', 'pricing', 'review-notes', 'screenshots'):
             self.assertIn(name, tool_names())
 
     def test_every_tool_file_is_routed_and_every_route_resolves(self):
@@ -397,6 +400,96 @@ class TestReviewNotesToolContract(unittest.TestCase):
                        'They disagree with something the code shows', 'with file and line',
                        'They ask to fix a blocker', 'changes `REVIEW_NOTES.md` only'):
             self.assertIn(anchor, after)
+
+
+class TestScreenshotsToolContract(unittest.TestCase):
+    def setUp(self):
+        self.text = read(os.path.join(TOOLS, 'screenshots.md'))
+
+    def test_reuses_the_aso_track_and_the_bundled_renderer(self):
+        self.assertIn('(../references/aso.md)', self.text)
+        self.assertIn('replaces its Step 4', self.text)       # one direction and one image first, not three options
+        self.assertIn('python3 <skill-dir>/scripts/render-aso.py', self.text)
+        for flag in ('--size 1206x2622', '--strip preview.png'):
+            self.assertIn(flag, self.text)
+
+    def test_steps_come_in_contract_order(self):
+        order = ['## 1. Read the app, then get real screens', '## 2. Look at what the neighbors do',
+                 '## 3. Decide what the five say', '## 4. Build and look',
+                 '## 5. Turn 1: show the first image and stop', '## 6. Turn 2: the full set']
+        positions = [self.text.index(h) for h in order]
+        self.assertEqual(positions, sorted(positions))
+
+    def test_first_turn_stops_after_one_image(self):
+        stop = self.text[self.text.index('## 5. Turn 1'):self.text.index('## 6. Turn 2')]
+        self.assertIn('Then wait', stop)
+        self.assertRegex(stop, r'do not build images 2–5 in this turn')
+        self.assertRegex(self.text[self.text.index('## 6. Turn 2'):], r'redo image 1 and ask again')
+
+    def test_only_real_screens_and_no_invented_claims(self):
+        self.assertIn('is not a capture', self.text)
+        self.assertIn('Never retype, recolor', self.text)
+        self.assertIn('simctl io booted screenshot', self.text)
+        for banned in ('ratings', 'download counts', 'awards', 'prices', 'other platforms',
+                       'any feature you cannot point to in the code'):
+            self.assertIn(banned, self.text)
+        self.assertIn('No other project file changes', self.text)
+
+    def test_guards_against_the_three_known_failures(self):
+        self.assertIn('200 px wide', self.text)                          # type too small
+        self.assertIn('at most two show a whole phone', self.text)       # five images alike
+        self.assertIn('tilted phones', self.text)                        # template look
+        self.assertIn('gradient', self.text)
+
+    def test_sizes_are_checked_on_apples_page_every_time(self):
+        last = self.text[self.text.index('## 6. Turn 2'):]
+        self.assertIn('https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/', last)
+        self.assertIn('not confirmed today', last)
+        self.assertIn('supportsTablet', last)
+
+
+class TestScreenshotRenderer(unittest.TestCase):
+    """render-aso.py without Chrome: the alpha removal for machines without Pillow, and the size guard."""
+
+    SCRIPT = os.path.join(SKILL, 'scripts', 'render-aso.py')
+
+    def test_drop_alpha_decodes_every_png_filter_and_writes_plain_rgb(self):
+        module = runpy.run_path(self.SCRIPT)
+        w, h = 7, 5
+        pixels = [bytearray((x * 37 + y * 91 + c * 53) & 255 if c < 3 else 255 for x in range(w) for c in range(4))
+                  for y in range(h)]
+        raw, prev = b'', bytearray(w * 4)
+        for kind, line in enumerate(pixels):             # row 0 uses filter 0, row 1 filter 1, … row 4 filter 4
+            coded = bytearray()
+            for i, value in enumerate(line):
+                a, b = (line[i - 4] if i >= 4 else 0), prev[i]
+                c = prev[i - 4] if i >= 4 else 0
+                paeth = min((abs(b - c), 0, a), (abs(a - c), 1, b), (abs(a + b - 2 * c), 2, c))[2]
+                coded.append((value - (0, a, b, (a + b) >> 1, paeth)[kind]) & 255)
+            raw += bytes([kind]) + bytes(coded)
+            prev = line
+        path = os.path.join(tempfile.mkdtemp(prefix='render-aso-'), 'rgba.png')
+        self.addCleanup(shutil.rmtree, os.path.dirname(path), True)
+        with open(path, 'wb') as f:
+            f.write(b'\x89PNG\r\n\x1a\n')
+            for tag, body in ((b'IHDR', struct.pack('>IIBBBBB', w, h, 8, 6, 0, 0, 0)),
+                              (b'IDAT', zlib.compress(raw)), (b'IEND', b'')):
+                f.write(struct.pack('>I', len(body)) + tag + body + struct.pack('>I', zlib.crc32(tag + body)))
+        self.assertEqual(module['png_info'](path), (w, h, 8, 6, False))
+        module['drop_alpha'](path)
+        self.assertEqual(module['png_info'](path), (w, h, 8, 2, False))
+        with open(path, 'rb') as f:
+            data = zlib.decompress(dict(module['png_chunks'](f.read()))[b'IDAT'])
+        for y, line in enumerate(pixels):
+            row = data[y * (w * 3 + 1):(y + 1) * (w * 3 + 1)]
+            self.assertEqual(row[0], 0)
+            self.assertEqual(row[1:], bytes(v for i, v in enumerate(line) if i % 4 != 3))
+
+    def test_a_size_with_another_aspect_ratio_is_refused(self):
+        for size in ('1242x2208', '2064x2752', 'big'):
+            out = subprocess.run([sys.executable, self.SCRIPT, 'x.html', '--size', size], capture_output=True, text=True)
+            self.assertEqual(out.returncode, 2, size)
+            self.assertIn('--size', out.stderr)
 
 
 FIXTURE = {
