@@ -541,6 +541,7 @@ class TestAsoCopyToolContract(unittest.TestCase):
         self.assertIn('(../references/aso.md)', self.text)
         self.assertIn('python3 <skill-dir>/scripts/aso-copy.py rank', self.text)
         self.assertIn('--name "App Name"', self.text)
+        self.assertIn("Never the app's name, which may still be secret", self.text)
         self.assertIn('python3 <skill-dir>/scripts/aso-copy.py check', self.text)
         self.assertIn('two calls at most', self.text)                 # the free trial belongs to the user
 
@@ -563,7 +564,7 @@ class TestAsoCopyToolContract(unittest.TestCase):
             limits[k] for k in ('name', 'subtitle', 'keywords', 'promotional_text')), self.text)
         self.assertIn('https://developer.apple.com/app-store/search/', self.text)
         self.assertIn('If the page now says something else, follow the page', self.text)
-        self.assertIn('Never state a count you did not get from it', self.text)
+        self.assertIn('Never state a count of your own', self.text)
 
     def test_first_turn_is_short_and_writes_nothing(self):
         first = self.text[self.text.index('## 5. Turn 1'):self.text.index('## 6. Turn 2')]
