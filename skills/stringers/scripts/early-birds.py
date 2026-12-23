@@ -39,6 +39,7 @@ CACHE_TTL = 6 * 3600
 USER_AGENT = 'stringers-skill/1.13 (+https://stringers.io)'
 
 MAX_AGE = 365            # days since launch
+FRESH_AGE = 120          # "just launched": at least 60% of the list is this new when enough of them pass
 MIN_REVENUE = 1000       # estimated US$ a month
 MAX_REVENUE = 100000     # above this it is no longer a small app one person could follow
 FILLER_REPEATS = 6       # the same revenue on this many apps is a model default, not an estimate
@@ -215,19 +216,26 @@ def score(app, fact, today):
     monthly = ratings(app, fact) / age * 30
     low = app.get('lo') or app['rv'] / 8              # 8: the usual gap between the estimate and its low end
     money_made = math.sqrt(min(app['rv'], 50000) * min(low, 50000))
-    return math.log10(money_made) + math.log10(1 + min(monthly, 3000)) + (0.5 if age <= 180 else 0) + (0.3 if app.get('promo') else 0)
+    return math.log10(money_made) + math.log10(1 + min(monthly, 3000)) + (0.3 if app.get('promo') else 0)
 
 
-def pick(candidates, limit):
-    """Best first, at most 3 per store category and 1 per niche, so one wave does not fill the list."""
+def pick(candidates, limit, per_genre=3):
+    """Best first, at most `per_genre` per store category and 1 per niche, so one wave does not fill the list; fresh ones lead."""
     chosen, genres, niches = [], collections.Counter(), set()
-    for c in candidates:
-        genre, niche = c['fact']['primaryGenreName'], c['app'].get('niche')
-        if len(chosen) < limit and genres[genre] < 3 and niche not in niches:
-            chosen.append(c)
-            genres[genre] += 1
-            if niche:
-                niches.add(niche)
+
+    def take(group, room):
+        for c in group:
+            genre, niche = c['fact']['primaryGenreName'], c['app'].get('niche')
+            if room > 0 and c not in chosen and genres[genre] < per_genre and niche not in niches:
+                chosen.append(c)
+                genres[genre] += 1
+                room -= 1
+                if niche:
+                    niches.add(niche)
+
+    take([c for c in candidates if c['age'] <= FRESH_AGE], math.ceil(limit * 0.6))
+    take([c for c in candidates if c['age'] > FRESH_AGE], limit - len(chosen))
+    take(candidates, limit - len(chosen))
     return chosen
 
 
@@ -312,9 +320,11 @@ def main():
         if reason:
             dropped.append((app['rv'], fact['trackName'], reason))
         else:
-            passed.append({'id': app_id, 'app': app, 'fact': fact, 'score': score(app, fact, today)})
+            passed.append({'id': app_id, 'app': app, 'fact': fact, 'age': days_since(fact['releaseDate'], today), 'score': score(app, fact, today)})
     passed.sort(key=lambda c: -c['score'])
-    short, checked = [], passed[:max(a.limit * 4, 40)]
+    near = max(a.limit * 2, 20)                  # as many of each age group get the closer look
+    checked = [c for c in passed if c['age'] <= FRESH_AGE][:near] + [c for c in passed if c['age'] > FRESH_AGE][:near]
+    short = []
     with concurrent.futures.ThreadPoolExecutor(6) as ex:
         apps = list(ex.map(lambda c: lookup({'id': c['fact']['artistId'], 'entity': 'software', 'limit': 200, 'country': c['fact']['country']}), checked))
     for c, rows in zip(checked, apps):
@@ -324,7 +334,7 @@ def main():
             dropped.append((c['app']['rv'], c['fact']['trackName'], reason))
         else:
             short.append(c)
-    chosen = pick(short, a.limit)
+    chosen = pick(short, a.limit, a.limit if genres else 3)      # one category asked for: no cap on it
     if not in_scope:
         counts = collections.Counter(f['primaryGenreName'] for f in facts.values())
         die('nothing in scope. Categories: ' + ', '.join('%s (%d)' % g for g in counts.most_common()))
