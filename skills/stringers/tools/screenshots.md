@@ -55,7 +55,7 @@ One HTML file per image in `app-store-screenshots/slides/`, `body` exactly 1290Ã
 cd app-store-screenshots
 python3 <skill-dir>/scripts/render-aso.py slides/01-*.html -o 1290x2796                       # turn 1
 python3 <skill-dir>/scripts/render-aso.py slides/*.html -o 1290x2796 --strip preview.png      # turn 2, all five
-python3 <skill-dir>/scripts/render-aso.py slides/*.html -o 1206x2622 --size 1206x2622         # turn 2, second size
+python3 <skill-dir>/scripts/render-aso.py 1290x2796/0*.png -o 1206x2622 --size 1206x2622      # turn 2, second size
 ```
 
 Open the PNG at full size, then a copy shrunk to 200 px wide, which is about what search shows. Cover the headline: can you still tell what the app is for? Is anything clipped, blurred, empty, colliding, or breaking a word badly? Would you stop at it? Fix and render again until yes; expect two or three passes, and rebuild the composition when nudging does not help.
