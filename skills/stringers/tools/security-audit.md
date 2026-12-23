@@ -7,7 +7,7 @@ This covers the app and the backend folder next to it (Supabase, Firebase, serve
 ## Ground rules
 
 - **Only this project, only by reading.** No request to the live app, its database, or its API, and no test login, even to confirm a finding. The code and rules are enough to say what is open.
-- **Never open a file that holds secrets** (`.env`, `*.p8`, a service-account JSON, `git show` of an old one): its content would land in this chat. The scan reads them and prints only the first characters of each key. Copy those, never more.
+- **Never open a file that holds secrets** (`.env`, `*.p8`, a service-account JSON, `git show` of an old one): its content would land in this chat. The scan reads them and prints only the first characters of each key. Copy those, never more. When a source line is itself the key, read the lines around it (offset and limit), not that line.
 - Do not install or download a scanner.
 
 ## 1. Scan
