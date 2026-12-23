@@ -528,6 +528,14 @@ class TestIconKit(unittest.TestCase):
         got = zlib.decompress(data[41:41 + n])
         self.assertEqual(got, b''.join(b'\0' + b''.join(want[y][x * 4:x * 4 + 3] for x in range(3)) for y in range(2)))
 
+    def test_the_old_icon_is_backed_up_once_and_never_overwritten(self):
+        path, backup = os.path.join(self.root, 'AppIcon.png'), os.path.join(self.root, 'previous')
+        for content in ('the user icon', 'our first export', 'our second export'):
+            with open(path, 'w', encoding='utf-8') as f:
+                f.write(content)
+            self.kit.keep_old(path, backup)
+        self.assertEqual(read(os.path.join(backup, 'AppIcon.png')), 'the user icon')
+
     def test_export_and_board_refuse_a_broken_icon_before_opening_a_browser(self):
         path = self.svg(ICON.replace('</g></svg>', '<text>A</text></g></svg>'))
         with open(os.path.join(self.root, 'board.json'), 'w', encoding='utf-8') as f:
