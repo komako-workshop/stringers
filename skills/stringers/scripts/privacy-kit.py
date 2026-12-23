@@ -2,6 +2,7 @@
 """privacy-kit: the checking and drawing half of /privacy. Python 3 standard library, offline, never uploads anything.
 
   privacy-kit.py scan  <app root>                 SDKs and every place data can leave the device, from the code
+  privacy-kit.py types                            Apple's data types: inventory key, Chinese name, English name
   privacy-kit.py check <inventory.json> <root>    every claim points at a real line, and nothing the scan saw is missing
   privacy-kit.py build <inventory.json> <root>    after a clean check: privacy-policy.html + app-store-labels.html in <root>/privacy
   privacy-kit.py manifest <inventory.json> [--expo]   prints PrivacyInfo.xcprivacy (or the app.json block)
@@ -18,7 +19,7 @@ import sys
 
 GROUPS = [  # Apple's order on the App Privacy page: (group zh, group en, [(key, zh, en)])
     ('联系信息', 'Contact Info', [('Name', '姓名', 'Name'), ('EmailAddress', '电子邮件地址', 'Email Address'), ('PhoneNumber', '电话号码', 'Phone Number'), ('PhysicalAddress', '实际地址', 'Physical Address'), ('OtherUserContactInfo', '其他用户联系信息', 'Other User Contact Info')]),
-    ('健康与健身', 'Health & Fitness', [('Health', '健康', 'Health'), ('Fitness', '健身', 'Fitness')]),
+    ('健康健美', 'Health & Fitness', [('Health', '健康', 'Health'), ('Fitness', '健身', 'Fitness')]),
     ('财务信息', 'Financial Info', [('PaymentInfo', '付款信息', 'Payment Info'), ('CreditInfo', '信用信息', 'Credit Info'), ('OtherFinancialInfo', '其他财务信息', 'Other Financial Info')]),
     ('位置', 'Location', [('PreciseLocation', '精确位置', 'Precise Location'), ('CoarseLocation', '粗略位置', 'Coarse Location')]),
     ('敏感信息', 'Sensitive Info', [('SensitiveInfo', '敏感信息', 'Sensitive Info')]),
@@ -249,6 +250,9 @@ def manifest(inv):
 
 
 def main(argv):
+    if argv[:1] == ['types']:
+        print(*['%s  %s  %s' % (k, v[0], v[1]) for k, v in TYPES.items()], sep='\n')
+        return 0
     if len(argv) < 2 or argv[0] not in ('scan', 'check', 'build', 'manifest'):
         print(__doc__)
         return 1
