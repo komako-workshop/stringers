@@ -1,63 +1,378 @@
 #!/usr/bin/env python3
-"""Turn the picks of /early-birds into a shareable field guide: report.pdf, and report.html next to it.
+"""Turn the picks of /early-birds into the early bird board: one interactive page, report.html.
 
     python3 early-birds-report.py DIR        # reads DIR/picks.json (written by the agent) and DIR/facts.json (by early-birds.py --check)
 
-Every page is a 3:4 card, so it reads on a phone and any page can be posted as a picture. Names, figures, icons and
-screenshots come from facts.json only; picks.json holds the judgement. With "sections" the picks are grouped by direction,
-each opened by a page of its own; a flat "picks" list still makes the older ungrouped guide. Needs Chrome, Chromium or Edge for the PDF; without
-one the HTML is still written. Standard library only; writes nothing outside DIR.
+The page is a single file: styles, script and logo are inside it, so it opens with a double click and can be passed on
+as it is. Only icons and store screenshots come from Apple's servers, with a placeholder when they do not load. The
+reader picks apps and directions there and copies the next instruction for their agent. Names, figures, icons and
+screenshots come from facts.json only; picks.json holds the judgement. With "sections" the picks are grouped by
+direction; a flat "picks" list still makes one ungrouped list. Standard library only; writes nothing but DIR/report.html.
 """
-import glob
+import hashlib
 import html
 import json
 import os
 import re
-import shutil
-import subprocess
 import sys
-import tempfile
 
-WORDS = {
-    'zh': dict(guide='早鸟图鉴', of='共 %d 只', you='你的情况', how='先看哪几个', overview='一眼看完', days='%d 天', months='%d 个月', launched='上架 %s',
-               money='估算月收入', unknown='说不准', ratings='评分数', fun='这个点子有趣在哪', worth='为什么值得做', why='为什么推荐给你',
-               note='数据截至 %s。收入是第三方估算，只看数量级；截图与图标来自 App Store，版权归各自开发者。', made='用 Stringers 生成 · stringers.io', video='看视频', plays='%s 次播放',
-               groups='%d 个方向', direction='方向 %d', early='极早期雷达', inside='这一组有', score='值得关注分', off='未上畅销榜', thin='评分太少', money4='估算月入', fresh='人打分，近 30 天 +%s',
-               rated='人打分', paid='%d 家', paid_label='同赛道月入过 $1K', none='暂无', hard='为什么真有机会', soft='目前有什么信号', craft='核心巧思', cut='你来做怎么切', cross='跨圈高潜力机会'),
-    'en': dict(guide='Early Bird Field Guide', of='%d birds', you='Your situation', how='Where to start', overview='At a glance', days='%d days', months='%d months', launched='Launched %s',
-               money='Est. revenue / month', unknown='Unclear', ratings='Ratings', fun='What makes the idea interesting', worth='Why it is worth doing', why='Why it is here for you',
-               note='Data as of %s. Revenue is a third-party estimate: read the order of magnitude only. Icons and screenshots are from the App Store and belong to their developers.', made='Made with Stringers · stringers.io', video='watch', plays='%s plays',
-               groups='%d directions', direction='Direction %d', early='Very early', inside='In this group', score='Worth-a-look score', off='Not charting', thin='Too early to say', money4='Est. revenue / month', fresh='ratings, +%s in 30 days',
-               rated='ratings', paid='%d apps', paid_label='earn over $1K in this niche', none='None', hard='Why the opportunity is real', soft='What there is to go on so far', craft='The clever part', cut='How you would cut it', cross='Outside your circle, high potential'),
-}
+APP_PAGE = 'https://stringers.io/appdb/#app/ios_'
 FIELDS = ('id', 'hook', 'what', 'fun', 'worth', 'why')
-ON_COVER, ON_OVERVIEW, MOST = 15, 9, 40
-LINES = 12.4                             # grouped overview: a row is 1 line high, a group heading 0.8
+MOST = 40
+WORDS = {
+    'zh': dict(
+        lang='zh-CN', home='https://stringers.io/', board='早鸟机会看板', asof='数据截至 %s', dirs='%d 个机会方向', proven='%d 款已验证', early_n='%d 款极早期', apps_n='%d 款',
+        overview='一眼总览表', only='只看已选', big='展开全部截图', small='收起全部截图', you='你的情况', first='建议先看', radar='雷达', follow='关注这个方向', followed='已关注',
+        pick='选这款', picked='已选', points='%s 分', points_tip='值得关注分，满分 100', paid='同赛道 %d 家月入过 $1K', cross='跨圈高潜力', store='App Store',
+        money='估算月入', range='第三方估算，区间 %s 到 %s', off='未上畅销榜', thin='评分太少', rated='人打分', fresh='近 30 天 +%s', days='%d 天', months='%d 个月', launched='%s 上架',
+        plays='视频播放', stars='App Store 均分', none='暂无', hard='为什么真有机会', soft='目前有什么信号', craft='核心巧思', cut='你来做怎么切',
+        worth='为什么值得做', fun='这个点子有趣在哪', why='为什么推荐给你', shot='放大看 %s 的第 %d 张截图', broken='图没加载出来', close='关闭', prev='上一张', next='下一张',
+        app='App', score='分数', ratings='打分人数', age='上架', empty='还没有选。点卡片上的「选这款」，选中的会留在这里。', all='看全部',
+        idle='点卡片上的<b>「选这款」</b>或<b>「关注这个方向」</b>，自动生成发回给 Agent 的下一步指令', chosen='已选', clear='清空', next_step='下一步', teardown='细拆竞品', validate='验证方向', more='再换一批',
+        note='补充一句（可不填），比如：先做中文区', copy='复制给我的 Agent', see='看指令原文',
+        foot='数据截至 %s。月收入是第三方估算，只看数量级；「未上畅销榜」指没有可用的估算，不等于没有收入。分数是 Stringers 给的值得关注程度，满分 100。',
+        rights='图标和截图来自 App Store，版权归各自开发者。你的选择只存在这台设备的浏览器里。'),
+    'en': dict(
+        lang='en', home='https://stringers.io/en/', board='Early Bird Board', asof='Data as of %s', dirs='%d directions', proven='%d proven', early_n='%d very early', apps_n='%d apps',
+        overview='At a glance', only='Picked only', big='Enlarge screenshots', small='Shrink screenshots', you='Your situation', first='Where to start', radar='Radar', follow='Follow this direction', followed='Following',
+        pick='Pick', picked='Picked', points='%s/100', points_tip='Worth-a-look score out of 100', paid='%d apps in this niche earn over $1K', cross='Outside your circle, high potential', store='App Store',
+        money='Est. revenue / month', range='Third-party estimate, %s to %s', off='Not charting', thin='Too few ratings', rated='ratings', fresh='+%s in 30 days', days='%d days', months='%d months', launched='Launched %s',
+        plays='video plays', stars='App Store average', none='None yet', hard='Why the opportunity is real', soft='What there is to go on so far', craft='The clever part', cut='How you would cut it',
+        worth='Why it is worth doing', fun='What makes the idea interesting', why='Why it is here for you', shot='Enlarge screenshot %2$d of %1$s', broken='Image did not load', close='Close', prev='Previous', next='Next',
+        app='App', score='Score', ratings='Ratings', age='Age', empty='Nothing picked yet. Press “Pick” on a card and it stays here.', all='Show all',
+        idle='Press <b>Pick</b> on a card or <b>Follow this direction</b> to get the next instruction for your agent', chosen='Picked', clear='Clear', next_step='Next step', teardown='Take apart', validate='Validate', more='Another batch',
+        note='Add a line (optional), e.g. US market first', copy='Copy for my agent', see='See the instruction',
+        foot='Data as of %s. Revenue is a third-party estimate: read the order of magnitude only. “Not charting” means there is no usable estimate, not that the app earns nothing. The score is how much Stringers thinks an app deserves a look, out of 100.',
+        rights='Icons and screenshots are from the App Store and belong to their developers. Your picks stay in this browser.'),
+}
+# what the script in the page says, and the instruction it writes
+SCRIPT_WORDS = {
+    'zh': dict(
+        copied='已复制，粘贴给你的 Agent 就行', failed='没能自动复制，请手动选中上面的指令', remove='去掉 %s', comma='、', gap='',
+        head='我看完了早鸟机会看板《%s》（数据截至 %s）。',
+        teardown='请用 Stringers 的 /teardown 细拆竞品：它怎么赚钱、第一批用户从哪来、用户在骂什么、我能从哪里切进去。',
+        teardown_many='一款一款拆，最后并排比一下，告诉我先做哪个。', teardown_dir='我还没选具体的 App，请先从我关注的方向里挑最值得拆的 1 到 2 款。',
+        validate='请用 Stringers 的 /validate 验证方向：现在谁在赚钱、近一年新进来的人赚不赚得到、用户最不满意什么。最后直接告诉我：做、换个切法做，还是别做。',
+        more='请用 Stringers 的 /early-birds 再换一批，口味参考我在看板上选的这些。', skip='看板上已经有的不要再出现：',
+        apps='我选的 App：', app='%n. %s（%d）：%h', app_flat='%n. %s：%h', cut='   看板建议的切法：', dirs='我关注的方向：', dir='- %t「%s」', has='，看板上有：', id='%s（id %i）', note='我的补充：'),
+    'en': dict(
+        copied='Copied. Paste it to your agent', failed='Could not copy. Select the instruction above by hand', remove='Remove %s', comma=', ', gap=' ',
+        head='I went through the early bird board “%s” (data as of %s).',
+        teardown='Use Stringers /teardown to take the competition apart: how it makes money, where its first users came from, what users complain about, and where I can get in.',
+        teardown_many='Do them one at a time, then compare them side by side and tell me which to do first.', teardown_dir='I have not picked an app yet: start with the 1 or 2 most worth taking apart in the directions I follow.',
+        validate='Use Stringers /validate to check the direction: who earns today, whether newcomers of the last year earn too, and what users dislike most. End with a straight answer: build it, build a different cut, or don’t.',
+        more='Use Stringers /early-birds to find another batch, with the ones I picked on the board as a guide to my taste.', skip='Leave out everything already on the board: ',
+        apps='Apps I picked:', app='%n. %s (%d): %h', app_flat='%n. %s: %h', cut='   The cut the board suggests: ', dirs='Directions I follow:', dir='- %t “%s”', has=', on the board: ', id='%s (id %i)', note='My note: '),
+}
+LOGO = ('<svg class="logo" viewBox="0 0 200 200" aria-hidden="true"><rect width="200" height="200" rx="45" fill="#0A0A0B"/><g transform="translate(89.93,146.1) scale(1.12)"><path fill="#fff" d="M1.15 1.44Q-9.19 1.44 -15.85 -1.36Q-22.51 -4.15 -25.91 -9.05Q-29.3 -13.94 -29.78 -20.26L-11.52 -20.9'
+        'Q-10.7 -16.3 -7.79 -13.81Q-4.87 -11.33 1.22 -11.33Q6.05 -11.33 8.58 -12.92Q11.11 -14.52 11.11 -17.76Q11.11 -19.78 10.15 -21.1Q9.19 -22.42 6.44 -23.42Q3.7 -24.43 -1.63 -25.34Q-11.74 -27.1 -17.46 -29.54Q-23.18 -31.99 -25.51 -35.77Q-27.84 -39.55 -27.84 -45.17'
+        'Q-27.84 -54.41 -20.64 -60.08Q-13.44 -65.76 0.82 -65.76Q10.51 -65.76 16.72 -62.86Q22.92 -59.95 26.11 -54.95Q29.3 -49.94 29.76 -43.63L11.71 -42.91Q11.62 -45.91 10.38 -48.19Q9.14 -50.47 6.74 -51.73Q4.34 -52.99 0.58 -52.99Q-4.18 -52.99 -6.73 -51.04'
+        'Q-9.29 -49.08 -9.29 -45.79Q-9.29 -43.46 -8.24 -41.95Q-7.2 -40.44 -4.63 -39.5Q-2.06 -38.57 2.3 -37.9Q12.46 -36.48 18.46 -33.94Q24.46 -31.39 27.06 -27.49Q29.66 -23.59 29.66 -18.05Q29.66 -8.64 22.02 -3.6Q14.38 1.44 1.15 1.44Z"/><circle cx="34.76" cy="-70.76" r="13" fill="#12B76A"/></g></svg>')
+ICONS = {
+    'check': '<path stroke-width="2" d="m3.2 8.4 3.1 3.1 6.5-7"/>', 'x': '<path stroke-width="1.7" d="m4 4 8 8m0-8-8 8"/>',
+    'copy': '<rect stroke-width="1.5" x="5.600" y="5.600" width="8" height="8" rx="2.200"/><path stroke-width="1.5" d="M10.400 5.400V4.600a2.200 2.200 0 0 0-2.200-2.200H4.600a2.200 2.200 0 0 0-2.200 2.200v3.600a2.200 2.200 0 0 0 2.200 2.200h.8"/>',
+    'eye': '<path stroke-width="1.4" d="M1.600 8S4 3.700 8 3.700 14.400 8 14.400 8 12 12.300 8 12.300 1.600 8 1.600 8Z"/><circle stroke-width="1.4" cx="8" cy="8" r="1.900"/>',
+    'next': '<path stroke-width="1.6" d="m6 3.500 4.500 4.500L6 12.500"/>', 'prev': '<path stroke-width="1.6" d="M10 3.500 5.500 8l4.500 4.500"/>',
+    'grid': '<rect stroke-width="1.4" x="1.800" y="2.800" width="3.200" height="10.400" rx="1"/><rect stroke-width="1.4" x="6.400" y="2.800" width="3.200" height="10.400" rx="1"/><rect stroke-width="1.4" x="11" y="2.800" width="3.200" height="10.400" rx="1"/>',
+    'list': '<path stroke-width="1.5" d="M2.500 4h11M2.500 8h11M2.500 12h11"/>', 'plus': '<path stroke-width="1.6" d="M8 3.500v9M3.500 8h9"/>',
+}
 CSS = """
-@page{size:810px 1080px;margin:0}*{box-sizing:border-box;margin:0}html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-body{font-family:-apple-system,"PingFang SC","Noto Sans CJK SC","Noto Sans SC","Microsoft YaHei",Helvetica,Arial,sans-serif;color:#141414;background:#ddd}
-section{width:810px;height:1080px;padding:64px 60px 76px;position:relative;overflow:hidden;background:#fff;page-break-after:always;break-after:page;margin:0 auto}
-section:last-child{page-break-after:auto;break-after:auto}.sun{background:#ffd02e}.dark{background:#141414;color:#fff}
-h1{text-wrap:balance;word-break:auto-phrase;line-height:1.05;letter-spacing:-.03em;font-weight:800}h2{font-size:46px;line-height:1.2;letter-spacing:-.01em;font-weight:800}
-h3{font-size:19px;font-weight:700;margin-bottom:6px}p,li{font-size:21px;line-height:1.55}ul{list-style:none;padding:0}li{padding-left:22px;position:relative}li:before{content:"";position:absolute;left:2px;top:14px;width:7px;height:7px;border-radius:9px;background:currentColor}
-.foot{position:absolute;left:60px;right:60px;bottom:30px;font-size:15px;display:flex;justify-content:space-between;opacity:.6}
-.icons{display:grid;grid-template-columns:repeat(5,1fr);gap:20px;position:absolute;left:60px;right:60px;bottom:100px}.icon{border-radius:22.5%;display:block;object-fit:cover;background:#eee;border:1px solid rgba(0,0,0,.08)}
-.icons .icon{width:100%;aspect-ratio:1}.row{display:grid;grid-template-columns:34px 72px 1fr auto;gap:20px;align-items:center;padding:14px 0;border-bottom:1px solid #e4e4e4}.row em{font-style:normal;color:#999;font-size:18px}.row b{font-size:25px;line-height:1.35;display:block}.row span{font-size:17px;color:#666}.row i{font-style:normal;font-weight:700;font-size:26px;white-space:nowrap}
-.head{display:flex;gap:24px;align-items:center}.no{font-size:19px;font-weight:700;background:#ffd02e;display:inline-block;padding:4px 14px;border-radius:99px;margin-bottom:20px}
-.stats{display:grid;grid-template-columns:1.3fr 1fr 1fr;margin:28px 0;border-top:3px solid #141414}.stats div{padding:14px 12px 0 0}.stats b{display:block;font-size:34px;line-height:1.2;letter-spacing:-.02em}.stats span{font-size:15px;color:#666;display:block}
-.shots{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:26px;height:400px}.shots img{width:100%;height:400px;object-fit:cover;object-position:top;border-radius:18px;border:1px solid #e4e4e4}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:28px}.box{margin-top:26px}.why{background:#ffd02e;border-radius:20px;padding:22px 26px;margin-top:26px}
-.group{display:flex;justify-content:space-between;align-items:baseline;border-bottom:3px solid #141414;padding:20px 0 8px}.group b{font-size:22px}.group span{font-size:15px;color:#666}
-.line{display:grid;grid-template-columns:28px 46px 1fr 70px 112px;gap:16px;align-items:center;height:69px;border-bottom:1px solid #e4e4e4}.line em{font-style:normal;color:#999;font-size:16px}.line .icon{width:46px;height:46px}
-.line b,.line span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.line b{font-size:20px;line-height:1.35}.line span{font-size:15px;color:#666}.line i{font-style:normal;font-weight:700;font-size:20px;text-align:right;white-space:nowrap}.line i.dim{font-weight:400;font-size:15px;color:#666}
-.open h2{font-size:60px;line-height:1.15;margin:14px 0 26px;text-wrap:balance;word-break:auto-phrase}.open .lead{font-size:25px;line-height:1.6}.open h3{margin-top:44px;padding-bottom:12px;border-bottom:3px solid currentColor}
-.app{display:grid;grid-template-columns:60px 1fr auto;gap:20px;align-items:center;padding:14px 0;border-bottom:1px solid rgba(128,128,128,.4)}.app b{font-size:23px;display:block;line-height:1.35}.app span{font-size:18px;opacity:.75}.app i{font-style:normal;font-weight:700;font-size:22px}
-.four{grid-template-columns:.95fr 1.1fr 1.25fr .8fr;gap:18px;margin:18px 0 22px}.four small{font-size:18px;font-weight:400;color:#666;letter-spacing:0}.four b.words{font-size:26px;line-height:41px}.part{margin-top:18px}.part p{font-size:21px}
-.fit{transform-origin:top left}a{color:inherit}code{font-family:inherit;font-size:22px;line-height:1.6;display:block;background:#2b2b2b;border-radius:16px;padding:22px 26px;margin-top:12px;overflow-wrap:anywhere}
+:root{color-scheme:light;--bg:#faf9f5;--card:#ffffff;--chip:#f1f0ec;--stage:#f3f1ea;--ink:#121211;--ink2:#4a4945;--ink3:#84827b;--line:#e5e2d9;--line-hi:#bfbaad;--body:#353430;
+--pri:#121211;--pri-ink:#ffffff;--up:#0d7a53;--up-bg:rgba(13,122,83,.09);--glass-line:rgba(18,18,17,.09);--fill:rgba(18,18,17,.045);--fill-2:rgba(18,18,17,.085);--field:rgba(255,255,255,.86);
+--sh:0 1px 2px rgba(18,18,17,.04),0 10px 26px -18px rgba(18,18,17,.22);
+--sans:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Inter","Segoe UI","PingFang SC","Hiragino Sans GB","Noto Sans CJK SC","Source Han Sans SC",sans-serif;
+--mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;--ease:cubic-bezier(.2,.7,.2,1)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;overflow-x:clip;-webkit-text-size-adjust:100%}
+html{scroll-behavior:smooth}html.lock{overflow:hidden}
+a{color:inherit;text-decoration:none}button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;-webkit-tap-highlight-color:transparent}
+svg{width:14px;height:14px;flex:none;display:block;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+[hidden]{display:none!important}:focus-visible{outline:2px solid var(--up);outline-offset:2px}
+
+.wrap{max-width:1320px;margin:0 auto;padding:16px 32px 190px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;height:40px}
+.brand{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;white-space:nowrap}
+.logo{width:26px;height:26px;stroke:none}.brand em{font-style:normal;color:var(--ink3);font-weight:400}.brand span{font-weight:500;color:var(--ink2)}.brand:hover span{color:var(--ink)}
+.asof{font-size:12.5px;color:var(--ink3);white-space:nowrap;font-variant-numeric:tabular-nums}
+
+.hd{display:flex;align-items:center;gap:16px;padding:12px 0 20px}.hd-t{flex:1;min-width:0}
+.hd h1{font-size:28px;line-height:1.25;font-weight:750;letter-spacing:-.02em;overflow-wrap:anywhere}
+.hd p{margin-top:3px;font-size:13px;line-height:1.55;color:var(--ink3);font-variant-numeric:tabular-nums}
+.hd p span{white-space:nowrap}.hd p span:not(:last-child)::after{content:"·";margin:0 7px}
+.hd-r{display:flex;gap:8px;flex:none}
+.hbtn{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:36px;padding:0 14px 0 12px;border-radius:999px;background:var(--field);box-shadow:inset 0 0 0 1px var(--line);font-size:13px;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums;transition:box-shadow .18s,background .18s,color .18s}
+.hbtn:hover{box-shadow:inset 0 0 0 1px var(--line-hi)}.hbtn[aria-pressed="true"]{background:var(--up-bg);color:var(--up);box-shadow:inset 0 0 0 1px var(--up)}
+
+.cp{margin-bottom:18px;background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--sh);display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:0 36px;padding:14px 18px 16px}
+.cp.one{grid-template-columns:minmax(0,1fr)}
+.cp h2{font-size:17px;line-height:1.4;font-weight:700;letter-spacing:-.01em;margin-bottom:6px}
+.cp li,.cp p{font-size:13.5px;line-height:1.65;color:var(--body);text-wrap:pretty}
+.cp ul{list-style:none}.cp li{position:relative;padding:3px 0 3px 16px}.cp li::before{content:"";position:absolute;left:2px;top:12px;width:5px;height:5px;border-radius:50%;background:var(--line-hi)}
+.jump{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.jump a{display:inline-flex;align-items:center;gap:7px;min-height:30px;padding:4px 12px 4px 10px;border-radius:999px;background:var(--fill);box-shadow:inset 0 0 0 1px var(--line);font-size:12.5px;line-height:1.4;font-weight:600}
+.jump a:hover{box-shadow:inset 0 0 0 1px var(--line-hi)}.jump b{font:700 12px/1 var(--mono);color:var(--ink3);white-space:nowrap}
+
+.sets{display:flex;flex-direction:column;gap:18px}
+.set{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:var(--sh);transition:border-color .18s,box-shadow .18s;scroll-margin-top:16px}
+.set.on{border-color:var(--up);box-shadow:0 0 0 2px var(--up)}
+.set-h{display:flex;align-items:flex-start;gap:14px;padding:13px 16px 13px 18px}
+.no{flex:none;min-width:34px;margin-top:3px;padding:0 7px;border-radius:8px;background:var(--chip);color:var(--ink);font:700 13px/26px var(--mono);text-align:center;white-space:nowrap;transition:background .18s,color .18s}
+.on>.set-h .no{background:var(--up);color:#fff}
+.set-t{flex:1;min-width:0}.set-t h2{font-size:17px;line-height:32px;font-weight:700;letter-spacing:-.01em}
+.set-t p{max-width:900px;font-size:13px;line-height:1.6;color:var(--ink2);text-wrap:pretty}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:36px;padding:0 16px;border-radius:999px;font-size:13px;font-weight:600;white-space:nowrap;transition:background .18s,color .18s,box-shadow .18s,transform .18s}
+.btn:active{transform:scale(.97)}.btn.pri{background:var(--pri);color:var(--pri-ink)}.btn.pri:hover{background:#2c2b29}
+.btn.line{flex:none;background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}.btn.line:hover{box-shadow:inset 0 0 0 1px var(--line-hi)}
+.btn.line[aria-pressed="true"]{background:var(--up);color:#fff;box-shadow:none}
+.btn .a,.btn[aria-pressed="true"] .b{display:contents}.btn .b,.btn[aria-pressed="true"] .a{display:none}
+
+.apps{display:flex;flex-direction:column;gap:12px;padding:14px;background:var(--stage)}
+.sets>.apps{border:1px solid var(--line);border-radius:18px}
+.app{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 28px;padding:16px 18px 18px;border-radius:14px;background:var(--card);box-shadow:0 0 0 1px rgba(18,18,17,.07);scroll-margin-top:16px;transition:box-shadow .18s}
+.app.on{box-shadow:0 0 0 2px var(--up)}
+.app-h{grid-column:1/-1;display:flex;align-items:center;gap:14px}
+.ico{position:relative;flex:none;display:block;width:56px;height:56px;border-radius:22.5%;overflow:hidden;background:var(--chip);box-shadow:0 0 0 1px var(--line)}
+.ico img,.im img{display:block;width:100%;height:100%;object-fit:cover}
+.bad img{visibility:hidden}.bad::after{content:attr(data-t);position:absolute;inset:0;display:grid;place-items:center;padding:6px;text-align:center;font-size:11px;line-height:1.4;color:var(--ink3)}
+.ico.bad::after{font-size:20px;font-weight:700}
+.app-t{flex:1;min-width:0}
+.nm{display:flex;align-items:center;flex-wrap:wrap;gap:3px 9px}.nm i{font:600 12px/1 var(--mono);color:var(--ink3)}
+.nm h3{font-size:16px;line-height:1.4;font-weight:700;letter-spacing:-.01em;overflow-wrap:anywhere}.nm h3 a:hover,.ext:hover{text-decoration:underline;text-underline-offset:3px}
+.ext{font-size:12.5px;color:var(--ink3);white-space:nowrap}.ext:hover{color:var(--ink)}
+.tag{padding:0 8px;border-radius:6px;background:var(--chip);font-size:12px;line-height:22px;font-weight:600;color:var(--ink2);font-variant-numeric:tabular-nums}
+.tag.pt{background:var(--up-bg);color:var(--up);font-weight:700}
+.app-t p{margin-top:2px;font-size:13px;line-height:1.55;color:var(--ink2);text-wrap:pretty}.app-t p b{color:var(--ink);font-weight:600;margin-right:8px}
+.app-b{min-width:0}.app-b:last-child{grid-column:1/-1}
+.st{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.st>*{min-width:0;padding:9px 12px 9px 0}.st>*+*{padding-left:14px;border-left:1px solid var(--line)}
+.st b{display:block;font-size:17px;line-height:1.4;font-weight:700;letter-spacing:-.01em;font-variant-numeric:tabular-nums}.st b.w{font-size:13.5px;line-height:24px;font-weight:600;letter-spacing:0;color:var(--ink2)}
+.st span{display:block;font-size:12px;line-height:1.5;color:var(--ink3);font-variant-numeric:tabular-nums}.st em{font-style:normal;font-weight:600;color:var(--up);white-space:nowrap}.st em::before{content:"· ";font-weight:400;color:var(--ink3)}
+.st a b{color:var(--up)}.st a:hover b{text-decoration:underline;text-underline-offset:3px}
+.tx{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 28px;margin-top:14px}
+.tx h4{margin-bottom:3px;font-size:12.5px;line-height:1.6;font-weight:600;color:var(--ink3)}.tx .me h4{color:var(--up)}
+.tx p{font-size:13.5px;line-height:1.7;color:var(--body);text-wrap:pretty;overflow-wrap:anywhere}
+.shots{display:grid;grid-template-columns:repeat(3,98px);gap:9px;align-content:start}
+.shot{display:block;cursor:zoom-in;border-radius:10px}
+.im{position:relative;display:block;aspect-ratio:1290/2796;border-radius:10px;overflow:hidden;background:#e9e6dd;box-shadow:0 0 0 1px rgba(18,18,17,.08),0 4px 14px rgba(18,18,17,.07);transition:transform .2s var(--ease),box-shadow .2s}
+.im img{object-position:top}.shot:hover .im{transform:translateY(-2px);box-shadow:0 0 0 1px rgba(18,18,17,.12),0 14px 28px -12px rgba(18,18,17,.3)}
+.big .app{grid-template-columns:minmax(0,1fr)}.big .shots{grid-template-columns:repeat(3,minmax(0,250px));gap:14px}.big .im{border-radius:14px}
+.only .app:not(.on),.only .set:not(.has),.only .set:not(.some) .apps,.only .sets>.apps:not(.some){display:none}
+.empty{display:none;flex-direction:column;align-items:center;gap:14px;padding:56px 20px;border:1px dashed var(--line-hi);border-radius:18px;font-size:13.5px;line-height:1.6;color:var(--ink2);text-align:center}
+.only.nothing .empty{display:flex}
+.ft{margin-top:36px;padding-top:16px;border-top:1px solid var(--line);font-size:12.5px;line-height:1.7;color:var(--ink3)}.ft p{text-wrap:pretty}
+
+.bar{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));z-index:80;width:min(800px,calc(100vw - 32px));transform:translateX(-50%);border-radius:24px;background:rgba(255,255,255,.97);-webkit-backdrop-filter:blur(22px) saturate(160%);backdrop-filter:blur(22px) saturate(160%);border:1px solid var(--glass-line);box-shadow:0 26px 64px -20px rgba(18,18,17,.42),0 2px 10px -2px rgba(18,18,17,.1);transition:width .3s var(--ease)}
+.bar.idle{width:min(640px,calc(100vw - 32px))}
+.fold{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .3s var(--ease),visibility 0s .3s}.fold>*{min-height:0;overflow:hidden}
+.bar.idle .f-idle,.bar:not(.idle) .f-main,.bar.pre:not(.idle) .f-pre{grid-template-rows:1fr;visibility:visible;transition:grid-template-rows .3s var(--ease)}
+.b-idle{padding:15px 20px;font-size:13px;line-height:1.55;color:var(--ink2);text-align:center;text-wrap:balance}.b-idle b{font-weight:600;color:var(--ink);white-space:nowrap}
+.b-main{display:grid;grid-template-columns:minmax(0,1fr);gap:9px;padding:11px 11px 11px 18px}
+.b-sel{display:flex;align-items:center;gap:8px;min-width:0;font-size:13px}.b-lb{flex:none;font-size:13px;color:var(--ink3);white-space:nowrap}
+.chips{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:6px;max-height:66px;overflow:auto;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.chip{display:inline-flex;align-items:center;gap:6px;height:30px;max-width:260px;padding:0 5px 0 11px;border-radius:999px;background:var(--fill);box-shadow:inset 0 0 0 1px var(--line);font-size:13px;font-weight:600;white-space:nowrap}
+.chip.d{background:var(--up-bg);color:var(--up);box-shadow:none}.chip span{overflow:hidden;text-overflow:ellipsis}
+.chip button{flex:none;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;color:var(--ink3)}.chip button:hover{background:var(--fill-2);color:var(--ink)}.chip button svg{width:11px;height:11px}
+.mini{flex:none;height:28px;padding:0 9px;border-radius:8px;font-size:12px;font-weight:600;color:var(--ink2);white-space:nowrap}.mini:hover{background:var(--fill-2);color:var(--ink)}
+.acts{display:flex;align-items:center;gap:8px}
+.seg{flex:none;display:inline-flex;padding:3px;border-radius:999px;background:var(--fill-2)}
+.seg button{height:32px;padding:0 13px;border-radius:999px;font-size:13px;font-weight:500;color:var(--ink2);white-space:nowrap;transition:background .15s}.seg button code{margin-left:5px;font:500 11.5px/1 var(--mono);color:var(--ink3)}
+.seg button[aria-pressed="true"]{background:var(--card);color:var(--ink);font-weight:600;box-shadow:0 1px 4px rgba(18,18,17,.14)}
+.go{display:flex;align-items:center;gap:8px}
+.go input{flex:1;min-width:0;height:40px;padding:0 14px;border:0;border-radius:999px;background:var(--fill);box-shadow:inset 0 0 0 1px transparent;outline:none;font-size:13.5px;transition:box-shadow .15s,background .15s}
+.go input::placeholder{color:var(--ink3)}.go input:focus{background:var(--card);box-shadow:inset 0 0 0 1.5px var(--up)}.go .btn{height:40px;padding:0 18px}
+.eye{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;color:var(--ink2);box-shadow:inset 0 0 0 1px var(--line);transition:.18s}.eye:hover,.eye[aria-expanded="true"]{color:var(--ink);background:var(--fill);box-shadow:inset 0 0 0 1px var(--line-hi)}.eye svg{width:17px;height:17px}
+.f-pre pre{max-height:min(40vh,340px);overflow:auto;padding:16px 18px 14px;border-bottom:1px solid var(--line);font:400 13px/1.7 var(--sans);color:var(--body);white-space:pre-wrap;overflow-wrap:anywhere}
+
+dialog{border:0;color:inherit;max-width:none;max-height:none}
+.ib{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--fill);color:var(--ink)}.ib:hover{background:var(--fill-2)}.ib svg{width:15px;height:15px}
+.pv{margin:auto;width:min(980px,calc(100vw - 32px));max-height:min(860px,calc(100dvh - 32px));border-radius:26px;background:var(--card);box-shadow:0 0 0 1px var(--glass-line),0 40px 90px -30px rgba(18,18,17,.42),0 4px 14px -4px rgba(18,18,17,.08);overflow:hidden}
+.pv[open]{display:flex;flex-direction:column;animation:pvi .32s var(--ease)}.pv::backdrop{background:rgba(238,235,226,.62);-webkit-backdrop-filter:blur(16px) saturate(130%);backdrop-filter:blur(16px) saturate(130%)}
+@keyframes pvi{from{opacity:0;transform:translateY(14px) scale(.985)}}
+.pv-h{flex:none;display:flex;align-items:center;justify-content:space-between;padding:10px 10px 10px 20px;border-bottom:1px solid var(--line)}.pv-h h2{font-size:17px;font-weight:700;letter-spacing:-.01em}
+.pv-b{overflow:auto;overscroll-behavior:contain;padding:0 20px 16px}
+table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+thead th{position:sticky;top:0;z-index:1;background:var(--card);padding:9px 0 8px;font-size:12px;font-weight:500;color:var(--ink3);text-align:right;white-space:nowrap}thead th:first-child{text-align:left}
+tbody th{padding:16px 0 7px;font-size:13.5px;font-weight:700;text-align:left;border-bottom:1px solid var(--line)}tbody th b{margin-right:8px;font:700 12px/1 var(--mono);color:var(--ink3)}
+td{padding:7px 0 7px 16px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;color:var(--ink2)}td:first-child{padding-left:0;width:99%;max-width:0;text-align:left;white-space:normal}
+td b{font-weight:700;color:var(--ink)}td small{font-size:12px;color:var(--ink3)}
+.who{display:flex;align-items:center;gap:11px;width:100%;min-width:0;text-align:left}.who .ico{width:34px;height:34px}.who .ico.bad::after{font-size:14px}
+.who>span:last-child{min-width:0}.who b,.who small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.who:hover b{text-decoration:underline;text-underline-offset:3px}
+td .btn{height:30px;padding:0 12px;font-size:12.5px}
+
+.lb{inset:0;width:100vw;height:100dvh;background:var(--stage)}.lb[open]{display:flex;flex-direction:column}
+.lb-top{flex:none;display:flex;align-items:center;gap:10px;padding:12px 20px}.lb-top .ico{width:36px;height:36px}
+.lb-n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;font-weight:650}
+.lb-stage{position:relative;flex:1;min-height:0;overflow:hidden;touch-action:pan-y}
+.lb-track{--g:26px;position:absolute;top:6px;bottom:6px;left:50%;display:flex;align-items:center;gap:var(--g);transition:transform .34s var(--ease)}
+.lb-it{position:relative;flex:none;height:min(100%,calc(78vw*2796/1290));aspect-ratio:1290/2796;border-radius:22px;overflow:hidden;background:#e9e6dd;box-shadow:0 0 0 1px rgba(18,18,17,.1),0 24px 50px -28px rgba(18,18,17,.45);opacity:.34;transition:opacity .25s}
+.lb-it.cur{opacity:1;cursor:default}.lb-it img{display:block;width:100%;height:100%;object-fit:contain;-webkit-user-drag:none;user-select:none}.lb-it.bad::after{font-size:14px}
+.nav{position:absolute;top:50%;z-index:2;display:grid;place-items:center;width:44px;height:44px;margin-top:-22px;border-radius:50%;background:var(--card);box-shadow:0 0 0 1px var(--line),0 8px 22px -8px rgba(18,18,17,.35)}
+.nav svg{width:17px;height:17px}.nav:disabled{opacity:0;pointer-events:none}.nav.p{left:calc(50% - var(--hw,190px) - 70px)}.nav.n{right:calc(50% - var(--hw,190px) - 70px)}
+.lb-cnt{flex:none;padding:8px 20px calc(16px + env(safe-area-inset-bottom));text-align:center;font:500 12px/1.4 var(--mono);color:var(--ink3)}
+.toast{position:fixed;left:50%;bottom:var(--tb,142px);z-index:200;display:flex;align-items:center;gap:10px;width:max-content;max-width:calc(100vw - 32px);padding:9px 16px 9px 10px;border-radius:999px;background:rgba(18,18,17,.94);color:#fff;font-size:13px;font-weight:600;line-height:1.45;box-shadow:0 24px 60px -16px rgba(0,0,0,.55);transform:translate(-50%,24px) scale(.96);opacity:0;pointer-events:none;transition:transform .3s var(--ease),opacity .2s}
+.toast.on{transform:translate(-50%,0);opacity:1}.toast i{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#fff;color:#121211}.toast svg{width:12px;height:12px}
+
+@media(max-width:1100px){.tx{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:860px){
+  .wrap{padding:10px 16px 230px}.hd{flex-wrap:wrap;gap:12px;padding:8px 0 16px}.hd-t{flex-basis:100%}.hd-r{width:100%;flex-wrap:wrap}.hbtn{flex:1 1 auto;padding:0 10px}
+  .cp{grid-template-columns:minmax(0,1fr);gap:16px}
+  .app{grid-template-columns:minmax(0,1fr)}.shots{grid-template-columns:repeat(3,minmax(0,98px))}
+  .big .shots{display:flex;gap:10px;margin:0 -14px;padding:2px 14px 10px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding-left:14px;scrollbar-width:none}.big .shot{flex:none;width:210px;scroll-snap-align:start}
+}
+@media(max-width:620px){
+  .hd h1{font-size:23px}.hd p{font-size:12.5px}.hbtn{gap:5px;font-size:12.5px}.cp{padding:14px}
+  .set-h{flex-wrap:wrap;gap:8px 12px;padding:14px}.set-t{display:contents}.set-t h2{flex:1;min-width:0;line-height:1.45;margin-top:3px}.set-t p{flex-basis:100%}.set-h .btn{width:100%}
+  .apps{padding:8px;gap:8px}.app{padding:14px;gap:12px}
+  .app-h{flex-wrap:wrap;gap:10px 12px}.ico{width:48px;height:48px}.app-t{display:contents}.nm{flex:1;min-width:0}.app-t p{flex-basis:100%;margin:0}.app-t p b{display:block}.app-h .btn{order:3;width:100%}
+  .st{grid-template-columns:repeat(2,minmax(0,1fr))}.st>:nth-child(3){padding-left:0;border-left:0}.st>:nth-child(n+3){border-top:1px solid var(--line)}.st em{display:block}.st em::before{content:none}
+  .bar,.bar.idle{width:calc(100vw - 20px);bottom:calc(10px + env(safe-area-inset-bottom));border-radius:22px}
+  .b-idle{padding:12px 16px}.b-main{gap:8px;padding:10px 12px 12px}.chips{flex-wrap:nowrap}.chip{flex:none;height:28px;max-width:200px;font-size:12.5px;padding-left:9px}
+  .b-lb.s,.seg code{display:none}.acts .seg{flex:1}.seg button{flex:1;padding:0 4px;height:30px}
+  .go input{font-size:16px;height:44px}.go .btn{height:44px;padding:0 14px}.eye{width:36px;height:36px}
+  .pv{width:100vw;max-height:none;height:calc(100dvh - 28px);margin:28px 0 0;border-radius:24px 24px 0 0}.pv-h{padding-left:16px}.pv-b{padding:0 14px 16px}
+  .x{display:none}td{padding-left:10px}td .btn{width:30px;padding:0;font-size:0;gap:0}
+  .lb-top{padding:10px 12px 6px}.lb-track{--g:12px}.lb-it{border-radius:18px}.nav{display:none}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
 """
-# a page whose text runs long is scaled down a little rather than cut
-FIT = """<script>addEventListener('load',()=>document.querySelectorAll('.fit').forEach(f=>{const room=f.parentElement.clientHeight-64-84;
-let z=1;while(f.scrollHeight*z>room&&z>.7){z-=.02;f.style.zoom=z;}if(f.getBoundingClientRect().height>room+2)document.body.dataset.over=(document.body.dataset.over||'')+f.dataset.p+' ';}))</script>"""
+# an image that does not load shows the text of its box instead; this has to run before the first image
+GUARD = "addEventListener('error',function(e){var t=e.target;if(t&&t.tagName==='IMG')t.parentNode.classList.add('bad')},true)"
+JS = r"""
+(function () {
+  'use strict';
+  var doc = document, root = doc.documentElement, D = JSON.parse(doc.getElementById('board-data').textContent), T = D.words;
+  var KEY = 'stringers-early-birds:' + D.key, S = { apps: [], dirs: [], next: 'teardown', note: '' }, only = false, L = null, tm;
+  function $(id) { return doc.getElementById(id); }
+  function all(q, el) { return Array.prototype.slice.call((el || doc).querySelectorAll(q)); }
+  function fill(text, map) { return text.replace(/%([a-z])/g, function (m, k) { return k in map ? map[k] : m; }); }
+  function list(v, known) { return Array.isArray(v) ? v.filter(function (x, i) { return typeof x === 'string' && Object.prototype.hasOwnProperty.call(known, x) && v.indexOf(x) === i; }) : []; }
+  try {
+    var old = JSON.parse(localStorage.getItem(KEY) || '{}');
+    S.apps = list(old.apps, D.apps); S.dirs = list(old.dirs, D.dirs);
+    if (['teardown', 'validate', 'more'].indexOf(old.next) >= 0) S.next = old.next;
+    if (typeof old.note === 'string') S.note = old.note;
+  } catch (e) {}
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+
+  /* ---- the instruction */
+  function prompt() {
+    var out = [T.head.replace('%s', function () { return D.title; }).replace('%s', function () { return D.asof; })], ask = T[S.next];
+    if (S.next === 'teardown') ask += T.gap + (S.apps.length > 1 ? T.teardown_many : S.apps.length ? '' : T.teardown_dir);
+    out.push(ask.trim());
+    if (S.apps.length) out.push(T.apps + '\n' + S.apps.map(function (id, i) {
+      var a = D.apps[id], d = D.dirs[a.dir];
+      return fill(d ? T.app : T.app_flat, { n: i + 1, s: a.name, d: d ? d.tag + ' ' + d.title : '', h: a.hook }) + (S.next === 'more' ? '' : '\n' + T.cut + a.cut) + '\n   ' + D.page + id;
+    }).join('\n'));
+    if (S.dirs.length) out.push(T.dirs + '\n' + S.dirs.map(function (k) {
+      var d = D.dirs[k];
+      return fill(T.dir, { t: d.tag, s: d.title }) + (S.next === 'more' ? '' : T.has + d.ids.map(function (id) { return fill(T.id, { s: D.apps[id].name, i: id }); }).join(T.comma));
+    }).join('\n'));
+    if (S.next === 'more') out.push(T.skip + Object.keys(D.apps).join(','));
+    if (S.note.trim()) out.push(T.note + S.note.trim());
+    return out.join('\n\n');
+  }
+
+  /* ---- show the state */
+  function chip(kind, key, text) {
+    var c = doc.createElement('span'), t = doc.createElement('span'), b = doc.createElement('button');
+    c.className = 'chip' + (kind === 'dir' ? ' d' : ''); t.textContent = text; t.dir = 'auto'; b.type = 'button'; b.setAttribute('data-' + kind, key); b.setAttribute('data-off', '');
+    b.setAttribute('aria-label', T.remove.replace('%s', function () { return text; })); b.innerHTML = '<svg><use href="#i-x"/></svg>'; c.append(t, b); return c;
+  }
+  function sync() {
+    var n = S.apps.length + S.dirs.length;
+    all('[data-app]:not([data-off])').forEach(function (b) { b.setAttribute('aria-pressed', S.apps.indexOf(b.dataset.app) >= 0); });
+    all('[data-dir]:not([data-off])').forEach(function (b) { b.setAttribute('aria-pressed', S.dirs.indexOf(b.dataset.dir) >= 0); });
+    all('.app').forEach(function (c) { c.classList.toggle('on', S.apps.indexOf(c.dataset.id) >= 0); });
+    all('.set,.sets>.apps').forEach(function (s) {
+      var some = !!s.querySelector('.app.on'), on = S.dirs.indexOf(s.dataset.key) >= 0;
+      s.classList.toggle('on', on); s.classList.toggle('some', some); s.classList.toggle('has', some || on);
+    });
+    root.classList.toggle('only', only); root.classList.toggle('nothing', !n);
+    $('only').setAttribute('aria-pressed', only); $('count').textContent = n ? ' ' + n : '';
+    all('[data-next]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.next === S.next); });
+    if (n) $('chips').replaceChildren.apply($('chips'), S.dirs.map(function (k) { return chip('dir', k, D.dirs[k].tag + ' ' + D.dirs[k].title); }).concat(S.apps.map(function (id) { return chip('app', id, D.apps[id].name); })));
+    if (!n) see(false);
+    $('bar').classList.toggle('idle', !n);
+    $('pre').textContent = n ? prompt() : '';
+  }
+  function see(on) { $('bar').classList.toggle('pre', on); $('eye').setAttribute('aria-expanded', on); }
+  function flip(arr, x) { var i = arr.indexOf(x); if (i < 0) arr.push(x); else arr.splice(i, 1); save(); sync(); }
+  function showAll() { only = false; sync(); }
+  function toast(text) {
+    root.style.setProperty('--tb', $('bar').offsetHeight + 28 + 'px'); $('toast-t').textContent = text; $('toast').classList.add('on');
+    clearTimeout(tm); tm = setTimeout(function () { $('toast').classList.remove('on'); }, 2600);
+  }
+  function copy(text) {
+    function byHand() {
+      var ta = doc.createElement('textarea'), ok = false;
+      ta.value = text; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0'; doc.body.appendChild(ta); ta.select();
+      try { ok = doc.execCommand('copy'); } catch (e) {}
+      ta.remove(); return ok ? Promise.resolve() : Promise.reject(new Error('copy'));
+    }
+    return navigator.clipboard && window.isSecureContext ? navigator.clipboard.writeText(text).catch(byHand) : byHand();
+  }
+
+  /* ---- dialogs */
+  function open(d) { d.showModal(); root.classList.add('lock'); }
+  all('dialog').forEach(function (d) {
+    d.addEventListener('close', function () { if (d.open) return; root.classList.remove('lock'); if (d.id === 'lb') { L = null; $('track').replaceChildren(); } });
+    d.addEventListener('click', function (e) { if (e.target === d) d.close(); });
+  });
+  function lightbox(card, at) {
+    var pick = $('lb-pick'), ico = card.querySelector('.ico').cloneNode(true);
+    L = { at: at, n: 0 }; pick.dataset.app = card.dataset.id; $('lb-n').textContent = D.apps[card.dataset.id].name;
+    $('lb-ico').replaceChildren(ico);
+    $('track').replaceChildren.apply($('track'), all('.shot img', card).map(function (img, i) {
+      var it = doc.createElement('div'), im = doc.createElement('img');
+      it.className = 'lb-it'; it.dataset.go = i; it.dataset.t = img.parentNode.dataset.t; im.alt = ''; im.referrerPolicy = 'no-referrer'; it.append(im); im.src = img.src; return it;
+    }));
+    L.n = $('track').children.length; sync(); $('track').style.transition = 'none'; open($('lb')); go(at); void $('track').offsetWidth; $('track').style.transition = '';
+  }
+  function go(i) {
+    if (!L) return;
+    L.at = Math.max(0, Math.min(L.n - 1, i));
+    var items = all('.lb-it', $('track')), w = items[0].offsetWidth, gap = parseFloat(getComputedStyle($('track')).columnGap) || 0;
+    items.forEach(function (it, k) { it.classList.toggle('cur', k === L.at); });
+    $('track').style.transform = 'translateX(' + -(L.at * (w + gap) + w / 2) + 'px)'; $('stage').style.setProperty('--hw', w / 2 + 'px');
+    $('prev').disabled = L.at === 0; $('next').disabled = L.at === L.n - 1; $('lb-cnt').textContent = (L.at + 1) + ' / ' + L.n;
+  }
+  addEventListener('resize', function () { if (L) { $('track').style.transition = 'none'; go(L.at); void $('track').offsetWidth; $('track').style.transition = ''; } });
+  var x0 = null, swiped = false;
+  $('stage').addEventListener('touchstart', function (e) { x0 = e.touches.length === 1 ? e.touches[0].clientX : null; swiped = false; }, { passive: true });
+  $('stage').addEventListener('touchend', function (e) { if (x0 === null || !L) return; var dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 40) { swiped = true; go(L.at + (dx < 0 ? 1 : -1)); } });
+
+  /* ---- events */
+  doc.addEventListener('click', function (e) {
+    var t = e.target.closest('button,a,[data-go],.lb-stage'), d = t && t.dataset;
+    if (!t) return;
+    if (d.app) flip(S.apps, d.app);
+    else if (d.dir) flip(S.dirs, d.dir);
+    else if (d.next) { S.next = d.next; save(); sync(); }
+    else if (d.shot) lightbox(t.closest('.app'), +d.shot);
+    else if (d.go) { if (!swiped) go(+d.go); }
+    else if (t.id === 'stage') { if (!swiped) $('lb').close(); }
+    else if (t.id === 'prev') go(L.at - 1);
+    else if (t.id === 'next') go(L.at + 1);
+    else if ('close' in d) t.closest('dialog').close();
+    else if (t.id === 'overview') open($('table'));
+    else if (t.id === 'only') { only = !only; sync(); if (only) $('sets').scrollIntoView({ block: 'start' }); }
+    else if ('all' in d) showAll();
+    else if (t.id === 'size') { var big = root.classList.toggle('big'); t.setAttribute('aria-pressed', big); $('size-t').textContent = big ? D.small : D.big; }
+    else if (d.jump) { if (t.closest('dialog')) t.closest('dialog').close(); showAll(); $(d.jump).scrollIntoView({ block: 'start' }); e.preventDefault(); }
+    else if (t.id === 'clear') { S.apps = []; S.dirs = []; save(); sync(); }
+    else if (t.id === 'eye') see(!$('bar').classList.contains('pre'));
+    else if (t.id === 'copy') copy(prompt()).then(function () { toast(T.copied); }, function () { see(true); toast(T.failed); });
+  });
+  doc.addEventListener('keydown', function (e) {
+    if (!L) return;
+    if (e.key === 'ArrowRight') { e.preventDefault(); go(L.at + 1); } else if (e.key === 'ArrowLeft') { e.preventDefault(); go(L.at - 1); }
+  });
+  $('note').value = S.note;
+  $('note').addEventListener('input', function () { S.note = this.value; save(); $('pre').textContent = prompt(); });
+  $('bar').hidden = false; sync();
+})();
+"""
 
 
 def die(message):
@@ -105,144 +420,147 @@ def e(text):
     return html.escape(str(text), quote=True)
 
 
-def link(url):
-    return e(url) if str(url).startswith('https://') else '#'
+def safe(url):
+    return e(url) if str(url).startswith('https://') else ''
 
 
 def money(v):
-    return '$%.1fK' % (v / 1000) if v < 9950 else '$%dK' % round(v / 1000)
+    return '$%d' % v if v < 1000 else '$%.1fK' % (v / 1000) if v < 9950 else '$%dK' % round(v / 1000)
+
+
+def short(name):
+    return re.split(r' [-–—|] |: ', name)[0].strip()
+
+
+def icon(name):
+    return '<svg aria-hidden="true"><use href="#i-%s"/></svg>' % name
 
 
 def build(picks, facts):
-    w = WORDS['zh' if str(picks.get('lang', 'zh')).startswith('zh') else 'en']
+    """The whole page as text."""
+    lang = 'zh' if str(picks.get('lang', 'zh')).startswith('zh') else 'en'
+    w = WORDS[lang]
     grouped = bool(picks.get('sections'))
-    chosen = [(p, facts['apps'][str(p['id'])]) for g in groups(picks) for p in g['picks']]
-    pages = []
+    asof = facts['asof']
+    data = {'apps': {}, 'dirs': {}}
+    count = {'direction': 0, 'early': 0}
 
-    def page(body, kind='', foot=True):
-        n = len(pages) + 1
-        pages.append('<section class="%s"><div class="fit" data-p="%d">%s</div>%s</section>' % (
-            kind, n, body, '<div class="foot"><span>%s</span><span>%d</span></div>' % (e(w['guide']), n) if foot else ''))
+    def image(url, css, text, lazy=True):
+        """A box with the picture in it; without one, or when it fails, the box shows its text."""
+        url = safe(url or '')
+        return '<span class="%s%s" data-t="%s">%s</span>' % (css, '' if url else ' bad', e(text), '<img src="%s" alt=""%s decoding="async" referrerpolicy="no-referrer">' % (url, ' loading="lazy"' if lazy else '') if url else '')
 
-    def age(a):
-        return w['days'] % a['days'] if a['days'] < 60 else w['months'] % (a['days'] // 30)
+    def face(a):
+        return image(a.get('icon'), 'ico', short(a['name'])[:1])
 
-    def img(url, css='icon', size=''):
-        return '<img class="%s" src="%s" alt="" %s>' % (css, link(url), size)
-
-    def bullets(items):
-        return '<ul>%s</ul>' % ''.join('<li>%s</li>' % e(x) for x in items)
-
-    def box(name, body):
-        return '<div class="box"><h3>%s</h3>%s</div>' % (e(w[name]), body)
-
-    def para(text):
-        return '<p>%s</p>' % e(text)
+    def toggle(kind, key, off, on):
+        return '<button type="button" class="btn line" data-%s="%s" aria-pressed="false"><span class="a">%s%s</span><span class="b">%s%s</span></button>' % (kind, e(key), icon('plus'), e(off), icon('check'), e(on))
 
     def cash(a):
-        return money(a['revenue']) if a['revenue'] else e(w['unknown'])
+        """(text, is it a figure). No figure: off the grossing charts, or (thin) an estimate that hardly any rating backs."""
+        return (money(a['revenue']), True) if a.get('revenue') else (w['thin'] if a.get('thin') else w['off'], False)
 
-    def short(name):
-        return re.split(r' [-–—|] |: ', name)[0]
+    def age(a):
+        return w['days'] % a['days'] if a['days'] <= 180 else w['months'] % round(a['days'] / 30.4)
 
-    pages.append('<section class="sun"><p><b>%s</b></p><h1 style="font-size:%dpx;margin-top:36px">%s</h1><p style="margin-top:28px;font-size:25px">%s</p><div class="icons">%s</div><div class="foot"><span>%s</span><span>%s</span></div></section>' % (
-        e(w['guide']), 92 if len(picks['title']) <= 16 else 68, e(picks['title']), ' · '.join(e(x) for x in ([w['groups'] % sum(g.get('kind') != 'early' for g in picks['sections'])] if grouped else []) + [w['of'] % len(chosen), facts['asof']]),
-        ''.join(img(a['icon']) for _, a in chosen[:ON_COVER]), e(w['made']), e(facts['asof'])))
-    you = picks.get('you') or []
-    page(('<h2>%s</h2><div style="margin-top:24px">%s</div>' % (e(w['you']), bullets(you)) if you else '') + '<div class="why"><h3>%s</h3>%s</div>' % (e(w['how']), para(picks['summary'])))
-    def clip(p, a):
+    def cell(value, name, words=False, url='', tip=''):
+        inner = '<b%s>%s</b><span>%s</span>' % (' class="w"' if words else '', e(value), name)
+        return '<a href="%s" target="_blank" rel="noopener">%s</a>' % (url, inner) if url else '<div%s>%s</div>' % (' title="%s"' % e(tip) if tip else '', inner)
+
+    def signals(p, a):
+        figure, known = cash(a)
+        tip = w['range'] % (money(a['lo']), money(a['hi'])) if known and a.get('lo') and a.get('hi') else ''
+        fresh = ' <em>%s</em>' % e(w['fresh'] % format(a['rn'], ',')) if a.get('rn') else ''
         video = a.get('video') or {} if p.get('video', True) else {}         # "video": false when it does not show the app
-        return ' <a href="%s">%s · %s</a>' % (link(video['url']), e(w['video']), e(w['plays'] % format(video['plays'], ','))) if video.get('url') and video.get('plays') else ''
-
-    def head(i, p, a):
-        return ('<div class="head">%s<div><span class="no" style="margin-bottom:6px">No.%02d</span><h2 style="font-size:38px"><a href="%s" style="text-decoration:none">%s</a></h2></div></div>'
-                '<p style="margin-top:16px">%s</p>' % (img(a['icon'], size='width="104" height="104"'), i, link(a['url']), e(short(a['name'])), e(p['what'])))
-
-    def shots(a):
-        return '<div class="shots" style="height:300px">%s</div>' % ''.join('<img src="%s" alt="" style="height:300px">' % link(s) for s in a['shots']) if a['shots'] else ''
-
-    def cell(value, name, small='', words=False):
-        return '<div><b%s>%s%s</b><span>%s</span></div>' % (' class="words"' if words else '', e(value), '<small>%s</small>' % e(small) if small else '', e(name))
-
-    def unsold(a):
-        """No figure: off the grossing charts, or (thin) an estimate that hardly any rating backs."""
-        return w['thin'] if a.get('thin') else w['off']
-
-    def signals(a):
-        """Score, revenue, ratings, age. A niche member has no score of its own: how many followers earn there stands in for it."""
-        niche = a.get('niche') or {}
-        if a.get('score') is not None:
-            first = cell(a['score'], w['score'], '/100')
-        elif niche.get('earning'):
-            first = cell(w['paid'] % niche['earning'], w['paid_label'])
+        if safe(video.get('url') or '') and video.get('plays'):
+            last = cell(format(video['plays'], ','), e(w['plays']) + ' ↗', url=safe(video['url']))
         else:
-            first = cell(w['none'], w['score'], words=True)
-        return '<div class="stats four">%s%s%s%s</div>' % (
-            first, cell(money(a['revenue']), w['money4']) if a['revenue'] else cell(unsold(a), w['money4'], words=True),
-            cell(format(a['ratings'] or 0, ','), w['fresh'] % format(a['rn'], ',') if a.get('rn') else w['rated']), cell(age(a), w['launched'] % a['launched']))
+            last = cell('%.1f' % a['stars'], e(w['stars'])) if a.get('stars') else cell(w['none'], e(w['stars']), True)
+        return '<div class="st">%s%s%s%s</div>' % (
+            cell(figure, e(w['money']), not known, tip=tip), cell(format(a.get('ratings') or 0, ','), e(w['rated']) + fresh), cell(age(a), e(w['launched'] % a['launched'])), last)
 
-    def contents():
-        """The overview by direction. A group stays on one page when it can; a heading never ends a page."""
-        sheet, used, n = [], 0, 0
-        for g in picks['sections']:
-            rows = []
-            for p in g['picks']:
-                n += 1
-                a = facts['apps'][str(p['id'])]
-                rows.append('<div class="line"><em>%02d</em>%s<div><b>%s</b><span>%s</span></div><i>%s</i><i%s>%s</i></div>' % (
-                    n, img(a['icon']), e(short(a['name'])), e(p['hook']), '–' if a.get('score') is None else e(a['score']),
-                    '' if a['revenue'] else ' class="dim"', money(a['revenue']) if a['revenue'] else e(unsold(a))))
-            while rows:
-                if sheet and used + .8 + min(len(rows), LINES - .8) > LINES:
-                    yield sheet
-                    sheet, used = [], 0
-                room = int(LINES - used - .8)
-                sheet.append('<div class="group"><b>%s</b><span>%s</span></div>%s' % (e(g['title']), e(w['score'] + ' · ' + w['money4']), ''.join(rows[:room])))
-                used += .8 + len(rows[:room])
-                rows = rows[room:]
-        yield sheet
+    def badge(a):
+        """A niche member has no score of its own: how many apps earn there stands in for it."""
+        if a.get('score') is not None:
+            return '<span class="tag pt" title="%s">%s</span>' % (e(w['points_tip']), e(w['points'] % a['score']))
+        earning = (a.get('niche') or {}).get('earning')
+        return '<span class="tag">%s</span>' % e(w['paid'] % earning) if earning else ''
 
-    if not grouped:
-        for at in range(0, len(chosen), ON_OVERVIEW):
-            page('<h2 style="margin-bottom:20px">%s</h2>%s' % (e(w['overview']), ''.join(
-                '<div class="row"><em>%02d</em>%s<div><b>%s</b><span>%s</span></div><i>%s</i></div>' % (
-                    n, img(a['icon'], size='width="72" height="72"'), e(short(a['name'])), e(p['hook']), cash(a)) for n, (p, a) in enumerate(chosen[at:at + ON_OVERVIEW], at + 1))))
-        for i, (p, a) in enumerate(chosen, 1):
-            page('%s<div class="stats" style="margin:18px 0"><div><b>%s</b><span>%s</span></div><div><b>%s</b><span>%s</span></div><div><b>%s</b><span>%s</span></div></div>'
-                 '<div class="why" style="margin-top:0"><h3>%s</h3><p style="font-size:23px">%s</p></div>%s%s%s' % (
-                     head(i, p, a),
-                     cash(a), e(w['money']), e(age(a)), e(w['launched'] % a['launched']), format(a['ratings'] or 0, ','), e(w['ratings']),
-                     e(w['fun']), e(p['fun']), box('worth', '<p>%s%s</p>' % (e(p['worth']), clip(p, a))), box('why', para(p['why'])), shots(a)))
-    else:
-        for sheet in contents():
-            page('<h2 style="margin-bottom:4px">%s</h2>%s' % (e(w['overview']), ''.join(sheet)))
-        i = number = 0
-        for g in picks['sections']:
-            early = g.get('kind') == 'early'
-            number += not early
-            page('<div class="open"><p><b>%s</b></p><h2>%s</h2><p class="lead">%s</p><h3>%s</h3>%s</div>' % (
-                e(w['early'] if early else w['direction'] % number), e(g['title']), e(g['why']), e(w['inside']), ''.join(
-                    '<div class="app">%s<div><b>%s</b><span>%s</span></div><i>%s</i></div>' % (
-                        img(a['icon'], size='width="60" height="60"'), e(short(a['name'])), e(p['hook']), '' if a.get('score') is None else e(a['score']))
-                    for p, a in ((p, facts['apps'][str(p['id'])]) for p in g['picks']))), 'dark' if early else 'sun')
-            for p in g['picks']:
-                i += 1
-                a = facts['apps'][str(p['id'])]
-                page('%s%s<div class="part"><h3>%s</h3><p>%s%s</p></div><div class="part"><h3>%s</h3><p>%s</p></div><div class="why" style="margin-top:22px"><h3>%s</h3><p>%s</p></div>%s' % (
-                    head(i, p, a), signals(a), e(w['soft' if early else 'hard']), e(p['worth']), clip(p, a), e(w['craft']), e(p['fun']), e(w['cross'] if p.get('cross') else w['cut']), e(p['why']), shots(a)))
-    pages.append('<section class="dark"><p style="margin-top:820px;font-size:17px;opacity:.75">%s</p><p style="font-size:17px;opacity:.75;margin-top:8px">%s</p></section>' % (e(w['note'] % facts['asof']), e(w['made'])))
-    return '<!doctype html><html lang="%s"><meta charset="utf-8"><meta name="viewport" content="width=810"><title>%s</title><style>%s</style><body>%s%s</body></html>' % (
-        'zh-CN' if w is WORDS['zh'] else 'en', e(picks['title']), CSS, ''.join(pages), FIT), len(pages)
+    def card(n, p, a, early):
+        name, key = short(a['name']), str(p['id'])
+        parts = ((w['soft' if early else 'hard'], p['worth']), (w['craft'], p['fun']), (w['cut'], p['why'])) if grouped else ((w['worth'], p['worth']), (w['fun'], p['fun']), (w['why'], p['why']))
+        shots = ''.join('<button type="button" class="shot" data-shot="%d" aria-label="%s">%s</button>' % (
+            i, e(w['shot'].replace('%2$d', str(i + 1)).replace('%1$s', name) if '%1$s' in w['shot'] else w['shot'] % (name, i + 1)), image(url, 'im', w['broken']))
+            for i, url in enumerate(u for u in (a.get('shots') or [])[:3] if safe(u)))
+        store = safe(a.get('url') or '')
+        return ('<article class="app" id="app-%s" data-id="%s"><div class="app-h">%s<div class="app-t"><div class="nm"><i>%02d</i><h3><a href="%s" target="_blank" rel="noopener" title="%s"><bdi>%s</bdi></a></h3>%s%s%s</div>'
+                '<p><b>%s</b>%s</p></div>%s</div><div class="app-b">%s<div class="tx">%s</div></div>%s</article>') % (
+            e(key), e(key), face(a), n, e(APP_PAGE + key), e(a['name']), e(name), badge(a), '<span class="tag">%s</span>' % e(w['cross']) if p.get('cross') else '',
+            '<a class="ext" href="%s" target="_blank" rel="noopener">%s ↗</a>' % (store, e(w['store'])) if store else '', e(p['hook']), e(p['what']), toggle('app', key, w['pick'], w['picked']),
+            signals(p, a), ''.join('<div%s><h4>%s</h4><p>%s</p></div>' % (' class="me"' if i == 2 else '', e(h), e(t)) for i, (h, t) in enumerate(parts)), '<div class="shots">%s</div>' % shots if shots else '')
 
+    def line(p, a):
+        figure, known = cash(a)
+        return ('<tr><td><button type="button" class="who" data-jump="app-%s">%s<span><b><bdi>%s</bdi></b><small>%s</small></span></button></td><td><b>%s</b></td><td>%s</td><td class="x">%s%s</td><td class="x">%s</td><td>%s</td></tr>' % (
+            e(p['id']), face(a), e(short(a['name'])), e(p['hook']), '–' if a.get('score') is None else e(a['score']), '<b>%s</b>' % e(figure) if known else '<small>%s</small>' % e(figure),
+            format(a.get('ratings') or 0, ','), ' <small>+%s</small>' % format(a['rn'], ',') if a.get('rn') else '', e(age(a)), toggle('app', p['id'], w['pick'], w['picked'])))
 
-def browser():
-    names = ('google-chrome', 'google-chrome-stable', 'chromium', 'chromium-browser', 'microsoft-edge', 'chrome', 'msedge')
-    places = ['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge',
-              '/Applications/Chromium.app/Contents/MacOS/Chromium', r'C:\Program Files\Google\Chrome\Application\chrome.exe',
-              r'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe']
-    for cache in ('~/.cache/ms-playwright/chromium-*/chrome-linux*/chrome', '~/Library/Caches/ms-playwright/chromium-*/chrome-mac*/*.app/Contents/MacOS/*'):
-        places += sorted(glob.glob(os.path.expanduser(cache)), reverse=True)
-    return os.environ.get('CHROME') or next((shutil.which(n) for n in names if shutil.which(n)), None) or next((p for p in places if os.path.exists(p)), None)
+    sets, rows, jumps, n = [], [], [], 0
+    for at, g in enumerate(groups(picks), 1):
+        early, key, cards = g.get('kind') == 'early', 'd%d' % at, []
+        count['early' if early else 'direction'] += 1
+        tag = w['radar'] + (' %d' % count['early'] if count['early'] > 1 else '') if early else '#%d' % count['direction']
+        if grouped:
+            data['dirs'][key] = {'tag': tag, 'title': g['title'], 'ids': [str(p['id']) for p in g['picks']]}
+            jumps.append('<a href="#%s" data-jump="%s"><b>%s</b>%s</a>' % (key, key, e(tag), e(g['title'])))
+            rows.append('<tr><th colspan="6"><b>%s</b>%s</th></tr>' % (e(tag), e(g['title'])))
+        for p in g['picks']:
+            n += 1
+            a = facts['apps'][str(p['id'])]
+            data['apps'][str(p['id'])] = {'name': short(a['name']), 'hook': p['hook'], 'cut': p['why'], 'dir': key if grouped else ''}
+            cards.append(card(n, p, a, early))
+            rows.append(line(p, a))
+        body = '<div class="apps">%s</div>' % ''.join(cards)
+        sets.append('<section class="set" id="%s" data-key="%s"><div class="set-h"><span class="no">%s</span><div class="set-t"><h2>%s</h2><p>%s</p></div>%s</div>%s</section>' % (
+            key, key, e(tag), e(g['title']), e(g['why']), toggle('dir', key, w['follow'], w['followed']), body) if grouped else body)
+
+    young = sum(len(g['picks']) for g in groups(picks) if g.get('kind') == 'early')
+    facts_line = [w['dirs'] % count['direction']] if grouped and count['direction'] else []
+    facts_line += [' + '.join(x for x in (w['proven'] % (n - young) if n > young else '', w['early_n'] % young if young else '') if x) if grouped else w['apps_n'] % n, asof]
+    you = [x for x in picks.get('you') or [] if str(x).strip()]
+    data.update(title=picks['title'], asof=asof, lang=lang, page=APP_PAGE, words=SCRIPT_WORDS[lang], big=w['big'], small=w['small'],
+                key=hashlib.sha256('|'.join([asof, picks['title']] + list(data['apps'])).encode('utf-8')).hexdigest()[:12])
+    steps = ''.join('<button type="button" data-next="%s" aria-pressed="false">%s%s</button>' % (k, e(w[k]), '<code>/%s</code>' % k if k != 'more' else '') for k in ('teardown', 'validate', 'more'))
+    close = '<button type="button" class="ib" data-close aria-label="%s">%s</button>' % (e(w['close']), icon('x'))
+    out = [
+        '<!doctype html>\n<html lang="%s"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>%s · Stringers %s</title>' % (w['lang'], e(picks['title']), e(w['board'])),
+        '<meta name="robots" content="noindex,nofollow"><meta name="color-scheme" content="light"><meta name="theme-color" content="#faf9f5"><link rel="icon" href="data:image/svg+xml,%s">' % e(
+            LOGO.replace('<svg class="logo"', '<svg xmlns="http://www.w3.org/2000/svg"').replace('#', '%23').replace('"', "'")),
+        '<style>%s</style><script>%s</script></head><body>' % (CSS, GUARD),
+        '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>%s</defs></svg>' % ''.join('<symbol id="i-%s" viewBox="0 0 16 16">%s</symbol>' % i for i in ICONS.items()),
+        '<main class="wrap"><div class="top"><a class="brand" href="%s" target="_blank" rel="noopener">%s<b>Stringers</b><em>·</em><span>%s</span></a><span class="asof">%s</span></div>' % (w['home'], LOGO, e(w['board']), e(w['asof'] % asof)),
+        '<header class="hd"><div class="hd-t"><h1>%s</h1><p>%s</p></div><div class="hd-r"><button type="button" class="hbtn" id="overview" aria-haspopup="dialog">%s%s</button>' % (
+            e(picks['title']), ''.join('<span>%s</span>' % e(re.sub(r'^1 (\w+)s$', r'1 \1', x)) for x in facts_line), icon('list'), e(w['overview'])),
+        '<button type="button" class="hbtn" id="only" aria-pressed="false">%s<span>%s<span id="count"></span></span></button><button type="button" class="hbtn" id="size" aria-pressed="false">%s<span id="size-t">%s</span></button></div></header>' % (
+            icon('check'), e(w['only']), icon('grid'), e(w['big'])),
+        '<section class="cp%s">%s<div><h2>%s</h2><p>%s</p>%s</div></section>' % (
+            '' if you else ' one', '<div><h2>%s</h2><ul>%s</ul></div>' % (e(w['you']), ''.join('<li>%s</li>' % e(x) for x in you)) if you else '', e(w['first']), e(picks['summary']), '<div class="jump">%s</div>' % ''.join(jumps) if jumps else ''),
+        '<div class="sets" id="sets">%s<div class="empty"><span>%s</span><button type="button" class="btn line" data-all>%s</button></div></div>' % (''.join(sets), e(w['empty']), e(w['all'])),
+        '<footer class="ft"><p>%s</p><p>%s</p></footer></main>' % (e(w['foot'] % asof), e(w['rights'])),
+        '<div class="bar idle" id="bar" role="region" aria-label="%s" hidden><div class="fold f-idle"><div><p class="b-idle">%s</p></div></div><div class="fold f-pre"><div><pre id="pre" tabindex="0"></pre></div></div>' % (e(w['copy']), w['idle']),
+        '<div class="fold f-main"><div><div class="b-main"><div class="b-sel"><span class="b-lb s">%s</span><div class="chips" id="chips"></div><button type="button" class="mini" id="clear">%s</button></div>' % (e(w['chosen']), e(w['clear'])),
+        '<div class="acts"><span class="b-lb s">%s</span><div class="seg" role="group" aria-label="%s">%s</div></div>' % (e(w['next_step']), e(w['next_step']), steps),
+        '<div class="go"><input id="note" type="text" maxlength="300" autocomplete="off" placeholder="%s" aria-label="%s"><button type="button" class="eye" id="eye" aria-expanded="false" aria-label="%s" title="%s">%s</button><button type="button" class="btn pri" id="copy">%s%s</button></div></div></div></div></div>' % (
+            e(w['note']), e(w['note']), e(w['see']), e(w['see']), icon('eye'), icon('copy'), e(w['copy'])),
+        '<dialog class="pv" id="table" aria-label="%s"><div class="pv-h"><h2>%s</h2>%s</div><div class="pv-b"><table><thead><tr><th>%s</th><th>%s</th><th>%s</th><th class="x">%s</th><th class="x">%s</th><th></th></tr></thead><tbody>%s</tbody></table></div></dialog>' % (
+            e(w['overview']), e(w['overview']), close, e(w['app']), e(w['score']), e(w['money']), e(w['ratings']), e(w['age']), ''.join(rows)),
+        '<dialog class="lb" id="lb" aria-labelledby="lb-n"><div class="lb-top"><span id="lb-ico"></span><div class="lb-n" id="lb-n" dir="auto"></div>%s%s</div>' % (toggle('app', '', w['pick'], w['picked']).replace('<button ', '<button id="lb-pick" ', 1), close),
+        '<div class="lb-stage" id="stage"><div class="lb-track" id="track"></div><button type="button" class="nav p" id="prev" aria-label="%s">%s</button><button type="button" class="nav n" id="next" aria-label="%s">%s</button></div><div class="lb-cnt" id="lb-cnt" aria-live="polite"></div></dialog>' % (
+            e(w['prev']), icon('prev'), e(w['next']), icon('next')),
+        '<div class="toast" id="toast" role="status" aria-live="polite"><i>%s</i><span id="toast-t"></span></div>' % icon('check'),
+        '<script type="application/json" id="board-data">%s</script><script>%s</script></body></html>\n' % (json.dumps(data, ensure_ascii=False).replace('<', '\\u003c'), JS),
+    ]
+    return ''.join(out)
 
 
 def main():
@@ -251,33 +569,11 @@ def main():
     folder = os.path.abspath(sys.argv[1])
     picks, facts = load(folder, 'picks.json'), load(folder, 'facts.json')
     check(picks, facts)
-    page, count = build(picks, facts)
-    source, target = os.path.join(folder, 'report.html'), os.path.join(folder, 'report.pdf')
-    with open(source, 'w', encoding='utf-8') as f:
-        f.write(page)
-    chrome = browser()
-    if not chrome:
-        print('no Chrome, Chromium or Edge found, so no PDF. The report: %s (open it and print to PDF)' % source)
-        return
-    with tempfile.TemporaryDirectory() as profile:
-        base = [chrome, '--headless=new', '--disable-gpu', '--user-data-dir=' + profile, '--virtual-time-budget=20000']
-        if sys.platform.startswith('linux'):
-            base.append('--no-sandbox')
-        url = 'file://' + source
-        env = dict(os.environ)
-        if os.name == 'posix' and len(tempfile.gettempdir()) > 50 and os.access('/tmp', os.W_OK):
-            env['TMPDIR'] = '/tmp'               # Chrome opens a socket there, and a socket path has room for about 100 characters
-        try:
-            subprocess.run(base + ['--no-pdf-header-footer', '--print-to-pdf=' + target, url], capture_output=True, timeout=120, env=env)
-            dom = subprocess.run(base + ['--dump-dom', url], capture_output=True, timeout=120, env=env).stdout.decode('utf-8', 'replace')
-        except (OSError, subprocess.TimeoutExpired) as exc:
-            die('the browser failed (%s); the HTML is at %s' % (exc, source))
-    if not os.path.exists(target):
-        die('the browser wrote no PDF; the HTML is at ' + source)
-    print('%d pages: %s' % (count, target))
-    over = dom.split('data-over="', 1)[1].split('"', 1)[0].split() if 'data-over="' in dom else []
-    if over:
-        print('too much text on page %s: shorten those entries in picks.json and run again' % ', '.join(over))
+    target = os.path.join(folder, 'report.html')
+    with open(target, 'w', encoding='utf-8') as f:
+        f.write(build(picks, facts))
+    print('%d apps: %s' % (sum(len(g['picks']) for g in groups(picks)), target))
+    print('open it in a browser: ' + ('open' if sys.platform == 'darwin' else 'start ""' if os.name == 'nt' else 'xdg-open') + ' "%s"' % target)
 
 
 if __name__ == '__main__':
