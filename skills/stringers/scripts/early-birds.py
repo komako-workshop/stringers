@@ -8,18 +8,21 @@
     python3 early-birds.py --skip 6812126412,6785421077        # another batch: leave out what was already shown
     python3 early-birds.py --all --out DIR                     # every early bird, iPhone and Android, by score, as files to read
     python3 early-birds.py --check ios_6831825458,play_com.anthropic.aibo --out DIR   # the close look at these, plus DIR/facts.json for the report
+    python3 early-birds.py --article ios_6831825458            # the full Stringers research on up to 5 apps, one API call each
 
-Source: https://stringers.io/appdb/fm.json (public, rebuilt daily): early birds plus last year's entrants of every
-niche. Each iOS app is then checked at Apple (itunes.apple.com/lookup): exact launch date, ratings, and everything
-else the same developer sells. Android apps get their live figures from the public Stringers library and their
-screenshots from Google Play. Promo videos and long-running ads come from the public index of
-https://stringers.io/ads/ and are the evidence for why an app took off. No key, no login; reads only, writes nothing
-but its 6-hour cache in ~/.cache/stringers/ and the files in DIR. Standard library only. Rules and thresholds are the constants below.
+Source: the Stringers API, tool list_early_apps: every early bird scored 40 or more, about 7 calls, kept for 6 hours.
+With a key (STRINGERS_API_KEY, else ~/.config/stringers/key) the calls count against its quota; without one they go to
+the zero-login trial, 20 calls a day. Each iOS app is then checked at Apple (itunes.apple.com/lookup): exact launch
+date, ratings, and everything else the same developer sells. Android apps get their icon, stars and screenshots from
+Google Play. Promo videos and long-running ads come from the public index of https://stringers.io/ads/ and are the
+evidence for why an app took off. Reads only, writes nothing but its cache in ~/.cache/stringers/ and the files in DIR.
+Standard library only. Rules and thresholds are the constants below.
 """
 import argparse
 import collections
 import concurrent.futures
 import datetime
+import io
 import json
 import math
 import os
@@ -33,10 +36,12 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-SOURCE = 'https://stringers.io/appdb/fm.json'
+API = 'https://stringers.io/mcp/call'
+TRIAL = 'https://stringers.io/mcp/trial/call'       # no key: 20 calls a day
+KEY_FILE = os.path.join(os.path.expanduser('~'), '.config', 'stringers', 'key')
+KEY_HELP = 'Free key in 30 seconds: https://stringers.io/start.html#key (中文) / https://stringers.io/en/start.html#key (English)'
 PROMOS = 'https://stringers.io/ads/ads_v2_index.json'
 LOOKUP = 'https://itunes.apple.com/lookup?'
-LIVE = 'https://stringers.io/api/appdb2/app?key='
 PLAY = 'https://play.google.com/store/apps/details?id='
 APP_PAGE = 'https://stringers.io/appdb/#app/'
 CACHE_DIR = os.environ.get('STRINGERS_CACHE_DIR') or os.path.join(os.path.expanduser('~'), '.cache', 'stringers')
@@ -50,8 +55,9 @@ MIN_REVENUE = 1000       # estimated US$ a month
 MAX_REVENUE = 100000     # above this it is no longer a small app one person could follow
 FILLER_REPEATS = 6       # the same revenue on this many apps is a model default, not an estimate
 MIN_RATINGS = 25         # fewer ratings than this: nothing backs the revenue figure
-MIN_SCORE = 40           # --all: below this "worth a look" score (0-100) it is casino shells, bought charts and removed apps
+MIN_SCORE = 40           # below this "worth a look" score (0-100) it is casino shells, bought charts and removed apps
 MIN_STARS = 3.0          # lots of installs under 3 stars is mostly bought traffic
+MAX_ARTICLES = 5         # --article: apps per run
 MAX_OTHER_APPS = 9       # more apps than this next to the new one is a studio
 MAX_NEW_SIBLINGS = 4     # this many other launches within a year is a batch of re-skins
 OLD_AUDIENCE = 5000      # ratings on the developer's older apps: the new one started with their users
@@ -65,19 +71,60 @@ def die(message):
     sys.exit(2)
 
 
-def download(url, timeout=40):
-    req = urllib.request.Request(url, headers={'User-Agent': USER_AGENT})
+def download(url, timeout=40, payload=None, key=None):
+    """GET, or POST when there is a payload. HTTP errors come as HTTPError, body included."""
+    headers = {'User-Agent': USER_AGENT}
+    if payload is not None:
+        headers['Content-Type'] = 'application/json'
+    if key:
+        headers['Authorization'] = 'Bearer ' + key
+    body = None if payload is None else json.dumps(payload).encode('utf-8')
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
+        with urllib.request.urlopen(urllib.request.Request(url, data=body, headers=headers), timeout=timeout) as resp:
             return resp.read().decode('utf-8')
     except urllib.error.URLError as exc:
         curl = shutil.which('curl')
         if not curl or not isinstance(getattr(exc, 'reason', None), ssl.SSLError):
             raise
-        out = subprocess.run([curl, '-fsSL', '--max-time', str(timeout), '-A', USER_AGENT, url], capture_output=True)
+        config = ''.join('header = "%s: %s"\n' % h for h in headers.items())         # on stdin: a key in the arguments shows in `ps`
+        out = subprocess.run([curl, '-sSL', '--max-time', str(timeout), '-w', '\n%{http_code}', '-K', '-', url] + (['--data-binary', body.decode('utf-8')] if body else []),
+                             input=config.encode('utf-8'), capture_output=True)
         if out.returncode != 0:
             raise
-        return out.stdout.decode('utf-8')
+        text, status = out.stdout.rsplit(b'\n', 1)
+        if int(status) >= 400:
+            raise urllib.error.HTTPError(url, int(status), 'HTTP error', None, io.BytesIO(text))
+        return text.decode('utf-8')
+
+
+def load_api_key():
+    """The environment variable, else the key file, else None: the zero-login trial."""
+    key = os.environ.get('STRINGERS_API_KEY', '').strip()
+    if not key:
+        try:
+            with open(KEY_FILE, encoding='utf-8') as f:
+                key = f.read().strip()
+        except OSError:
+            pass
+    return key or None
+
+
+def call_api(tool, args):
+    """One counted call to the Stringers API; returns its text. A refused key or a spent quota ends the run with the server's own words."""
+    key = load_api_key()
+    try:
+        text = download(API if key else TRIAL, 60, {'tool': tool, 'args': args}, key)
+    except urllib.error.HTTPError as exc:
+        if exc.code not in (401, 403, 429):
+            raise
+        said = exc.read().decode('utf-8', 'replace').strip()
+        die('the Stringers API answered HTTP %d. %s%s' % (exc.code, said, '' if 'start.html#key' in said else '\n' + KEY_HELP))
+    if not key:                                    # the trial adds its counter under the answer
+        answer, mark, note = text.rpartition('\n\n---\n[Stringers ')
+        if mark:
+            print('[Stringers ' + note.strip(), file=sys.stderr)
+            return answer
+    return text
 
 
 def cached(name, fetch):
@@ -101,28 +148,14 @@ def cached(name, fetch):
 
 # ---------------------------------------------------------------- the pool
 
-def build_pool(data):
-    """One entry per iOS app: early birds first, then the last year's entrants of each niche."""
-    pool = {}
-    for row in data['solo']:
-        pool[row['k']] = dict(row, kind='early')          # keeps sc (score), rs / rse (review), fl (capped revenue), dl, rn
-    for niche in data['rows']:
-        for m in [niche] + niche['f'] + niche['co']:
-            if m['k'] in pool or m.get('removed'):
-                continue
-            pool[m['k']] = dict({k: m[k] for k in ('sc', 'rs', 'rse', 'fl', 'dl', 'rn', 'rat') if m.get(k) is not None},
-                                k=m['k'], n=m['n'], rel=m['rel'], rv=m.get('rv') or 0, kind='niche', niche=niche['name'], members=len(niche['f']) + 1)
-    filler = filler_values(pool)
-    earning = {n['name']: len(earners(dict(n, f=[n] + n['f']), filler)) for n in data['rows']}      # the first app counts too
-    for app in pool.values():
-        if app['kind'] == 'niche':
-            app['earning'] = earning[app['niche']]
-    return pool
-
-
-def earners(niche, filler):
-    """The followers with a real estimate over $1K, highest first: the proof that latecomers get paid too."""
-    return sorted((m for m in niche['f'] if (m.get('rv') or 0) >= MIN_REVENUE and m['rv'] not in filler and not m.get('fl')), key=lambda m: -m['rv'])
+def early_birds(min_score):
+    """Every early bird with at least this score, best first, 100 to a call."""
+    data = {'items': []}
+    while data.get('has_more', True):
+        page = json.loads(call_api('list_early_apps', {'all_ages': True, 'min_score': min_score, 'cloneable_only': True, 'sort': 'score',
+                                                       'limit': 100, 'offset': len(data['items']), 'format': 'json'}))
+        data = dict(page, items=data['items'] + page['items'], has_more=bool(page['has_more'] and page['items']))
+    return data
 
 
 def filler_values(pool):
@@ -182,39 +215,30 @@ def store_facts(ids):
     return facts
 
 
-def play_shots(package):
-    """Up to three screenshots from the Google Play page; none when the page cannot be read."""
+def play_page(package):
+    """Icon, average stars and up to three screenshots from the Google Play page; nothing when it cannot be read."""
     try:
         page = download(PLAY + package + '&hl=en&gl=us', 20)
     except (OSError, ValueError):
-        return []
+        return None, None, []
+    icon = re.search(r'<meta property="og:image" content="(https://play-lh\.googleusercontent\.com/[^"=]+)', page)
+    stars = re.search(r'itemprop="starRating".{0,200}?Rated ([\d.]+) stars', page, re.S)      # the app's own, not those of one review
     found = (re.search(r'\ssrc="(https://play-lh\.googleusercontent\.com/[^"=]+)', tag) for tag in re.findall(r'<img [^>]*alt="Screenshot[^>]*>', page))
-    return list(dict.fromkeys(m.group(1) + '=w1386-h1386' for m in found if m))[:3]
+    shots = list(dict.fromkeys(m.group(1) + '=w1386-h1386' for m in found if m))[:3]
+    return icon and icon.group(1), stars and float(stars.group(1)), shots
 
 
 def play_app(key, row):
-    """An Android app as (library row, store record in the shape of Apple's). Live figures first, today's row when they
-    cannot be had (the service allows about 40 calls a minute). None: nobody knows this app."""
-    try:
-        live = cached('early-birds-%s.json' % key, lambda: json.loads(download(LIVE + key, 20)))
-    except (OSError, ValueError):
-        live = {}
-    if not live.get('name') and not row:
-        return None
-    app, package = dict(row or {'k': key, 'zh': live.get('what') or '', 'kind': 'library'}), key[5:]
-    if live.get('name'):
-        count = live.get('ratings') or app.get('rat')
-        gained = live.get('ratings_new_30d') or 0
-        app.update(n=live['name'], rel=live.get('release_date') or app.get('rel'), rel_day=live.get('release_date') or app.get('rel_day'), rv=live.get('rev') or 0,
-                   lo=live.get('rev_lo'), hi=live.get('rev_hi'), fl=live.get('rev_is_floor') or not live.get('on_grossing'), dl=live.get('downloads_month'),
-                   rat=count, rn=min(gained, count) if count else gained)     # the 30-day figure is projected for an app younger than that
-    developer = live.get('developer') or app.get('dev') or 'unknown'
-    launched = app.get('rel_day') or (app['rel'] + '-01' if app.get('rel') else None)
-    return app, {'trackName': app['n'], 'releaseDate': launched, 'artistName': developer, 'sellerName': developer, 'country': 'Google Play',
-                 'primaryGenreName': (live.get('genre') or 'Android').replace('_', ' ').capitalize(), 'userRatingCount': app.get('rat') or 0,
-                 'averageUserRating': live.get('rating'), 'artworkUrl512': live.get('icon'), 'trackViewUrl': live.get('url') or PLAY + package,
-                 'screenshotUrls': play_shots(package), 'description': None, 'devApps': live.get('dev_apps'), 'installs': live.get('installs'),
-                 'adsActive': live.get('ads_active'), 'live': bool(live.get('name'))} if launched else None
+    """An Android app as (library row, store record in the shape of Apple's)."""
+    app, package = dict(row), key[5:]
+    if app.get('rat'):
+        app['rn'] = min(app.get('rn') or 0, app['rat'])       # the 30-day figure is projected for an app younger than that
+    icon, stars, shots = play_page(package)
+    developer = app.get('dev') or 'unknown'
+    return app, {'trackName': app['n'], 'releaseDate': app['rel_day'], 'artistName': developer, 'sellerName': developer,
+                 'country': 'Google Play', 'primaryGenreName': app.get('cat') or 'Android', 'userRatingCount': app.get('rat') or 0,
+                 'averageUserRating': stars, 'artworkUrl512': icon, 'trackViewUrl': PLAY + package, 'screenshotUrls': shots,
+                 'description': None, 'devApps': app.get('dev_apps'), 'adsActive': app.get('ads_active')}
 
 
 def app_keys(text):
@@ -252,8 +276,8 @@ def quick_reject(app, fact, today, filler, older):
         return 'official app or big company (%s)' % fact['artistName']
     if ratings(app, fact) < MIN_RATINGS:
         return 'only %d ratings, nothing backs the revenue' % ratings(app, fact)
-    if fact['userRatingCount'] and (fact['averageUserRating'] or 0) < MIN_STARS:      # no ratings in this storefront is not a bad rating
-        return '%.1f stars, looks like bought installs' % (fact['averageUserRating'] or 0)
+    if fact['userRatingCount'] and fact['averageUserRating'] and fact['averageUserRating'] < MIN_STARS:      # no average known is not a bad rating
+        return '%.1f stars, looks like bought installs' % fact['averageUserRating']
     if app.get('fl'):                                      # last: this one only says that the money is unproven
         return 'revenue is a capped ceiling, the app is not on the grossing charts'
     if app['rv'] in filler:
@@ -291,18 +315,16 @@ def score(app, fact, today):
 
 
 def pick(candidates, limit, per_genre=3):
-    """Best first, at most `per_genre` per store category and 1 per niche, so one wave does not fill the list; fresh ones lead."""
-    chosen, genres, niches = [], collections.Counter(), set()
+    """Best first, at most `per_genre` per store category; fresh ones lead."""
+    chosen, genres = [], collections.Counter()
 
     def take(group, room):
         for c in group:
-            genre, niche = c['fact']['primaryGenreName'], c['app'].get('niche')
-            if room > 0 and c not in chosen and genres[genre] < per_genre and niche not in niches:
+            genre = c['fact']['primaryGenreName']
+            if room > 0 and c not in chosen and genres[genre] < per_genre:
                 chosen.append(c)
                 genres[genre] += 1
                 room -= 1
-                if niche:
-                    niches.add(niche)
 
     take([c for c in candidates if c['age'] <= FRESH_AGE], math.ceil(limit * 0.6))
     take([c for c in candidates if c['age'] > FRESH_AGE], limit - len(chosen))
@@ -337,18 +359,15 @@ def show(c, today):
         if app.get('lo'):
             line += ', range %s to %s' % (money(app['lo']), money(app['hi']))
     signals = ['score %d/100' % app['sc'] if app.get('sc') is not None else '', '+%s ratings in 30 days' % format(app['rn'], ',') if app.get('rn') else '',
-               '%s downloads a month' % thousands(app['dl']) if app.get('dl') else '',
-               '%s installs so far' % thousands(fact['installs']) if fact.get('installs') else '']
+               '%s downloads a month' % thousands(app['dl']) if app.get('dl') else '']
     if any(signals):
         line += '\n  ' + ' | '.join(x for x in signals if x)
     line += '\n  %s stars from %d ratings (%s) | %s\n' % (
-        round(fact['averageUserRating'] or 0, 1), fact['userRatingCount'], fact['country'] if app['k'].startswith('play_') else fact['country'] + ' store', fact['primaryGenreName'])
+        round(fact['averageUserRating'], 1) if fact['averageUserRating'] is not None else 'unknown', fact['userRatingCount'], fact['country'] if app['k'].startswith('play_') else fact['country'] + ' store', fact['primaryGenreName'])
     others = [s for s in c['siblings'] if str(s['trackId']) != c['id']]
     if app['k'].startswith('play_'):
         count = (fact['devApps'] or 1) - 1
         line += '  developer: %s, %s\n' % (fact['artistName'], 'other apps unknown' if fact['devApps'] is None else 'no other app' if not count else '%d other app%s' % (count, 's' if count > 1 else ''))
-        if not fact['live']:
-            line += '  live figures could not be read, these are from the daily library\n'
         if fact.get('adsActive'):
             line += '  evidence: %d ad%s running now\n' % (fact['adsActive'], 's' if fact['adsActive'] > 1 else '')
     else:
@@ -364,17 +383,12 @@ def show(c, today):
             ', plays look bought' if v['boost'] else '', v['url'], promo['videos'], v['one'])
     if promo.get('ad'):
         line += '  evidence: one Meta ad has been running for %d days\n' % promo['ad']['days']
-    if app['kind'] == 'early':
-        line += '  no look-alike found yet | %s\n' % (app.get('pos') or app['zh'])
-    elif app.get('niche'):
-        line += '  niche: %s, %d apps in it, %d earning over $1K\n' % (app['niche'], app['members'], app['earning'])
+    line += '  no look-alike found yet | %s\n' % app['zh']
     if app.get('rs') or app.get('rse'):
         line += '  Stringers review: %s\n' % (app.get('rs') or app['rse'])
     return line + ('  says: %s' % re.sub(r'\s+', ' ', fact['description'])[:170] if fact['description'] else '  what it is: %s' % app['zh'])
 
 
-# "the data looks doubtful" sentences in the library's notes: they repeat old figures and say nothing about the idea
-DOUBT = re.compile(r'[^。]*(?:可疑|存疑|偏虚|保守月入|（保守|评分为 0|和估算差)[^。]*。')
 PART = 24000             # characters per file of --all, so one file is one read
 
 
@@ -394,21 +408,17 @@ def write_parts(folder, name, blocks):
     return paths
 
 
-def write_all(data, facts, filler, today, folder):
-    """Every early bird that is still young, the strongest first; only the shells at the bottom of the score are left out."""
-    birds, aged, junk = [], 0, 0
-    for app in sorted(data['solo'], key=lambda a: -1 if a.get('sc') is None else a['sc'], reverse=True):
-        if app.get('sc') is not None and app['sc'] < MIN_SCORE:
-            junk += 1
-            continue
+def write_all(data, pool, facts, filler, today, folder, min_score):
+    """Every early bird that is still young, the strongest first, as the API sends them."""
+    birds, aged = [], 0
+    for app in pool.values():
         store, app_id = app['k'].split('_', 1)
-        fact, v = facts.get(app_id) or {}, app.get('rv')
-        launched = (fact.get('releaseDate') or app.get('rel_day') or app['rel'] + '-01')[:10]
+        fact, v = facts.get(app_id) or {}, app['rv']
+        launched = (fact.get('releaseDate') or app['rel_day'])[:10]
         if days_since(launched, today) > BIRD_AGE:
             aged += 1
             continue
-        review = app.get('rs') or app.get('pos') or DOUBT.sub('', app.get('ana') or '').strip() or (       # no review yet: the older notes, else the maker's own text
-            'store text: ' + re.sub(r'\s+', ' ', fact.get('description') or 'none')[:220])
+        review = app.get('rs') or 'store text: ' + re.sub(r'\s+', ' ', fact.get('description') or 'none')[:220]      # no review yet: the maker's own text
         birds.append(' | '.join(x for x in (
             '[%s] %s' % (app['k'], app['n'][:40]), 'Android' if store == 'play' else 'iOS' + ('/' + fact['primaryGenreName'] if fact.get('primaryGenreName') else ''),
             'score %d/100' % app['sc'] if app.get('sc') is not None else 'no score', 'launched ' + launched,
@@ -418,8 +428,8 @@ def write_all(data, facts, filler, today, folder):
             app['zh'], review) if x))
     os.makedirs(folder, exist_ok=True)
     paths = write_parts(folder, 'birds', birds)
-    print('data date: %s | early birds: %d (%d left out, launched over %d days ago; %d left out, score under %d)' % (
-        data['asof'], len(birds), aged, BIRD_AGE, junk, MIN_SCORE))
+    print('data date: %s | early birds: %d (%d left out, launched over %d days ago; scores under %d not asked for)' % (
+        data['asof'], len(birds), aged, BIRD_AGE, min_score))
     print('read every one of these files to the end:\n' + '\n'.join(paths))
 
 
@@ -431,7 +441,7 @@ def close_look(keys, wanted, facts, filler, older, today, folder, asof):
         app_id = key if play else key[4:]
         fact, app = facts.get(app_id), wanted.get(app_id)
         if not fact or not app:
-            print('%s: not in the library, or not in the store\n' % app_id)
+            print('%s: not in the library of early birds, or not in the store\n' % app_id)
             continue
         rows = [] if play else lookup({'id': fact['artistId'], 'entity': 'software', 'limit': 200, 'country': fact['country']})
         estimate = bool(app['rv'] and not app.get('fl') and app['rv'] not in filler)
@@ -446,13 +456,24 @@ def close_look(keys, wanted, facts, filler, older, today, folder, asof):
                          'launched': fact['releaseDate'][:10], 'days': days_since(fact['releaseDate'], today), 'genre': fact['primaryGenreName'],
                          'revenue': app['rv'] if known else None, 'lo': app.get('lo') if known else None, 'hi': app.get('hi') if known else None,
                          'ratings': ratings(app, fact), 'stars': fact['averageUserRating'], 'developer': fact['artistName'],
-                         'url': store_url(app, fact), 'video': (app.get('promo') or {}).get('video'), 'installs': fact.get('installs'), 'ads': fact.get('adsActive'),
+                         'url': store_url(app, fact), 'video': (app.get('promo') or {}).get('video'), 'installs': None, 'ads': fact.get('adsActive'),
                          'thin': estimate and not known, 'score': app.get('sc'), 'dl': app.get('dl'), 'rn': app.get('rn'), 'review': app.get('rs'),
-                         'niche': {k: app[k] for k in ('niche', 'members', 'earning')} if app['kind'] == 'niche' else None}
+                         'niche': None}
     os.makedirs(folder, exist_ok=True)
     with open(os.path.join(folder, 'facts.json'), 'w', encoding='utf-8') as f:
         json.dump({'asof': asof, 'apps': saved}, f, ensure_ascii=False, indent=1)
     print('saved: %s' % os.path.join(folder, 'facts.json'))
+
+
+def articles(keys):
+    """The full research on each app, as the API gives it: one counted call per app."""
+    if not 1 <= len(keys) <= MAX_ARTICLES:
+        die('--article takes 1 to %d app keys, comma separated' % MAX_ARTICLES)
+    for key in keys:
+        try:
+            print(call_api('get_app', {'key': key, 'sections': 'research'}).strip() + '\n')
+        except (OSError, ValueError) as exc:
+            die('could not read %s (%s)' % (key, exc))
 
 
 def main():
@@ -464,8 +485,12 @@ def main():
     p.add_argument('--limit', type=int, default=14)
     p.add_argument('--all', action='store_true', help='write every early bird to --out, to be read in full')
     p.add_argument('--check', help='apps for a close look, comma separated: ios_<id>, a bare App Store id, or play_<package>; also writes facts.json to --out')
+    p.add_argument('--article', help='the full research on up to %d apps, comma separated, printed; one API call each' % MAX_ARTICLES)
+    p.add_argument('--min-score', type=int, default=MIN_SCORE, help='lowest "worth a look" score to ask for (default %(default)s)')
     p.add_argument('--out', help='folder for --all and --check')
     a = p.parse_args()
+    if a.article:
+        return articles(app_keys(a.article))
     if (a.all or a.check) and not a.out:
         die('--all and --check need --out DIR')
     try:
@@ -474,11 +499,14 @@ def main():
     except re.error as exc:
         die('bad pattern: %s' % exc)
     try:
-        data = cached('early-birds.json', lambda: json.loads(download(SOURCE)))
+        data = cached('early-birds-api-v1-%d.json' % a.min_score, lambda: early_birds(a.min_score))
     except (OSError, ValueError) as exc:
-        die('could not load %s (%s)' % (SOURCE, exc))
+        die('could not load the early birds from the Stringers API (%s)' % exc)
     today = datetime.date.fromisoformat(data['asof'])
-    pool = build_pool(data)
+    pool = {row['k']: dict(row, rv=int(row.get('rv') or 0), rel_day=(row.get('rel_day') or row['rel'])[:10]) for row in data['items']}
+    for app in pool.values():
+        if len(app['rel_day']) == 7:                 # only the month is known
+            app['rel_day'] += '-01'
     filler = filler_values(pool)
     older = {}                                   # earliest Google Play release under the same name
     for k, v in pool.items():
@@ -486,9 +514,9 @@ def main():
             older[stem(v['n'])] = min(v['rel'][:7], older.get(stem(v['n']), '9999'))
     oldest = (today - datetime.timedelta(days=MAX_AGE + 31)).isoformat()[:7]
     wanted = {k[4:]: v for k, v in pool.items() if k.startswith('ios_') and v['rel'][:7] >= oldest and v['rv'] >= MIN_REVENUE}
-    facts = cached('early-birds-apple2-%s.json' % data['asof'], lambda: store_facts(wanted))
+    facts = cached('early-birds-apple3-%s-%d.json' % (data['asof'], a.min_score), lambda: store_facts(wanted))
     if a.all:
-        return write_all(data, facts, filler, today, a.out)
+        return write_all(data, pool, facts, filler, today, a.out, a.min_score)
     evidence = promos()
     for app_id, app in wanted.items():
         app['promo'] = proof(evidence, 'ios_' + app_id, (facts.get(app_id) or {}).get('trackName') or app['n'])
@@ -497,12 +525,11 @@ def main():
         ids = [k[4:] for k in keys if k.startswith('ios_')]
         extra = {i: dict(pool['ios_' + i]) for i in ids if i not in wanted and 'ios_' + i in pool}
         facts.update(store_facts([i for i in ids if i not in facts]))
-        android = [k for k in keys if k.startswith('play_')]
+        android = [k for k in keys if k.startswith('play_') and k in pool]
         with concurrent.futures.ThreadPoolExecutor(6) as ex:
-            for key, found in zip(android, ex.map(lambda k: play_app(k, pool.get(k)), android)):
-                if found:
-                    extra[key], facts[key] = found
-                    extra[key]['promo'] = proof(evidence, key, extra[key]['n'])
+            for key, found in zip(android, ex.map(lambda k: play_app(k, pool[k]), android)):
+                extra[key], facts[key] = found
+                extra[key]['promo'] = proof(evidence, key, extra[key]['n'])
         return close_look(keys, dict(extra, **wanted), facts, filler, older, today, a.out, data['asof'])
     genres = {g.strip().lower() for g in (a.genre or '').split(',') if g.strip()}
     skip = set(app_keys(a.skip))
@@ -511,7 +538,7 @@ def main():
         fact = facts.get(app_id)
         if not fact or 'ios_' + app_id in skip:
             continue
-        text = ' '.join(str(x) for x in (fact['trackName'], fact['description'], app.get('name'), app.get('zh'), app.get('pos'), app.get('niche')))
+        text = ' '.join(str(x) for x in (fact['trackName'], fact['description'], app.get('name'), app.get('zh')))
         if genres and not genres & {g.lower() for g in (fact.get('genres') or [])}:
             continue
         if (keep and not keep.search(text)) or (drop and drop.search(text)):

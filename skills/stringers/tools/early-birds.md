@@ -16,7 +16,9 @@ Make a folder `early-birds-<date>` in the current folder, then:
 python3 <skill-dir>/scripts/early-birds.py --all --out <folder>/data
 ```
 
-No key needed. It writes `birds-*.txt`: every iPhone and Android app launched within 180 days, one per line, highest score first. The score (0–100) is Stringers' judgement of how much an app deserves a look; everything under 40 is already left out. The line ends with what the app does and the Stringers review. `revenue ceiling/unknown` means there is no usable figure, not a small one.
+It asks the Stringers API, with the key in `STRINGERS_API_KEY` or `~/.config/stringers/key`; without one it uses the zero-login trial, 20 calls a day. The whole list takes about 7 calls and is kept for 6 hours. When the quota is spent, the script says how to get a free key in 30 seconds: pass that on and stop there.
+
+It writes `birds-*.txt`: every iPhone and Android app launched within 180 days, one per line, highest score first. The score (0–100) is Stringers' judgement of how much an app deserves a look; everything under 40 is already left out. The line ends with what the app does and the Stringers review. `revenue ceiling/unknown` means there is no usable figure, not a small one.
 
 Read every file to the end, several at once.
 
@@ -35,6 +37,14 @@ python3 <skill-dir>/scripts/early-birds.py --check ios_6831825458,play_com.anthr
 ```
 
 It prints figures, evidence and warnings, and saves `facts.json` with icons and screenshots for the board. A warning about bought installs, a studio, an official app or an old app relaunched usually ends it; one about revenue or too few ratings only means the money is unproven, so lean on the other signals.
+
+For the 2–5 you believe in most, the full Stringers research tells how they took off, who is behind them and where the money comes from. Read it when that would sharpen the card; each app is one more API call:
+
+```bash
+python3 <skill-dir>/scripts/early-birds.py --article <key>
+```
+
+Several keys go comma separated; over MCP it is `get_app(key=..., sections='research')`.
 
 ## 4. Write the board
 

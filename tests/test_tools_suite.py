@@ -15,12 +15,14 @@ import os
 import re
 import runpy
 import shutil
+import ssl
 import struct
 import subprocess
 import sys
 import tempfile
 import unittest
 import unittest.mock
+import urllib.error
 import zlib
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -493,7 +495,17 @@ class TestEarlyBirdsToolContract(unittest.TestCase):
 
     def test_early_birds_only(self):
         for text in (self.text, routing_line('early-birds'), routing_line('early-birds', os.path.join(TOOLS, 'README.md'))):
-            self.assertNotRegex(text.lower(), r'niche|article')
+            self.assertNotIn('niche', text.lower())
+
+    def test_every_figure_comes_through_the_counted_api(self):
+        step = self.text[self.text.index('## 2.'):self.text.index('## 3.')]
+        for anchor in ('Stringers API', '`STRINGERS_API_KEY`', '`~/.config/stringers/key`', '20 calls a day', 'about 7 calls', '6 hours', 'free key in 30 seconds'):
+            self.assertIn(anchor, step)
+        choose = self.text[self.text.index('## 3.'):self.text.index('## 4.')]
+        self.assertIn('scripts/early-birds.py --article <key>', choose)
+        self.assertIn("get_app(key=..., sections='research')", choose)
+        for text in (self.text, routing_line('early-birds', os.path.join(TOOLS, 'README.md')), read(os.path.join(SKILL, 'scripts', 'early-birds.py'))):
+            self.assertNotRegex(text, r'[Nn]o key needed|No key[.,]|fm\.json|api/appdb2')
 
     def test_reads_everything_and_says_things_concretely(self):
         kit = load_early_birds()
@@ -717,10 +729,14 @@ class TestEarlyBirdsScript(unittest.TestCase):
         self.cache = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, self.cache)
         self.kit.CACHE_DIR = self.cache
+        self.kit.KEY_FILE = os.path.join(self.cache, 'key')
+        env = unittest.mock.patch.dict(os.environ)
+        env.start()
+        self.addCleanup(env.stop)
+        os.environ.pop('STRINGERS_API_KEY', None)
         self.solo, self.store = [], []
-        self.niches = []
         self.videos = []
-        self.live, self.play_page, self.asked = {}, '', []
+        self.play_page, self.asked, self.calls, self.refuse = '', [], [], None
         self.kit.download = self.fake_download
 
     def add(self, app_id, name, revenue=None, launched='2026-10-01', ratings=300, stars=4.7, developer=None, genre='Utilities',
@@ -729,22 +745,31 @@ class TestEarlyBirdsScript(unittest.TestCase):
         revenue = revenue or 5000 + app_id               # distinct figures, so none is filler by accident
         if library:
             self.solo.append(dict({'k': 'ios_%d' % app_id, 'n': name, 'name': name, 'zh': name, 'rel': '2026-10', 'rv': revenue,
-                                   'lo': revenue / 2, 'hi': revenue * 2, 'pos': '', 'ana': ''}, **row))
+                                   'lo': revenue / 2, 'hi': revenue * 2, 'sc': 50, 'rs': ''}, **row))
         self.store.append({'kind': 'software', 'trackId': app_id, 'trackName': name, 'releaseDate': launched + 'T07:00:00Z',
                            'artistId': developer, 'artistName': developer, 'sellerName': developer, 'primaryGenreName': genre,
                            'genres': [genre], 'userRatingCount': ratings, 'averageUserRating': stars, 'description': description,
                            'trackViewUrl': 'https://apps.apple.com/us/app/id%d?uo=4' % app_id})
 
-    def fake_download(self, url, timeout=0):
+    def fake_api(self, url, tool, args, key):
+        """As the service answers: a page of early birds as JSON or one dossier as text, with the counter under it on the trial."""
+        self.calls.append((url, tool, args, key))
+        if self.refuse:
+            raise urllib.error.HTTPError(url, self.refuse[0], 'no', None, io.BytesIO(self.refuse[1].encode('utf-8')))
+        if tool == 'get_app':
+            text = '# Research on %s\n\n---\n[a link](https://example.com)' % args['key']
+        else:
+            rows = sorted((r for r in self.solo if (r['sc'] is None or r['sc'] >= args['min_score']) and r.get('cloneable') is not False), key=lambda r: -1 if r['sc'] is None else r['sc'], reverse=True)
+            end = args['offset'] + args['limit']
+            text = json.dumps({'asof': '2026-12-22', 'total': len(rows), 'offset': args['offset'], 'limit': args['limit'], 'has_more': end < len(rows), 'items': rows[args['offset']:end]})
+        return text if key else text + '\n\n---\n[Stringers 免登录试查 %d/20（今日）· https://stringers.io/start.html#key]' % len(self.calls)
+
+    def fake_download(self, url, timeout=0, payload=None, key=None):
         self.asked.append(url)
-        if url == self.kit.SOURCE:
-            return json.dumps({'asof': '2026-12-22', 'solo': self.solo, 'rows': self.niches})
+        if payload:
+            return self.fake_api(url, payload['tool'], payload['args'], key)
         if url == self.kit.PROMOS:
             return json.dumps({'organic': self.videos, 'paid': [{'app': 'Quiet App: Notes', 'days': 90}, {'app': 'Quiet App', 'days': 120}]})
-        if url.startswith(self.kit.LIVE):
-            if url[len(self.kit.LIVE):] not in self.live:
-                raise OSError('429')
-            return json.dumps(self.live[url[len(self.kit.LIVE):]])
         if url.startswith(self.kit.PLAY):
             if not self.play_page:
                 raise OSError('blocked')
@@ -763,38 +788,31 @@ class TestEarlyBirdsScript(unittest.TestCase):
                 code = exc.code
         return out.getvalue(), err.getvalue(), code
 
-    def test_all_writes_every_young_early_bird_and_no_niches(self):
+    def test_all_writes_every_young_early_bird(self):
         self.add(1, 'Young', rel_day='2026-10-01', description='Says what it is.')
         self.add(2, 'Aged', launched='2026-05-01')
         self.add(3, 'Unrated', ratings=0)
         for i in range(6):
             self.add(100 + i, 'Default %d' % i, revenue=1160)
-        self.niches.append(dict(name='N', dev='D', zh='z', rv=5000, f=[], co=[], old=[], k='ios_900', n='New Niche', rel='2026-06'))
         out, err, code = self.run_script('--all', '--out', self.cache)
-        self.assertEqual((code, err), (0, ''))
+        self.assertEqual(code, 0)
         self.assertEqual([n for n in os.listdir(self.cache) if n.endswith('.txt')], ['birds-1.txt'])
         birds = read(os.path.join(self.cache, 'birds-1.txt'))
         for name in ('Young', 'Unrated', 'Default 5'):
             self.assertIn(name, birds)
         self.assertNotIn('Aged', birds)
-        self.assertNotIn('New Niche', birds)
-        self.assertNotIn('niche', out)
         self.assertNotIn('$1,160', birds)                 # a filler figure is not passed on as revenue
         self.assertIn('early birds: 8 (1 left out', out)
 
     def test_all_says_each_thing_once(self):
-        notes = dict(hook='HOOK', pos='POS', ana='ANA。不过数据可疑，保守月入仅 $73。')
-        self.add(1, 'Reviewed', sc=90, rs='评语。', rse='REVIEW', **notes)
-        self.add(2, 'Positioned', sc=80, **notes)
-        self.add(3, 'Noted', sc=70, **dict(notes, pos=''))
-        self.add(4, 'Bare', sc=60, description='Says what it is.')
+        self.add(1, 'Reviewed', sc=90, rs='评语。', rse='REVIEW')
+        self.add(2, 'Bare', sc=60, description='Says what it is.')
         self.run_script('--all', '--out', self.cache)
         lines = read(os.path.join(self.cache, 'birds-1.txt')).splitlines()
-        self.assertEqual([line.split(' | ', 7)[-1] for line in lines],
-                         ['Reviewed | 评语。', 'Positioned | POS', 'Noted | ANA。', 'Bare | store text: Says what it is.'])
+        self.assertEqual([line.split(' | ', 7)[-1] for line in lines], ['Reviewed | 评语。', 'Bare | store text: Says what it is.'])
 
     def test_all_leads_with_the_strongest_and_leaves_the_junk_out(self):
-        self.add(1, 'Unscored')
+        self.solo.append({'k': 'play_com.un.scored', 'n': 'Unscored', 'zh': '无', 'rel': '2026-11', 'rel_day': '2026-11', 'rv': 4321.0, 'fl': 0, 'sc': None, 'rs': ''})     # the service sends such rows too, last
         self.add(2, 'Middling', sc=40, rs='还行。')
         self.add(3, 'Casino Shell', sc=39)
         self.add(4, 'Standout', sc=88, rs='把预报压成一个动作。', rn=120, dl=8100, revenue=3623)
@@ -802,23 +820,103 @@ class TestEarlyBirdsScript(unittest.TestCase):
         self.add(6, 'Worthless', sc=0)
         self.solo.append({'k': 'play_com.a.b', 'n': 'Robot', 'zh': '机器人', 'rel': '2026-12', 'rel_day': '2026-12-02', 'rv': 2482, 'fl': 1, 'sc': 86, 'rs': '好。', 'rat': 6687, 'rn': 1500, 'dl': 3113705})
         out, err, code = self.run_script('--all', '--out', self.cache)
-        self.assertEqual((code, err), (0, ''))
+        self.assertEqual(code, 0)
         birds = read(os.path.join(self.cache, 'birds-1.txt'))
         self.assertEqual(re.findall(r'^\[\w+?_[\w.]+\] (\w+)', birds, re.M), ['Standout', 'Robot', 'Capped', 'Middling', 'Unscored'])
         self.assertIn('[ios_4] Standout | iOS/Utilities | score 88/100 | launched 2026-10-01 | about $3,623 a month | 300 ratings (+120/30d) | dl 8.1K/mo | 4.7 stars | Standout | 把预报压成一个动作。', birds)
         self.assertIn('[play_com.a.b] Robot | Android | score 86/100 | launched 2026-12-02 | revenue ceiling/unknown | 6687 ratings (+1500/30d) | dl 3.1M/mo | 机器人 | 好。', birds)
+        self.assertIn('Unscored | Android | no score | launched 2026-11-01 | about $4,321 a month', birds)
         self.assertRegex(birds, r'Capped[^\n]*revenue ceiling/unknown')
         self.assertNotIn('$2,414', birds)
-        self.assertIn('2 left out, score under 40', out)
+        self.assertIn('scores under 40 not asked for', out)
+        self.run_script('--all', '--min-score', '30', '--out', self.cache)
+        self.assertIn('Casino Shell', read(os.path.join(self.cache, 'birds-1.txt')))        # its own cache, not the one of the run before
 
-    def robot(self, **live):
-        self.solo.append({'k': 'play_com.a.b', 'n': 'Robot', 'zh': '机器人', 'dev': 'Row Dev', 'rel': '2026-10', 'rel_day': '2026-10-02', 'rv': 5555, 'rat': 300, 'rn': 40, 'dl': 900, 'sc': 86, 'rs': '好。'})
-        self.live['play_com.a.b'] = dict({
-            'name': 'Robot Live', 'developer': 'Dev', 'dev_apps': 3, 'genre': 'HEALTH_AND_FITNESS', 'release_date': '2026-10-02', 'icon': 'https://play-lh.googleusercontent.com/icon',
-            'rating': 4.87, 'ratings': 8606, 'ratings_new_30d': 19731, 'downloads_month': 3285888, 'installs': 1708243, 'rev': 7000, 'rev_lo': 5000, 'rev_hi': 9000,
-            'rev_is_floor': False, 'on_grossing': True, 'ads_active': 9, 'url': 'https://play.google.com/store/apps/details?id=com.a.b'}, **live)
+    def test_without_a_key_the_trial_is_asked_and_its_counter_shown(self):
+        self.add(1, 'Young')
+        out, err, code = self.run_script('--all', '--out', self.cache)
+        self.assertEqual(code, 0)
+        self.assertEqual(self.calls, [('https://stringers.io/mcp/trial/call', 'list_early_apps', {
+            'all_ages': True, 'min_score': 40, 'cloneable_only': True, 'sort': 'score', 'limit': 100, 'offset': 0, 'format': 'json'}, None)])
+        self.assertEqual(err, '[Stringers 免登录试查 1/20（今日）· https://stringers.io/start.html#key]\n')
+        self.assertFalse([u for u in self.asked if 'fm.json' in u or 'appdb2' in u])
+
+    def test_with_a_key_the_full_api_is_asked(self):
+        self.add(1, 'Young')
+        with open(self.kit.KEY_FILE, 'w', encoding='utf-8') as f:
+            f.write(' wt_file\n')
+        _, err, code = self.run_script('--all', '--out', self.cache)
+        self.assertEqual((code, err), (0, ''))
+        os.environ['STRINGERS_API_KEY'] = ' wt_env '         # comes before the file
+        self.run_script('--article', 'ios_1')
+        self.assertEqual([(c[0], c[3]) for c in self.calls], [('https://stringers.io/mcp/call', 'wt_file'), ('https://stringers.io/mcp/call', 'wt_env')])
+
+    def test_all_pages_are_joined_and_kept(self):
+        for i in range(1, 251):
+            self.add(i, 'Bird %d' % i)
+        self.run_script('--all', '--out', self.cache)
+        self.assertEqual([c[2]['offset'] for c in self.calls], [0, 100, 200])
+        birds = ''.join(read(os.path.join(self.cache, n)) for n in os.listdir(self.cache) if n.startswith('birds-'))
+        self.assertEqual(len(set(re.findall(r'^\[ios_(\d+)\]', birds, re.M))), 250)
+        self.run_script('--check', '1', '--out', self.cache)
+        self.assertEqual(len(self.calls), 3)                 # from the cache
+
+    def test_a_refused_call_ends_with_the_reason_and_the_key_link(self):
+        for code, said in ((429, '今日试查次数已用完'), (401, 'Valid key required: https://stringers.io/start.html#key / https://stringers.io/en/start.html#key'), (403, '')):
+            self.refuse = (code, said)
+            for args in (('--all', '--out', self.cache), ('--article', 'ios_1')):
+                out, err, exit_code = self.run_script(*args)
+                self.assertEqual((exit_code, out), (2, ''))
+                for words in ('HTTP %d' % code, said, 'https://stringers.io/start.html#key', 'https://stringers.io/en/start.html#key'):
+                    self.assertIn(words, err)
+                self.assertEqual(err.count('https://stringers.io/start.html#key'), 1)
+
+    def test_article_prints_the_whole_research_one_call_per_app(self):
+        out, err, code = self.run_script('--article', 'ios_1,play_com.a.b')
+        self.assertEqual(code, 0)
+        self.assertEqual([c[1:3] for c in self.calls], [('get_app', {'key': k, 'sections': 'research'}) for k in ('ios_1', 'play_com.a.b')])
+        for key in ('ios_1', 'play_com.a.b'):                # a rule and a link inside the text are not the trial's counter
+            self.assertIn('# Research on %s\n\n---\n[a link](https://example.com)\n' % key, out)
+        self.assertNotIn('免登录试查', out)
+        self.assertEqual(err.count('免登录试查'), 2)
+        self.assertEqual(self.run_script('--article', '1,2,3,4,5,6')[2], 2)
+        self.assertEqual(len(self.calls), 2)                 # too many: nothing is spent
+
+    def test_a_call_is_a_post_with_the_key_in_the_header(self):
+        kit, sent = load_early_birds(), []
+        kit.KEY_FILE = self.kit.KEY_FILE
+        def urlopen(req, timeout):
+            sent.append((req.get_method(), req.full_url, req.get_header('Authorization'), req.get_header('Content-type'), json.loads(req.data)))
+            return contextlib.closing(io.BytesIO(b'{}'))
+        with unittest.mock.patch.object(kit.urllib.request, 'urlopen', urlopen):
+            kit.call_api('feed', {})
+            os.environ['STRINGERS_API_KEY'] = 'wt_env'
+            kit.call_api('feed', {})
+        body = {'tool': 'feed', 'args': {}}
+        self.assertEqual(sent, [('POST', kit.TRIAL, None, 'application/json', body), ('POST', kit.API, 'Bearer wt_env', 'application/json', body)])
+
+    def test_the_curl_fallback_keeps_the_key_off_the_command_line(self):
+        kit, ran = load_early_birds(), []
+        os.environ['STRINGERS_API_KEY'] = 'wt_env'
+        def run(command, input, capture_output):
+            ran.append((command, input))
+            return subprocess.CompletedProcess(command, 0, b'quota spent\n429', b'')
+        no_certificates = urllib.error.URLError(ssl.SSLError('no certificates'))
+        with unittest.mock.patch.object(kit.urllib.request, 'urlopen', side_effect=no_certificates), \
+                unittest.mock.patch.object(kit.shutil, 'which', return_value='curl'), unittest.mock.patch.object(kit.subprocess, 'run', run), \
+                contextlib.redirect_stderr(io.StringIO()) as err, self.assertRaises(SystemExit):
+            kit.call_api('feed', {})
+        self.assertIn('HTTP 429. quota spent', err.getvalue())
+        self.assertNotIn('wt_env', ' '.join(ran[0][0]))
+        self.assertIn(b'header = "Authorization: Bearer wt_env"', ran[0][1])
+
+    def robot(self, **row):
+        self.solo.append(dict({'k': 'play_com.a.b', 'n': 'Robot', 'zh': '机器人', 'dev': 'Dev', 'cat': '健康', 'rel': '2026-10', 'rel_day': '2026-10-02', 'rv': 7000.0, 'lo': 5000, 'hi': 9000,
+                               'fl': 0, 'rat': 8606, 'rn': 19731, 'dl': 3285888, 'sc': 86, 'rs': '好。', 'dev_apps': 3, 'ads_active': 9}, **row))
         shot = '<img src="https://play-lh.googleusercontent.com/pcsb/s%d=w526-h296" srcset="https://play-lh.googleusercontent.com/pcsb/s%d=w1052-h592 2x" alt="Screenshot %d of 4" itemprop="image" />'
-        self.play_page = '<img src="https://play-lh.googleusercontent.com/icon=w240-h480" alt="Icon image" />' + ''.join(shot % (i, i, i) for i in (1, 1, 2, 3, 4))
+        self.play_page = ('<meta property="og:image" content="https://play-lh.googleusercontent.com/icon=s0-br30">'
+                          '<div itemprop="starRating"><div class="T" role="img" aria-label="Rated 4.9 stars out of five stars">'
+                          '<div aria-label="Rated 1 stars out of five stars">') + ''.join(shot % (i, i, i) for i in (1, 1, 2, 3, 4))
 
     def saved(self):
         with open(os.path.join(self.cache, 'facts.json'), encoding='utf-8') as f:
@@ -829,41 +927,43 @@ class TestEarlyBirdsScript(unittest.TestCase):
         self.add(1000002, 'Bare Id', revenue=7200)
         self.robot()
         out, err, code = self.run_script('--check', 'ios_1000001,play_com.a.b,1000002', '--out', self.cache)
-        self.assertEqual((code, err), (0, ''))
+        self.assertEqual((code, len(self.calls)), (0, 1))      # the list is all it takes
+        self.assertFalse([u for u in self.asked if 'appdb2' in u])
         apps = self.saved()
         self.assertEqual([(k, a['key'], a['store']) for k, a in apps.items()],
                          [('1000001', 'ios_1000001', 'ios'), ('play_com.a.b', 'play_com.a.b', 'play'), ('1000002', 'ios_1000002', 'ios')])
         self.assertEqual(apps['1000001']['url'], 'https://apps.apple.com/us/app/id1000001')
         robot = apps['play_com.a.b']
-        self.assertEqual({k: robot[k] for k in ('name', 'developer', 'genre', 'launched', 'days', 'revenue', 'lo', 'hi', 'ratings', 'rn', 'stars', 'installs', 'dl', 'ads', 'score', 'review', 'url')}, {
-            'name': 'Robot Live', 'developer': 'Dev', 'genre': 'Health and fitness', 'launched': '2026-10-02', 'days': 81, 'revenue': 7000, 'lo': 5000, 'hi': 9000,
-            'ratings': 8606, 'rn': 8606, 'stars': 4.87, 'installs': 1708243, 'dl': 3285888, 'ads': 9, 'score': 86, 'review': '好。',      # no more new ratings than ratings
-            'url': 'https://play.google.com/store/apps/details?id=com.a.b'})
+        self.assertEqual({k: robot[k] for k in ('name', 'developer', 'genre', 'launched', 'days', 'revenue', 'lo', 'hi', 'ratings', 'rn', 'stars', 'dl', 'ads', 'score', 'review', 'url', 'icon')}, {
+            'name': 'Robot', 'developer': 'Dev', 'genre': '健康', 'launched': '2026-10-02', 'days': 81, 'revenue': 7000, 'lo': 5000, 'hi': 9000,
+            'ratings': 8606, 'rn': 8606, 'stars': 4.9, 'dl': 3285888, 'ads': 9, 'score': 86, 'review': '好。',      # no more new ratings than ratings
+            'url': 'https://play.google.com/store/apps/details?id=com.a.b', 'icon': 'https://play-lh.googleusercontent.com/icon'})
         self.assertEqual(robot['shots'], ['https://play-lh.googleusercontent.com/pcsb/s%d=w1386-h1386' % i for i in (1, 2, 3)])
-        for words in ('store: https://play.google.com/store/apps/details?id=com.a.b\n', '1.7M installs so far', 'Dev, 2 other apps', '9 ads running now'):
+        for words in ('store: https://play.google.com/store/apps/details?id=com.a.b\n', 'Dev, 2 other apps', '9 ads running now'):
             self.assertIn(words, out)
         self.assertEqual(out.count('warning: none'), 3)
 
     def test_an_android_figure_off_the_charts_is_unknown(self):
-        self.robot(rev_is_floor=True)
+        self.robot(fl=1)
         out = self.run_script('--check', 'play_com.a.b', '--out', self.cache)[0]
         self.assertIn('capped ceiling (not on grossing)', out)
         self.assertIsNone(self.saved()['play_com.a.b']['revenue'])
         shutil.rmtree(self.cache)
-        self.live['play_com.a.b'].update(rev_is_floor=False, on_grossing=False, developer='Anthropic PBC')
+        self.solo[-1]['dev'] = 'Anthropic PBC'
         out = self.run_script('--check', 'play_com.a.b', '--out', self.cache)[0]
         self.assertIsNone(self.saved()['play_com.a.b']['revenue'])
         self.assertIn('warning: official app or big company', out)      # not hidden behind the revenue
 
-    def test_android_survives_a_busy_service_and_a_blocked_store_page(self):
+    def test_android_survives_a_blocked_store_page(self):
         self.robot()
-        self.live, self.play_page = {}, ''
+        self.play_page = ''
         out, err, code = self.run_script('--check', 'play_com.a.b,play_no.such.app', '--out', self.cache)
-        self.assertEqual((code, err), (0, ''))
-        self.assertIn('live figures could not be read', out)
+        self.assertEqual(code, 0)
+        self.assertIn('unknown stars from 8606 ratings', out)
+        self.assertIn('warning: none', out)                  # no average is not a bad average
         self.assertIn('play_no.such.app: not in the library', out)
         robot = self.saved()['play_com.a.b']
-        self.assertEqual([robot[k] for k in ('name', 'revenue', 'ratings', 'shots', 'stars', 'installs')], ['Robot', 5555, 300, [], None, None])
+        self.assertEqual([robot[k] for k in ('name', 'revenue', 'ratings', 'shots', 'stars', 'icon')], ['Robot', 7000, 8606, [], None, None])
 
     def test_the_dead_article_file_is_gone(self):
         self.add(1000001, 'Fine App', revenue=7000)
@@ -875,10 +975,7 @@ class TestEarlyBirdsScript(unittest.TestCase):
     def test_a_capped_revenue_never_reaches_the_report(self):
         self.add(1000001, 'Capped', revenue=7000, fl=1, sc=81, rs='评语。', rn=500, dl=9000)
         self.add(1000002, 'Real', revenue=8000, sc=70)
-        self.add(1000005, 'Newcomer', library=False)
-        self.niches.append({'k': 'ios_1000005', 'n': 'Newcomer', 'name': 'nn', 'rel': '2026-10', 'rv': 6000, 'sc': 66, 'dl': 700, 'co': [],
-                            'f': [{'k': 'ios_1000006', 'n': 'F', 'rel': '2026-11', 'rv': 2000}, {'k': 'ios_1000007', 'n': 'G', 'rel': '2026-11', 'rv': 3000, 'fl': 1}]})
-        out, _, code = self.run_script('--check', '1000001,1000002,1000005', '--out', self.cache)
+        out, _, code = self.run_script('--check', '1000001,1000002', '--out', self.cache)
         self.assertEqual(code, 0)
         self.assertIn('capped ceiling (not on grossing)', out)
         self.assertNotIn('$7,000', out)
@@ -886,8 +983,7 @@ class TestEarlyBirdsScript(unittest.TestCase):
         with open(os.path.join(self.cache, 'facts.json'), encoding='utf-8') as f:
             apps = json.load(f)['apps']
         self.assertEqual([apps['1000001'][k] for k in ('revenue', 'lo', 'score', 'dl', 'rn', 'review', 'ratings', 'niche')], [None, None, 81, 9000, 500, '评语。', 500, None])
-        self.assertEqual((apps['1000002']['revenue'], apps['1000002']['score'], apps['1000002']['review']), (8000, 70, None))
-        self.assertEqual((apps['1000005']['score'], apps['1000005']['dl'], apps['1000005']['niche']), (66, 700, {'niche': 'nn', 'members': 3, 'earning': 2}))
+        self.assertEqual((apps['1000002']['revenue'], apps['1000002']['score'], apps['1000002']['review']), (8000, 70, ''))
 
     def test_check_warns_and_saves_the_facts(self):
         self.add(1000001, 'Fine App', revenue=7000)
@@ -917,7 +1013,7 @@ class TestEarlyBirdsScript(unittest.TestCase):
         self.add(3, 'Mega Hit', revenue=400000)
         self.add(4, 'Nobody Rated', ratings=3)
         self.add(5, 'Bought Installs', stars=1.4)
-        self.add(6, 'City Water Bills', cloneable=False)
+        self.add(6, 'City Water Bills', developer='City Government')
         self.add(7, 'Studio Spin-off', developer='Big Studio')
         self.add(70, 'Studio Classic', developer='Big Studio', launched='2020-01-01', ratings=90000, library=False)
         self.add(8, 'Reskin A', developer='Batch')
@@ -927,7 +1023,7 @@ class TestEarlyBirdsScript(unittest.TestCase):
         self.add(90, 'Second Life', developer='Relister', launched='2023-05-01', ratings=10, library=False)
         for i in range(6):
             self.add(100 + i, 'Default %d' % i, revenue=1160)
-        self.solo.append({'k': 'play_x.y', 'n': 'Port Of Call', 'rel': '2024-01', 'rv': 10})
+        self.solo.append({'k': 'play_x.y', 'n': 'Port Of Call', 'rel': '2024-01', 'rv': 10, 'sc': 50})
         self.add(11, 'Port Of Call')
         out, _, code = self.run_script()
         self.assertEqual(code, 0)
@@ -974,18 +1070,11 @@ class TestEarlyBirdsScript(unittest.TestCase):
         shown = re.findall(r'^\d+\. (\w+)', self.run_script('--limit', '10')[0], re.M)
         self.assertEqual(shown, ['Fresh'] * 6 + ['Older'] * 4)
 
-    def test_one_niche_and_one_category_cannot_fill_the_list(self):
+    def test_one_category_cannot_fill_the_list(self):
         for i in range(1, 7):
             self.add(i, 'Notes %d' % i)
-        members = []
-        for i in range(20, 23):
-            self.add(i, 'Alarm %d' % i, genre='Productivity', library=False)
-            members.append({'k': 'ios_%d' % i, 'n': 'Alarm %d' % i, 'rel': '2026-10', 'rv': 4000 + i})
-        self.niches.append(dict(members[0], name='push-up alarms', f=members[1:], co=[]))
         out = self.run_script()[0]
         self.assertEqual(len(re.findall(r'^\d+\. Notes', out, re.M)), 3)
-        self.assertEqual(len(re.findall(r'^\d+\. Alarm', out, re.M)), 1)
-        self.assertIn('niche: push-up alarms, 3 apps in it', out)
         self.assertEqual(len(re.findall(r'^\d+\. Notes', self.run_script('--genre', 'Utilities')[0], re.M)), 6)     # asked for: no cap
 
 
