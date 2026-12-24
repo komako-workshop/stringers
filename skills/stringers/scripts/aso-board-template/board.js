@@ -157,7 +157,7 @@ function start(DATA, base) {
   }
   function pvSync() {
     var tabs = $('pvTabs'), n = P.n, run;
-    if (!tabs.firstChild) tabs.innerHTML = OPTS.concat(NOW ? [NOW] : []).map(function (o) { return '<button type="button" data-pvn="' + o.n + '" title="' + esc(o.name) + '"' + (o.n ? ' aria-label="方案 ' + o.n + ' ' + esc(o.name) + '"' : '') + '>' + (o.n ? '#' + o.n : o.name) + '</button>'; }).join('');
+    if (!tabs.firstChild) tabs.innerHTML = OPTS.concat(NOW ? [NOW] : []).map(function (o) { return '<button type="button" data-pvn="' + o.n + '" title="' + esc(o.name) + '"' + (o.n ? ' aria-label="方案 ' + o.n + ' ' + esc(o.name) + '"' : '') + '>' + (o.n ? '#' + o.n : esc(o.name)) + '</button>'; }).join('');
     tabs.querySelectorAll('button').forEach(function (b) { var k = +b.dataset.pvn; b.setAttribute('aria-pressed', k === n); b.classList.toggle('has', k > 0 && S.sel.indexOf(k) >= 0); });
     $('pvName').innerHTML = (n ? '<b>#' + n + '</b>' : '') + esc(opt(n).name);
     $('pvName').classList.toggle('now', !n);
@@ -358,7 +358,7 @@ function start(DATA, base) {
     meta.push(total + ' 张' + (DATA.spec ? ' ' + DATA.spec : '')); if (life) meta.push(life); meta.push('仅持链接可见');
     $('ico').src = ICON; $('ico').alt = APP.name + ' App 图标';
     $('h1').innerHTML = '<span>' + esc(APP.name) + '</span><i> · </i><span>' + n + ' 套商店截图方案</span>';
-    $('meta').innerHTML = meta.map(function (x) { return '<span>' + x + '</span>'; }).join('');
+    $('meta').innerHTML = meta.map(function (x) { return '<span>' + esc(x) + '</span>'; }).join('');
     doc.title = APP.name + ' · ' + n + ' 套商店截图方案 · Stringers';
     $('shareTip').textContent = '拿到链接的人打开就能看图和商店页预览，不用登录。';
     $('note').textContent = '商店页预览按 App Store 的样式还原，不是苹果的页面截图。' + (DATA.beta ? 'Beta 页，选择和意见只存在这台浏览器里，链接不会过期。' : '');

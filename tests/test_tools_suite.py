@@ -689,6 +689,29 @@ class TestBuildAsoBoard(unittest.TestCase):
         for banned in ('朋友视角', '投票', '放一起比', '隐私说明', '混搭', '1206×2622'):
             self.assertNotIn(banned, html)
 
+        # Verify upload zip packing matches https://stringers.io/mcp/aso-board contract
+        import io, zipfile
+        mod = runpy.run_path(self.SCRIPT)
+        payload = mod['pack_upload_zip'](board_dir, data)
+        with zipfile.ZipFile(io.BytesIO(payload)) as zf:
+            names = set(zf.namelist())
+            self.assertIn('board-data.json', names)
+            self.assertFalse(any(n.endswith('.svg') for n in names))
+            zdata = json.loads(zf.read('board-data.json').decode('utf-8'))
+            self.assertEqual(zdata['app']['icon'], '')
+            for sl in zdata['sets'][0]['slides']:
+                self.assertIn(sl['t'].split('?', 1)[0], names)
+                self.assertIn(sl['l'].split('?', 1)[0], names)
+
+        # Verify --upload gracefully falls back to local board when API key is missing
+        env = dict(os.environ)
+        env.pop('STRINGERS_API_KEY', None)
+        env['HOME'] = d
+        res2 = subprocess.run([sys.executable, self.SCRIPT, manifest, '--upload'], capture_output=True, text=True, env=env)
+        self.assertEqual(res2.returncode, 0, res2.stderr)
+        self.assertIn('Local board built:', res2.stdout)
+        self.assertIn('Falling back to local board:', res2.stderr)
+
 
 class TestScreenshotRenderer(unittest.TestCase):
     """render-aso.py without Chrome: the alpha removal for machines without Pillow, and the size guard."""

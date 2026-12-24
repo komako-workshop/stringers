@@ -47,9 +47,11 @@ This command focuses strictly on **screenshots** — titles, subtitles, keywords
    ```
    Include `"current": { "dir": "app-store-listing/current" }` when live store screenshots were saved. Then build the board:
    ```bash
-   python3 <skill-dir>/scripts/build-aso-board.py app-store-listing/board.json
+   python3 <skill-dir>/scripts/build-aso-board.py app-store-listing/board.json          # local offline board
+   python3 <skill-dir>/scripts/build-aso-board.py app-store-listing/board.json --upload # hosted 7-day link (ask first)
    ```
-   Reply in the user's language with the path to `app-store-listing/board/index.html`, a one-line summary of each of the six directions, your top pick, and the reference apps used. Then stop and wait for the user to pick a set from the board.
+   By default the board stays local (`app-store-listing/board/index.html`). Only pass `--upload` after letting the user know that compressed preview images will be uploaded to `stringers.io`, anyone with the link can view them, and the board auto-deletes after 7 days (if upload fails, fall back cleanly to the local board).
+   Reply in the user's language with the board link/path, a one-line summary of each of the six directions, your top pick, and the reference apps used. Then stop and wait for the user to pick a set from the board.
 
 ## Round 2: polish and export finals
 
