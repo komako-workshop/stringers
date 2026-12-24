@@ -1,13 +1,16 @@
 #!/usr/bin/env python3
 """Turn the picks of /early-birds into the early bird board: one interactive page, report.html.
 
-    python3 early-birds-report.py DIR        # reads DIR/picks.json (written by the agent) and DIR/facts.json (by early-birds.py --check)
+    python3 early-birds-report.py DIR        # reads DIR/picks.json (written by the agent), DIR/facts.json (by early-birds.py --check)
+                                             # and DIR/data/catalog.json (by early-birds.py --all --out DIR/data)
 
 The page is a single file: styles, script and logo are inside it, so it opens with a double click and can be passed on
 as it is. Only icons and store screenshots come from Apple's and Google's servers, with a placeholder when they do not
 load. The reader picks apps there and copies the next instruction for their agent. Names, figures, icons and
-screenshots come from facts.json only; picks.json holds the judgement. The picks come in three "sections": "fit",
-"cross" and "early". Boards made earlier still work: sections of the kind "direction", and a flat "picks" list.
+screenshots come from facts.json and catalog.json only; picks.json holds the judgement: "top", the apps recommended with
+reasons, and "rest", all the others in the order that suits this reader, each with a "note" or without. An early bird
+of the catalog that is in neither is added at the end by score, so none is ever missing from the board. Boards made
+earlier still work: "sections" ("fit", "cross", "early" or "direction"), and a flat "picks" list.
 Standard library only; writes nothing but DIR/report.html.
 """
 import hashlib
@@ -21,6 +24,7 @@ APP_PAGE = 'https://stringers.io/appdb/#app/'
 TRIO = ('fit', 'cross', 'early')
 FIELDS = ('id', 'hook', 'what', 'fun', 'worth', 'why')
 MOST = 40
+TIERS = (70, 80)         # the score filters offered next to "all"
 STORES = {'ios': ('iOS', 'App Store'), 'play': ('Android', 'Google Play')}
 WORDS = {
     'zh': dict(
@@ -34,6 +38,10 @@ WORDS = {
         idle='点卡片上的<b>「选这款」</b>或<b>「关注这个方向」</b>，自动生成发回给 Agent 的下一步指令', idle_trio='点卡片上的<b>「选这款」</b>，自动生成发回给 Agent 的下一步指令', chosen='已选', clear='清空', next_step='下一步', teardown='细拆竞品', validate='验证方向', more='再换一批',
         note='补充一句（可不填），比如：先做中文区', copy='复制给我的 Agent', see='看指令原文',
         foot='数据截至 %s。月收入是第三方估算，只看数量级；「未上畅销榜」指没有可用的估算，不等于没有收入。分数是 Stringers 给的值得关注程度，满分 100。',
+        top_t='为你精读的重点推荐', top_p='看完全部之后，最值得你先看的。按顺序看就行。', rest_t='其余全部 %s 早鸟', rest_p='按与你的相关性排序，一款不藏。',
+        all_n='共收录 %d 款 %s 早鸟', read_n='精读推荐 %d 款', rest_n='其余 %d 款全部按相关性排在下方', research='读完整调研', review='Stringers 评估', page='Stringers 详情',
+        cap='上限 %s', month='约 %s / 月', most='上限 %s / 月', no_money='月收入未知', dl='月下载 %s', rat='%s 人打分', no_rat='还没人打分',
+        search='搜名字、简介、评估、理由', any_os='全部', any_score='全部 %s', platform='平台', none_left='没有符合筛选的早鸟。', reset='清除筛选',
         rights='图标和截图来自 App Store 和 Google Play，版权归各自开发者。你的选择只存在这台设备的浏览器里。'),
     'en': dict(
         lang='en', home='https://stringers.io/en/', board='Early Bird Board', asof='Data as of %s', dirs='%d directions', fit_t='Strong early birds that fit you', cross_t='Outside your circle, climbing fastest', early_t='Very early, unusually sharp', fit_n='%d that fit you', cross_n='%d outside your circle', proven='%d proven', early_n='%d very early', apps_n='%d apps',
@@ -46,6 +54,10 @@ WORDS = {
         idle='Press <b>Pick</b> on a card or <b>Follow this direction</b> to get the next instruction for your agent', idle_trio='Press <b>Pick</b> on a card to get the next instruction for your agent', chosen='Picked', clear='Clear', next_step='Next step', teardown='Take apart', validate='Validate', more='Another batch',
         note='Add a line (optional), e.g. US market first', copy='Copy for my agent', see='See the instruction',
         foot='Data as of %s. Revenue is a third-party estimate: read the order of magnitude only. “Not charting” means there is no usable estimate, not that the app earns nothing. The score is how much Stringers thinks an app deserves a look, out of 100.',
+        top_t='Read closely for you', top_p='The ones to look at first, out of everything on the list. Start at the top.', rest_t='Every other %s early bird', rest_p='In the order that suits you. None is left out.',
+        all_n='%d early birds scored %s', read_n='%d read closely for you', rest_n='the other %d in your order below', research='Full research', review='Stringers review', page='Stringers page',
+        cap='At most %s', month='About %s a month', most='At most %s a month', no_money='Revenue unknown', dl='%s downloads a month', rat='%s ratings', no_rat='No ratings yet',
+        search='Search names, summaries, reviews, reasons', any_os='All', any_score='All %s', platform='Platform', none_left='No early bird matches.', reset='Clear filters',
         rights='Icons and screenshots are from the App Store and Google Play and belong to their developers. Your picks stay in this browser.'),
 }
 # what the script in the page says, and the instruction it writes
@@ -57,7 +69,8 @@ SCRIPT_WORDS = {
         teardown_many='一款一款拆，最后并排比一下，告诉我先做哪个。', teardown_dir='我还没选具体的 App，请先从我关注的方向里挑最值得拆的 1 到 2 款。',
         validate='请用 Stringers 的 /validate 验证方向：现在谁在赚钱、近一年新进来的人赚不赚得到、用户最不满意什么。最后直接告诉我：做、换个切法做，还是别做。',
         more='请用 Stringers 的 /early-birds 再换一批，口味参考我在看板上选的这些。', skip='看板上已经有的不要再出现：',
-        apps='我选的 App：', app='%n. %s（%d）：%h', app_flat='%n. %s：%h', cut='   看板建议的切法：', dirs='我关注的方向：', dir='- %t「%s」', has='，看板上有：', id='%s（id %i）', note='我的补充：'),
+        research='请用 Stringers 的 /early-birds 读完整调研（early-birds.py --article，一次最多 5 款，每款 1 次 API 调用）：它怎么起量、怎么收钱、最大的坑在哪。最后告诉我哪款最适合我先动手。',
+        reason='   看板推荐理由：', shown='显示 %n / %a 款', apps='我选的 App：', app='%n. %s（%d）：%h', app_flat='%n. %s：%h', cut='   看板建议的切法：', dirs='我关注的方向：', dir='- %t「%s」', has='，看板上有：', id='%s（id %i）', note='我的补充：'),
     'en': dict(
         copied='Copied. Paste it to your agent', failed='Could not copy. Select the instruction above by hand', remove='Remove %s', comma=', ', gap=' ',
         head='I went through the early bird board “%s” (data as of %s).',
@@ -65,7 +78,8 @@ SCRIPT_WORDS = {
         teardown_many='Do them one at a time, then compare them side by side and tell me which to do first.', teardown_dir='I have not picked an app yet: start with the 1 or 2 most worth taking apart in the directions I follow.',
         validate='Use Stringers /validate to check the direction: who earns today, whether newcomers of the last year earn too, and what users dislike most. End with a straight answer: build it, build a different cut, or don’t.',
         more='Use Stringers /early-birds to find another batch, with the ones I picked on the board as a guide to my taste.', skip='Leave out everything already on the board: ',
-        apps='Apps I picked:', app='%n. %s (%d): %h', app_flat='%n. %s: %h', cut='   The cut the board suggests: ', dirs='Directions I follow:', dir='- %t “%s”', has=', on the board: ', id='%s (id %i)', note='My note: '),
+        research='Use Stringers /early-birds to read the full research (early-birds.py --article, up to 5 apps at a time, one API call each): how it took off, how it makes money, and the biggest trap. End by telling me which one suits me best to start with.',
+        reason='   Why the board recommends it: ', shown='%n of %a shown', apps='Apps I picked:', app='%n. %s (%d): %h', app_flat='%n. %s: %h', cut='   The cut the board suggests: ', dirs='Directions I follow:', dir='- %t “%s”', has=', on the board: ', id='%s (id %i)', note='My note: '),
 }
 LOGO = ('<svg class="logo" viewBox="0 0 200 200" aria-hidden="true"><rect width="200" height="200" rx="45" fill="#0A0A0B"/><g transform="translate(89.93,146.1) scale(1.12)"><path fill="#fff" d="M1.15 1.44Q-9.19 1.44 -15.85 -1.36Q-22.51 -4.15 -25.91 -9.05Q-29.3 -13.94 -29.78 -20.26L-11.52 -20.9'
         'Q-10.7 -16.3 -7.79 -13.81Q-4.87 -11.33 1.22 -11.33Q6.05 -11.33 8.58 -12.92Q11.11 -14.52 11.11 -17.76Q11.11 -19.78 10.15 -21.1Q9.19 -22.42 6.44 -23.42Q3.7 -24.43 -1.63 -25.34Q-11.74 -27.1 -17.46 -29.54Q-23.18 -31.99 -25.51 -35.77Q-27.84 -39.55 -27.84 -45.17'
@@ -77,6 +91,7 @@ ICONS = {
     'eye': '<path stroke-width="1.4" d="M1.600 8S4 3.700 8 3.700 14.400 8 14.400 8 12 12.300 8 12.300 1.600 8 1.600 8Z"/><circle stroke-width="1.4" cx="8" cy="8" r="1.900"/>',
     'next': '<path stroke-width="1.6" d="m6 3.500 4.500 4.500L6 12.500"/>', 'prev': '<path stroke-width="1.6" d="M10 3.500 5.500 8l4.500 4.500"/>',
     'grid': '<rect stroke-width="1.4" x="1.800" y="2.800" width="3.200" height="10.400" rx="1"/><rect stroke-width="1.4" x="6.400" y="2.800" width="3.200" height="10.400" rx="1"/><rect stroke-width="1.4" x="11" y="2.800" width="3.200" height="10.400" rx="1"/>',
+    'search': '<circle stroke-width="1.5" cx="7" cy="7" r="4.500"/><path stroke-width="1.5" d="m10.500 10.500 3 3"/>',
     'list': '<path stroke-width="1.5" d="M2.500 4h11M2.500 8h11M2.500 12h11"/>', 'plus': '<path stroke-width="1.6" d="M8 3.500v9M3.500 8h9"/>',
 }
 CSS = """
@@ -161,6 +176,22 @@ svg{width:14px;height:14px;flex:none;display:block;fill:none;stroke:currentColor
 .im img{object-position:top}.shot:hover .im{transform:translateY(-2px);box-shadow:0 0 0 1px rgba(18,18,17,.12),0 14px 28px -12px rgba(18,18,17,.3)}
 .big .app{grid-template-columns:minmax(0,1fr)}.big .shots{grid-template-columns:repeat(3,minmax(0,250px));gap:14px}.big .im{border-radius:14px}
 .only .app:not(.on),.only .set:not(.has),.only .set:not(.some) .apps,.only .sets>.apps:not(.some){display:none}
+.app.hide{display:none}
+.only .set.rest:not(.has){display:block}.only.nothing .set.rest{display:none}
+.set.rest{overflow:visible}.rest .apps{gap:8px;padding:10px;border-radius:0 0 17px 17px}
+.flt{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 14px;background:var(--card);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.find{flex:1 1 230px;display:flex;align-items:center;gap:8px;min-width:0;height:36px;padding:0 13px;border-radius:999px;background:var(--fill);color:var(--ink3);transition:box-shadow .15s,background .15s}.find:focus-within{background:var(--card);box-shadow:inset 0 0 0 1.5px var(--up)}
+.find input{flex:1;min-width:0;height:100%;border:0;background:none;outline:none;font-size:13.5px;color:var(--ink);-webkit-appearance:none;appearance:none}.find input::placeholder{color:var(--ink3)}
+.flt .seg button{height:30px;font-size:12.5px}.flt .hbtn{font-size:12.5px}.cnt{min-width:92px;font-size:12.5px;color:var(--ink3);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.none-left{display:none;flex-direction:column;align-items:center;gap:12px;padding:44px 20px;background:var(--stage);border-radius:0 0 17px 17px;font-size:13.5px;color:var(--ink2)}.rest.zero .none-left{display:flex}.rest.zero .apps{display:none}
+.app.mini-app{grid-template-columns:minmax(0,4fr) minmax(0,7fr) auto;gap:8px 22px;padding:12px 14px;border-radius:12px;scroll-margin-top:72px}
+.m-l{display:flex;gap:12px;min-width:0}.m-l .ico{width:44px;height:44px}.m-l .ico.bad::after{font-size:17px}.m-t{flex:1;min-width:0}
+.m-t .nm{gap:2px 7px}.m-t .nm h3{font-size:14.5px}.m-t .tag{padding:0 6px;font-size:11.5px;line-height:19px}
+.m-t p{font-size:12.5px;line-height:1.55;color:var(--ink2);overflow-wrap:anywhere}
+.m-s{display:flex;flex-wrap:wrap;gap:0 12px;margin-top:3px;font-size:12px;line-height:1.65;color:var(--ink3);font-variant-numeric:tabular-nums}.m-s b{font-weight:650;color:var(--ink)}.m-s em{font-style:normal;font-weight:600;color:var(--up)}.m-s span,.m-s a{white-space:nowrap}
+.m-s a{text-decoration:underline;text-decoration-color:var(--line-hi);text-underline-offset:3px}.m-s a:hover{color:var(--ink)}
+.m-r{min-width:0;font-size:12.5px;line-height:1.65;color:var(--ink2);text-wrap:pretty;overflow-wrap:anywhere}.m-r .note{margin-bottom:2px;font-size:13px;font-weight:600;color:var(--up)}.m-r .rv b{margin-right:7px;font-weight:600;color:var(--ink3)}
+.mini-app .btn{height:32px;padding:0 13px;font-size:12.5px}
 .empty{display:none;flex-direction:column;align-items:center;gap:14px;padding:56px 20px;border:1px dashed var(--line-hi);border-radius:18px;font-size:13.5px;line-height:1.6;color:var(--ink2);text-align:center}
 .only.nothing .empty{display:flex}
 .ft{margin-top:36px;padding-top:16px;border-top:1px solid var(--line);font-size:12.5px;line-height:1.7;color:var(--ink3)}.ft p{text-wrap:pretty}
@@ -216,7 +247,7 @@ td .btn{height:30px;padding:0 12px;font-size:12.5px}
 .toast{position:fixed;left:50%;bottom:var(--tb,142px);z-index:200;display:flex;align-items:center;gap:10px;width:max-content;max-width:calc(100vw - 32px);padding:9px 16px 9px 10px;border-radius:999px;background:rgba(18,18,17,.94);color:#fff;font-size:13px;font-weight:600;line-height:1.45;box-shadow:0 24px 60px -16px rgba(0,0,0,.55);transform:translate(-50%,24px) scale(.96);opacity:0;pointer-events:none;transition:transform .3s var(--ease),opacity .2s}
 .toast.on{transform:translate(-50%,0);opacity:1}.toast i{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#fff;color:#121211}.toast svg{width:12px;height:12px}
 
-@media(max-width:1100px){.tx{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:1100px){.tx{grid-template-columns:minmax(0,1fr)}.app.mini-app{grid-template-columns:minmax(0,1fr) auto}.m-r{grid-column:1/-1;grid-row:2}}
 @media(max-width:860px){
   .wrap{padding:10px 16px 230px}.hd{flex-wrap:wrap;gap:12px;padding:8px 0 16px}.hd-t{flex-basis:100%}.hd-r{width:100%;flex-wrap:wrap}.hbtn{flex:1 1 auto;padding:0 10px}
   .cp{grid-template-columns:minmax(0,1fr);gap:16px}
@@ -229,6 +260,10 @@ td .btn{height:30px;padding:0 12px;font-size:12.5px}
   .apps{padding:8px;gap:8px}.app{padding:14px;gap:12px}
   .app-h{flex-wrap:wrap;gap:10px 12px}.ico{width:48px;height:48px}.app-t{display:contents}.nm{flex:1;min-width:0}.app-t p{flex-basis:100%;margin:0}.app-t p b{display:block}.app-h .btn{order:3;width:100%}
   .st{grid-template-columns:repeat(2,minmax(0,1fr))}.st>:nth-child(3){padding-left:0;border-left:0}.st>:nth-child(n+3){border-top:1px solid var(--line)}.st em{display:block}.st em::before{content:none}
+  .flt{position:static;gap:8px;padding:10px}.find{flex-basis:100%;height:40px}.find input{font-size:16px}.flt .seg{flex:1 1 auto}.flt .seg button{padding:0 7px}.flt .hbtn{flex:0 1 auto;height:34px}.cnt{flex:1}
+  .rest .apps{padding:8px}.app.mini-app{grid-template-columns:40px minmax(0,1fr) auto;gap:0 10px;padding:11px 12px}.m-l,.m-t{display:contents}
+  .m-l .ico{grid-row:1/3;width:40px;height:40px}.m-t .nm{grid-column:2;align-self:end}.m-t p{grid-column:2}.mini-app .btn{grid-area:1/3/3/4;align-self:center;height:32px;padding:0 11px 0 9px}
+  .m-s{grid-column:1/-1;grid-row:3;gap:0 10px;margin-top:6px}.m-r{grid-row:4;margin-top:5px;font-size:12px;line-height:1.55}.m-r .note{font-size:12.5px}
   .bar,.bar.idle{width:calc(100vw - 20px);bottom:calc(10px + env(safe-area-inset-bottom));border-radius:22px}
   .b-idle{padding:12px 16px}.b-main{gap:8px;padding:10px 12px 12px}.chips{flex-wrap:nowrap}.chip{flex:none;height:28px;max-width:200px;font-size:12.5px;padding-left:9px}
   .b-lb.s,.seg code{display:none}.acts .seg{flex:1}.seg button{flex:1;padding:0 4px;height:30px}
@@ -245,7 +280,7 @@ JS = r"""
 (function () {
   'use strict';
   var doc = document, root = doc.documentElement, D = JSON.parse(doc.getElementById('board-data').textContent), T = D.words;
-  var KEY = 'stringers-early-birds:' + D.key, S = { apps: [], dirs: [], next: 'teardown', note: '' }, only = false, L = null, tm;
+  var KEY = 'stringers-early-birds:' + D.key, S = { apps: [], dirs: [], next: 'teardown', note: '' }, only = false, L = null, tm, F = doc.querySelector('.flt'), Q = { os: '', sc: 0 };
   function $(id) { return doc.getElementById(id); }
   function all(q, el) { return Array.prototype.slice.call((el || doc).querySelectorAll(q)); }
   function fill(text, map) { return text.replace(/%([a-z])/g, function (m, k) { return k in map ? map[k] : m; }); }
@@ -253,7 +288,7 @@ JS = r"""
   try {
     var old = JSON.parse(localStorage.getItem(KEY) || '{}');
     S.apps = list(old.apps, D.apps); S.dirs = list(old.dirs, D.dirs);
-    if (['teardown', 'validate', 'more'].indexOf(old.next) >= 0) S.next = old.next;
+    if (D.steps.indexOf(old.next) >= 0) S.next = old.next;
     if (typeof old.note === 'string') S.note = old.note;
   } catch (e) {}
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
@@ -265,7 +300,7 @@ JS = r"""
     out.push(ask.trim());
     if (S.apps.length) out.push(T.apps + '\n' + S.apps.map(function (id, i) {
       var a = D.apps[id], d = D.dirs[a.dir];
-      return fill(d ? T.app : T.app_flat, { n: i + 1, s: a.name, d: d ? (d.tag + ' ' + d.title).trim() : '', h: a.hook }) + (S.next === 'more' ? '' : '\n' + T.cut + a.cut) + '\n   ' + a.page;
+      return fill(d ? T.app : T.app_flat, { n: i + 1, s: a.name, d: d ? (d.tag + ' ' + d.title).trim() : '', h: a.hook }) + (S.next === 'more' || !a.cut ? '' : '\n' + (D.layers ? T.reason : T.cut) + a.cut) + '\n   ' + a.page;
     }).join('\n'));
     if (S.dirs.length) out.push(T.dirs + '\n' + S.dirs.map(function (k) {
       var d = D.dirs[k];
@@ -292,16 +327,35 @@ JS = r"""
       s.classList.toggle('on', on); s.classList.toggle('some', some); s.classList.toggle('has', some || on);
     });
     root.classList.toggle('only', only); root.classList.toggle('nothing', !n);
-    $('only').setAttribute('aria-pressed', only); $('count').textContent = n ? ' ' + n : '';
+    all('#only,[data-only]').forEach(function (b) { b.setAttribute('aria-pressed', only); }); $('count').textContent = n ? ' ' + n : '';
     all('[data-next]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.next === S.next); });
     if (n) $('chips').replaceChildren.apply($('chips'), S.dirs.map(function (k) { return chip('dir', k, D.dirs[k].tag + ' ' + D.dirs[k].title); }).concat(S.apps.map(function (id) { return chip('app', id, D.apps[id].name); })));
     if (!n) see(false);
     $('bar').classList.toggle('idle', !n);
     $('pre').textContent = n ? prompt() : '';
+    filter();
   }
+
+  /* ---- the filters over the full list */
+  function plain(text) { return text.normalize('NFKC').toLowerCase(); }
+  var minis = all('.mini-app').map(function (c) {
+    return { el: c, os: c.dataset.os, sc: +c.dataset.sc, text: plain(c.querySelector('h3 a').title + ' ' + all('[data-q]', c).map(function (x) { return x.textContent; }).join(' ')) };
+  });
+  function filter() {
+    if (!F) return;
+    var words = plain(F.querySelector('input').value).split(/\s+/).filter(Boolean), n = 0;
+    minis.forEach(function (m) {
+      var ok = (!Q.os || m.os === Q.os) && m.sc >= Q.sc && words.every(function (w) { return m.text.indexOf(w) >= 0; });
+      m.el.classList.toggle('hide', !ok); if (ok && (!only || m.el.classList.contains('on'))) n++;
+    });
+    all('[data-fos]', F).forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.fos === Q.os); });
+    all('[data-fsc]', F).forEach(function (b) { b.setAttribute('aria-pressed', +b.dataset.fsc === Q.sc); });
+    F.querySelector('.cnt').textContent = fill(T.shown, { n: n, a: minis.length }); F.parentNode.classList.toggle('zero', !n);
+  }
+  function unfilter() { if (F) { F.querySelector('input').value = ''; Q = { os: '', sc: 0 }; } }
   function see(on) { $('bar').classList.toggle('pre', on); $('eye').setAttribute('aria-expanded', on); }
   function flip(arr, x) { var i = arr.indexOf(x); if (i < 0) arr.push(x); else arr.splice(i, 1); save(); sync(); }
-  function showAll() { only = false; sync(); }
+  function showAll() { only = false; unfilter(); sync(); }
   function toast(text) {
     root.style.setProperty('--tb', $('bar').offsetHeight + 28 + 'px'); $('toast-t').textContent = text; $('toast').classList.add('on');
     clearTimeout(tm); tm = setTimeout(function () { $('toast').classList.remove('on'); }, 2600);
@@ -360,6 +414,9 @@ JS = r"""
     else if ('close' in d) t.closest('dialog').close();
     else if (t.id === 'overview') open($('table'));
     else if (t.id === 'only') { only = !only; sync(); if (only) $('sets').scrollIntoView({ block: 'start' }); }
+    else if ('only' in d) { only = !only; sync(); F.scrollIntoView({ block: 'start' }); }
+    else if ('fos' in d) { Q.os = d.fos; filter(); }
+    else if ('fsc' in d) { Q.sc = +d.fsc; filter(); }
     else if ('all' in d) showAll();
     else if (t.id === 'size') { var big = root.classList.toggle('big'); t.setAttribute('aria-pressed', big); $('size-t').textContent = big ? D.small : D.big; }
     else if (d.jump) { if (t.closest('dialog')) t.closest('dialog').close(); showAll(); $(d.jump).scrollIntoView({ block: 'start' }); e.preventDefault(); }
@@ -371,6 +428,7 @@ JS = r"""
     if (!L) return;
     if (e.key === 'ArrowRight') { e.preventDefault(); go(L.at + 1); } else if (e.key === 'ArrowLeft') { e.preventDefault(); go(L.at - 1); }
   });
+  if (F) F.querySelector('input').addEventListener('input', filter);
   $('note').value = S.note;
   $('note').addEventListener('input', function () { S.note = this.value; save(); $('pre').textContent = prompt(); });
   $('bar').hidden = false; sync();
@@ -391,21 +449,58 @@ def load(folder, name):
         die('cannot read %s: %s' % (name, exc))
 
 
+def load_catalog(folder):
+    """Every early bird, as early-birds.py --all wrote it; None for a folder made before there was one."""
+    for name in (os.path.join('data', 'catalog.json'), 'catalog.json'):
+        if os.path.exists(os.path.join(folder, name)):
+            return load(folder, name)
+    return None
+
+
 def store_id(value):
     """The id facts.json files an app under: a bare number for an iPhone app, the whole play_ key for an Android app."""
     return re.sub(r'^ios_(?=\d+$)', '', str(value))
 
 
+def layered(picks):
+    """Is this the board of the whole list: "top" and "rest"?"""
+    return 'top' in picks
+
+
+def arrange(picks, catalog):
+    """Everything that is not in "top": what "rest" names, in its order, then whatever it forgot, by score. [(id, note, app)] and how many were forgotten."""
+    apps = {store_id(a['key']): a for a in catalog['items']}
+    done, rest = {store_id(p.get('id')) for p in picks['top']}, []
+    for r in picks.get('rest') or []:
+        r = r if isinstance(r, dict) else {'id': r}                 # a bare id is an entry without a note
+        app_id = store_id(r.get('id'))
+        if app_id not in done:                                      # named twice: the first place counts
+            done.add(app_id)
+            rest.append((app_id, str(r.get('note') or '').strip(), apps[app_id]))
+    forgotten = sorted((k for k in apps if k not in done), key=lambda k: -(apps[k].get('score') or 0))
+    return rest + [(k, '', apps[k]) for k in forgotten], len(forgotten)
+
+
 def groups(picks):
     """The sections, or the older flat list as one section without a name."""
+    if layered(picks):
+        return [{'picks': picks['top'] or []}]
     return picks.get('sections') or [{'picks': picks.get('picks') or []}]
 
 
-def check(picks, facts):
+def check(picks, facts, catalog=None):
     wrong, seen = [], set()
+    if layered(picks):
+        if not catalog:
+            die('no catalog.json in DIR/data: run early-birds.py --all --out DIR/data first')
+        known = {store_id(a['key']) for a in catalog['items']}
+        for i, r in enumerate(picks.get('rest') or [], 1):
+            app_id = r.get('id') if isinstance(r, dict) else r
+            if store_id(app_id) not in known:
+                wrong.append('rest %d: id %s is not in catalog.json, copy it from birds-*.txt' % (i, app_id))
     chosen = [p for g in groups(picks) for p in g.get('picks') or []]
     if not 1 <= len(chosen) <= MOST:
-        wrong.append('picks: 1 to %d entries' % MOST)
+        wrong.append('%s: 1 to %d entries' % ('top' if layered(picks) else 'picks', MOST))
     for i, g in enumerate(picks.get('sections') or [], 1):
         needed = ('why', 'picks') if g.get('kind') in TRIO else ('title', 'why', 'picks')          # the three groups have a name of their own
         wrong += ['section %d: "%s" is missing' % (i, k) for k in needed if not (g.get(k) if k == 'picks' else str(g.get(k) or '').strip())]
@@ -450,12 +545,22 @@ def icon(name):
     return '<svg aria-hidden="true"><use href="#i-%s"/></svg>' % name
 
 
-def build(picks, facts):
+def thumb(url):
+    """Apple serves its icons in any size: the small one for the long list."""
+    return re.sub(r'/\d+x\d+bb(\.\w+)$', r'/144x144bb\1', url or '')
+
+
+def amount(v):
+    return '%.1fM' % (v / 1e6) if v >= 1e6 else '%.1fK' % (v / 1000) if v >= 1000 else str(int(v))
+
+
+def build(picks, facts, catalog=None):
     """The whole page as text."""
     lang = 'zh' if str(picks.get('lang', 'zh')).startswith('zh') else 'en'
     w = WORDS[lang]
-    grouped = bool(picks.get('sections'))
-    follow = any(g.get('kind', 'direction') == 'direction' for g in picks.get('sections') or [])        # only a direction can be followed
+    layers = layered(picks)
+    grouped = bool(picks.get('sections')) and not layers
+    follow = any(g.get('kind', 'direction') == 'direction' for g in picks.get('sections') or []) and not layers        # only a direction can be followed
     asof = facts['asof']
     data = {'apps': {}, 'dirs': {}}
     count = dict.fromkeys(('direction',) + TRIO, 0)
@@ -473,7 +578,7 @@ def build(picks, facts):
 
     def cash(a):
         """(text, is it a figure). No figure: off the grossing charts, or (thin) an estimate that hardly any rating backs."""
-        return (money(a['revenue']), True) if a.get('revenue') else (w['thin'] if a.get('thin') else w['off'], False)
+        return (money(a['revenue']), True) if a.get('revenue') else (w['cap'] % money(a['cap']), False) if a.get('cap') else (w['thin'] if a.get('thin') else w['off'], False)
 
     def age(a):
         return w['days'] % a['days'] if a['days'] <= 180 else w['months'] % round(a['days'] / 30.4)
@@ -529,6 +634,37 @@ def build(picks, facts):
             e(key), face(a), e(short(a['name'])), e(p['hook']), '–' if a.get('score') is None else e(a['score']), '<b>%s</b>' % e(figure) if known else '<small>%s</small>' % e(figure),
             format(a.get('ratings') or 0, ','), ' <small>+%s</small>' % format(a['rn'], ',') if a.get('rn') else '', e(age(a)), toggle('app', key, w['pick'], w['picked'])))
 
+    def mini(n, key, note, a):
+        """A card of the full list: everything there is to scan, without a second look at the store."""
+        name, (platform, shop), link = short(a['name']), store(key, a), safe(a.get('url') or '')
+        says = a.get('review') if lang == 'zh' else a.get('review_en') or a.get('review')
+        figure = '<b>%s</b>' % e(w['month'] % money(a['revenue'])) if a.get('revenue') else e(w['most'] % money(a['cap']) if a.get('cap') else w['no_money'])
+        strip = [figure, e(w['dl'] % amount(a['dl'])) if a.get('dl') else '',
+                 e(w['rat'] % format(a['ratings'], ',')) + (' <em>%s</em>' % e(w['fresh'] % format(a['rn'], ',')) if a.get('rn') else '') if a.get('ratings') else e(w['no_rat']), e(w['launched'] % a['launched'])]
+        links = '<a href="%s" target="_blank" rel="noopener">%s ↗</a>' % (e(page(key)), e(w['page'])) + ('<a href="%s" target="_blank" rel="noopener">%s ↗</a>' % (link, shop) if link else '')
+        return ('<article class="app mini-app" id="app-%s" data-id="%s" data-os="%s" data-sc="%d"><div class="m-l">%s<div class="m-t"><div class="nm"><i>#%d</i><h3><a href="%s" target="_blank" rel="noopener" title="%s"><bdi>%s</bdi></a></h3><span class="tag os">%s</span>%s</div>'
+                '<p data-q>%s</p><div class="m-s">%s%s</div></div></div><div class="m-r">%s%s</div>%s</article>') % (
+            e(key), e(key), 'play' if platform == 'Android' else 'ios', a.get('score') or 0, face(dict(a, icon=thumb(a.get('icon')))), n, e(page(key)), e(a['name']), e(name), platform, badge(a), e(label(a)),
+            ''.join('<span>%s</span>' % x for x in strip if x), links, '<p class="note" data-q>%s</p>' % e(note) if note else '',
+            '<p class="rv"><b>%s</b><span data-q>%s</span></p>' % (e(w['review']), e(says)) if says else '', toggle('app', key, w['pick'], w['picked']))
+
+    def label(a):
+        """What it is, in a few words and in the language of the page."""
+        if lang == 'zh':
+            return a.get('tagline') or a.get('zh') or a.get('genre') or ''
+        return next((x for x in (a.get('about'), a.get('zh'), a.get('genre')) if x and not re.search(r'[\u4e00-\u9fff]', x)), '')
+
+    def bar(low):
+        """Search and filters over the full list."""
+        def choice(name, options, text):
+            return '<div class="seg" role="group" aria-label="%s">%s</div>' % (e(text), ''.join('<button type="button" data-%s="%s" aria-pressed="false">%s</button>' % (name, e(k), e(v)) for k, v in options))
+        return '<div class="flt"><label class="find">%s<input type="search" autocomplete="off" placeholder="%s" aria-label="%s"></label>%s%s<button type="button" class="hbtn" data-only aria-pressed="false">%s%s</button><span class="cnt" aria-live="polite"></span></div>' % (
+            icon('search'), e(w['search']), e(w['search']), choice('fos', [('', w['any_os']), ('ios', 'iOS'), ('play', 'Android')], w['platform']),
+            choice('fsc', [(0, w['any_score'] % low)] + [(t, '%d+' % t) for t in TIERS if '%d+' % t != low], w['score']), icon('check'), e(w['only']))
+
+    def section(key, tag, title, why, body, css=''):
+        return '<section class="set%s" id="%s" data-key="%s"><div class="set-h"><span class="no">%s</span><div class="set-t"><h2>%s</h2><p>%s</p></div></div>%s</section>' % (css, key, key, e(tag), e(title), e(why), body)
+
     sets, rows, jumps, n = [], [], [], 0
     for at, g in enumerate(groups(picks), 1):
         kind, key, cards = g.get('kind', 'direction'), 'd%d' % at, []
@@ -550,17 +686,41 @@ def build(picks, facts):
             cards.append(card(n, p, a, early))
             rows.append(line(app_id, p, a))
         body = '<div class="apps">%s</div>' % ''.join(cards)
+        if layers:
+            continue
         sets.append('<section class="set" id="%s" data-key="%s"><div class="set-h"><span class="no">%s</span><div class="set-t"><h2>%s</h2><p>%s</p></div>%s</div>%s</section>' % (
             key, key, e(tag), e(title), e(g['why']), toggle('dir', key, w['follow'], w['followed']) if kind == 'direction' else '', body) if grouped else body)
+
+    if layers:
+        rest, _ = arrange(picks, catalog)
+        low, tag, tail = '%d+' % catalog.get('min_score', 60), 'Top %d' % n, single(w['apps_n'] % len(rest))
+        sets.append(section('top', tag, w['top_t'], w['top_p'], body))
+        rows.insert(0, '<tr><th colspan="6"><b>%s</b>%s</th></tr>' % (tag, e(w['top_t'])))
+        jumps.append('<a href="#top" data-jump="top"><b>%s</b>%s</a>' % (tag, e(w['top_t'])))
+        if rest:
+            minis = []
+            for i, (key, note, a) in enumerate(rest, n + 1):
+                a = dict(a, icon=a.get('icon') or (facts['apps'].get(key) or {}).get('icon'))              # looked at closely, not recommended: its icon is known
+                data['apps'][key] = {'name': short(a['name']), 'hook': note or label(a), 'cut': '', 'dir': '', 'page': page(key)}
+                minis.append(mini(i, key, note, a))
+                rows.append(line(key, {'hook': note or label(a)}, dict(a, icon=thumb(a['icon']))))
+            title = w['rest_t'] % low
+            sets.append(section('rest', tail, title, w['rest_p'], bar(low) + '<div class="apps">%s</div><div class="none-left"><span>%s</span><button type="button" class="btn line" data-all>%s</button></div>' % (
+                ''.join(minis), e(w['none_left']), e(w['reset'])), ' rest'))
+            rows.insert(n + 1, '<tr><th colspan="6"><b>%s</b>%s</th></tr>' % (e(tail), e(title)))
+            jumps.append('<a href="#rest" data-jump="rest"><b>%s</b>%s</a>' % (e(tail), e(title)))
 
     size = {k: sum(len(g['picks']) for g in groups(picks) if g.get('kind') == k) for k in TRIO}
     young, proven = size['early'], n - sum(size.values())
     facts_line = [w['dirs'] % count['direction']] if grouped and count['direction'] else []
     facts_line += [' + '.join(w[k] % v for k, v in (('fit_n', size['fit']), ('cross_n', size['cross']), ('proven', proven), ('early_n', young)) if v) if grouped else w['apps_n'] % n, asof]
+    if layers:
+        facts_line = [w['all_n'] % (n + len(rest), low), w['read_n'] % n] + ([w['rest_n'] % len(rest)] if rest else [])
+    steps = ('teardown', 'validate', 'research' if layers else 'more')
     you = [x for x in picks.get('you') or [] if str(x).strip()]
-    data.update(title=picks['title'], asof=asof, lang=lang, words=SCRIPT_WORDS[lang], big=w['big'], small=w['small'],
+    data.update(title=picks['title'], asof=asof, lang=lang, words=SCRIPT_WORDS[lang], big=w['big'], small=w['small'], steps=steps, layers=layers,
                 key=hashlib.sha256('|'.join([asof, picks['title']] + list(data['apps'])).encode('utf-8')).hexdigest()[:12])
-    steps = ''.join('<button type="button" data-next="%s" aria-pressed="false">%s%s</button>' % (k, e(w[k]), '<code>/%s</code>' % k if k != 'more' else '') for k in ('teardown', 'validate', 'more'))
+    buttons = ''.join('<button type="button" data-next="%s" aria-pressed="false">%s%s</button>' % (k, e(w[k]), '<code>/%s</code>' % k if k in ('teardown', 'validate') else '') for k in steps)
     close = '<button type="button" class="ib" data-close aria-label="%s">%s</button>' % (e(w['close']), icon('x'))
     out = [
         '<!doctype html>\n<html lang="%s"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>%s · Stringers %s</title>' % (w['lang'], e(picks['title']), e(w['board'])),
@@ -579,7 +739,7 @@ def build(picks, facts):
         '<footer class="ft"><p>%s</p><p>%s</p></footer></main>' % (e(w['foot'] % asof), e(w['rights'])),
         '<div class="bar idle" id="bar" role="region" aria-label="%s" hidden><div class="fold f-idle"><div><p class="b-idle">%s</p></div></div><div class="fold f-pre"><div><pre id="pre" tabindex="0"></pre></div></div>' % (e(w['copy']), w['idle' if follow else 'idle_trio']),
         '<div class="fold f-main"><div><div class="b-main"><div class="b-sel"><span class="b-lb s">%s</span><div class="chips" id="chips"></div><button type="button" class="mini" id="clear">%s</button></div>' % (e(w['chosen']), e(w['clear'])),
-        '<div class="acts"><span class="b-lb s">%s</span><div class="seg" role="group" aria-label="%s">%s</div></div>' % (e(w['next_step']), e(w['next_step']), steps),
+        '<div class="acts"><span class="b-lb s">%s</span><div class="seg" role="group" aria-label="%s">%s</div></div>' % (e(w['next_step']), e(w['next_step']), buttons),
         '<div class="go"><input id="note" type="text" maxlength="300" autocomplete="off" placeholder="%s" aria-label="%s"><button type="button" class="eye" id="eye" aria-expanded="false" aria-label="%s" title="%s">%s</button><button type="button" class="btn pri" id="copy">%s%s</button></div></div></div></div></div>' % (
             e(w['note']), e(w['note']), e(w['see']), e(w['see']), icon('eye'), icon('copy'), e(w['copy'])),
         '<dialog class="pv" id="table" aria-label="%s"><div class="pv-h"><h2>%s</h2>%s</div><div class="pv-b"><table><thead><tr><th>%s</th><th>%s</th><th>%s</th><th class="x">%s</th><th class="x">%s</th><th></th></tr></thead><tbody>%s</tbody></table></div></dialog>' % (
@@ -598,11 +758,19 @@ def main():
         die('usage: early-birds-report.py DIR')
     folder = os.path.abspath(sys.argv[1])
     picks, facts = load(folder, 'picks.json'), load(folder, 'facts.json')
-    check(picks, facts)
+    catalog = load_catalog(folder)
+    check(picks, facts, catalog)
     target = os.path.join(folder, 'report.html')
     with open(target, 'w', encoding='utf-8') as f:
-        f.write(build(picks, facts))
-    print('%d apps: %s' % (sum(len(g['picks']) for g in groups(picks)), target))
+        f.write(build(picks, facts, catalog))
+    chosen = sum(len(g['picks']) for g in groups(picks))
+    if layered(picks):
+        rest, forgotten = arrange(picks, catalog)
+        print('%d early birds, %d recommended and %d below them: %s' % (chosen + len(rest), chosen, len(rest), target))
+        if forgotten:
+            print('%d of them were not in picks.json and are at the end, by score' % forgotten)
+    else:
+        print('%d apps: %s' % (chosen, target))
     print('open it in a browser: ' + ('open' if sys.platform == 'darwin' else 'start ""' if os.name == 'nt' else 'xdg-open') + ' "%s"' % target)
 
 
