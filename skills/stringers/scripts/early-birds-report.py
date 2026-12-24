@@ -4,10 +4,11 @@
     python3 early-birds-report.py DIR        # reads DIR/picks.json (written by the agent) and DIR/facts.json (by early-birds.py --check)
 
 The page is a single file: styles, script and logo are inside it, so it opens with a double click and can be passed on
-as it is. Only icons and store screenshots come from Apple's servers, with a placeholder when they do not load. The
-reader picks apps and directions there and copies the next instruction for their agent. Names, figures, icons and
-screenshots come from facts.json only; picks.json holds the judgement. With "sections" the picks are grouped by
-direction; a flat "picks" list still makes one ungrouped list. Standard library only; writes nothing but DIR/report.html.
+as it is. Only icons and store screenshots come from Apple's and Google's servers, with a placeholder when they do not
+load. The reader picks apps there and copies the next instruction for their agent. Names, figures, icons and
+screenshots come from facts.json only; picks.json holds the judgement. The picks come in three "sections": "fit",
+"cross" and "early". Boards made earlier still work: sections of the kind "direction", and a flat "picks" list.
+Standard library only; writes nothing but DIR/report.html.
 """
 import hashlib
 import html
@@ -16,34 +17,36 @@ import os
 import re
 import sys
 
-APP_PAGE = 'https://stringers.io/appdb/#app/ios_'
+APP_PAGE = 'https://stringers.io/appdb/#app/'
+TRIO = ('fit', 'cross', 'early')
 FIELDS = ('id', 'hook', 'what', 'fun', 'worth', 'why')
 MOST = 40
+STORES = {'ios': ('iOS', 'App Store'), 'play': ('Android', 'Google Play')}
 WORDS = {
     'zh': dict(
-        lang='zh-CN', home='https://stringers.io/', board='早鸟机会看板', asof='数据截至 %s', dirs='%d 个机会方向', proven='%d 款已验证', early_n='%d 款极早期', apps_n='%d 款',
+        lang='zh-CN', home='https://stringers.io/', board='早鸟机会看板', asof='数据截至 %s', dirs='%d 个机会方向', fit_t='和你对得上的高分早鸟', cross_t='跨圈但最近势头最猛的', early_t='极早期的锋利苗子', fit_n='%d 款对得上', cross_n='%d 款跨圈', proven='%d 款已验证', early_n='%d 款极早期', apps_n='%d 款',
         overview='一眼总览表', only='只看已选', big='展开全部截图', small='收起全部截图', you='你的情况', first='建议先看', radar='雷达', follow='关注这个方向', followed='已关注',
-        pick='选这款', picked='已选', points='%s 分', points_tip='值得关注分，满分 100', paid='同赛道 %d 家月入过 $1K', cross='跨圈高潜力', store='App Store',
+        pick='选这款', picked='已选', points='%s 分', points_tip='值得关注分，满分 100', paid='同赛道 %d 家月入过 $1K', cross='跨圈高潜力',
         money='估算月入', range='第三方估算，区间 %s 到 %s', off='未上畅销榜', thin='评分太少', rated='人打分', fresh='近 30 天 +%s', days='%d 天', months='%d 个月', launched='%s 上架',
-        plays='视频播放', stars='App Store 均分', none='暂无', hard='为什么真有机会', soft='目前有什么信号', craft='核心巧思', cut='你来做怎么切',
+        plays='视频播放', stars='%s 均分', installs='累计安装', none='暂无', hard='为什么真有机会', soft='目前有什么信号', craft='核心巧思', cut='你来做怎么切',
         worth='为什么值得做', fun='这个点子有趣在哪', why='为什么推荐给你', shot='放大看 %s 的第 %d 张截图', broken='图没加载出来', close='关闭', prev='上一张', next='下一张',
         app='App', score='分数', ratings='打分人数', age='上架', empty='还没有选。点卡片上的「选这款」，选中的会留在这里。', all='看全部',
-        idle='点卡片上的<b>「选这款」</b>或<b>「关注这个方向」</b>，自动生成发回给 Agent 的下一步指令', chosen='已选', clear='清空', next_step='下一步', teardown='细拆竞品', validate='验证方向', more='再换一批',
+        idle='点卡片上的<b>「选这款」</b>或<b>「关注这个方向」</b>，自动生成发回给 Agent 的下一步指令', idle_trio='点卡片上的<b>「选这款」</b>，自动生成发回给 Agent 的下一步指令', chosen='已选', clear='清空', next_step='下一步', teardown='细拆竞品', validate='验证方向', more='再换一批',
         note='补充一句（可不填），比如：先做中文区', copy='复制给我的 Agent', see='看指令原文',
         foot='数据截至 %s。月收入是第三方估算，只看数量级；「未上畅销榜」指没有可用的估算，不等于没有收入。分数是 Stringers 给的值得关注程度，满分 100。',
-        rights='图标和截图来自 App Store，版权归各自开发者。你的选择只存在这台设备的浏览器里。'),
+        rights='图标和截图来自 App Store 和 Google Play，版权归各自开发者。你的选择只存在这台设备的浏览器里。'),
     'en': dict(
-        lang='en', home='https://stringers.io/en/', board='Early Bird Board', asof='Data as of %s', dirs='%d directions', proven='%d proven', early_n='%d very early', apps_n='%d apps',
+        lang='en', home='https://stringers.io/en/', board='Early Bird Board', asof='Data as of %s', dirs='%d directions', fit_t='Strong early birds that fit you', cross_t='Outside your circle, climbing fastest', early_t='Very early, unusually sharp', fit_n='%d that fit you', cross_n='%d outside your circle', proven='%d proven', early_n='%d very early', apps_n='%d apps',
         overview='At a glance', only='Picked only', big='Enlarge screenshots', small='Shrink screenshots', you='Your situation', first='Where to start', radar='Radar', follow='Follow this direction', followed='Following',
-        pick='Pick', picked='Picked', points='%s/100', points_tip='Worth-a-look score out of 100', paid='%d apps in this niche earn over $1K', cross='Outside your circle, high potential', store='App Store',
+        pick='Pick', picked='Picked', points='%s/100', points_tip='Worth-a-look score out of 100', paid='%d apps in this niche earn over $1K', cross='Outside your circle, high potential',
         money='Est. revenue / month', range='Third-party estimate, %s to %s', off='Not charting', thin='Too few ratings', rated='ratings', fresh='+%s in 30 days', days='%d days', months='%d months', launched='Launched %s',
-        plays='video plays', stars='App Store average', none='None yet', hard='Why the opportunity is real', soft='What there is to go on so far', craft='The clever part', cut='How you would cut it',
+        plays='video plays', stars='%s average', installs='installs so far', none='None yet', hard='Why the opportunity is real', soft='What there is to go on so far', craft='The clever part', cut='How you would cut it',
         worth='Why it is worth doing', fun='What makes the idea interesting', why='Why it is here for you', shot='Enlarge screenshot %2$d of %1$s', broken='Image did not load', close='Close', prev='Previous', next='Next',
         app='App', score='Score', ratings='Ratings', age='Age', empty='Nothing picked yet. Press “Pick” on a card and it stays here.', all='Show all',
-        idle='Press <b>Pick</b> on a card or <b>Follow this direction</b> to get the next instruction for your agent', chosen='Picked', clear='Clear', next_step='Next step', teardown='Take apart', validate='Validate', more='Another batch',
+        idle='Press <b>Pick</b> on a card or <b>Follow this direction</b> to get the next instruction for your agent', idle_trio='Press <b>Pick</b> on a card to get the next instruction for your agent', chosen='Picked', clear='Clear', next_step='Next step', teardown='Take apart', validate='Validate', more='Another batch',
         note='Add a line (optional), e.g. US market first', copy='Copy for my agent', see='See the instruction',
         foot='Data as of %s. Revenue is a third-party estimate: read the order of magnitude only. “Not charting” means there is no usable estimate, not that the app earns nothing. The score is how much Stringers thinks an app deserves a look, out of 100.',
-        rights='Icons and screenshots are from the App Store and belong to their developers. Your picks stay in this browser.'),
+        rights='Icons and screenshots are from the App Store and Google Play and belong to their developers. Your picks stay in this browser.'),
 }
 # what the script in the page says, and the instruction it writes
 SCRIPT_WORDS = {
@@ -141,7 +144,7 @@ svg{width:14px;height:14px;flex:none;display:block;fill:none;stroke:currentColor
 .nm h3{font-size:16px;line-height:1.4;font-weight:700;letter-spacing:-.01em;overflow-wrap:anywhere}.nm h3 a:hover,.ext:hover{text-decoration:underline;text-underline-offset:3px}
 .ext{font-size:12.5px;color:var(--ink3);white-space:nowrap}.ext:hover{color:var(--ink)}
 .tag{padding:0 8px;border-radius:6px;background:var(--chip);font-size:12px;line-height:22px;font-weight:600;color:var(--ink2);font-variant-numeric:tabular-nums}
-.tag.pt{background:var(--up-bg);color:var(--up);font-weight:700}
+.tag.os{background:none;box-shadow:inset 0 0 0 1px var(--line);font-weight:500;color:var(--ink3)}.tag.pt{background:var(--up-bg);color:var(--up);font-weight:700}
 .app-t p{margin-top:2px;font-size:13px;line-height:1.55;color:var(--ink2);text-wrap:pretty}.app-t p b{color:var(--ink);font-weight:600;margin-right:8px}
 .app-b{min-width:0}.app-b:last-child{grid-column:1/-1}
 .st{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
@@ -262,7 +265,7 @@ JS = r"""
     out.push(ask.trim());
     if (S.apps.length) out.push(T.apps + '\n' + S.apps.map(function (id, i) {
       var a = D.apps[id], d = D.dirs[a.dir];
-      return fill(d ? T.app : T.app_flat, { n: i + 1, s: a.name, d: d ? d.tag + ' ' + d.title : '', h: a.hook }) + (S.next === 'more' ? '' : '\n' + T.cut + a.cut) + '\n   ' + D.page + id;
+      return fill(d ? T.app : T.app_flat, { n: i + 1, s: a.name, d: d ? (d.tag + ' ' + d.title).trim() : '', h: a.hook }) + (S.next === 'more' ? '' : '\n' + T.cut + a.cut) + '\n   ' + a.page;
     }).join('\n'));
     if (S.dirs.length) out.push(T.dirs + '\n' + S.dirs.map(function (k) {
       var d = D.dirs[k];
@@ -388,6 +391,11 @@ def load(folder, name):
         die('cannot read %s: %s' % (name, exc))
 
 
+def store_id(value):
+    """The id facts.json files an app under: a bare number for an iPhone app, the whole play_ key for an Android app."""
+    return re.sub(r'^ios_(?=\d+$)', '', str(value))
+
+
 def groups(picks):
     """The sections, or the older flat list as one section without a name."""
     return picks.get('sections') or [{'picks': picks.get('picks') or []}]
@@ -399,19 +407,21 @@ def check(picks, facts):
     if not 1 <= len(chosen) <= MOST:
         wrong.append('picks: 1 to %d entries' % MOST)
     for i, g in enumerate(picks.get('sections') or [], 1):
-        wrong += ['section %d: "%s" is missing' % (i, k) for k in ('title', 'why', 'picks') if not (g.get(k) if k == 'picks' else str(g.get(k) or '').strip())]
-        if g.get('kind', 'direction') not in ('direction', 'early'):
-            wrong.append('section %d: kind is "direction" or "early"' % i)
+        needed = ('why', 'picks') if g.get('kind') in TRIO else ('title', 'why', 'picks')          # the three groups have a name of their own
+        wrong += ['section %d: "%s" is missing' % (i, k) for k in needed if not (g.get(k) if k == 'picks' else str(g.get(k) or '').strip())]
+        if g.get('kind', 'direction') not in TRIO + ('direction',):
+            wrong.append('section %d: kind is "fit", "cross" or "early"' % i)
     for key in ('title', 'summary'):
         if not isinstance(picks.get(key), str) or not picks[key].strip():
             wrong.append('%s: missing text' % key)
     for i, p in enumerate(chosen, 1):
         wrong += ['pick %d: "%s" is missing' % (i, k) for k in FIELDS if not str(p.get(k) or '').strip()]
-        if str(p.get('id')) not in facts['apps']:
+        app_id = store_id(p.get('id'))
+        if app_id not in facts['apps']:
             wrong.append('pick %d: id %s is not in facts.json, run early-birds.py --check with it' % (i, p.get('id')))
-        if str(p.get('id')) in seen:
+        if app_id in seen:
             wrong.append('id %s appears twice' % p.get('id'))
-        seen.add(str(p.get('id')))
+        seen.add(app_id)
     if wrong:
         die('picks.json needs fixing:\n- ' + '\n- '.join(wrong))
 
@@ -432,6 +442,10 @@ def short(name):
     return re.split(r' [-–—|] |: ', name)[0].strip()
 
 
+def single(text):
+    return re.sub(r'^1 (\w+)s$', r'1 \1', text)
+
+
 def icon(name):
     return '<svg aria-hidden="true"><use href="#i-%s"/></svg>' % name
 
@@ -441,9 +455,10 @@ def build(picks, facts):
     lang = 'zh' if str(picks.get('lang', 'zh')).startswith('zh') else 'en'
     w = WORDS[lang]
     grouped = bool(picks.get('sections'))
+    follow = any(g.get('kind', 'direction') == 'direction' for g in picks.get('sections') or [])        # only a direction can be followed
     asof = facts['asof']
     data = {'apps': {}, 'dirs': {}}
-    count = {'direction': 0, 'early': 0}
+    count = dict.fromkeys(('direction',) + TRIO, 0)
 
     def image(url, css, text, lazy=True):
         """A box with the picture in it; without one, or when it fails, the box shows its text."""
@@ -463,21 +478,30 @@ def build(picks, facts):
     def age(a):
         return w['days'] % a['days'] if a['days'] <= 180 else w['months'] % round(a['days'] / 30.4)
 
+    def store(key, a):
+        """(platform, store) of an app; boards made before Android could be checked have iPhone apps only."""
+        return STORES['play' if a.get('store') == 'play' or key.startswith('play_') else 'ios']
+
     def cell(value, name, words=False, url='', tip=''):
         inner = '<b%s>%s</b><span>%s</span>' % (' class="w"' if words else '', e(value), name)
         return '<a href="%s" target="_blank" rel="noopener">%s</a>' % (url, inner) if url else '<div%s>%s</div>' % (' title="%s"' % e(tip) if tip else '', inner)
 
-    def signals(p, a):
+    def signals(key, p, a):
         figure, known = cash(a)
         tip = w['range'] % (money(a['lo']), money(a['hi'])) if known and a.get('lo') and a.get('hi') else ''
         fresh = ' <em>%s</em>' % e(w['fresh'] % format(a['rn'], ',')) if a.get('rn') else ''
         video = a.get('video') or {} if p.get('video', True) else {}         # "video": false when it does not show the app
         if safe(video.get('url') or '') and video.get('plays'):
             last = cell(format(video['plays'], ','), e(w['plays']) + ' ↗', url=safe(video['url']))
+        elif a.get('stars'):
+            last = cell('%.1f' % a['stars'], e(w['stars'] % store(key, a)[1]))
         else:
-            last = cell('%.1f' % a['stars'], e(w['stars'])) if a.get('stars') else cell(w['none'], e(w['stars']), True)
+            last = cell(format(a['installs'], ','), e(w['installs'])) if a.get('installs') else cell(w['none'], e(w['stars'] % store(key, a)[1]), True)
         return '<div class="st">%s%s%s%s</div>' % (
-            cell(figure, e(w['money']), not known, tip=tip), cell(format(a.get('ratings') or 0, ','), e(w['rated']) + fresh), cell(age(a), e(w['launched'] % a['launched'])), last)
+            cell(figure, e(w['money']), not known, tip=tip), cell(format(a['ratings'], ',') if a.get('ratings') else w['none'], e(w['rated']) + fresh, not a.get('ratings')), cell(age(a), e(w['launched'] % a['launched'])), last)
+
+    def page(key):
+        return APP_PAGE + (key if key.startswith('play_') else 'ios_' + key)
 
     def badge(a):
         """A niche member has no score of its own: how many apps earn there stands in for it."""
@@ -487,48 +511,54 @@ def build(picks, facts):
         return '<span class="tag">%s</span>' % e(w['paid'] % earning) if earning else ''
 
     def card(n, p, a, early):
-        name, key = short(a['name']), str(p['id'])
+        name, key = short(a['name']), store_id(p['id'])
         parts = ((w['soft' if early else 'hard'], p['worth']), (w['craft'], p['fun']), (w['cut'], p['why'])) if grouped else ((w['worth'], p['worth']), (w['fun'], p['fun']), (w['why'], p['why']))
         shots = ''.join('<button type="button" class="shot" data-shot="%d" aria-label="%s">%s</button>' % (
             i, e(w['shot'].replace('%2$d', str(i + 1)).replace('%1$s', name) if '%1$s' in w['shot'] else w['shot'] % (name, i + 1)), image(url, 'im', w['broken']))
             for i, url in enumerate(u for u in (a.get('shots') or [])[:3] if safe(u)))
-        store = safe(a.get('url') or '')
-        return ('<article class="app" id="app-%s" data-id="%s"><div class="app-h">%s<div class="app-t"><div class="nm"><i>%02d</i><h3><a href="%s" target="_blank" rel="noopener" title="%s"><bdi>%s</bdi></a></h3>%s%s%s</div>'
+        link, (platform, shop) = safe(a.get('url') or ''), store(key, a)
+        return ('<article class="app" id="app-%s" data-id="%s"><div class="app-h">%s<div class="app-t"><div class="nm"><i>%02d</i><h3><a href="%s" target="_blank" rel="noopener" title="%s"><bdi>%s</bdi></a></h3><span class="tag os">%s</span>%s%s%s</div>'
                 '<p><b>%s</b>%s</p></div>%s</div><div class="app-b">%s<div class="tx">%s</div></div>%s</article>') % (
-            e(key), e(key), face(a), n, e(APP_PAGE + key), e(a['name']), e(name), badge(a), '<span class="tag">%s</span>' % e(w['cross']) if p.get('cross') else '',
-            '<a class="ext" href="%s" target="_blank" rel="noopener">%s ↗</a>' % (store, e(w['store'])) if store else '', e(p['hook']), e(p['what']), toggle('app', key, w['pick'], w['picked']),
-            signals(p, a), ''.join('<div%s><h4>%s</h4><p>%s</p></div>' % (' class="me"' if i == 2 else '', e(h), e(t)) for i, (h, t) in enumerate(parts)), '<div class="shots">%s</div>' % shots if shots else '')
+            e(key), e(key), face(a), n, e(page(key)), e(a['name']), e(name), platform, badge(a), '<span class="tag">%s</span>' % e(w['cross']) if p.get('cross') else '',
+            '<a class="ext" href="%s" target="_blank" rel="noopener">%s ↗</a>' % (link, shop) if link else '', e(p['hook']), e(p['what']), toggle('app', key, w['pick'], w['picked']),
+            signals(key, p, a), ''.join('<div%s><h4>%s</h4><p>%s</p></div>' % (' class="me"' if i == 2 else '', e(h), e(t)) for i, (h, t) in enumerate(parts)), '<div class="shots">%s</div>' % shots if shots else '')
 
-    def line(p, a):
+    def line(key, p, a):
         figure, known = cash(a)
         return ('<tr><td><button type="button" class="who" data-jump="app-%s">%s<span><b><bdi>%s</bdi></b><small>%s</small></span></button></td><td><b>%s</b></td><td>%s</td><td class="x">%s%s</td><td class="x">%s</td><td>%s</td></tr>' % (
-            e(p['id']), face(a), e(short(a['name'])), e(p['hook']), '–' if a.get('score') is None else e(a['score']), '<b>%s</b>' % e(figure) if known else '<small>%s</small>' % e(figure),
-            format(a.get('ratings') or 0, ','), ' <small>+%s</small>' % format(a['rn'], ',') if a.get('rn') else '', e(age(a)), toggle('app', p['id'], w['pick'], w['picked'])))
+            e(key), face(a), e(short(a['name'])), e(p['hook']), '–' if a.get('score') is None else e(a['score']), '<b>%s</b>' % e(figure) if known else '<small>%s</small>' % e(figure),
+            format(a.get('ratings') or 0, ','), ' <small>+%s</small>' % format(a['rn'], ',') if a.get('rn') else '', e(age(a)), toggle('app', key, w['pick'], w['picked'])))
 
     sets, rows, jumps, n = [], [], [], 0
     for at, g in enumerate(groups(picks), 1):
-        early, key, cards = g.get('kind') == 'early', 'd%d' % at, []
-        count['early' if early else 'direction'] += 1
-        tag = w['radar'] + (' %d' % count['early'] if count['early'] > 1 else '') if early else '#%d' % count['direction']
+        kind, key, cards = g.get('kind', 'direction'), 'd%d' % at, []
+        early, title = kind == 'early', str(g.get('title') or '').strip() or w.get(kind + '_t', '')
+        count[kind] += 1
+        if not follow:
+            tag = single(w['apps_n'] % len(g['picks']))              # the three groups: how many are in it
+        else:
+            tag = '#%d' % count[kind] if kind != 'early' else w['radar'] + (' %d' % count[kind] if count[kind] > 1 else '')
         if grouped:
-            data['dirs'][key] = {'tag': tag, 'title': g['title'], 'ids': [str(p['id']) for p in g['picks']]}
-            jumps.append('<a href="#%s" data-jump="%s"><b>%s</b>%s</a>' % (key, key, e(tag), e(g['title'])))
-            rows.append('<tr><th colspan="6"><b>%s</b>%s</th></tr>' % (e(tag), e(g['title'])))
+            data['dirs'][key] = {'tag': tag if follow else '', 'title': title, 'ids': [store_id(p['id']) for p in g['picks']]}
+            jumps.append('<a href="#%s" data-jump="%s"><b>%s</b>%s</a>' % (key, key, e(tag), e(title)))
+            rows.append('<tr><th colspan="6"><b>%s</b>%s</th></tr>' % (e(tag), e(title)))
         for p in g['picks']:
             n += 1
-            a = facts['apps'][str(p['id'])]
-            data['apps'][str(p['id'])] = {'name': short(a['name']), 'hook': p['hook'], 'cut': p['why'], 'dir': key if grouped else ''}
+            app_id = store_id(p['id'])
+            a = facts['apps'][app_id]
+            data['apps'][app_id] = {'name': short(a['name']), 'hook': p['hook'], 'cut': p['why'], 'dir': key if grouped else '', 'page': page(app_id)}
             cards.append(card(n, p, a, early))
-            rows.append(line(p, a))
+            rows.append(line(app_id, p, a))
         body = '<div class="apps">%s</div>' % ''.join(cards)
         sets.append('<section class="set" id="%s" data-key="%s"><div class="set-h"><span class="no">%s</span><div class="set-t"><h2>%s</h2><p>%s</p></div>%s</div>%s</section>' % (
-            key, key, e(tag), e(g['title']), e(g['why']), toggle('dir', key, w['follow'], w['followed']), body) if grouped else body)
+            key, key, e(tag), e(title), e(g['why']), toggle('dir', key, w['follow'], w['followed']) if kind == 'direction' else '', body) if grouped else body)
 
-    young = sum(len(g['picks']) for g in groups(picks) if g.get('kind') == 'early')
+    size = {k: sum(len(g['picks']) for g in groups(picks) if g.get('kind') == k) for k in TRIO}
+    young, proven = size['early'], n - sum(size.values())
     facts_line = [w['dirs'] % count['direction']] if grouped and count['direction'] else []
-    facts_line += [' + '.join(x for x in (w['proven'] % (n - young) if n > young else '', w['early_n'] % young if young else '') if x) if grouped else w['apps_n'] % n, asof]
+    facts_line += [' + '.join(w[k] % v for k, v in (('fit_n', size['fit']), ('cross_n', size['cross']), ('proven', proven), ('early_n', young)) if v) if grouped else w['apps_n'] % n, asof]
     you = [x for x in picks.get('you') or [] if str(x).strip()]
-    data.update(title=picks['title'], asof=asof, lang=lang, page=APP_PAGE, words=SCRIPT_WORDS[lang], big=w['big'], small=w['small'],
+    data.update(title=picks['title'], asof=asof, lang=lang, words=SCRIPT_WORDS[lang], big=w['big'], small=w['small'],
                 key=hashlib.sha256('|'.join([asof, picks['title']] + list(data['apps'])).encode('utf-8')).hexdigest()[:12])
     steps = ''.join('<button type="button" data-next="%s" aria-pressed="false">%s%s</button>' % (k, e(w[k]), '<code>/%s</code>' % k if k != 'more' else '') for k in ('teardown', 'validate', 'more'))
     close = '<button type="button" class="ib" data-close aria-label="%s">%s</button>' % (e(w['close']), icon('x'))
@@ -540,14 +570,14 @@ def build(picks, facts):
         '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>%s</defs></svg>' % ''.join('<symbol id="i-%s" viewBox="0 0 16 16">%s</symbol>' % i for i in ICONS.items()),
         '<main class="wrap"><div class="top"><a class="brand" href="%s" target="_blank" rel="noopener">%s<b>Stringers</b><em>·</em><span>%s</span></a><span class="asof">%s</span></div>' % (w['home'], LOGO, e(w['board']), e(w['asof'] % asof)),
         '<header class="hd"><div class="hd-t"><h1>%s</h1><p>%s</p></div><div class="hd-r"><button type="button" class="hbtn" id="overview" aria-haspopup="dialog">%s%s</button>' % (
-            e(picks['title']), ''.join('<span>%s</span>' % e(re.sub(r'^1 (\w+)s$', r'1 \1', x)) for x in facts_line), icon('list'), e(w['overview'])),
+            e(picks['title']), ''.join('<span>%s</span>' % e(single(x)) for x in facts_line), icon('list'), e(w['overview'])),
         '<button type="button" class="hbtn" id="only" aria-pressed="false">%s<span>%s<span id="count"></span></span></button><button type="button" class="hbtn" id="size" aria-pressed="false">%s<span id="size-t">%s</span></button></div></header>' % (
             icon('check'), e(w['only']), icon('grid'), e(w['big'])),
         '<section class="cp%s">%s<div><h2>%s</h2><p>%s</p>%s</div></section>' % (
             '' if you else ' one', '<div><h2>%s</h2><ul>%s</ul></div>' % (e(w['you']), ''.join('<li>%s</li>' % e(x) for x in you)) if you else '', e(w['first']), e(picks['summary']), '<div class="jump">%s</div>' % ''.join(jumps) if jumps else ''),
         '<div class="sets" id="sets">%s<div class="empty"><span>%s</span><button type="button" class="btn line" data-all>%s</button></div></div>' % (''.join(sets), e(w['empty']), e(w['all'])),
         '<footer class="ft"><p>%s</p><p>%s</p></footer></main>' % (e(w['foot'] % asof), e(w['rights'])),
-        '<div class="bar idle" id="bar" role="region" aria-label="%s" hidden><div class="fold f-idle"><div><p class="b-idle">%s</p></div></div><div class="fold f-pre"><div><pre id="pre" tabindex="0"></pre></div></div>' % (e(w['copy']), w['idle']),
+        '<div class="bar idle" id="bar" role="region" aria-label="%s" hidden><div class="fold f-idle"><div><p class="b-idle">%s</p></div></div><div class="fold f-pre"><div><pre id="pre" tabindex="0"></pre></div></div>' % (e(w['copy']), w['idle' if follow else 'idle_trio']),
         '<div class="fold f-main"><div><div class="b-main"><div class="b-sel"><span class="b-lb s">%s</span><div class="chips" id="chips"></div><button type="button" class="mini" id="clear">%s</button></div>' % (e(w['chosen']), e(w['clear'])),
         '<div class="acts"><span class="b-lb s">%s</span><div class="seg" role="group" aria-label="%s">%s</div></div>' % (e(w['next_step']), e(w['next_step']), steps),
         '<div class="go"><input id="note" type="text" maxlength="300" autocomplete="off" placeholder="%s" aria-label="%s"><button type="button" class="eye" id="eye" aria-expanded="false" aria-label="%s" title="%s">%s</button><button type="button" class="btn pri" id="copy">%s%s</button></div></div></div></div></div>' % (

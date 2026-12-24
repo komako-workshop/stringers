@@ -32,7 +32,7 @@ When the message names a command from the table below (`/paywall`, or with the p
 | Command | Load | Contract |
 |---|---|---|
 | `/validate` | [tools/validate.md](tools/validate.md) | From one sentence, look up who already does it, what they earn and whether newcomers get in, then answer first: build it / build a different cut / don't, with 5–8 apps, real complaints and a one-week test. |
-| `/early-birds` | [tools/early-birds.md](tools/early-birds.md) | Read every early bird and young niche, keep the real opportunities, match them to who the user is, and make an interactive board (`report.html`): 3–5 directions, about 20 apps, how to cut each, picks go back to the agent. |
+| `/early-birds` | [tools/early-birds.md](tools/early-birds.md) | Read every early bird, iPhone and Android, and make an interactive board (`report.html`): 15–18 apps for this user in three groups (fits you, outside your circle, very early), how to cut each, picks go back to the agent. |
 | `/preflight` | [tools/preflight.md](tools/preflight.md) | Run the read-only scanner, report every finding `CRITICAL → HIGH → WARN` with a minimal fix and the 5 manual checks, then wait for the user to pick what to fix. |
 | `/paywall` | [tools/paywall.md](tools/paywall.md) | Read the project's onboarding / paywall code, pull 3 real benchmarks (2 low-backlash earners + 1 high-backlash warning), name 3–5 concrete flaws and a rebuild plan, then ask before coding. |
 | `/onboarding` | [tools/onboarding.md](tools/onboarding.md) | Map the project's first run step by step, pull 3 real pre-paywall flows plus library-wide playbook figures, name 3–6 flaws and a screen-by-screen rebuilt sequence up to the wall, then ask before coding. |
