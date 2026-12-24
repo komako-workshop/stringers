@@ -181,16 +181,22 @@ def build_board(manifest_path, out_dir=None):
             src_img = resolve_path(base_dir, src_img)
             if not os.path.isfile(src_img):
                 raise FileNotFoundError(f'Missing slide image: {src_img}')
-            ext = '.jpg' if Image is not None else (os.path.splitext(src_img)[1].lower() or '.png')
-            t_name = f'o{n}-{si}-t{ext}'
-            l_name = f'o{n}-{si}-l{ext}'
-            t_dst = export_image(src_img, os.path.join(img_dir, t_name), THUMB_W, quality=82)
-            l_dst = export_image(src_img, os.path.join(img_dir, l_name), LARGE_W, quality=86)
-            slides_out.append({
-                'file': fname,
-                't': f'img/{t_name}?{short_hash(t_dst)}',
-                'l': f'img/{l_name}?{short_hash(l_dst)}',
-            })
+            if Image is not None:
+                t_name = f'o{n}-{si}-t.jpg'
+                l_name = f'o{n}-{si}-l.jpg'
+                t_dst = export_image(src_img, os.path.join(img_dir, t_name), THUMB_W, quality=82)
+                l_dst = export_image(src_img, os.path.join(img_dir, l_name), LARGE_W, quality=86)
+                slides_out.append({
+                    'file': fname,
+                    't': f'img/{t_name}?{short_hash(t_dst)}',
+                    'l': f'img/{l_name}?{short_hash(l_dst)}',
+                })
+            else:
+                ext = os.path.splitext(src_img)[1].lower() or '.png'
+                raw_name = f'o{n}-{si}{ext}'
+                raw_dst = export_image(src_img, os.path.join(img_dir, raw_name), LARGE_W)
+                rel = f'img/{raw_name}?{short_hash(raw_dst)}'
+                slides_out.append({'file': fname, 't': rel, 'l': rel})
         item = {
             'n': n,
             'name': s.get('name') or f'方案 {n}',
@@ -220,16 +226,22 @@ def build_board(manifest_path, out_dir=None):
             src_img = resolve_path(base_dir, src_img)
             if not os.path.isfile(src_img):
                 continue
-            ext = '.jpg' if Image is not None else (os.path.splitext(src_img)[1].lower() or '.png')
-            t_name = f'now-{si}-t{ext}'
-            l_name = f'now-{si}-l{ext}'
-            t_dst = export_image(src_img, os.path.join(img_dir, t_name), THUMB_W, quality=82)
-            l_dst = export_image(src_img, os.path.join(img_dir, l_name), LARGE_W, quality=86)
-            cur_slides.append({
-                'file': fname,
-                't': f'img/{t_name}?{short_hash(t_dst)}',
-                'l': f'img/{l_name}?{short_hash(l_dst)}',
-            })
+            if Image is not None:
+                t_name = f'now-{si}-t.jpg'
+                l_name = f'now-{si}-l.jpg'
+                t_dst = export_image(src_img, os.path.join(img_dir, t_name), THUMB_W, quality=82)
+                l_dst = export_image(src_img, os.path.join(img_dir, l_name), LARGE_W, quality=86)
+                cur_slides.append({
+                    'file': fname,
+                    't': f'img/{t_name}?{short_hash(t_dst)}',
+                    'l': f'img/{l_name}?{short_hash(l_dst)}',
+                })
+            else:
+                ext = os.path.splitext(src_img)[1].lower() or '.png'
+                raw_name = f'now-{si}{ext}'
+                raw_dst = export_image(src_img, os.path.join(img_dir, raw_name), LARGE_W)
+                rel = f'img/{raw_name}?{short_hash(raw_dst)}'
+                cur_slides.append({'file': fname, 't': rel, 'l': rel})
         if cur_slides:
             current_out = {'name': cur_in.get('name') or '现在线上版', 'slides': cur_slides}
 
@@ -312,7 +324,8 @@ def pack_upload_zip(out_dir, data):
 
     payload = buf.getvalue()
     if len(payload) > MAX_ZIP_BYTES:
-        raise ValueError(f'Upload zip exceeds 20MB limit ({len(payload)} bytes)')
+        hint = ' (install Pillow via `pip install pillow` to compress preview images)' if Image is None else ''
+        raise ValueError(f'Upload zip exceeds 20MB limit ({len(payload)} bytes){hint}')
     return payload
 
 
@@ -371,6 +384,8 @@ def main():
     print(f'Local board built: {local_index} ({len(data["sets"])} sets, {total_slides} slides)')
 
     if args.upload:
+        if Image is None:
+            print('Note: Pillow is not installed; run `pip install pillow` if preview upload exceeds 20MB.', file=sys.stderr)
         try:
             body = upload_board(out_dir, data, endpoint=args.endpoint)
             url = body.get('url') or ''
