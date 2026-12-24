@@ -6,7 +6,7 @@
     python3 early-birds.py --match "sleep|睡眠|助眠"            # regex over name, summary and store description
     python3 early-birds.py --exclude "\\bAI\\b|人工智能"         # leave a kind out
     python3 early-birds.py --skip 6812126412,6785421077        # another batch: leave out what was already shown
-    python3 early-birds.py --all --out DIR                     # every early bird and every young niche, as files to read
+    python3 early-birds.py --all --out DIR                     # early birds by score, young niches by paid followers, as files to read
     python3 early-birds.py --check 6812126412,6785421077 --out DIR   # the close look at these, plus DIR/facts.json for the report
 
 Source: https://stringers.io/appdb/fm.json (public, rebuilt daily): early birds plus last year's entrants of every
@@ -48,6 +48,7 @@ MIN_REVENUE = 1000       # estimated US$ a month
 MAX_REVENUE = 100000     # above this it is no longer a small app one person could follow
 FILLER_REPEATS = 6       # the same revenue on this many apps is a model default, not an estimate
 MIN_RATINGS = 25         # fewer ratings than this: nothing backs the revenue figure
+MIN_SCORE = 40           # --all: below this "worth a look" score (0-100) it is casino shells, bought charts and removed apps
 MIN_STARS = 3.0          # lots of installs under 3 stars is mostly bought traffic
 MAX_OTHER_APPS = 9       # more apps than this next to the new one is a studio
 MAX_NEW_SIBLINGS = 4     # this many other launches within a year is a batch of re-skins
@@ -102,15 +103,24 @@ def build_pool(data):
     """One entry per iOS app: early birds first, then the last year's entrants of each niche."""
     pool = {}
     for row in data['solo']:
-        pool[row['k']] = dict(row, kind='early')
+        pool[row['k']] = dict(row, kind='early')          # keeps sc (score), rs / rse (review), fl (capped revenue), dl, rn
     for niche in data['rows']:
-        earning = sum(1 for m in niche['f'] if (m.get('rv') or 0) >= MIN_REVENUE)
         for m in [niche] + niche['f'] + niche['co']:
             if m['k'] in pool or m.get('removed'):
                 continue
-            pool[m['k']] = {'k': m['k'], 'n': m['n'], 'rel': m['rel'], 'rv': m.get('rv') or 0, 'kind': 'niche',
-                            'niche': niche['name'], 'members': len(niche['f']) + 1, 'earning': earning}
+            pool[m['k']] = dict({k: m[k] for k in ('sc', 'rs', 'rse', 'fl', 'dl', 'rn', 'rat') if m.get(k) is not None},
+                                k=m['k'], n=m['n'], rel=m['rel'], rv=m.get('rv') or 0, kind='niche', niche=niche['name'], members=len(niche['f']) + 1)
+    filler = filler_values(pool)
+    earning = {n['name']: len(earners(dict(n, f=[n] + n['f']), filler)) for n in data['rows']}      # the first app counts too
+    for app in pool.values():
+        if app['kind'] == 'niche':
+            app['earning'] = earning[app['niche']]
     return pool
+
+
+def earners(niche, filler):
+    """The followers with a real estimate over $1K, highest first: the proof that latecomers get paid too."""
+    return sorted((m for m in niche['f'] if (m.get('rv') or 0) >= MIN_REVENUE and m['rv'] not in filler and not m.get('fl')), key=lambda m: -m['rv'])
 
 
 def filler_values(pool):
@@ -166,8 +176,9 @@ def store_facts(ids):
 
 
 def ratings(app, fact):
-    """One storefront undercounts an app that sells elsewhere, so take the larger of Apple's and the library's count."""
-    return max(fact['userRatingCount'] or 0, app.get('rat') or 0)
+    """One storefront undercounts an app that sells elsewhere, so take the largest of Apple's count, the library's, and
+    the library's last 30 days (counted later than its total, so now and then the larger of the two)."""
+    return max(fact.get('userRatingCount') or 0, app.get('rat') or 0, app.get('rn') or 0)
 
 
 def days_since(stamp, today):
@@ -177,6 +188,8 @@ def days_since(stamp, today):
 # ---------------------------------------------------------------- the checks
 
 def quick_reject(app, fact, today, filler, older):
+    if app.get('fl'):
+        return 'revenue is a capped ceiling, the app is not on the grossing charts'
     if app['rv'] in filler:
         return 'revenue is a filler value shared by many apps'
     if days_since(fact['releaseDate'], today) > MAX_AGE:
@@ -189,7 +202,7 @@ def quick_reject(app, fact, today, filler, older):
         return 'official app or big company (%s)' % fact['artistName']
     if ratings(app, fact) < MIN_RATINGS:
         return 'only %d ratings, nothing backs the revenue' % ratings(app, fact)
-    if (fact['averageUserRating'] or 0) < MIN_STARS:
+    if fact['userRatingCount'] and (fact['averageUserRating'] or 0) < MIN_STARS:      # no ratings in this storefront is not a bad rating
         return '%.1f stars, looks like bought installs' % (fact['averageUserRating'] or 0)
     return None
 
@@ -247,13 +260,27 @@ def money(v):
     return '$%s' % format(int(v), ',')
 
 
+def thousands(v):
+    return '%.1fK' % (v / 1000) if v >= 1000 else str(int(v))
+
+
 def show(c, today):
     app, fact, age = c['app'], c['fact'], days_since(c['fact']['releaseDate'], today)
     line = '%s | %s\n' % (fact['trackName'], APP_PAGE + app['k'])
     line += '  store: %s\n' % (fact['trackViewUrl'] or '').split('?')[0]
-    line += '  launched %s (%d days ago) | est. %s a month' % (fact['releaseDate'][:10], age, money(app['rv']))
-    if app.get('lo'):
-        line += ', range %s to %s' % (money(app['lo']), money(app['hi']))
+    line += '  launched %s (%d days ago) | ' % (fact['releaseDate'][:10], age)
+    if app.get('fl'):
+        line += 'revenue unknown: capped ceiling (not on grossing)'
+    elif not c.get('known', True):
+        line += 'revenue unknown: %s' % ('too few ratings to back the estimate' if c.get('thin') else 'default value (not on grossing)')
+    else:
+        line += 'est. %s a month' % money(app['rv'])
+        if app.get('lo'):
+            line += ', range %s to %s' % (money(app['lo']), money(app['hi']))
+    signals = ['score %d/100' % app['sc'] if app.get('sc') is not None else '', '+%s ratings in 30 days' % format(app['rn'], ',') if app.get('rn') else '',
+               '%s downloads a month' % thousands(app['dl']) if app.get('dl') else '']
+    if any(signals):
+        line += '\n  ' + ' | '.join(x for x in signals if x)
     line += '\n  %s stars from %d ratings (%s store) | %s\n' % (
         round(fact['averageUserRating'] or 0, 1), fact['userRatingCount'], fact['country'], fact['primaryGenreName'])
     others = [s for s in c['siblings'] if str(s['trackId']) != c['id']]
@@ -273,6 +300,8 @@ def show(c, today):
         line += '  no look-alike found yet | %s\n' % (app.get('pos') or app['zh'])
     else:
         line += '  niche: %s, %d apps in it, %d earning over $1K\n' % (app['niche'], app['members'], app['earning'])
+    if app.get('rs') or app.get('rse'):
+        line += '  Stringers review: %s\n' % (app.get('rs') or app['rse'])
     return line + '  says: %s' % re.sub(r'\s+', ' ', fact['description'] or '')[:170]
 
 
@@ -298,38 +327,44 @@ def write_parts(folder, name, blocks):
 
 
 def write_all(data, facts, filler, today, folder):
-    """Nothing is judged here: every entry that is still young goes in, with what is known about it."""
-    def cash(v):
-        return 'revenue unknown' if not v or v in filler else 'about %s a month' % money(v)
+    """Every entry that is still young, the strongest first; only the shells at the bottom of the score are left out."""
+    def cash(app):
+        v = app.get('rv')
+        return 'revenue ceiling/unknown' if app.get('fl') or not v or v in filler else 'about %s a month' % money(v)
 
-    birds, aged = [], 0
-    for app in data['solo']:
+    birds, aged, junk = [], 0, 0
+    for app in sorted(data['solo'], key=lambda a: -1 if a.get('sc') is None else a['sc'], reverse=True):
+        if app.get('sc') is not None and app['sc'] < MIN_SCORE:
+            junk += 1
+            continue
         fact = facts.get(app['k'].split('_', 1)[1]) or {}
         launched = (fact.get('releaseDate') or app.get('rel_day') or app['rel'] + '-01')[:10]
         if days_since(launched, today) > BIRD_AGE:
             aged += 1
             continue
-        count = max(fact.get('userRatingCount') or 0, app.get('rat') or 0)
-        about = ' '.join(x for x in (app['zh'], app.get('hook'), app.get('pos'), DOUBT.sub('', app.get('ana') or '').strip()) if x)
-        if not app.get('hook') and not app.get('ana'):                    # the library has only a few words on it: let the maker's own text speak
-            about += ' | store text: ' + re.sub(r'\s+', ' ', fact.get('description') or 'none')[:220]
-        birds.append('[%s] %s | %s | launched %s | %s | %d ratings%s | %s' % (
-            app['k'], app['n'][:40], fact.get('primaryGenreName') or app.get('plat') or '', launched, cash(app['rv']), count,
-            ', %.1f stars' % fact['averageUserRating'] if fact.get('averageUserRating') else '', about))
+        about = ' '.join(x for x in (app.get('rs') or app.get('rse'), app['zh'], app.get('hook'), app.get('pos')) if x)
+        if not app.get('rs') and not app.get('rse'):                      # no review yet: the older notes, else the maker's own text
+            notes = DOUBT.sub('', app.get('ana') or '').strip()
+            about += ' ' + notes if notes else '' if app.get('hook') else ' | store text: ' + re.sub(r'\s+', ' ', fact.get('description') or 'none')[:220]
+        birds.append(' | '.join(x for x in (
+            '[%s] %s' % (app['k'], app['n'][:40]), fact.get('primaryGenreName') or app.get('plat'),
+            'score %d/100' % app['sc'] if app.get('sc') is not None else 'no score', 'launched ' + launched, cash(app),
+            '%d ratings%s' % (ratings(app, fact), ' (+%d/30d)' % app['rn'] if app.get('rn') else '') if fact or ratings(app, fact) else 'ratings unknown', 'dl %s/mo' % thousands(app['dl']) if app.get('dl') else '',
+            '%.1f stars' % fact['averageUserRating'] if fact.get('averageUserRating') else '', about) if x))
     niches, old = [], 0
-    for n in data['rows']:
+    paid = {n['k']: earners(n, filler) for n in data['rows']}
+    for n in sorted(data['rows'], key=lambda n: (-len(paid[n['k']]), -len(n['f']))):      # most latecomers earning first
         if days_since(n['rel'][:7] + '-01', today) > MAX_AGE:
             old += 1
             continue
-        earners = sorted((m for m in n['f'] if (m.get('rv') or 0) >= MIN_REVENUE and m['rv'] not in filler), key=lambda m: -m['rv'])
         niches.append('[%s] %s | since %s | first: %s, %s | %d followers, %d earning over $1K%s | %s' % (
-            n['k'], n.get('dir_name') or n['name'], n['rel'][:7], n['n'][:40], cash(n['rv']), len(n['f']), len(earners),
-            ''.join('; [%s] %s %s' % (m['k'], m['n'][:30], cash(m['rv'])) for m in earners[:3]),
+            n['k'], n.get('dir_name') or n['name'], n['rel'][:7], n['n'][:40], cash(n), len(n['f']), len(paid[n['k']]),
+            ''.join('; [%s] %s %s' % (m['k'], m['n'][:30], cash(m)) for m in paid[n['k']][:3]),
             ' '.join(x for x in (n['zh'], n.get('pos'), n.get('twist'), DOUBT.sub('', n.get('ana') or '').strip()) if x)))
     os.makedirs(folder, exist_ok=True)
     paths = write_parts(folder, 'birds', birds) + write_parts(folder, 'niches', niches)
-    print('data date: %s | early birds: %d (%d left out, launched over %d days ago) | young niches: %d (%d left out, started over a year ago)' % (
-        data['asof'], len(birds), aged, BIRD_AGE, len(niches), old))
+    print('data date: %s | early birds: %d (%d left out, launched over %d days ago; %d left out, score under %d) | young niches: %d (%d left out, started over a year ago)' % (
+        data['asof'], len(birds), aged, BIRD_AGE, junk, MIN_SCORE, len(niches), old))
     print('read every one of these files to the end:\n' + '\n'.join(paths))
 
 
@@ -349,7 +384,9 @@ def close_look(ids, wanted, facts, filler, older, today, folder, asof):
             print('%s: not in the library, or not on the App Store\n' % app_id)
             continue
         rows = lookup({'id': fact['artistId'], 'entity': 'software', 'limit': 200, 'country': fact['country']})
-        c = {'id': app_id, 'app': app, 'fact': fact, 'siblings': [s for s in rows if s.get('kind') == 'software']}
+        estimate = bool(app['rv'] and not app.get('fl') and app['rv'] not in filler)
+        known = estimate and ratings(app, fact) >= MIN_RATINGS                                  # else the report gives no figure
+        c = {'id': app_id, 'app': app, 'fact': fact, 'known': known, 'thin': estimate and not known, 'siblings': [s for s in rows if s.get('kind') == 'software']}
         warning = quick_reject(app, fact, today, filler, older) or (developer_reject(app_id, fact, c['siblings'], today) if c['siblings'] else None)
         print(show(c, today) + '\n  warning: %s\n' % (warning or 'none'))
         text = written.get('ios_' + app_id) or {}
@@ -357,12 +394,13 @@ def close_look(ids, wanted, facts, filler, older, today, folder, asof):
             if text.get(part):
                 print('  article, %s: %s' % (part, text[part]))
         print('  %s\n' % ('whole article: ' + APP_PAGE + app['k'] if text else 'no article: read the store text and the site yourself'))
-        known = app['rv'] and app['rv'] not in filler and ratings(app, fact) >= MIN_RATINGS     # else the report says it is unclear
         saved[app_id] = {'name': fact['trackName'], 'icon': fact['artworkUrl512'], 'shots': [u.replace('320x480bb', '640x1386bb') for u in (fact.get('screenshotUrls') or [])[:3]],
                          'launched': fact['releaseDate'][:10], 'days': days_since(fact['releaseDate'], today), 'genre': fact['primaryGenreName'],
                          'revenue': app['rv'] if known else None, 'lo': app.get('lo') if known else None, 'hi': app.get('hi') if known else None,
                          'ratings': ratings(app, fact), 'stars': fact['averageUserRating'], 'developer': fact['artistName'],
-                         'url': (fact['trackViewUrl'] or '').split('?')[0], 'video': (app.get('promo') or {}).get('video')}
+                         'url': (fact['trackViewUrl'] or '').split('?')[0], 'video': (app.get('promo') or {}).get('video'),
+                         'thin': estimate and not known, 'score': app.get('sc'), 'dl': app.get('dl'), 'rn': app.get('rn'), 'review': app.get('rs'),
+                         'niche': {k: app[k] for k in ('niche', 'members', 'earning')} if app['kind'] == 'niche' else None}
     os.makedirs(folder, exist_ok=True)
     with open(os.path.join(folder, 'facts.json'), 'w', encoding='utf-8') as f:
         json.dump({'asof': asof, 'apps': saved}, f, ensure_ascii=False, indent=1)
