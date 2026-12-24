@@ -576,6 +576,16 @@ class TestBrandStyleToolContract(unittest.TestCase):
         self.assertIn('Content never becomes glass', self.apple)
         self.assertIn('Apple does not publish them', self.apple)      # own working values are labelled as such
 
+    def test_pinned_mobile_systems_exist_and_cover_core_sections(self):
+        for fname in ('material-3.md', 'uber-base.md', 'wise-design.md'):
+            self.assertIn(f'(../references/{fname})', self.text)
+            spec = read(os.path.join(SKILL, 'references', fname))
+            for section in ('## 2. Pick the archetype', '## 3. Type', '## 4. Color, shape, spacing',
+                            '## 5. Parts', '## 6. Cross-stack engineering notes', '## 7. Tells'):
+                self.assertIn(section, spec, fname)
+            self.assertIn('aria-checked', spec, fname)
+            self.assertIn('Symbol', spec, fname)
+
     def test_lessons_from_real_runs_stay_in(self):
         # Two apps rebuilt with a component called `Symbol` type-checked, bundled, and opened to a white screen.
         self.assertIn('none takes the name of a JavaScript or framework global', self.text)
