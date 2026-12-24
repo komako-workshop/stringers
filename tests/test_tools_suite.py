@@ -616,46 +616,78 @@ class TestScreenshotsToolContract(unittest.TestCase):
     def setUp(self):
         self.text = read(os.path.join(TOOLS, 'screenshots.md'))
 
-    def test_reuses_the_aso_track_and_the_bundled_renderer(self):
+    def test_reuses_the_aso_track_and_both_bundled_scripts(self):
         self.assertIn('(../references/aso.md)', self.text)
-        self.assertIn('replaces its Step 4', self.text)       # one direction and one image first, not three options
-        self.assertIn('python3 <skill-dir>/scripts/render-aso.py', self.text)
-        for flag in ('--size 1206x2622', '--strip preview.png'):
-            self.assertIn(flag, self.text)
+        self.assertIn('replaces its Step 4', self.text)
+        self.assertIn('<skill-dir>/scripts/render-aso.py', self.text)
+        self.assertIn('<skill-dir>/scripts/build-aso-board.py', self.text)
+        self.assertIn('--size 1206x2622', self.text)
 
-    def test_steps_come_in_contract_order(self):
-        order = ['## 1. Read the app, then get real screens', '## 2. Look at what the neighbors do',
-                 '## 3. Decide what the five say', '## 4. Build and look',
-                 '## 5. Turn 1: show the first image and stop', '## 6. Turn 2: the full set']
+    def test_two_rounds_in_contract_order_with_six_parallel_directions(self):
+        order = ['## Tools you have', '## Round 1: build six directions and open the picker board',
+                 '## Round 2: polish and export finals']
         positions = [self.text.index(h) for h in order]
         self.assertEqual(positions, sorted(positions))
+        r1 = self.text[self.text.index('## Round 1'):self.text.index('## Round 2')]
+        for anchor in ('4 closely relevant peers', '2 on-brand sets + 4 reference-led styles',
+                       'six parallel subagents', 'keeps each set\'s final HTML next to its PNGs in `option-N/`',
+                       'https://stringers.io/aso/?app=', 'stop and wait'):
+            self.assertIn(anchor, r1)
 
-    def test_first_turn_stops_after_one_image(self):
-        stop = self.text[self.text.index('## 5. Turn 1'):self.text.index('## 6. Turn 2')]
-        self.assertIn('Then wait', stop)
-        self.assertRegex(stop, r'do not build images 2–5 in this turn')
-        self.assertRegex(self.text[self.text.index('## 6. Turn 2'):], r'redo image 1 and ask again')
-
-    def test_only_real_screens_and_no_invented_claims(self):
-        self.assertIn('is not a capture', self.text)
-        self.assertIn('Never retype, recolor', self.text)
+    def test_keeps_copy_out_and_checks_real_captures_and_apple_sizes(self):
+        self.assertIn('belong to `/aso-copy`', self.text)
         self.assertIn('simctl io booted screenshot', self.text)
-        for banned in ('ratings', 'download counts', 'awards', 'prices', 'other platforms',
-                       'any feature you cannot point to in the code'):
-            self.assertIn(banned, self.text)
-        self.assertIn('No other project file changes', self.text)
+        r2 = self.text[self.text.index('## Round 2'):]
+        self.assertIn('option-N/before/', r2)
+        self.assertIn('https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/', r2)
+        self.assertIn('supportsTablet', r2)
 
-    def test_guards_against_the_three_known_failures(self):
-        self.assertIn('200 px wide', self.text)                          # type too small
-        self.assertIn('at most two show a whole phone', self.text)       # five images alike
-        self.assertIn('tilted phones', self.text)                        # template look
-        self.assertIn('gradient', self.text)
 
-    def test_sizes_are_checked_on_apples_page_every_time(self):
-        last = self.text[self.text.index('## 6. Turn 2'):]
-        self.assertIn('https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/', last)
-        self.assertIn('not confirmed today', last)
-        self.assertIn('supportsTablet', last)
+class TestBuildAsoBoard(unittest.TestCase):
+    SCRIPT = os.path.join(SKILL, 'scripts', 'build-aso-board.py')
+
+    def test_builds_offline_board_and_normalizes_ref_urls(self):
+        d = tempfile.mkdtemp(prefix='aso-board-')
+        self.addCleanup(shutil.rmtree, d, True)
+        opt1 = os.path.join(d, 'option-1')
+        os.makedirs(opt1)
+        # Write tiny valid 2x2 RGB PNGs (stdlib only)
+        raw = b'\x00' + b'\x10\x20\x30' * 2 + b'\x00' + b'\x40\x50\x60' * 2
+        png = (b'\x89PNG\r\n\x1a\n' +
+               struct.pack('>I', 13) + b'IHDR' + struct.pack('>IIBBBBB', 2, 2, 8, 2, 0, 0, 0) +
+               struct.pack('>I', zlib.crc32(b'IHDR' + struct.pack('>IIBBBBB', 2, 2, 8, 2, 0, 0, 0))) +
+               struct.pack('>I', len(zlib.compress(raw))) + b'IDAT' + zlib.compress(raw) +
+               struct.pack('>I', zlib.crc32(b'IDAT' + zlib.compress(raw))) +
+               struct.pack('>I', 0) + b'IEND' + struct.pack('>I', zlib.crc32(b'IEND')))
+        for fn in ('01.png', '02.png'):
+            with open(os.path.join(opt1, fn), 'wb') as f:
+                f.write(png)
+        manifest = os.path.join(d, 'board.json')
+        with open(manifest, 'w', encoding='utf-8') as f:
+            json.dump({
+                'lang': 'zh',
+                'app': {'name': 'DemoApp', 'category': 'Business'},
+                'sets': [{
+                    'n': 1, 'name': 'Dark', 'desc': 'Clean dark',
+                    'ref': {'name': 'dub', 'url': 'https://apps.apple.com/us/app/id1598920501'},
+                    'dir': 'option-1',
+                }],
+            }, f)
+        res = subprocess.run([sys.executable, self.SCRIPT, manifest], capture_output=True, text=True)
+        self.assertEqual(res.returncode, 0, res.stderr)
+        board_dir = os.path.join(d, 'board')
+        self.assertTrue(os.path.isfile(os.path.join(board_dir, 'index.html')))
+        self.assertTrue(os.path.isfile(os.path.join(board_dir, 'board.css')))
+        self.assertTrue(os.path.isfile(os.path.join(board_dir, 'board.js')))
+        self.assertTrue(os.path.isfile(os.path.join(board_dir, 'img', 'brand.svg')))
+        data = json.loads(read(os.path.join(board_dir, 'board-data.json')))
+        self.assertEqual(data['sets'][0]['ref']['url'], 'https://stringers.io/aso/?app=1598920501')
+        self.assertEqual(len(data['sets'][0]['slides']), 2)
+        self.assertNotIn('votes', data)
+        html = read(os.path.join(board_dir, 'index.html'))
+        self.assertIn('window.__BOARD_DATA__=', html)
+        for banned in ('朋友视角', '投票', '放一起比', '隐私说明', '混搭', '1206×2622'):
+            self.assertNotIn(banned, html)
 
 
 class TestScreenshotRenderer(unittest.TestCase):
