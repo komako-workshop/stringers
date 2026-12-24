@@ -62,7 +62,7 @@ class TestToolRouting(unittest.TestCase):
 
     def test_first_tools_exist(self):
         for name in ('preflight', 'paywall', 'onboarding', 'pricing', 'review-notes', 'validate', 'security-audit',
-                     'brand-style', 'screenshots', 'de-slop', 'icon', 'motion', 'appeal'):
+                     'brand-style', 'screenshots', 'de-slop', 'icon', 'motion', 'appeal', 'privacy'):
             self.assertIn(name, tool_names())
 
     def test_every_tool_file_is_routed_and_every_route_resolves(self):
@@ -986,6 +986,119 @@ class TestSecurityAuditToolContract(unittest.TestCase):
         after = self.text[self.text.index('## After the user answers'):]
         for anchor in ('only the approved numbers', 'never edit one that may have run', 'never rewrite git history', 'run the scan again', 'revoke the old key'):
             self.assertIn(anchor, after)
+
+
+class TestPrivacyToolContract(unittest.TestCase):
+    def setUp(self):
+        self.text = read(os.path.join(TOOLS, 'privacy.md'))
+        self.reference = read(os.path.join(SKILL, 'references', 'privacy.md'))
+
+    def test_reuses_the_reference_and_both_bundled_scripts(self):
+        for anchor in ('(../references/privacy.md)', 'privacy-kit.py scan .', 'privacy-kit.py check', 'privacy-kit.py build',
+                       'scripts/stringer-preflight .', 'https://developer.apple.com/app-store/app-privacy-details/'):
+            self.assertIn(anchor, self.text)
+
+    def test_first_round_asks_everything_once_and_changes_nothing(self):
+        order = ['## 1. Find out what leaves the device', '## 2. First reply, then stop', '## 3. After the answers', '## 4. Second reply']
+        positions = [self.text.index(h) for h in order]
+        self.assertEqual(positions, sorted(positions))
+        first = self.text[positions[1]:positions[2]]
+        for anchor in ('Nothing in the project has changed yet', '3–5 questions, all at once', 'Hard limit: 40 lines', 'Then wait', 'not legal advice'):
+            self.assertIn(anchor, first)
+
+    def test_no_padding_no_promises_no_publishing(self):
+        for anchor in ('Installed or commented out is not collected', 'A permission is not collection', 'No promises on the user\'s behalf',
+                       'What "delete" leaves behind', 'Do not pad it', 'do not publish', 'someone qualified'):
+            self.assertIn(anchor, self.text)
+
+    def test_every_sdk_row_cites_an_official_page_and_the_date_is_stated(self):
+        table = self.reference[self.reference.index('## What the SDKs send'):self.reference.index('AI APIs, for')]
+        rows = [r for r in table.splitlines() if r.startswith('| ') and not r.startswith('| SDK')]
+        self.assertGreaterEqual(len(rows), 12)
+        for row in rows:
+            if not row.startswith('| Supabase'):          # a database sends what the project writes; there is no vendor list
+                self.assertIn('https://', row)
+        self.assertRegex(self.reference, r'\*\*20\d\d-\d\d-\d\d\*\*')
+
+
+class TestPrivacyKit(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.kit = runpy.run_path(os.path.join(SKILL, 'scripts', 'privacy-kit.py'), run_name='privacy_kit')
+
+    def setUp(self):
+        self.root = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.root)
+        self.put('package.json', '{"dependencies": {\n"@sentry/react-native": "7",\n"expo-contacts": "15"}}\n')
+        self.put('app.ts', "import * as Sentry from '@sentry/react-native';\n// fetch('https://old.example/api')\nSentry.setUser({ id });\n\n\n\n\n\nfetch('https://api.mine.app/x', { body });\n")
+
+    def put(self, name, text):
+        with open(os.path.join(self.root, name), 'w', encoding='utf-8') as f:
+            f.write(text)
+
+    def inventory(self, **over):
+        row = {'type': 'CrashData', 'what': 'crash reports', 'to': ['Sentry'], 'purposes': ['AppFunctionality'], 'linked': True,
+               'tracking': False, 'evidence': ['app.ts:3'], 'source': 'https://docs.sentry.io/'}
+        row.update(over)
+        return {'app': 'T', 'items': [row], 'skipped': [{'what': 'static file', 'evidence': ['app.ts:9']}]}
+
+    def test_scan_tells_used_from_installed_and_ignores_comments(self):
+        found = self.kit['scan'](self.root)
+        self.assertEqual(list(found['used']), ['Sentry'])
+        self.assertEqual(list(found['unused']), ['Contacts'])
+        self.assertEqual([(s[0], s[1]) for s in found['sends']], [('app.ts', 3), ('app.ts', 9)])
+
+    def test_scan_leaves_out_tests_and_local_database_reads(self):
+        self.put('app.test.ts', "fetch('https://x.example')\n")
+        self.put('Store.swift', 'let rows = try context.fetch(descriptor)\nlet d = try await URLSession.shared.data(from: url)\n')
+        self.assertEqual([(s[0], s[1]) for s in self.kit['scan'](self.root)['sends'] if s[0] != 'app.ts'], [('Store.swift', 2)])
+
+    def test_check_passes_a_true_inventory_and_names_each_kind_of_lie(self):
+        check = self.kit['check']
+        self.assertEqual(check(self.inventory(), self.root), [])
+        for over, word in (({'type': 'Weight'}, 'data types'), ({'evidence': ['app.ts:99']}, 'past the end'), ({'evidence': ['nope.ts:1']}, 'does not exist'),
+                           ({'evidence': ['app.ts:2']}, 'comment'), ({'source': ''}, 'vendor page'), ({'linked': None}, 'true or false'), ({'purposes': ['Fun']}, 'purposes')):
+            self.assertTrue(any(word in b for b in check(self.inventory(**over), self.root)), word)
+
+    def test_check_reports_a_sending_line_nobody_mentioned(self):
+        inv = self.inventory()
+        inv['skipped'] = []
+        self.assertTrue(any('not covered: app.ts:9' in b for b in self.kit['check'](inv, self.root)))
+
+    def test_policy_must_name_every_receiver_and_hold_no_placeholders(self):
+        inv = self.inventory()
+        inv['policy'] = {'en': {'title': 'P', 'updated': 'today', 'sections': [{'h': 'A', 'p': ['Write to [your email].']}]}}
+        bad = ' '.join(self.kit['check'](inv, self.root))
+        self.assertIn('never names Sentry', bad)
+        self.assertIn('unfinished text', bad)
+
+    def test_build_writes_two_standalone_pages_and_escapes_text(self):
+        inv = self.inventory(what='<script>x</script>')
+        doc = {'title': 'Privacy', 'updated': 'today', 'sections': [{'h': 'Who', 'p': ['Sentry gets <b>crashes</b>.', ['mail a@b.co']]}]}
+        inv['policy'] = {'zh': doc, 'en': doc}
+        self.put('inv.json', json.dumps(inv))
+        done = subprocess.run([sys.executable, os.path.join(SKILL, 'scripts', 'privacy-kit.py'), 'build', os.path.join(self.root, 'inv.json'), self.root], capture_output=True, text=True)
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        for name in ('privacy-policy.html', 'app-store-labels.html'):
+            page = read(os.path.join(self.root, 'privacy', name))
+            self.assertNotIn('<script', page)
+            self.assertNotRegex(page, r'(?:src|<link[^>]*href)="http')
+            self.assertNotIn('<b>crashes</b>', page)
+        self.assertIn('mailto:a@b.co', read(os.path.join(self.root, 'privacy', 'privacy-policy.html')))
+
+    def test_types_cover_apples_list_in_both_languages(self):
+        types = self.kit['TYPES']
+        self.assertEqual(len(types), 35)
+        self.assertEqual(types['DeviceID'][:2], ('设备 ID', 'Device ID'))
+
+    def test_manifest_uses_apples_names_and_keeps_sdk_rows_out(self):
+        inv = self.inventory()
+        inv['apis'] = {'UserDefaults': ['CA92.1']}
+        out = self.kit['manifest'](inv)
+        self.assertEqual(out['NSPrivacyCollectedDataTypes'], [])       # Sentry's own manifest covers that row
+        self.assertEqual(out['NSPrivacyAccessedAPITypes'][0]['NSPrivacyAccessedAPIType'], 'NSPrivacyAccessedAPICategoryUserDefaults')
+        inv['items'][0]['own_code'] = True
+        self.assertEqual(self.kit['manifest'](inv)['NSPrivacyCollectedDataTypes'][0]['NSPrivacyCollectedDataType'], 'NSPrivacyCollectedDataTypeCrashData')
 
 
 class TestPreflightCommandRunsOffline(unittest.TestCase):
