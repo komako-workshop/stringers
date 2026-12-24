@@ -1,29 +1,30 @@
-# `/preflight` — App Store rejection sweep
+# `/preflight` — App Store rejection sweep, security red lines, and review notes
 
-The user is about to submit an iOS / Expo / React Native / Flutter app and wants to know what App Review would reject, with the smallest fix for each item. They decide what gets fixed. This command ends at a report: nothing in the project changes in this turn.
+The user is about to submit an iOS / Expo / React Native / Flutter app and wants to catch App Review blockers and pre-launch security leaks (hardcoded keys, open Supabase / Firebase rules), apply only the fixes they approve, and optionally generate `REVIEW_NOTES.md`. Turn 1 ends at a report and changes nothing — unless the user explicitly asks *only* to write `REVIEW_NOTES.md`, in which case write that single file and touch nothing else.
 
-Everything after the report — fix patterns, `REVIEW_NOTES.md`, rejection appeals, the submit hook — lives in [../references/preflight.md](../references/preflight.md). You do not need it to write the report; open it once the user approves fixes (its Step 2) or asks for a submission pack or an appeal (Step 3).
+Fix patterns, the seven `REVIEW_NOTES.md` headings, demo-credential placeholders, and the submit hook live in [../references/preflight.md](../references/preflight.md). Open it in Turn 2 (Step 2 for approved fixes, Step 3 for `REVIEW_NOTES.md`).
 
-## 1. Scan (read-only)
+## 1. Scan (read-only, offline)
 
 `<skill-dir>` is the directory that holds `SKILL.md`; this file is `<skill-dir>/tools/preflight.md`.
 
-First look at where the project keeps its store metadata (the name / subtitle / keywords / description files that go to App Store Connect). `fastlane/metadata/` is audited automatically; anything else (`metadata/`, `store/`, a store-config JSON) has to be passed with `--metadata`, or its findings are silently missing from the verdict. Then run the scanner once, from the app's root:
+First check where store metadata lives (`fastlane/metadata/` is picked up automatically; anything else such as `metadata/` or `store/` needs `--metadata`). Run both bundled read-only scanners once:
 
 ```bash
 python3 <skill-dir>/scripts/stringer-preflight .                              # no metadata, or fastlane/metadata
 python3 <skill-dir>/scripts/stringer-preflight . --metadata store/metadata    # metadata anywhere else
+python3 <skill-dir>/scripts/stringer-security .                               # keys in app/git, Supabase/Firebase rules
 ```
 
-- **Exit codes.** `2` means `BLOCKED`: that is a result, not a failure. `1` is a real scanner error: show its message and stop.
-- **Monorepo.** Scan the directory that holds the app's `app.json` / `Info.plist` / `pubspec.yaml`, not the workspace root.
-- The scanner is bundled, offline, and never edits files. If it is missing, say so and point to `npx skills add komako-workshop/stringers`; never download it.
-
-The scanner is the authority on what is wrong. Open a flagged file only to make its fix concrete (which existing screen gets the missing button, which key goes in which config); do not go hunting for more problems.
+- **Exit codes.** `2` means `BLOCKED` (critical findings): a result, not a failure. `1` is a scanner error: show it and stop.
+- **Monorepo.** Run `stringer-preflight` on the app directory (`app.json` / `Info.plist` / `pubspec.yaml`); run `stringer-security` on the root that holds both the app and `supabase/` or `functions/`.
+- **Offline and bundled.** Never download a scanner, and never make requests to the live app, its database, or its API. If missing, point to `npx skills add komako-workshop/stringers`.
+- **Never open a file that holds secrets** (`.env`, `*.p8`, service-account JSON, `git show` of old secrets). Copy only the prefix `stringer-security` prints, never more. When a source line itself is a live key, read surrounding lines only, not that line.
+- For `stringer-security` output (`READ THESE`, `CLEARED`, `NOT SEEN`), open `READ THESE` to check client-only paid flags and unverified server functions; open flagged files only to confirm findings and make fixes concrete.
 
 ## 2. Report
 
-Reply in the language the user wrote the request in: a request in Chinese gets the whole report in Chinese (headings, the why and fix lines, the 5 manual checks, the closing question). The skeleton below is in English only because this file is. Rule ids, guideline numbers, file paths, code, and the two scanner lines stay exactly as printed.
+Reply in the language the user wrote the request in. Rule ids, guideline numbers, file paths, code, and the two preflight scanner lines stay exactly as printed.
 
 ```text
 Verdict: BLOCKED - 2 critical, 3 high, 1 warn
@@ -32,39 +33,41 @@ Scanned 14 files in 12ms
 CRITICAL (2)
 1. IOS-AUTH-002 · Apple 5.1.1(v) · src/auth/signup.ts:12
    Why:         the scanner's `why` line, in the user's language
-   Minimal fix: the scanner's `fix` line, made concrete for this project
-                (one control, one key, or one guard, in an existing file)
+   Minimal fix: concrete smallest change in an existing file
 2. …
 
-HIGH (3)
+HIGH (3) / WARN (1)
 …
 
-WARN (1)
-…
+Security red lines            (only when stringer-security finds leaks, open rules, or broken paid/server checks)
+- Consequence first, `file:line`, smallest fix; carry over `CLEARED` as "Checked, fine" (so public keys are not broken)
+- Only you can do: leaked key prefixes to revoke now (changing code does not un-leak them)
 
+Outside the scan (at most 3)  (optional: glaring real submission blockers spotted while inspecting, e.g. missing icon file, hardcoded mock home data; never style opinions)
 Possible false positives      (only when one really looks wrong for this app)
 5 manual checks               (the scanner's closing list, all five, in its order)
-Which ones should I fix?
+Which ones should I fix? (And would you like `REVIEW_NOTES.md` written too?)
 ```
 
-What makes the report trustworthy:
+What keeps the report trustworthy:
 
-- **Complete.** Every finding the scanner printed appears once, under its own severity, in scanner order. The count in each group equals the number in the verdict line. A finding without a line number is reported with the file alone.
-- **Nothing added.** The numbered list holds scanner findings only. Do not add rules the scanner did not report, cite guidelines it did not cite, or raise or lower a severity. If the user asks about something the scanner cannot see, answer it outside the list and say it did not come from the scan.
-- **Minimal fixes.** Each fix is the smallest change that satisfies the rule: add the one missing control in the existing screen, add or correct one config key, move one dev-only line behind `__DEV__` / `#if DEBUG`. A redesign, a new navigation structure, or a payment-provider migration plan is not a minimal fix; when a rule really needs a product decision (what account deletion does to the user's data, whether the goods sold are digital), name the decision instead of making it.
-- **False positives are the user's call.** If a finding looks wrong for this app (for example `IOS-IAP-003` when Stripe sells physical goods), say why and offer the silencing comment `// preflight-ignore: <RULE-ID>` or `.stringers-preflight.json`. Never suggest deleting code to make a finding disappear.
-- **The 5 manual checks, always.** The scanner prints them at the end of every run, on `CLEAR` too. Carry over all five. A clean static scan does not mean the build passes review; these five are where a clean scan still gets rejected.
-- **Secrets stay masked.** If a finding quotes a live key (`IOS-BUILD-002`), show only its prefix and tell the user to revoke it first.
+- **Complete.** Every `stringer-preflight` finding appears once, under its severity, in scanner order; counts match the verdict line.
+- **Strict boundary.** The numbered `CRITICAL / HIGH / WARN` list holds scanner findings only — never alter severities or mix extra items into it. Real blockers spotted outside the rules go only in **Outside the scan (at most 3)** with `file:line`, clearly marked as not from the scan.
+- **Minimal fixes.** Add the one missing control, key, or guard in an existing file. A redesign, a new navigation structure, or a payment-provider migration plan is not a minimal fix; when a finding requires a product decision, name the decision instead of making it.
+- **False positives are the user's call.** Explain why and offer `// preflight-ignore: <RULE-ID>` or `.stringers-preflight.json`; never suggest deleting real code.
+- **The 5 manual checks, always.** Carry over all five from the scanner, even on `CLEAR`.
+- **Secrets stay masked.** Show only the prefix printed by the scanner; tell the user to revoke leaked keys first.
 
 ## 3. Stop and ask
 
-End the turn by asking which findings to fix, for example "all CRITICAL", "1, 3 and 4", or "none, just the report". Then wait.
+Ask which findings to fix ("all CRITICAL", "1, 3 and 4", or "none") and whether to also write `REVIEW_NOTES.md`. Then wait.
 
-Do not edit, create, or delete any file before the answer, and do not start on the "obvious" ones. The user may know a finding is a false positive, may be mid-refactor in that file, or may want a teammate to take it; a compliance tool that rewrites a paywall uninvited is how trust in it ends.
+Do not edit, create, or delete any file before the answer (unless the user explicitly asked *only* for `REVIEW_NOTES.md`).
 
 ## After the user answers
 
-- **Fixes approved** → read [../references/preflight.md](../references/preflight.md) Step 2 and apply only the approved findings with minimal diffs. Re-run the scanner and show the new verdict next to the old one.
-- **A finding they call a false positive** → silence it as they asked, with the comment on that line or `.stringers-preflight.json`; it is their product and their call. If the code seems to contradict the reason they gave, silence it anyway and say what you saw, with file and line, and that the comment quiets the scanner, not the reviewer.
-- **"Prepare the submission" or a pasted rejection** → the same file, Step 3.
-- **The paywall converts badly, not just fails review** → that is a different job: [paywall.md](paywall.md).
+- **Fixes approved** → read [../references/preflight.md](../references/preflight.md) Step 2 and apply only the approved findings with minimal diffs. For security fixes: never edit a Supabase migration that may have run (add a new one), never rewrite git history, and never deploy or run commands against live backends. Re-run both scanners and show old → new verdict.
+- **Unwired backend stubs** → if a fix connects the client to a backend endpoint that does not exist or has not been deployed/tested yet (such as `delete-account`), state plainly next to the new verdict: **passes the static scan, but the feature is not live until the backend endpoint is deployed and verified on device**. Never imply a green scan means the flow works end-to-end.
+- **False positive** → silence it via comment or `.stringers-preflight.json`. If the code contradicts their reason, silence it anyway, cite `file:line`, and note that the comment quiets the scanner, not App Review.
+- **Write `REVIEW_NOTES.md`** → open [../references/preflight.md](../references/preflight.md) Step 3 and write `REVIEW_NOTES.md` at project root in English, strictly under **4,000 characters** (`wc -c REVIEW_NOTES.md`) so it pastes cleanly into App Store Connect. Every sentence must trace to code you read (list `file:line` per section in your reply); unknowns stay as `TODO(you): <question>` (never guess); **demo credentials always stay literal placeholders**, even if present in repo scripts or pasted in chat (tell the user to type them straight into App Store Connect). If the user states something that contradicts the code, write it their way and call out the conflicting `file:line` because App Review tests the build. When asked *only* for review notes, confirm with `git status --porcelain` that only `REVIEW_NOTES.md` changed.
+- **Privacy labels & policy page** → [privacy.md](privacy.md). **Already rejected** → [appeal.md](appeal.md). **Paywall conversion** → [paywall.md](paywall.md).

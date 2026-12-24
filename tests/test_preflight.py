@@ -905,6 +905,26 @@ class TestAccountsAndAI(PreflightCase):
         r = self.scan(flutter_app({'lib/feed.dart': "Future<void> addComment(String t) async {}\nFuture<void> reportPost(String id) async {}\n"}))
         self.clear(r)
 
+    def test_ai002_tn_ai_result_report_button(self):
+        for snippet in (
+            "const r = await fetch(API + '/chat/completions', { method: 'POST' });\nconst label = 'Report this result';\n",
+            "const r = await fetch(API + '/chat/completions', { method: 'POST' });\nfunction handleReportResult() {}\n",
+            "const r = await fetch(API + '/chat/completions', { method: 'POST' });\nconst btn = 'Flag response';\n",
+            "const r = await fetch(API + '/chat/completions', { method: 'POST' });\nconst btn = 'Report inappropriate';\n",
+        ):
+            r = self.scan(rn_app({'src/chat.ts': snippet}))
+            self.quiet(r, 'IOS-AI-002')
+
+    def test_ai002_trap_unrelated_report_and_flag_words(self):
+        r = self.scan(rn_app({'src/chat.ts': (
+            "const r = await fetch(API + '/chat/completions', { method: 'POST' });\n"
+            "const featureFlag = true;\n"
+            "function sendCrashReport() {}\n"
+            "function weeklyReport() {}\n"
+            "function reportError(e: unknown) {}\n"
+        )}))
+        self.flagged(r, 'IOS-AI-002', file='src/chat.ts', line=1)
+
     def test_ai002_trap_comment_and_tests(self):
         r = self.scan(swift_app({'Demo/Feed.swift': '// api.createPost(text)\nlet createPostTitle = "New"\n',
                                  'DemoTests/FeedTests.swift': 'api.createPost("x")\n'}))

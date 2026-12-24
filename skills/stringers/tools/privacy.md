@@ -80,4 +80,4 @@ At most 25 lines:
 
 - **"I do not want to declare X"**: the label is theirs, but say what the code sends, with `file:line`; the honest way out is to remove that call. Offer it as a separate change.
 - **A new SDK or feature**: run round one again and report only what changed. The label can be edited without a new build.
-- **Code fixes** (consent screen, a complete deletion) are [preflight.md](preflight.md) and [security-audit.md](security-audit.md) work.
+- **Code fixes** (consent screen, a complete deletion) belong to [preflight.md](preflight.md).

@@ -78,6 +78,6 @@ Then stop. No file changes in this round, even when the message says "fix it".
 
 **Check it.** Take the message sentence by sentence and find the line of code behind each; delete what has none.
 
-Reply in this order, 200 words plus the message: what changed (`file:line`), what was checked and what was not, **do before you send** (deploy, upload the build, fill in the brackets), the message, where to paste it. For an appeal, say when to use it: after Apple's answer to the reply, not together with it.
+Reply in this order, max 120 words (200 Chinese characters) plus the pasted message block(s): one bullet per changed file (`file:line`), one line on what was checked and what was not, **do before you send** (deploy, upload the build, fill in the brackets), the message, where to paste it. Do not repeat Round 1 analysis. For an appeal, say when to use it: after Apple's answer to the reply, not together with it.
 
 If they want to appeal something you judged as a change, say once what in the code speaks against it, then write the strongest true version. If they ask for a sentence the app does not back, leave it out and say which one.

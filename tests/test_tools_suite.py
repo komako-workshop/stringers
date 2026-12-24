@@ -61,9 +61,11 @@ class TestToolRouting(unittest.TestCase):
         self.assertLess(self.skill.index('## Tool Commands'), self.skill.index('## Non-negotiable restraint'))
 
     def test_first_tools_exist(self):
-        for name in ('preflight', 'paywall', 'onboarding', 'pricing', 'review-notes', 'validate', 'security-audit',
+        for name in ('preflight', 'paywall', 'onboarding', 'pricing', 'validate',
                      'brand-style', 'screenshots', 'de-slop', 'icon', 'motion', 'appeal', 'privacy'):
             self.assertIn(name, tool_names())
+        for folded in ('review-notes', 'security-audit'):
+            self.assertNotIn(folded, tool_names())
 
     def test_every_tool_file_is_routed_and_every_route_resolves(self):
         routed = set(re.findall(r'\]\(tools/([a-z0-9-]+)\.md\)', self.block)) - {'README'}
@@ -161,21 +163,47 @@ class TestToolLinks(unittest.TestCase):
 class TestPreflightToolContract(unittest.TestCase):
     def setUp(self):
         self.text = read(os.path.join(TOOLS, 'preflight.md'))
+        self.reference = read(os.path.join(SKILL, 'references', 'preflight.md'))
 
-    def test_reuses_the_track_and_the_bundled_scanner(self):
+    def test_reuses_the_track_and_both_bundled_scanners(self):
         self.assertIn('(../references/preflight.md)', self.text)
         self.assertIn('python3 <skill-dir>/scripts/stringer-preflight .', self.text)
+        self.assertIn('python3 <skill-dir>/scripts/stringer-security .', self.text)
         self.assertIn('--metadata', self.text)
         self.assertIn('fastlane/metadata', self.text)
-        self.assertIn('never download it', self.text)
+        self.assertRegex(self.text, r'(?i)never download a scanner')
+        self.assertIn('never make requests to the live app, its database, or its API', self.text)
 
-    def test_report_contract(self):
+    def test_report_contract_and_outside_scan_limit(self):
         self.assertIn('Verdict: BLOCKED', self.text)
         self.assertRegex(self.text, r'Scanned \d+ files in \d+ms')
         positions = [self.text.index(s) for s in ('CRITICAL (', 'HIGH (', 'WARN (')]
         self.assertEqual(positions, sorted(positions))
-        for anchor in ('Rule ids', 'guideline numbers', 'Minimal fix', '**Complete.**', '**Nothing added.**',
-                       'preflight-ignore', '5 manual checks', 'all five', 'Reply in the language'):
+        for anchor in ('Rule ids', 'guideline numbers', 'Minimal fix', '**Complete.**', '**Strict boundary.**',
+                       'Outside the scan (at most 3)', 'preflight-ignore', '5 manual checks', 'all five',
+                       'Reply in the language'):
+            self.assertIn(anchor, self.text)
+
+    def test_folded_security_red_lines_keep_secrets_out_of_chat(self):
+        scan = read(os.path.join(SKILL, 'scripts', 'stringer-security'))
+        self.assertIn('**Never open a file that holds secrets**', self.text)
+        for part in ('READ THESE', 'CLEARED', 'NOT SEEN'):
+            self.assertIn('`%s`' % part, self.text)
+            self.assertIn("'%s (" % part, scan)
+        for anchor in ('Security red lines', 'Checked, fine', 'Only you can do', 'changing code does not un-leak them',
+                       'never edit a Supabase migration that may have run', 'never rewrite git history'):
+            self.assertIn(anchor, self.text)
+
+    def test_folded_review_notes_contract_and_unwired_stub_warning(self):
+        for heading in ('## What the app does', '## Test account', '## How to reach each feature', '## Permissions',
+                        '## Purchases & subscriptions', '## AI & third-party data', '## Anything unusual'):
+            self.assertIn(heading, self.reference)
+            self.assertNotIn(heading, self.text)
+        for placeholder in ('<DEMO_ACCOUNT_EMAIL>', '<DEMO_ACCOUNT_PASSWORD>'):
+            self.assertIn(placeholder, self.reference)
+            self.assertNotIn(placeholder, self.text)
+        for anchor in ('4,000 characters', 'TODO(you)', 'demo credentials always stay literal placeholders',
+                       'git status --porcelain', 'passes the static scan, but the feature is not live'):
             self.assertIn(anchor, self.text)
 
     def test_manual_checks_are_carried_over_from_the_scanner_not_restated(self):
@@ -358,53 +386,6 @@ class TestPricingToolContract(unittest.TestCase):
         self.assertIn('(paywall.md)', after)
 
 
-class TestReviewNotesToolContract(unittest.TestCase):
-    def setUp(self):
-        self.text = read(os.path.join(TOOLS, 'review-notes.md'))
-        self.reference = read(os.path.join(SKILL, 'references', 'preflight.md'))
-
-    def test_reuses_step_3_of_the_preflight_track_and_the_bundled_scanner(self):
-        self.assertIn('(../references/preflight.md)', self.text)
-        self.assertIn('Step 3', self.text)
-        self.assertIn('python3 <skill-dir>/scripts/stringer-preflight .', self.text)
-        self.assertIn('--metadata', self.text)
-        self.assertIn('(preflight.md)', self.text)            # blockers are handed to /preflight, not fixed here
-
-    def test_template_and_credential_rule_stay_in_the_reference(self):
-        # The seven headings and the placeholder rule have one home. The tool points at them.
-        for heading in ('## What the app does', '## Test account', '## How to reach each feature', '## Permissions',
-                        '## Purchases & subscriptions', '## AI & third-party data', '## Anything unusual'):
-            self.assertIn(heading, self.reference)
-            self.assertNotIn(heading, self.text)
-        for placeholder in ('<DEMO_ACCOUNT_EMAIL>', '<DEMO_ACCOUNT_PASSWORD>'):
-            self.assertIn(placeholder, self.reference)
-            self.assertNotIn(placeholder, self.text)
-        self.assertIn('Demo credentials are placeholders, always', self.text)
-
-    def test_writes_exactly_one_file_in_the_first_turn_and_proves_it(self):
-        intro = self.text[:self.text.index('## 1.')]
-        self.assertIn('writes `REVIEW_NOTES.md` in the first turn', intro)
-        self.assertIn('nothing else', intro)
-        self.assertGreaterEqual(self.text.count('git status --porcelain'), 2)      # round 1 and every later round
-        order = ['## 1. Read what a reviewer will touch', '## 2. Write `REVIEW_NOTES.md`', '## 3. Reply',
-                 '## After the user answers']
-        positions = [self.text.index(h) for h in order]
-        self.assertEqual(positions, sorted(positions))
-
-    def test_every_statement_comes_from_the_code_and_unknowns_stay_open(self):
-        for anchor in ('**Only what the code shows.**', '`TODO(you): <the exact question>`', 'plausible guess',
-                       '**Missing things are not papered over.**', 'Only you can fill these in',
-                       'What the notes cannot fix', 'Reply in the language', 'in English'):
-            self.assertIn(anchor, self.text)
-
-    def test_later_turns_cover_facts_rewrites_and_disagreement_without_touching_code(self):
-        after = self.text[self.text.index('## After the user answers'):]
-        for anchor in ('They supply facts', 'the placeholders stay', 'They ask for a rewrite',
-                       'They disagree with something the code shows', 'with file and line',
-                       'They ask to fix a blocker', 'changes `REVIEW_NOTES.md` only'):
-            self.assertIn(anchor, after)
-
-
 class TestAppealToolContract(unittest.TestCase):
     def setUp(self):
         self.text = read(os.path.join(TOOLS, 'appeal.md'))
@@ -441,8 +422,9 @@ class TestAppealToolContract(unittest.TestCase):
 
     def test_the_letter_claims_only_what_the_code_backs(self):
         letter = self.text[self.text.index('## 4.'):]
-        for anchor in ('max 150 words', 'max 250 words', 'one thing the Board can do in a minute', '`[build number]`', 'sentence by sentence',
-                       'Never write "tested", "fixed" or "deployed"', 'do before you send'):
+        for anchor in ('max 150 words', 'max 250 words', 'max 120 words (200 Chinese characters)',
+                       'Do not repeat Round 1 analysis', 'one thing the Board can do in a minute', '`[build number]`',
+                       'sentence by sentence', 'Never write "tested", "fixed" or "deployed"', 'do before you send'):
             self.assertIn(anchor, letter)
 
 
@@ -949,43 +931,6 @@ OFFLINE_RUNNER = (
     "socket.socket = socket.create_connection = socket.getaddrinfo = blocked\n"
     "sys.argv = sys.argv[1:]\n"
     "runpy.run_path(sys.argv[0], run_name='__main__')\n")
-
-
-class TestSecurityAuditToolContract(unittest.TestCase):
-    def setUp(self):
-        self.text = read(os.path.join(TOOLS, 'security-audit.md'))
-
-    def test_runs_the_bundled_scan_and_never_reaches_a_live_system(self):
-        self.assertIn('python3 <skill-dir>/scripts/stringer-security .', self.text)
-        self.assertIn('No request to the live app, its database, or its API', self.text)
-        self.assertRegex(self.text, r'Do not deploy, push a migration, or run anything that reaches the live project')
-        self.assertNotRegex(self.text, r'\bcurl\b')
-
-    def test_secrets_stay_out_of_the_chat(self):
-        self.assertIn('**Never open a file that holds secrets**', self.text)
-        self.assertIn('only the first characters', self.text)
-
-    def test_report_leads_with_the_verdict_and_ranks_by_damage(self):
-        report = self.text[self.text.index('## 3. Report'):self.text.index('## 4. Stop and ask')]
-        positions = [report.index(s) for s in ("Don't ship yet", 'Fix before launch', 'Fix soon', 'Can wait', 'Checked, fine',
-                                               'Could not check', 'Only you can do', 'Which ones should I fix?')]
-        self.assertEqual(positions, sorted(positions))
-        for anchor in ('Reply in the language', '**The title is the consequence**', '**Order by damage.**', 'changing the code does not un-leak it'):
-            self.assertIn(anchor, report)
-
-    def test_names_the_four_parts_the_scan_prints(self):
-        scan = read(os.path.join(SKILL, 'scripts', 'stringer-security'))
-        for part in ('READ THESE', 'CLEARED', 'NOT SEEN'):
-            self.assertIn('`%s`' % part, self.text)
-            self.assertIn("'%s (" % part, scan)
-
-    def test_stops_before_any_edit_and_then_fixes_only_what_was_approved(self):
-        stop = self.text[self.text.index('## 4. Stop and ask'):self.text.index('## After the user answers')]
-        self.assertIn('and wait', stop)
-        self.assertIn('Edit nothing before the answer', stop)
-        after = self.text[self.text.index('## After the user answers'):]
-        for anchor in ('only the approved numbers', 'never edit one that may have run', 'never rewrite git history', 'run the scan again', 'revoke the old key'):
-            self.assertIn(anchor, after)
 
 
 class TestPrivacyToolContract(unittest.TestCase):

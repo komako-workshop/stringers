@@ -158,8 +158,9 @@ SIGNALS = [
                      r'ai[_-]?privacy|ai[_-]?(?:data[_-]?)?disclosure', 'ic'),
     ('m_terms', r'terms[-_ ]?of[-_ ]?(?:service|use)|\beula\b|stdeula|terms[-_]?url|/terms\b', 'ic'),
     ('m_privacy', r'privacy[-_ ]?policy|privacy[-_]?url|/privacy\b', 'ic'),
-    ('m_moderation', r'report[_]?(?:user|content|post|message|abuse)|block[_]?user|flag[_]?(?:content|post|message)|'
-                     r'moderation|mute[_]?user', 'ic'),
+    ('m_moderation', r'report[-_ ]?(?:this[-_ ]?)?(?:user|content|post|comment|message|abuse|result|response|output|issue|inappropriate|harmful|offensive|ai)|'
+                     r'block[-_ ]?user|flag[-_ ]?(?:this[-_ ]?)?(?:user|content|post|comment|message|abuse|result|response|output|inappropriate|harmful|offensive)|'
+                     r'moderation|mute[-_ ]?user', 'ic'),
     ('m_iap', r'\bStoreKit\b|RevenueCat|\bPurchases\.(?:shared|configure)|react-native-iap|expo-iap|'
               r'in_app_purchase|SKPaymentQueue|Product\.purchase|react-native-purchases|purchases_flutter', ''),
     # ---- Required Reason API categories
