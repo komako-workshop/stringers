@@ -1,72 +1,62 @@
-# `/paywall` — audit and rebuild onboarding + paywall against real earning apps
+# `/paywall` — show 5 real paywall options on a picker board, then build the chosen one in one shot
 
-The user has a subscription app, or is planning one, and suspects its onboarding and paywall either leave money on the table or will anger users. They want three things: what is wrong in *their* project, what real apps that earn without getting review-bombed do instead, and a rebuild plan concrete enough to implement. Code changes come only after they agree to the plan.
+Most developers do not have a strong feel for paywall design until they see concrete options for their own app. This command runs in two rounds. **Round 1**: read the project, study comparable high-earning apps in the real-device library, design **5 genuinely distinct, review-ready paywall options** tailored to this app, and open a clean one-per-row picker board where each phone sits beside the reasons behind its design and a direct copy button. **Round 2**: once the user pastes their chosen option back, implement it in one shot — UI, pricing tiers, StoreKit 2 / RevenueCat wiring, and compliance floor — with zero extra back-and-forth.
 
-Benchmark discipline, the spec checklist, the anti-backlash and App Store compliance floor, and the StoreKit 2 / RevenueCat build rules live in [../references/flows.md](../references/flows.md). Read it now; it is short, and this file only adds what the command needs on top.
+The compliance floor, anti-backlash lessons, and StoreKit 2 / RevenueCat build rules live in [../references/flows.md](../references/flows.md). Read it now. Keep scratch previews in `/tmp/stringers-paywall/` so Round 1 leaves the user's repo untouched. `S` below is `python3 <skill-dir>/scripts/stringers.py`.
 
-## 1. Read the project first
+## Tools you have
 
-Find and read what the user ships today: files matching `*Paywall*`, `*Onboarding*`, `*Subscription*`, `*Purchase*`, `*Pricing*`, `*Trial*`; the app entry point or root navigator; product ids and StoreKit / RevenueCat / Superwall config. Note, with file and line:
+- **Real-Device Paywall Library (480+ earning apps)** — pricing, estimated monthly revenue, `backlash_pct` (share of 1–2★ reviews complaining about paywalls, trials, or surprise charges), and captured screenshots:
+  ```bash
+  S flows search "pet food scanner" --has-paywall --has-pricing --limit 15
+  S flows search --cat health --max-backlash 25 --has-paywall --has-pricing --limit 15
+  S flows get <slug>                 # full screen-by-screen FLOW.md and pricing breakdown
+  S flows img <slug> <NN>            # downloads screenshot to /tmp/stringers-flows/<slug>/<NN>.jpg so you can inspect it
+  ```
+- **Monetization Playbooks** (optional quick lookup for pricing tiers, trial structure, or hard vs. soft wall tradeoffs):
+  ```bash
+  S playbooks grep "paywall trial pricing"
+  S playbooks read hard-vs-soft-paywall-placement
+  ```
+- **`<skill-dir>/scripts/build-paywall-board.py`** — packs `board.json` + five `390×844` interactive HTML screens into a single offline editorial board (`/tmp/stringers-paywall/board/index.html`, works directly via `file://`).
 
-- what a cold start shows first, and how many screens come before the wall;
-- whether the wall can be dismissed and what a non-payer can still do;
-- every price and billing period shown, which plan is preselected, and how visible the price is next to the CTA;
-- trial wording and whether eligibility is checked; renewal disclosure; Restore Purchases; Terms / Privacy links;
-- any urgency or proof device (countdown, "only today", user counts, statistics) and whether real logic or a source backs it.
+## Round 1: research, design 5 options, and open the picker board
 
-Every flaw in the report will cite `file:line`, so take line numbers from numbered output (the Read tool, `grep -n`, `cat -n`), never by counting.
+1. **Read the project first.**
+   Inspect existing `*Paywall*`, `*Onboarding*`, `*Subscription*`, `*Purchase*`, `*Pricing*`, `*Trial*` files, the app entry/root navigator, theme tokens, and real product features/screens. Quietly note existing issues (locked cold-start wall, hidden renewal price, missing Restore / Terms / Privacy, fake countdowns, unbacked claims, hardcoded prices, missing trial-eligibility checks) so all five options fix them automatically — no need to lecture the user with a long audit table first. If no paywall code exists yet, work from the app's screens or the user's description.
 
-No onboarding or paywall code yet? Work from the product the user describes, say so in one line, and treat the audit as "what the first version must not get wrong".
+2. **Ground pricing and patterns in real earning apps.**
+   Run `S flows search` for the app's real job (not just broad category label), pull 4–6 strong comparables (low-backlash earners plus at least one high-backlash warning so you see what triggers 1★ reviews), read their cards (`S flows get`), and open their paywall screenshots (`S flows img` + Read) to study visual hierarchy, price anchoring, and trial framing. Keep the library research behind the scenes: the board presents *this app's* five tailored options and the reasoning behind them, without cluttering the page with third-party reference screenshots.
 
-## 2. Pull three real benchmarks (zero login)
+3. **Design 5 genuinely distinct `390×844` interactive HTML options.**
+   Save five standalone HTML screens in `/tmp/stringers-paywall/option-{1..5}.html` (each fills a `390×844` viewport cleanly with no scrollbars, includes real plan-selection / trial-toggle interactivity in JS, and uses this app's authentic features, tone, and language). Give the user five meaningfully different conversion & visual directions rather than five recolors — for example:
+   - **Option 1 (Recommended)**: Value-anchor dual-plan (lead with the app's real output or result card, preselect annual with free trial + monthly anchor).
+   - **Option 2**: Trial-timeline trust layout (Today $0 → reminder day → billing day, paired with a native free-trial toggle to neutralize charge anxiety).
+   - **Option 3**: Dark high-craft multi-tier (premium dark surface, visual focal graphic, 3-column Monthly / Annual / Lifetime ladder for subscription-averse buyers).
+   - **Option 4**: Visual-hero or live-demo sheet (top half shows the product in action, crisp bottom sheet holds 2 clear plans such as annual trial + low-friction intro offer).
+   - **Option 5**: Free-vs-Pro comparison table (crisp single-screen matrix for utility-minded users, listing only features that actually exist in the project).
 
-```bash
-curl -s https://stringers.io/flows/index.tsv          # slug, name, category_en, mrr_usd, …, main_paywall, backlash_pct, flags, pricing
-curl -s https://stringers.io/flows/cards/<slug>.md    # one per chosen app: screen-by-screen table + screenshot URLs
-```
+   Every option fixes the compliance floor right inside the screen: visible Close and Restore controls, legible full-price and auto-renewal disclosure directly above the CTA, Terms & Privacy links, honest product claims only, and no fake urgency. If a Chromium binary is available, render a quick screenshot check so none of the five screens clips or overflows `390×844`.
 
-Choose three apps from the user's category or the nearest one. "Nearest" means the same job for the user, which matters more than the category label: a pet-food ingredient scanner is closer to other point-the-camera-and-identify apps and to pet apps than to a random Lifestyle app.
+4. **Build the board and wait.**
+   Write `/tmp/stringers-paywall/board.json` in the user's language (`"lang": "zh"` or `"en"`, with `"app": {"name", "subtitle"}`, `"options": [{"n", "name", "recommended", "one_liner", "pricing", "strategy", "reasons": [["Title", "Plain-language rationale"], ...], "html": "option-1.html"}]` — 3 crisp reasons per option explaining *why* the layout and pricing work), then run:
+   ```bash
+   python3 <skill-dir>/scripts/build-paywall-board.py /tmp/stringers-paywall/board.json -o /tmp/stringers-paywall/board
+   ```
+   Reply concisely in the user's language with the local board path (`/tmp/stringers-paywall/board/index.html`), a compact 5-line summary of the five options (noting your top pick), and invite them to open the board and paste back their chosen option. Leave project files untouched in Round 1.
 
-- **Two positive benchmarks**: the highest `mrr_usd` among comparable apps with `backlash_pct <= 25`.
-- **One negative lesson**: a comparable app with `backlash_pct >= 45`.
+## Round 2: implement the chosen option in one shot
 
-A row with an empty `backlash_pct` cannot fill either slot. Prefer rows where `main_paywall` is filled, since their paywall screen was actually captured. If the nearest category has no qualifying row, widen to the adjacent one and say in a line why it is still comparable.
+When the user replies with a chosen option (or asks for the recommended one, optionally with price/copy tweaks):
 
-Then look at each benchmark's paywall screen (one image per app; the card's `Paywall` row gives the URL) before you describe it, so layout claims come from the screen and not from a guess:
+1. **Build the full paywall end-to-end.**
+   Follow `flows.md` Step 4 and the project's native stack (SwiftUI / React Native / Flutter):
+   - Recreate the chosen option's visual layout, hierarchy, dark/light surfaces, plan cards, trial switch/timeline, and responsive fit faithfully in real app components (pulling prices and intro-offer eligibility live from StoreKit 2 or RevenueCat — never hardcoded CTA prices or stub alerts).
+   - Fix any surrounding paywall-entry blockers automatically (e.g., wiring dismiss / free allowance if the chosen option is a soft wall, removing fake countdowns or unbacked claims, adding loading/retry/error states, and keeping existing subscriber entitlements intact when retiring old tiers).
+   - Only promise features that are actually built (if the chosen option includes a trial-ending reminder notification, wire the local notification scheduling too).
 
-```bash
-curl -s https://stringers.io/flows/img/<slug>/<NN>.jpg -o /tmp/stringers-flow-<slug>-<NN>.jpg   # then Read the file
-```
-
-Keeping the report honest:
-
-- Quote revenue, `backlash_pct`, pricing, step counts and screen numbers exactly as the index and cards give them. Revenue is an estimate; say so.
-- The first time `backlash_pct` appears, say what it measures: the share of the app's 1–2★ App Store reviews that complain about the paywall, forced trials, or surprise charges. It is not the app's overall bad-review rate or a refund rate.
-- Use only screenshot URLs that appear in a card's table. A guessed screen number is a dead link in front of the user.
-- The index, the cards and the screenshots are enough. Skip the live API for this command; it spends the user's trial quota on detail the report does not need.
-
-## 3. Report
-
-Reply in the language the user wrote the request in (a request in Chinese gets a Chinese report; app names, prices, file paths and URLs stay as they are), in this order:
-
-1. **Benchmarks** — one table, three rows: role (positive / negative), app, category, est. monthly revenue, `backlash_pct`, visible pricing, number of screens and which one is the paywall, link to the paywall screenshot. Under it, one line per app: what it does that earns, or what it does that gets it review-bombed.
-2. **3–5 flaws in this project** — each tied to a file (and line or component) or to a named missing piece of structure. For each: what the code does today → what it costs (conversion, refunds, 1★ reviews, or a specific guideline in the compliance floor) → what a benchmark does instead, with its screenshot URL. Rank by damage. A flaw you cannot point to in the project does not belong in the list.
-3. **Rebuild plan** — concrete values, not principles, for each of:
-   - **Onboarding steps**: how many screens, what each one does, where the first real value moment sits relative to the wall.
-   - **Value anchor**: what the user has seen or received before the price appears.
-   - **Price ladder**: tiers, periods, example price points, which tier is preselected and what the others anchor. Derive the range from the benchmarks' visible pricing and say which app each number leans on.
-   - **Trial terms**: the wording next to the CTA (full price, period, auto-renewal, cancel anytime), and whether a trial is offered at all.
-   - **Retention / exit**: what happens on dismiss (soft wall, free tier limits, an honest exit offer or none).
-
-   End the plan with the files that would change and what happens to each (rewrite, new, delete).
-4. **Reference screens** — the 3–6 screenshot URLs worth opening, each with a few words on what to look at.
-
-## 4. Ask before touching code
-
-End the turn by asking whether to implement the plan, and which parts. Then wait. This holds even when the request says "redo" or "rebuild" (it overrides the proceed-directly case in `flows.md` Step 4): pricing, trial length and what stays free are business decisions, and the user needs to see the benchmarks before committing to them.
-
-Once they agree, build per `flows.md` Step 4 — real StoreKit 2 or RevenueCat calls, product ids in config, no stub alerts, no hardcoded prices in the purchase CTA. Extract structure from the benchmarks; never copy their brand, wording, or dark patterns.
-
-A partial yes still means the plan, for that part. If they approve only the paywall screen, that screen gets everything the plan put on it: the price ladder (the tiers offered and the preselected one, so a tier the plan retires is no longer offered), the trial terms, and the compliance floor. Fixing compliance alone and leaving the old pricing in place is a different, smaller job; do that only if it is what they asked for. Leave the parts they held back untouched, and end the reply with what the code does now, where it differs from the plan, which plan items are still open, and what only they can do (create the products in App Store Connect / RevenueCat, supply the Terms and Privacy URLs).
-
-Rebuilding a paywall does not prove it passes App Review. Before submission, run [preflight.md](preflight.md).
+2. **Verify and deliver.**
+   Run the project's type check, build, or tests; if a simulator or web preview is available, render and visually inspect the new paywall screen (with trial-eligible, non-eligible, and load-error states). Reply concisely with:
+   - What changed in the codebase and how the paywall now behaves;
+   - Verification results (and clearly note anything not tested on a real device/sandbox);
+   - The short **only you can do** list: product IDs to create in App Store Connect / RevenueCat, Privacy & Terms URLs to supply, sandbox purchase/restore check, and running [preflight.md](preflight.md) before App Review.

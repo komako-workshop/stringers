@@ -164,7 +164,7 @@ class TestToolLinks(unittest.TestCase):
 
     def test_finalized_tools_fetch_stringers_data_through_the_cli(self):
         # The other tools still carry raw URLs while they are being iterated on; move them here as they switch.
-        for name in ('screenshots', 'brand-style', 'preflight', 'privacy', 'appeal'):
+        for name in ('screenshots', 'brand-style', 'preflight', 'privacy', 'appeal', 'paywall'):
             text = read(os.path.join(TOOLS, name + '.md'))
             self.assertNotRegex(text, r'curl[^\n]*stringers\.io', name)
             self.assertNotRegex(text, r'stringers\.io/mcp', name)
@@ -244,40 +244,106 @@ class TestPaywallToolContract(unittest.TestCase):
     def setUp(self):
         self.text = read(os.path.join(TOOLS, 'paywall.md'))
 
-    def test_reuses_the_flows_track_and_the_zero_login_library(self):
+    def test_reuses_flows_track_cli_and_board_builder(self):
         self.assertIn('(../references/flows.md)', self.text)
-        for url in ('curl -s https://stringers.io/flows/index.tsv', 'curl -s https://stringers.io/flows/cards/<slug>.md',
-                    'https://stringers.io/flows/img/<slug>/<NN>.jpg'):
-            self.assertIn(url, self.text)
+        self.assertIn('python3 <skill-dir>/scripts/stringers.py', self.text)
+        self.assertIn('S flows search', self.text)
+        self.assertIn('S flows get <slug>', self.text)
+        self.assertIn('S flows img <slug> <NN>', self.text)
+        self.assertIn('<skill-dir>/scripts/build-paywall-board.py', self.text)
 
-    def test_steps_come_in_contract_order(self):
-        order = ['## 1. Read the project first', '## 2. Pull three real benchmarks', '## 3. Report',
-                 '## 4. Ask before touching code']
+    def test_two_round_five_option_board_then_one_shot_build(self):
+        order = ['## Tools you have', '## Round 1: research, design 5 options, and open the picker board',
+                 '## Round 2: implement the chosen option in one shot']
         positions = [self.text.index(h) for h in order]
         self.assertEqual(positions, sorted(positions))
-        self.assertIn('No onboarding or paywall code yet?', self.text)
+        self.assertIn('5 genuinely distinct', self.text)
+        self.assertIn('390×844', self.text)
+        self.assertIn('/tmp/stringers-paywall/board/index.html', self.text)
+        self.assertIn('Leave project files untouched in Round 1', self.text)
+        self.assertIn('in one shot', self.text)
+        self.assertIn('(preflight.md)', self.text)
 
-    def test_benchmark_discipline_two_clean_one_warning(self):
-        self.assertIn('**Two positive benchmarks**', self.text)
-        self.assertIn('`backlash_pct <= 25`', self.text)
-        self.assertIn('**One negative lesson**', self.text)
-        self.assertIn('`backlash_pct >= 45`', self.text)
-        self.assertIn('empty `backlash_pct` cannot fill either slot', self.text)
-        self.assertRegex(self.text, r'not the app\'s overall bad-review rate or a refund rate')
-        self.assertIn('Use only screenshot URLs that appear in a card', self.text)
+    def test_board_stays_focused_without_third_party_screenshots(self):
+        self.assertIn('without cluttering the page with third-party reference screenshots', self.text)
+        self.assertIn('StoreKit 2 or RevenueCat', self.text)
+        self.assertIn('only you can do', self.text)
 
-    def test_report_is_tied_to_the_project_and_covers_the_five_rebuild_parts(self):
-        self.assertIn('**3–5 flaws in this project**', self.text)
-        self.assertIn('`file:line`', self.text)
-        for part in ('**Onboarding steps**', '**Value anchor**', '**Price ladder**', '**Trial terms**',
-                     '**Retention / exit**', '**Reference screens**', 'Reply in the language'):
-            self.assertIn(part, self.text)
 
-    def test_asks_before_touching_code_even_on_a_rebuild_request(self):
-        ask = self.text[self.text.index('## 4. Ask before touching code'):]
-        self.assertIn('Then wait', ask)
-        self.assertIn('overrides the proceed-directly case in `flows.md` Step 4', ask)
-        self.assertIn('(preflight.md)', ask)
+class TestBuildPaywallBoard(unittest.TestCase):
+    SCRIPT = os.path.join(SKILL, 'scripts', 'build-paywall-board.py')
+
+    def _make_png_1x1(self, path):
+        # Minimal valid 1x1 PNG
+        raw = b'\x00\xff\x00\x00'
+        def chunk(tag, data):
+            return struct.pack('>I', len(data)) + tag + data + struct.pack('>I', zlib.crc32(tag + data) & 0xffffffff)
+        png = (b'\x89PNG\r\n\x1a\n' +
+               chunk(b'IHDR', struct.pack('>IIBBBBB', 1, 1, 8, 2, 0, 0, 0)) +
+               chunk(b'IDAT', zlib.compress(raw)) +
+               chunk(b'IEND', b''))
+        with open(path, 'wb') as f:
+            f.write(png)
+
+    def test_builds_offline_five_option_board_with_inlined_images_and_direct_copy(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self._make_png_1x1(os.path.join(tmp, 'hero.png'))
+            options = []
+            for i in range(1, 6):
+                opt_html = f'<!doctype html><html><body><img src="hero.png"><button>Plan {i}</button></body></html>'
+                with open(os.path.join(tmp, f'option-{i}.html'), 'w', encoding='utf-8') as f:
+                    f.write(opt_html)
+                options.append({
+                    'n': i,
+                    'name': f'方案名称 {i}',
+                    'recommended': i == 1,
+                    'one_liner': f'一句话说明 {i}',
+                    'pricing': ['$39.99/年 含 7 天免费试用', '$9.99/月'],
+                    'strategy': ['先免费用 3 次', '随时可关'],
+                    'reasons': [['理由一', '具体说明一'], ['理由二', '具体说明二'], ['理由三', '具体说明三']],
+                    'html': f'option-{i}.html',
+                })
+            manifest = os.path.join(tmp, 'board.json')
+            with open(manifest, 'w', encoding='utf-8') as f:
+                json.dump({'lang': 'zh', 'app': {'name': 'PurrScan', 'subtitle': '猫粮成分扫描'}, 'options': options}, f)
+            out_dir = os.path.join(tmp, 'board')
+            res = subprocess.run([sys.executable, self.SCRIPT, manifest, '-o', out_dir], capture_output=True, text=True)
+            self.assertEqual(res.returncode, 0, res.stderr)
+            out_file = os.path.join(out_dir, 'index.html')
+            self.assertTrue(os.path.isfile(out_file))
+            html = read(out_file)
+            self.assertEqual(html.count('<article class="set"'), 5)
+            self.assertEqual(html.count('data-copy="'), 5)
+            self.assertIn('复制这套方案', html)
+            self.assertIn('data:image/png;base64,', html)
+            self.assertIn('sandbox="allow-scripts"', html)
+            self.assertNotIn('class="bar"', html)
+            self.assertNotIn('放大看屏', html)
+            self.assertNotIn('真机原图', html)
+
+    def test_english_board_chrome(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            manifest = os.path.join(tmp, 'board.json')
+            with open(manifest, 'w', encoding='utf-8') as f:
+                json.dump({
+                    'lang': 'en',
+                    'app': {'name': 'PurrScan'},
+                    'options': [{
+                        'n': 1, 'name': 'Value Anchor', 'recommended': True,
+                        'one_liner': 'Lead with the scan score.',
+                        'pricing': ['$39.99/yr (7-day trial)', '$9.99/mo'],
+                        'strategy': ['3 free scans first', 'Dismissible'],
+                        'reasons': [['Lead with value', 'Shows real score first.']],
+                        'html_content': '<!doctype html><html><body>OK</body></html>',
+                    }],
+                }, f)
+            res = subprocess.run([sys.executable, self.SCRIPT, manifest], capture_output=True, text=True)
+            self.assertEqual(res.returncode, 0, res.stderr)
+            html = read(os.path.join(tmp, 'board', 'index.html'))
+            self.assertIn('<html lang="en">', html)
+            self.assertIn('Pick a paywall', html)
+            self.assertIn('Copy this option', html)
+            self.assertIn('Why this design works', html)
 
 
 class TestOnboardingToolContract(unittest.TestCase):
