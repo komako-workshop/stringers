@@ -70,7 +70,7 @@ class TestToolRouting(unittest.TestCase):
 
     def test_first_tools_exist(self):
         for name in ('preflight', 'paywall', 'onboarding', 'pricing', 'validate',
-                     'brand-style', 'screenshots', 'de-slop', 'icon', 'motion', 'appeal', 'privacy'):
+                     'ui-inspire', 'brand-style', 'screenshots', 'de-slop', 'icon', 'motion', 'appeal', 'privacy'):
             self.assertIn(name, tool_names())
         for folded in ('review-notes', 'security-audit'):
             self.assertNotIn(folded, tool_names())
@@ -164,7 +164,7 @@ class TestToolLinks(unittest.TestCase):
 
     def test_finalized_tools_fetch_stringers_data_through_the_cli(self):
         # The other tools still carry raw URLs while they are being iterated on; move them here as they switch.
-        for name in ('screenshots', 'brand-style', 'preflight', 'privacy', 'appeal', 'paywall', 'onboarding'):
+        for name in ('screenshots', 'brand-style', 'ui-inspire', 'preflight', 'privacy', 'appeal', 'paywall', 'onboarding'):
             text = read(os.path.join(TOOLS, name + '.md'))
             self.assertNotRegex(text, r'curl[^\n]*stringers\.io', name)
             self.assertNotRegex(text, r'stringers\.io/mcp', name)
@@ -1344,6 +1344,115 @@ class TestDeSlopToolContract(unittest.TestCase):
         self.assertIn('inventory', self.section(1))
         self.assertRegex(self.section(6), r'walk the inventory control by control')
         self.assertIn('Anything missing goes back in', self.section(6))
+
+
+class TestUiInspireToolContract(unittest.TestCase):
+    def setUp(self):
+        self.text = read(os.path.join(TOOLS, 'ui-inspire.md'))
+
+    def test_reuses_design_track_styles_cli_and_board_builder(self):
+        self.assertIn(route('ui-inspire'), routing_block())
+        for link in ('(../references/design.md)', '(../references/craft-floor.md)', '(../references/mobile-stacks.md)',
+                     '(brand-style.md)', '(de-slop.md)'):
+            self.assertIn(link, self.text)
+        self.assertIn('python3 <skill-dir>/scripts/stringers.py', self.text)
+        for call in ('S styles search', 'S styles sheet', 'S styles get <slug>', 'S styles ref <slug>'):
+            self.assertIn(call, self.text)
+        self.assertIn('<skill-dir>/scripts/build-ui-inspire-board.py', self.text)
+
+    def test_two_round_five_option_board_with_gallery_fallback_then_one_shot_build(self):
+        order = ['## Tools you have',
+                 '## Round 1: search all 452 styles, dress your real home screen in 5 directions, and open the board',
+                 '## Round 2: lock `DESIGN.md` and rebuild in one shot']
+        positions = [self.text.index(h) for h in order]
+        self.assertEqual(positions, sorted(positions))
+        self.assertIn('452-style', self.text)
+        self.assertIn('390×844', self.text)
+        self.assertIn('/tmp/stringers-ui-inspire/board/index.html', self.text)
+        self.assertIn('?pick=', self.text)
+        self.assertIn('Leave all project files untouched in Round 1', self.text)
+        self.assertIn('S styles get <slug> -o DESIGN.md', self.text)
+        self.assertIn('## Project overrides', self.text)
+
+
+class TestBuildUiInspireBoard(unittest.TestCase):
+    SCRIPT = os.path.join(SKILL, 'scripts', 'build-ui-inspire-board.py')
+
+    def _make_png_1x1(self, path):
+        raw = b'\x00\xff\x00\x00'
+        def chunk(tag, data):
+            return struct.pack('>I', len(data)) + tag + data + struct.pack('>I', zlib.crc32(tag + data) & 0xffffffff)
+        png = (b'\x89PNG\r\n\x1a\n' +
+               chunk(b'IHDR', struct.pack('>IIBBBBB', 1, 1, 8, 2, 0, 0, 0)) +
+               chunk(b'IDAT', zlib.compress(raw)) +
+               chunk(b'IEND', b''))
+        with open(path, 'wb') as f:
+            f.write(png)
+
+    def test_builds_offline_five_option_board_with_swatches_inlined_assets_and_pick_fallback(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self._make_png_1x1(os.path.join(tmp, 'app.png'))
+            options = []
+            for i, slug in enumerate(('spine-still', 'cinder-wall', 'iris-rungs', 'coral-cadence', 'noon-plinth'), 1):
+                with open(os.path.join(tmp, f'option-{i}.html'), 'w', encoding='utf-8') as f:
+                    f.write(f'<!doctype html><html><body><img src="app.png"><h1>Preview {i}</h1></body></html>')
+                options.append({
+                    'n': i,
+                    'name': f'方案 {i}',
+                    'slug': slug,
+                    'recommended': i == 1,
+                    'mode': 'light' if i % 2 else 'dark',
+                    'palette': [['画布', '#FAF9F5'], ['墨色', '#1C1C1C'], ['点睛', '#DE3B26']],
+                    'traits': 'paper · condensed',
+                    'one_liner': f'一句话风格总结 {i}',
+                    'reasons': [['贴合点一', '具体说明一'], ['贴合点二', '具体说明二']],
+                    'html': f'option-{i}.html',
+                })
+            manifest = os.path.join(tmp, 'board.json')
+            with open(manifest, 'w', encoding='utf-8') as f:
+                json.dump({
+                    'lang': 'zh',
+                    'app': {'name': '什么值得做', 'subtitle': '独立开发者出海雷达'},
+                    'pick_slugs': ['spine-still', 'cinder-wall', 'iris-rungs', 'coral-cadence', 'noon-plinth', 'hard-cut'],
+                    'options': options,
+                }, f)
+            out_dir = os.path.join(tmp, 'board')
+            res = subprocess.run([sys.executable, self.SCRIPT, manifest, '-o', out_dir], capture_output=True, text=True)
+            self.assertEqual(res.returncode, 0, res.stderr)
+            out_file = os.path.join(out_dir, 'index.html')
+            self.assertTrue(os.path.isfile(out_file))
+            html = read(out_file)
+            self.assertEqual(html.count('<article class="set"'), 5)
+            self.assertEqual(html.count('data-copy="'), 5)
+            self.assertIn('复制这套方案', html)
+            self.assertIn('data:image/png;base64,', html)
+            self.assertIn('https://stringers.io/styles/?s=spine-still', html)
+            self.assertIn('https://stringers.io/styles/?pick=spine-still,cinder-wall,iris-rungs,coral-cadence,noon-plinth,hard-cut', html)
+            self.assertIn('逛全部 452 套', html)
+            self.assertIn('#FAF9F5', html)
+
+    def test_english_board_chrome_and_default_pick_fallback(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            manifest = os.path.join(tmp, 'board.json')
+            with open(manifest, 'w', encoding='utf-8') as f:
+                json.dump({
+                    'lang': 'en',
+                    'app': {'name': 'Stringers'},
+                    'options': [{
+                        'n': 1, 'name': 'Editorial Paper', 'slug': 'spine-still', 'recommended': True,
+                        'mode': 'light+dark', 'palette': [['Canvas', '#FAF9F5']], 'traits': 'paper',
+                        'one_liner': 'Crisp magazine list hierarchy.',
+                        'reasons': [['Fits dense feeds', 'Tabular numbers line up cleanly.']],
+                        'html_content': '<!doctype html><html><body>OK</body></html>',
+                    }],
+                }, f)
+            res = subprocess.run([sys.executable, self.SCRIPT, manifest], capture_output=True, text=True)
+            self.assertEqual(res.returncode, 0, res.stderr)
+            html = read(os.path.join(tmp, 'board', 'index.html'))
+            self.assertIn('<html lang="en">', html)
+            self.assertIn('Pick an app look', html)
+            self.assertIn('Copy this direction', html)
+            self.assertIn('https://stringers.io/en/styles/?pick=spine-still', html)
 
 
 if __name__ == '__main__':

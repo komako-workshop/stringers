@@ -81,6 +81,18 @@ FILES = {
     '/flows/cards/kindfit.md': '# Kind Fit FLOW\n| 01 | Hook |\n',
     '/flows/img/kindfit/05.jpg': JPG,
     '/flows/img/kindfit/06.jpg': '<html>not an image</html>',
+    '/styles/index.tsv': tsv(
+        ('slug', 'tier', 'mode', 'variants', 'accent', 'skeleton', 'mood', 'material', 'typeface', 'reskin_fits'),
+        ('spine-still', 'S', 'light', 'light+dark', '#1C1C1C', 'editorial-list,timeline-tracker', 'editorial,bold', 'paper', 'condensed', 'poster still + condensed title + dated schedule list'),
+        ('cinder-wall', 'S', 'dark', 'light+dark', '#0B0C0E', 'atmosphere-media', 'bold,warm', 'photo-poster', 'condensed', 'dimmed cover-wall backdrop + shouted headline'),
+        ('honeyglass-rings', 'A', 'dark', 'dark', '#FDB751', 'data-console,hero-metric', 'warm,technical', 'glass', 'mono', 'spatial zone blobs with levels + preset switcher'),
+        ('native', 'S', 'light', 'light+dark', '#007AFF', 'editorial-list', 'calm', 'native', 'sans', 'stock ios')),
+    '/styles/cards/spine-still.md': '# Spine Still DESIGN.md\nCanvas `#FAF9F5`\n',
+    '/styles/refs/spine-still.jpg': JPG + b'spine',
+    '/styles/assets/cinder-wall-cover.webp': b'RIFF0000WEBPVP8 cover',
+    '/styles/assets/cinder-wall-feed.webp': b'RIFF0000WEBPVP8 feed',
+    '/styles/assets/cinder-wall-stats.webp': b'RIFF0000WEBPVP8 stats',
+    '/styles/assets/cinder-wall-detail.webp': b'RIFF0000WEBPVP8 detail',
     '/brands/index.md': '# 品牌\n\n### 开发 & AI\n\nLinear (`linear`)、Fly.io (`fly-io`)\n\n### 生活\n\nAesop (`aesop`)\n',
     '/en/brands/index.md': '# Brands\n\n### Dev & AI\n\nLinear (`linear`), Fly.io (`fly-io`)\n\n### Living\n\nAesop (`aesop`)\n',
     '/brands/md/linear.md': 'zh spec', '/brands/md-en/linear.md': 'en spec', '/brands/md/aesop.md': 'only spec',
@@ -190,7 +202,7 @@ class TestScript(unittest.TestCase):
     def test_help_lists_every_library(self):
         out = subprocess.run([sys.executable, SCRIPT, '--help'], capture_output=True, text=True)
         self.assertEqual(out.returncode, 0, out.stderr)
-        for name in ('auth', 'aso', 'flows', 'brands', 'playbooks', 'motion', 'ads', 'skills', 'market'):
+        for name in ('auth', 'aso', 'flows', 'styles', 'brands', 'playbooks', 'motion', 'ads', 'skills', 'market'):
             self.assertRegex(out.stdout, r'(?m)^    %s\s' % name)
 
     def test_every_command_in_the_docs_parses(self):
@@ -375,6 +387,38 @@ class TestLibraries(CliCase):
         self.assertIn('No screenshot 07', self.run_cli('flows', 'img', 'kindfit', '07', '-o', path, code=2))
         with open(path, 'rb') as f:
             self.assertEqual(f.read(), JPG)                    # a failed download leaves the old file alone
+
+    def test_styles(self):
+        out = self.run_cli('styles', 'search', 'schedule')
+        self.assertIn('1 of 3 styles match "schedule"', out)
+        self.assertIn('spine-still  [S · light (light+dark) · #1C1C1C]', out)
+        self.assertNotIn('native', self.run_cli('styles', 'search'))
+        self.assertIn('honeyglass-rings', self.run_cli('styles', 'search', '--skeleton', 'data-console', '--mode', 'dark', '--tier', 'A', '--material', 'glass'))
+        self.assertIn('Unknown skeleton', self.run_cli('styles', 'search', '--skeleton', 'bogus', code=2))
+        self.assertIn('# Spine Still DESIGN.md', self.run_cli('styles', 'get', 'spine-still'))
+        design = os.path.join(self.dir, 'DESIGN.md')
+        self.run_cli('styles', 'get', 'spine-still', '-o', design)
+        self.assertIn('Did you mean: spine-still', self.run_cli('styles', 'get', 'spine-stil', '-o', design, code=2))
+        with open(design, encoding='utf-8') as f:
+            self.assertIn('# Spine Still', f.read())                    # failed lookup never clobbers DESIGN.md
+        ref = os.path.join(self.dir, 'spine.jpg')
+        self.assertIn('https://stringers.io/en/styles/?s=spine-still', self.run_cli('styles', 'ref', 'spine-still', '--lang', 'en', '-o', ref))
+        with open(ref, 'rb') as f:
+            self.assertEqual(f.read(), JPG + b'spine')
+        quad_dir = os.path.join(self.dir, 'cinder-quad')
+        self.assertIn('cinder-wall-cover.webp', self.run_cli('styles', 'ref', 'cinder-wall', '-o', quad_dir))
+        self.assertTrue(os.path.isfile(os.path.join(quad_dir, 'cinder-wall-detail.webp')))
+        sheet_dir = os.path.join(self.dir, 'sheet')
+        sheet_out = self.run_cli('styles', 'sheet', 'spine-still,cinder-wall', '--no-png', '--lang', 'en', '-o', sheet_dir)
+        self.assertIn('https://stringers.io/en/styles/?pick=spine-still,cinder-wall', sheet_out)
+        self.assertTrue(os.path.isfile(os.path.join(sheet_dir, 'sheet.html')))
+        self.assertTrue(os.path.isfile(os.path.join(sheet_dir, 'refs', 'spine-still.jpg')))
+        self.assertTrue(os.path.isfile(os.path.join(sheet_dir, 'refs', 'cinder-wall-feed.webp')))
+        with open(os.path.join(sheet_dir, 'sheet.html'), encoding='utf-8') as f:
+            sheet_html = f.read()
+        self.assertIn('cinder-wall', sheet_html)
+        self.assertIn('data:image/webp;base64,', sheet_html)
+        self.assertIn('Did you mean: cinder-wall', self.run_cli('styles', 'sheet', 'cinder-wal', code=2))
 
     def test_brands(self):
         self.assertIn('1. linear  Linear  [开发 & AI / Dev & AI]', self.run_cli('brands', 'search', 'linear'))

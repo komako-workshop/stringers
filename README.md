@@ -18,7 +18,7 @@
 <br/>
 
 <a href="https://stringers.io/en/styles/">
-  <img src="brand/png/readme-hero.png" alt="Stringers — 300+ iOS UI Styles, 100 60fps Motions, 160 Paywall Flows, 814 Winning Video Ads, App Store Preflight & 520k-App Intelligence" width="100%" />
+  <img src="brand/png/readme-hero.png" alt="Stringers — 452 iOS UI Styles, 100 60fps Motions, 160 Paywall Flows, 814 Winning Video Ads, App Store Preflight & 520k-App Intelligence" width="100%" />
 </a>
 
 </div>
@@ -58,7 +58,7 @@ Coding agents already write code fast — what they lack is **real-device mobile
 ```text
   01 DISCOVER          02 DESIGN            03 MOTION            04 CONVERT
 ┌──────────────┐    ┌──────────────┐    ┌──────────────┐    ┌──────────────┐
-│  520k Apps   │    │  300+ iOS    │    │  100 60fps   │    │ 160 iPhone   │
+│  520k Apps   │    │  452 iOS     │    │  100 60fps   │    │ 160 iPhone   │
 │  430+ Niches │───▶│  UI Styles   │───▶│  SwiftUI &   │───▶│  Paywalls ×  │
 │ 12.4M Reviews│    │  DESIGN.md   │    │ Expo Motions │    │  Backlash %  │
 └──────────────┘    └──────────────┘    └──────────────┘    └──────┬───────┘
@@ -80,7 +80,7 @@ Coding agents already write code fast — what they lack is **real-device mobile
 
 | Pillar | What Your AI Gets | Zero-Login | Explore |
 |---|---|---|---|
-| **Mobile UI Styles** | 300+ iOS Simulator-rendered design systems (`DESIGN.md` + 4-screen strips + `?pick=` board + anti-AI-slop craft floor) for SwiftUI, Expo, RN & Flutter | 100% free via Skill | [Browse 300+ Styles](https://stringers.io/en/styles/) |
+| **Mobile UI Styles** | 452 iOS Simulator-rendered design systems (`DESIGN.md` + 4-screen strips + `/ui-inspire` 5-option preview board + anti-AI-slop craft floor) for SwiftUI, Expo, RN & Flutter | 100% free via Skill | [Browse 452 Styles](https://stringers.io/en/styles/) |
 | **60fps Mobile Motions** | 100 on-device 60fps micro-interactions, spring physics, shaders & AI orbs (100 SwiftUI · 97 Expo · 66 interactive playable) | 100% free via Skill (`index.tsv` + source) | [Play 100 Motions](https://stringers.io/en/motion/) |
 | **Onboarding & Paywalls** | 160 real iPhone-captured flows (1,709 screens) paired with monthly revenue, ad activity, App Store **billing-backlash %** & objective `FLOW.md` | 100% free via Skill | [Inspect 160 Flows](https://stringers.io/en/flows/) |
 | **Promo Videos (Social + Ads)** | 1,140 viral TikTok & Reels posts (964 videos + 176 photo carousels from earning new apps) + 817 evergreen Meta video ads (60–865d live), all with deep `.md` teardowns & raw media | 100% free via Skill | [Study 1,957 Clips](https://stringers.io/en/ads/) |
@@ -94,7 +94,7 @@ Coding agents already write code fast — what they lack is **real-device mobile
 
 ## Visual Showcase
 
-### 1 · 300+ Real iOS UI Styles (`DESIGN.md` + 4 Simulator Screens)
+### 1 · 452 Real iOS UI Styles (`DESIGN.md` + 4 Simulator Screens)
 
 No vague moodboards or web-style purple gradients. Your agent shortlists 10 contrasting light/dark candidates on a live `?pick=` board, locks the chosen numerical `DESIGN.md`, and ships clean SwiftUI / Expo / Flutter code without deleting existing features.
 
@@ -140,7 +140,7 @@ No vague moodboards or web-style purple gradients. Your agent shortlists 10 cont
 <p align="center">
   <a href="https://stringers.io/en/styles/?pick=midnight-flyer,ivory-tide,rust-letterbox,tide-lamp"><strong>Try a live <code>?pick=</code> comparison board →</strong></a>
   &nbsp;·&nbsp;
-  <a href="https://stringers.io/en/styles/"><strong>Browse all 300+ iOS styles →</strong></a>
+  <a href="https://stringers.io/en/styles/"><strong>Browse all 452 iOS styles →</strong></a>
 </p>
 
 ### 2 · 100 On-Device 60fps Motions (100 SwiftUI · 97 Expo)
@@ -280,7 +280,7 @@ All 23 tools are read-only queries against the live Stringers database (18 work 
 | `get_app` | Trial | Single-app dossier with optional `sections` (`reviews`, `charts`, `release_notes`, `ads`, `research`, `description`, `developer`, `daily`, `wave`, `all`); live Apple + Meta ad check (`check_ads=true` with API Key) |
 | `feed` | Trial | Daily breakout apps with root-cause investigations (`day`, `q`, `slug`) |
 | `plays` | Trial | Distilled acquisition, cold-start, and monetization playbooks (`id`, `q`, `case_q`, `case_key`) |
-| `search_styles` | Trial | Search 300+ curated mobile app UI styles and 300 brand-inspired `DESIGN.md` files (color tokens, typography, components, reference screens) |
+| `search_styles` | Trial | Search 452 curated mobile app UI styles and 300 brand-inspired `DESIGN.md` files (color tokens, typography, components, reference screens) |
 | `search_motions` | Trial | Search 100 real-device 60fps interaction motions with runnable SwiftUI / Expo (Reanimated) source |
 | `search_preflight` | Trial | Search the 26 high-frequency App Store rejection rules and their fixes, plus the 5 manual pre-submission checks |
 | `get_reviews` | API Key | Batch real user reviews & star distribution for 1–10 apps (12.41M reviews indexed) to surface shared 1–2★ pain points |

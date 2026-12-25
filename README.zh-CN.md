@@ -18,7 +18,7 @@
 <br/>
 
 <a href="https://stringers.io/styles/">
-  <img src="brand/png/readme-hero.png" alt="Stringers：300+ 套 iOS UI 风格、100 个 60fps 动效、160 款引导与付费墙、814 条常青推广视频、App Store 过审预检与 52 万 App 商业情报" width="100%" />
+  <img src="brand/png/readme-hero.png" alt="Stringers：452 套 iOS UI 风格、100 个 60fps 动效、160 款引导与付费墙、814 条常青推广视频、App Store 过审预检与 52 万 App 商业情报" width="100%" />
 </a>
 
 </div>
@@ -58,7 +58,7 @@ AI 写代码已经足够快，它真正缺的是**真实移动端的审美品味
 ```text
   01 找方向            02 UI 视觉          03 60fps 动效      04 引导与付费墙
 ┌──────────────┐    ┌──────────────┐    ┌──────────────┐    ┌──────────────┐
-│  52 万 App   │    │  300+ 套 iOS │    │  100 个真机  │    │  160 款实采  │
+│  52 万 App   │    │  452 套 iOS  │    │  100 个真机  │    │  160 款实采  │
 │ 430+ 热门赛道│───▶│  模拟器风格  │───▶│ SwiftUI/Expo │───▶│ 付费墙 × 反  │
 │ 1,241 万评论 │    │  DESIGN.md   │    │  60fps 动效  │    │  噬差评率 %  │
 └──────────────┘    └──────────────┘    └──────────────┘    └──────┬───────┘
@@ -80,7 +80,7 @@ AI 写代码已经足够快，它真正缺的是**真实移动端的审美品味
 
 | 模块 | 给 AI 提供什么 | 免登录体验 | 在线浏览 |
 |---|---|---|---|
-| **移动端 UI 风格** | 300+ 套 iOS 模拟器实渲设计系统（`DESIGN.md` + 4 屏参考条 + `?pick=` 对比板 + 反 AI 味底线），覆盖 SwiftUI / Expo / RN / Flutter | Skill 全量免费 | [浏览 300+ 风格](https://stringers.io/styles/) |
+| **移动端 UI 风格** | 452 套 iOS 模拟器实渲设计系统（`DESIGN.md` + 4 屏参考条 + `/ui-inspire` 5 方案实景对比板 + 反 AI 味底线），覆盖 SwiftUI / Expo / RN / Flutter | Skill 全量免费 | [浏览 452 套风格](https://stringers.io/styles/) |
 | **60fps 移动端动效** | 100 个真机 60fps 微交互、弹簧物理、Shader 与 AI 光球（100 SwiftUI · 97 Expo · 66 个可在线把玩） | Skill 全量免费（`index.tsv` + 源码） | [把玩 100 个动效](https://stringers.io/motion/) |
 | **引导与付费墙** | 160 款 iPhone 真机实采流程（1,709 屏），挂真实月入、广告数、App Store **收费差评反噬率 %** 与纯客观 `FLOW.md` | Skill 全量免费 | [拆解 160 款付费墙](https://stringers.io/flows/) |
 | **视频推广（社媒 + 广告）** | 1,140 条近一年赚钱新品 TikTok / Reels 社媒爆款（964 视频 + 176 图文轮播）+ 817 条连投 60–865 天常青 Meta 广告，全附深度逐秒/逐张 `.md` 拆解与原片 | Skill 全量免费 | [研究 1,957 条素材](https://stringers.io/ads/) |
@@ -94,7 +94,7 @@ AI 写代码已经足够快，它真正缺的是**真实移动端的审美品味
 
 ## 实拍视觉墙
 
-### 1 · 300+ 套真实 iOS UI 风格（`DESIGN.md` + 4 屏模拟器实渲）
+### 1 · 452 套真实 iOS UI 风格（`DESIGN.md` + 4 屏模拟器实渲）
 
 告别千篇一律的网页感卡片和紫黑渐变。AI 会按你的产品结构挑出 10 套明暗反差明显的风格生成 `?pick=` 在线对比板，选中后锁定精确数值的 `DESIGN.md` 直接写 SwiftUI / Expo / Flutter 代码，不删原有功能。
 
@@ -140,7 +140,7 @@ AI 写代码已经足够快，它真正缺的是**真实移动端的审美品味
 <p align="center">
   <a href="https://stringers.io/styles/?pick=midnight-flyer,ivory-tide,rust-letterbox,tide-lamp"><strong>体验在线 <code>?pick=</code> 风格对比板 →</strong></a>
   &nbsp;·&nbsp;
-  <a href="https://stringers.io/styles/"><strong>逛全部 300+ 套 iOS 风格 →</strong></a>
+  <a href="https://stringers.io/styles/"><strong>逛全部 452 套 iOS 风格 →</strong></a>
 </p>
 
 ### 2 · 100 个真机 60fps 动效（100 SwiftUI · 97 Expo）
@@ -280,7 +280,7 @@ curl -sX POST https://stringers.io/mcp/call \
 | `get_app` | 试查可用 | 单 App 全维档案；按需附加 `reviews` / `charts` / `release_notes` / `ads` / `research` / `all`；配 API Key 后支持 `check_ads=true` 实时查广告 |
 | `feed` | 试查可用 | 市场动态：每日突然异动的小产品及原因调查 |
 | `plays` | 试查可用 | 打法库：起量 / 冷启动 / 变现打法与实证案例检索（`case_q` / `case_key`） |
-| `search_styles` | 试查可用 | 检索 300+ 套移动 App UI 设计风格与 300 份品牌风格 `DESIGN.md`（配色 Token、字体、组件写法、参考界面） |
+| `search_styles` | 试查可用 | 检索 452 套移动 App UI 设计风格与 300 份品牌风格 `DESIGN.md`（配色 Token、字体、组件写法、参考界面） |
 | `search_motions` | 试查可用 | 检索 100 个真机 60fps 实录交互动效，附可运行的 SwiftUI / Expo（Reanimated）源码 |
 | `search_preflight` | 试查可用 | 检索 26 条高频 App Store 拒审规则与修法，以及上架前 5 件人工核查事项 |
 | `get_reviews` | 需 API Key | 一次批量拉取 1–10 个 App 的星级分布与真实低分评论（1,241 万条已建索引），快速归纳共同痛点 |

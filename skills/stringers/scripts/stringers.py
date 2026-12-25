@@ -4,6 +4,7 @@
     stringers.py auth status                              is a key set up, and which live door is in use (never prints the key)
     stringers.py aso search "sleep" --limit 5             1,000 App Store pages: search | categories | get | images | keywords
     stringers.py flows search "fitness" --max-backlash 25 real-device onboarding & paywalls: search | get | img
+    stringers.py styles search "list schedule" --tier S   452 iOS UI styles (DESIGN.md + 4-screen strips): search | get | ref | sheet
     stringers.py brands search "linear"                   brand DESIGN.md files: search | get | ref
     stringers.py playbooks grep "paywall pricing"         how-to guides with real figures: list | grep | read
     stringers.py motion search "confetti"                 60fps SwiftUI / Expo motions: search | get
@@ -17,7 +18,10 @@ STRINGERS_API_KEY or ~/.config/stringers/key when there is one, and the zero-log
 Exit codes: 0 ok, 1 nothing found, 2 bad input or network, 3 a key is needed or the quota is used up.
 """
 import argparse
+import base64
 import difflib
+import glob
+import html as html_mod
 import io
 import json
 import math
@@ -380,7 +384,7 @@ def auth_status(args):
     else:
         say('Key: not configured')
         say('Live mode: trial (POST %s/mcp/trial/call, 20 read-only calls a day, no login)' % BASE)
-    say('Libraries (aso, flows, brands, playbooks, motion, skills): free, no key needed')
+    say('Libraries (aso, flows, styles, brands, playbooks, motion, skills): free, no key needed')
     if args.check:
         live('list_waves', {'limit': 1})
         say('Connection: ok (used one live call)')
@@ -523,6 +527,251 @@ def flows_img(args):
             raise Failure('No screenshot %s for "%s". `flows get %s` lists the screens it has.' % (screen, slug, slug))
         raise
     say(path)
+    return 0
+
+
+# ---------------------------------------------------------------- styles
+
+STYLE_TIER_RANK = {'S': 0, 'A': 1, 'B': 2}
+
+
+def styles_index(refresh=False):
+    return [r for r in read_tsv(fetch_text('/styles/index.tsv', refresh)) if r.get('slug') != 'native']
+
+
+def styles_url(slug, lang='zh'):
+    return 'https://stringers.io%s/styles/?s=%s' % (prefix(lang), slug)
+
+
+def styles_pick_url(slugs, lang='zh'):
+    return 'https://stringers.io%s/styles/?pick=%s' % (prefix(lang), ','.join(slugs))
+
+
+def cached_image(path, refresh=False):
+    data = fetch(path, refresh)
+    if not (data[:3] == b'\xff\xd8\xff' or data[:4] == b'\x89PNG' or data[8:12] == b'WEBP'):
+        raise Failure('%s did not return an image.' % path)
+    return data
+
+
+def styles_search(args):
+    index = styles_index(args.refresh)
+    rows = list(index)
+    if args.skeleton:
+        known = sorted({s.strip() for r in index for s in r.get('skeleton', '').split(',') if s.strip()})
+        wanted = [s.strip().lower() for s in args.skeleton.split(',') if s.strip()]
+        bad = [s for s in wanted if s not in known]
+        if bad:
+            raise Failure('Unknown skeleton "%s". Skeletons: %s' % (', '.join(bad), ', '.join(known)))
+        rows = [r for r in rows if any(w in [x.strip().lower() for x in r.get('skeleton', '').split(',')] for w in wanted)]
+    if args.mode:
+        rows = [r for r in rows if (r.get('mode') or '').lower() == args.mode]
+    if args.tier:
+        tiers = {t.strip().upper() for t in args.tier.split(',') if t.strip()}
+        rows = [r for r in rows if (r.get('tier') or '').upper() in tiers]
+    if args.material:
+        needle = args.material.lower()
+        rows = [r for r in rows if needle in (r.get('material') or '').lower()]
+    if args.mood:
+        needle = args.mood.lower()
+        rows = [r for r in rows if needle in (r.get('mood') or '').lower()]
+    # Keep S > A > B priority while preserving the index's pre-shuffled order inside each tier.
+    rows.sort(key=lambda r: STYLE_TIER_RANK.get((r.get('tier') or '').upper(), 9))
+    hits = rank(rows, args.query, [
+        (3, lambda r: r.get('reskin_fits', '')),
+        (2, lambda r: r.get('skeleton', '').replace('-', ' ') + ' ' + r.get('skeleton', '')),
+        (2, lambda r: r.get('mood', '')),
+        (2, lambda r: r.get('material', '')),
+        (1, lambda r: r.get('typeface', '') + ' ' + r.get('slug', '').replace('-', ' ')),
+    ])
+    code = show(hits, len(index), args, 'style', lambda r: '%s  [%s · %s (%s) · %s]  %s\n   %s · %s · %s\n   %s' % (
+        r['slug'], r.get('tier', ''), r.get('mode', ''), r.get('variants', ''), r.get('accent', ''),
+        r.get('skeleton', ''), r.get('mood', ''), r.get('material', ''), r.get('typeface', ''),
+        cut(r.get('reskin_fits', ''), 160)))
+    if not code:
+        say('\nNext: styles sheet <slug1,slug2,...> (4-screen contact sheet) · styles get <slug> [-o DESIGN.md] · styles ref <slug>')
+    return code
+
+
+def styles_get(args):
+    slug = clean_slug(args.slug)
+    try:
+        data = fetch('/styles/cards/%s.md' % slug, args.refresh)
+    except HTTPFailure as exc:
+        raise missing('style', slug, [r['slug'] for r in styles_index()]) if exc.status == 404 else exc
+    if args.output:
+        write_file(args.output, data)
+        say(args.output)
+    else:
+        say(data.decode('utf-8', 'replace').strip())
+    return 0
+
+
+STYLE_SCREENS = ('cover', 'feed', 'stats', 'detail')
+
+
+def fetch_style_screens(slug, refresh=False, prefer_quad=False):
+    """Return ('strip', bytes) from refs/<slug>.jpg, or ('quad', [(name, bytes), ...]) from assets/<slug>-*.webp."""
+    def load_strip():
+        return 'strip', cached_image('/styles/refs/%s.jpg' % slug, refresh)
+
+    def load_quad():
+        screens = []
+        for name in STYLE_SCREENS:
+            try:
+                screens.append((name, cached_image('/styles/assets/%s-%s.webp' % (slug, name), refresh)))
+            except HTTPFailure as exc:
+                if exc.status == 404:
+                    continue
+                raise
+        if not screens:
+            raise HTTPFailure(404)
+        return 'quad', screens
+
+    loaders = (load_quad, load_strip) if prefer_quad else (load_strip, load_quad)
+    for idx, loader in enumerate(loaders):
+        try:
+            return loader()
+        except HTTPFailure as exc:
+            if exc.status == 404 and idx == 0:
+                continue
+            raise
+
+
+def styles_ref(args):
+    slug = clean_slug(args.slug)
+    try:
+        kind, payload = fetch_style_screens(slug, args.refresh)
+    except HTTPFailure as exc:
+        raise missing('style', slug, [r['slug'] for r in styles_index()]) if exc.status == 404 else exc
+    if kind == 'strip':
+        path = args.output or '/tmp/stringers-styles/%s.jpg' % slug
+        write_file(path, payload)
+        say(path)
+    else:
+        folder = args.output or '/tmp/stringers-styles/%s' % slug
+        if folder.lower().endswith(('.jpg', '.jpeg', '.png', '.webp')):
+            folder = os.path.splitext(folder)[0]
+        os.makedirs(folder, exist_ok=True)
+        for name, data in payload:
+            p = os.path.join(folder, '%s-%s.webp' % (slug, name))
+            write_file(p, data)
+            say(p)
+    say('Gallery: %s' % styles_url(slug, args.lang))
+    return 0
+
+
+def find_browser():
+    for name in ('google-chrome', 'chromium', 'chromium-browser', 'chrome'):
+        hit = shutil.which(name)
+        if hit:
+            return hit
+    candidates = [
+        '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+        '/Applications/Chromium.app/Contents/MacOS/Chromium',
+    ]
+    home = os.path.expanduser('~')
+    for pat in (
+        os.path.join(home, '.cache/ms-playwright/chromium-*/chrome-linux*/chrome'),
+        os.path.join(home, '.cache/ms-playwright/chromium_headless_shell-*/chrome-headless-shell-*/chrome-headless-shell'),
+        os.path.join(home, 'Library/Caches/ms-playwright/chromium-*/chrome-mac*/Chromium.app/Contents/MacOS/Chromium'),
+    ):
+        candidates.extend(sorted(glob.glob(pat), reverse=True))
+    return next((p for p in candidates if os.path.isfile(p) and os.access(p, os.X_OK)), '')
+
+
+def styles_sheet(args):
+    raw = [part.strip() for item in args.slugs for part in item.split(',') if part.strip()]
+    slugs = list(dict.fromkeys(clean_slug(s) for s in raw))
+    if not 1 <= len(slugs) <= 20:
+        raise Failure('Give 1 to 20 style slugs (comma- or space-separated).')
+    rows = {r['slug']: r for r in styles_index(args.refresh)}
+    for slug in slugs:
+        if slug not in rows:
+            raise missing('style', slug, list(rows))
+
+    out_dir = args.output or '/tmp/stringers-styles/sheet'
+    refs_dir = os.path.join(out_dir, 'refs')
+    os.makedirs(refs_dir, exist_ok=True)
+
+    cards_html = []
+    saved = []
+    for n, slug in enumerate(slugs, 1):
+        try:
+            kind, payload = fetch_style_screens(slug, args.refresh, prefer_quad=True)
+        except HTTPFailure as exc:
+            raise missing('style', slug, list(rows)) if exc.status == 404 else exc
+        if kind == 'strip':
+            ref_path = os.path.join(refs_dir, slug + '.jpg')
+            write_file(ref_path, payload)
+            saved.append(ref_path)
+            b64 = base64.b64encode(payload).decode('ascii')
+            media_html = '<img class="strip" src="data:image/jpeg;base64,%s" alt="%s">' % (b64, html_mod.escape(slug))
+        else:
+            imgs = []
+            for sname, sbytes in payload:
+                ref_path = os.path.join(refs_dir, '%s-%s.webp' % (slug, sname))
+                write_file(ref_path, sbytes)
+                saved.append(ref_path)
+                b64 = base64.b64encode(sbytes).decode('ascii')
+                imgs.append('<img src="data:image/webp;base64,%s" alt="%s %s">' % (b64, html_mod.escape(slug), sname))
+            media_html = '<div class="quad">%s</div>' % ''.join(imgs)
+        row = rows[slug]
+        accent = html_mod.escape(row.get('accent') or '#888888')
+        meta = html_mod.escape(' · '.join(filter(None, (
+            row.get('tier'), row.get('mode'), row.get('skeleton'), row.get('material')))))
+        fits = html_mod.escape(cut(row.get('reskin_fits', ''), 95))
+        cards_html.append(
+            '<article class="c"><div class="hd"><span class="n">#%d</span>'
+            '<i class="sw" style="background:%s"></i><b>%s</b><span class="m">%s</span></div>'
+            '%s<p class="f">%s</p></article>'
+            % (n, accent, html_mod.escape(slug), meta, media_html, fits)
+        )
+
+    cols = 1 if len(slugs) == 1 else 2
+    sheet_html = (
+        '<!doctype html><html><head><meta charset="utf-8"><style>'
+        '*{box-sizing:border-box;margin:0;padding:0}'
+        'body{background:#121214;color:#f4f4f5;font:14px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text",sans-serif;padding:18px}'
+        '.g{display:grid;grid-template-columns:repeat(%d,minmax(0,1fr));gap:16px}'
+        '.c{background:#1c1c20;border:1px solid #2c2c32;border-radius:12px;padding:10px;overflow:hidden}'
+        '.hd{display:flex;align-items:center;gap:8px;margin-bottom:8px;white-space:nowrap;overflow:hidden}'
+        '.n{font-weight:700;color:#a1a1aa}.sw{width:11px;height:11px;border-radius:50%%;border:1px solid rgba(255,255,255,.35);flex:none}'
+        '.hd b{font-size:15px;color:#fff}.m{font-size:12px;color:#a1a1aa;margin-left:auto;overflow:hidden;text-overflow:ellipsis}'
+        '.strip{display:block;width:100%%;max-height:430px;object-fit:contain;border-radius:6px;background:#09090b}'
+        '.quad{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;background:#09090b;padding:6px;border-radius:6px}'
+        '.quad img{display:block;width:100%%;height:auto;border-radius:4px}'
+        '.f{margin-top:6px;font-size:11.5px;color:#a1a1aa;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
+        '</style></head><body><div class="g">%s</div></body></html>'
+        % (cols, ''.join(cards_html))
+    )
+    html_path = os.path.join(out_dir, 'sheet.html')
+    write_file(html_path, sheet_html.encode('utf-8'))
+
+    png_path = ''
+    browser = '' if args.no_png else find_browser()
+    if browser:
+        rows_count = math.ceil(len(slugs) / cols)
+        width = 960 if cols == 1 else 1640
+        height = max(580, rows_count * 520 + 60)
+        target = os.path.join(out_dir, 'sheet.png')
+        cmd = [browser, '--headless=new', '--no-sandbox', '--disable-gpu', '--hide-scrollbars',
+               '--window-size=%d,%d' % (width, height), '--screenshot=' + target, 'file://' + os.path.abspath(html_path)]
+        try:
+            res = subprocess.run(cmd, capture_output=True, timeout=30)
+            if res.returncode == 0 and os.path.isfile(target) and os.path.getsize(target) > 0:
+                png_path = target
+        except (OSError, subprocess.SubprocessError):
+            png_path = ''
+
+    if png_path:
+        say('Sheet PNG: %s' % png_path)
+    else:
+        say('4-screen strips (%d):' % len(saved))
+        for p in saved:
+            say('  %s' % p)
+    say('Sheet HTML: %s' % html_path)
+    say('Gallery board: %s' % styles_pick_url(slugs, args.lang))
     return 0
 
 
@@ -908,6 +1157,23 @@ def build_parser():
     command(flows, 'get', flows_get, 'print one FLOW.md: every screen with its copy and screenshot link', slug, refresh=True)
     command(flows, 'img', flows_img, 'download one screenshot', slug, ('screen', {'metavar': 'NN', 'help': 'screen number'}),
             output='file (default /tmp/stringers-flows/<slug>/<NN>.jpg)')
+
+    styles = group('styles', '452 iOS Simulator-rendered UI design styles (DESIGN.md + 4-screen strips)')
+    command(styles, 'search', styles_search, 'search all styles by layout, mood, material and reskin fit (S/A tiers first)',
+            query,
+            ('--skeleton', {'help': 'layout skeleton(s), comma-separated (e.g. editorial-list,timeline-tracker)'}),
+            ('--mode', {'choices': ('light', 'dark'), 'help': 'filter by primary light or dark mode'}),
+            ('--tier', {'help': 'craft tier(s), comma-separated (e.g. S or S,A)'}),
+            ('--material', {'help': 'material keyword (e.g. paper, glass, photo-poster, illustrated)'}),
+            ('--mood', {'help': 'mood keyword (e.g. calm, editorial, bold, warm)'}),
+            limit=20, refresh=True)
+    command(styles, 'get', styles_get, 'print or save one style DESIGN.md', slug, refresh=True, output='file to write')
+    command(styles, 'ref', styles_ref, 'download one 4-screen reference strip', slug, lang=True, refresh=True,
+            output='file (default /tmp/stringers-styles/<slug>.jpg)')
+    command(styles, 'sheet', styles_sheet, 'build a 4-screen contact sheet (PNG + HTML) for 1-20 candidate slugs',
+            ('slugs', {'nargs': '+', 'help': '1-20 style slugs, comma- or space-separated'}),
+            ('--no-png', {'action': 'store_true', 'help': 'skip headless Chrome PNG render and write HTML + strips only'}),
+            lang=True, refresh=True, output='folder (default /tmp/stringers-styles/sheet/)')
 
     brands = group('brands', 'DESIGN.md files in the style of well-known brands')
     command(brands, 'search', brands_search, 'search brand names and categories', query, limit=10, refresh=True)
