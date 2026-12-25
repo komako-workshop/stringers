@@ -164,7 +164,7 @@ class TestToolLinks(unittest.TestCase):
 
     def test_finalized_tools_fetch_stringers_data_through_the_cli(self):
         # The other tools still carry raw URLs while they are being iterated on; move them here as they switch.
-        for name in ('screenshots', 'brand-style', 'preflight', 'privacy', 'appeal', 'paywall'):
+        for name in ('screenshots', 'brand-style', 'preflight', 'privacy', 'appeal', 'paywall', 'onboarding'):
             text = read(os.path.join(TOOLS, name + '.md'))
             self.assertNotRegex(text, r'curl[^\n]*stringers\.io', name)
             self.assertNotRegex(text, r'stringers\.io/mcp', name)
@@ -353,60 +353,94 @@ class TestOnboardingToolContract(unittest.TestCase):
     def test_is_routed_by_slash_command_and_stringers_prefix(self):
         self.assertIn(route('onboarding'), routing_block())
 
-    def test_reuses_the_flows_library_and_the_bundled_playbook_reader(self):
+    def test_reuses_flows_cli_playbooks_and_board_builder(self):
         self.assertIn('(../references/flows.md)', self.text)
-        for url in ('curl -s https://stringers.io/flows/index.tsv', 'curl -s https://stringers.io/flows/cards/<slug>.md',
-                    'https://stringers.io/flows/img/<slug>/<NN>.jpg'):
-            self.assertIn(url, self.text)
-        slugs = re.findall(r'python3 <skill-dir>/scripts/research\.py read ([a-z0-9-]+)', self.text)
-        self.assertEqual(slugs, ['onboarding-first-60-seconds', 'quiz-onboarding-length-guide',
-                                 'permission-rating-prompt-timing', 'guest-first-vs-login-onboarding'])
-        self.assertIn('go on and say the library-wide figures were unavailable', self.text)   # a renamed slug is not fatal
+        self.assertIn('python3 <skill-dir>/scripts/stringers.py', self.text)
+        self.assertIn('S flows search', self.text)
+        self.assertIn('S flows get <slug>', self.text)
+        self.assertIn('S flows img <slug> <NN>', self.text)
+        for slug in ('onboarding-first-60-seconds', 'quiz-onboarding-length-guide',
+                     'permission-rating-prompt-timing', 'guest-first-vs-login-onboarding'):
+            self.assertIn('S playbooks read %s' % slug, self.text)
+        self.assertIn('<skill-dir>/scripts/build-onboarding-board.py', self.text)
 
-    def test_steps_come_in_contract_order(self):
-        order = ["## 1. Map the project's first run", '## 2. Pull the evidence', '## 3. Report',
-                 '## 4. Ask before touching code']
+    def test_two_round_five_flow_board_and_paywall_boundary(self):
+        order = ['## Tools you have', '## Round 1: map the current start, design 5 flows, and open the picker board',
+                 '## Round 2: implement the chosen flow in one shot']
         positions = [self.text.index(h) for h in order]
         self.assertEqual(positions, sorted(positions))
-
-    def test_the_first_run_is_mapped_in_the_library_stage_vocabulary(self):
-        first = self.text[self.text.index('## 1.'):self.text.index('## 2.')]
-        for stage in ('`Hook`', '`Onboarding`', '`Proof & Value`', '`Plan Ritual`', '`Permission`', '`Account`',
-                      '`Early Rating`', '`Paywall`', '`Home`'):
-            self.assertIn(stage, first)
-        for probe in ('each system permission', 'the account step', 'each question', 'every claim',
-                      'a result of their own', '`file:line`'):
-            self.assertIn(probe, first)
-
-    def test_stops_at_the_wall_and_hands_the_paywall_to_its_own_tool(self):
         self.assertIn('belongs to [paywall.md](paywall.md)', self.text)
-        self.assertIn('The last row is the wall, unchanged', self.text)
-        self.assertRegex(self.text, r'never its plans, prices, copy or purchase calls')
-        for own in ('**Price ladder**', '**Trial terms**'):          # those parts of the report are /paywall's
-            self.assertNotIn(own, self.text)
+        self.assertIn('without changing the paywall\'s own plans, prices, copy, or purchase calls', self.text)
+        self.assertIn('/tmp/stringers-onboarding/board/index.html', self.text)
+        self.assertIn('Leave project files untouched in Round 1', self.text)
+        self.assertIn('keep third-party reference screenshots off the board', self.text)
+        self.assertIn('(preflight.md)', self.text)
 
-    def test_benchmarks_and_honesty_limits(self):
-        self.assertIn('**Two structure benchmarks**', self.text)
-        self.assertIn('`main_paywall` filled', self.text)
-        self.assertIn('**One contrast**', self.text)
-        self.assertIn('write "not captured", do not call the app free', self.text)
-        self.assertIn('not a score for onboarding quality', self.text)
-        self.assertIn('no retention, completion or per-screen drop-off data', self.text)
-        self.assertIn('Use only screenshot URLs that appear in a card', self.text)
 
-    def test_report_parts(self):
-        for part in ('**Your first run today**', '**Benchmarks**', '**Flaws in this project**',
-                     '**Rebuilt sequence**', 'Reply in the language'):
-            self.assertIn(part, self.text)
+class TestBuildOnboardingBoard(unittest.TestCase):
+    SCRIPT = os.path.join(SKILL, 'scripts', 'build-onboarding-board.py')
 
-    def test_asks_before_touching_code_and_builds_only_what_was_approved(self):
-        ask = self.text[self.text.index('## 4. Ask before touching code'):]
-        self.assertIn('Then wait', ask)
-        self.assertIn('build only what they approved', ask)
-        for rule in ('**They disagree with an item**', '**Permissions**', '**Questions**', '**Claims**',
-                     '**Loading screen**', '**The wall**'):
-            self.assertIn(rule, ask)
-        self.assertIn('(preflight.md)', ask)
+    def test_builds_offline_five_flow_horizontal_board(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            options = []
+            for i in range(1, 6):
+                screens = []
+                for s in range(1, 4 if i != 2 else 6):
+                    fn = f'opt{i}_{s}.html'
+                    with open(os.path.join(tmp, fn), 'w', encoding='utf-8') as f:
+                        f.write(f'<!doctype html><html><body>Opt {i} Step {s}</body></html>')
+                    screens.append({'label': f'步骤 {s}', 'html': fn})
+                options.append({
+                    'n': i,
+                    'name': f'引导方案 {i}',
+                    'recommended': i == 1,
+                    'one_liner': f'一句话总结 {i}',
+                    'wall_bridge': '看完首果',
+                    'specs': {'steps': f'{len(screens)} 屏', 'first_value': '第 1 屏', 'perm_account': '免登录'},
+                    'reasons': [['理由 1', '细节 1'], ['理由 2', '细节 2']],
+                    'screens': screens,
+                })
+            manifest = os.path.join(tmp, 'board.json')
+            with open(manifest, 'w', encoding='utf-8') as f:
+                json.dump({'lang': 'zh', 'app': {'name': '什么值得做', 'subtitle': '独立开发者出海选题'}, 'options': options}, f)
+            out_dir = os.path.join(tmp, 'board')
+            res = subprocess.run([sys.executable, self.SCRIPT, manifest, '-o', out_dir], capture_output=True, text=True)
+            self.assertEqual(res.returncode, 0, res.stderr)
+            html = read(os.path.join(out_dir, 'index.html'))
+            self.assertEqual(html.count('<article class="set"'), 5)
+            self.assertEqual(html.count('data-copy="'), 5)
+            self.assertIn('复制这套方案', html)
+            self.assertIn('strip tight', html)   # 5-screen option gets tight layout
+            self.assertIn('进入付费墙', html)
+            self.assertNotIn('class="bar"', html)
+            self.assertNotIn('放大看屏', html)
+            self.assertNotIn('真机原图', html)
+
+    def test_english_onboarding_board(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            manifest = os.path.join(tmp, 'board.json')
+            with open(manifest, 'w', encoding='utf-8') as f:
+                json.dump({
+                    'lang': 'en',
+                    'app': {'name': 'Stringers'},
+                    'options': [{
+                        'n': 1, 'name': 'Value First', 'recommended': True,
+                        'one_liner': 'Show a live spike on Screen 1.',
+                        'specs': {'steps': '3 screens', 'first_value': 'Screen 1', 'perm_account': 'Guest first'},
+                        'reasons': [['Lead with signal', 'Real numbers hook indie builders.']],
+                        'screens': [
+                            {'label': 'Hook', 'html_content': '<!doctype html><html><body>1</body></html>'},
+                            {'label': 'Ask', 'html_content': '<!doctype html><html><body>2</body></html>'},
+                        ],
+                    }],
+                }, f)
+            res = subprocess.run([sys.executable, self.SCRIPT, manifest], capture_output=True, text=True)
+            self.assertEqual(res.returncode, 0, res.stderr)
+            html = read(os.path.join(tmp, 'board', 'index.html'))
+            self.assertIn('<html lang="en">', html)
+            self.assertIn('Pick an onboarding flow', html)
+            self.assertIn('Copy this flow', html)
+            self.assertIn('Paywall', html)
 
 
 class TestPricingToolContract(unittest.TestCase):
