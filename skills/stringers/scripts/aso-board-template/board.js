@@ -352,10 +352,15 @@ function start(DATA, base) {
 
   /* ---------- 页头、页脚 ---------- */
   function head() {
+    var local = location.protocol === 'file:';
     var n = OPTS.length, total = OPTS.reduce(function (c, o) { return c + o.slides.length; }, 0), meta = [], life = '';
-    if (DATA.expires_at) { var t = new Date(DATA.expires_at); life = (t.getMonth() + 1) + ' 月 ' + t.getDate() + ' 日前有效'; }
-    else if (DATA.ttl_days) life = DATA.ttl_days + ' 天有效';
-    meta.push(total + ' 张' + (DATA.spec ? ' ' + DATA.spec : '')); if (life) meta.push(life); meta.push('仅持链接可见');
+    if (!local) {
+      if (DATA.expires_at) { var t = new Date(DATA.expires_at); life = (t.getMonth() + 1) + ' 月 ' + t.getDate() + ' 日前有效'; }
+      else if (DATA.ttl_days) life = DATA.ttl_days + ' 天有效';
+    }
+    meta.push(total + ' 张' + (DATA.spec ? ' ' + DATA.spec : ''));
+    if (local) meta.push('本地离线看板'); else { if (life) meta.push(life); meta.push('仅持链接可见'); }
+    if ($('shareW')) $('shareW').hidden = local;
     $('ico').src = ICON; $('ico').alt = APP.name + ' App 图标';
     $('h1').innerHTML = '<span>' + esc(APP.name) + '</span><i> · </i><span>' + n + ' 套商店截图方案</span>';
     $('meta').innerHTML = meta.map(function (x) { return '<span>' + esc(x) + '</span>'; }).join('');
