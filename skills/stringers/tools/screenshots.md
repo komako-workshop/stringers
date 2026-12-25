@@ -9,7 +9,7 @@ This command focuses strictly on **screenshots** — titles, subtitles, keywords
 - **1,000-app Storefront Library** — real high-revenue store pages and their Slide 1–3 images (add `--lang en` when working in English):
   ```bash
   python3 <skill-dir>/scripts/stringers.py aso search "sleep" --cat health --limit 15   # id, revenue, tone, title, verdict
-  python3 <skill-dir>/scripts/stringers.py aso get <id>       # full teardown + reference link for the board
+  python3 <skill-dir>/scripts/stringers.py aso get <id>       # full teardown
   python3 <skill-dir>/scripts/stringers.py aso images <id>    # Slides 1–3 → /tmp/stringers-aso/refs/<id>/
   ```
 - **`stringers.py aso keywords "term one,term two"`** (optional, up to 5 terms, one live call) — returns Slide #1 thumbnails of the live top-3 search rivals so your cover stands out next to search neighbors.
@@ -45,11 +45,12 @@ This command focuses strictly on **screenshots** — titles, subtitles, keywords
      },
      "sets": [
        { "n": 1, "name": "Set Title", "tag": "本家深色", "desc": "One-line visual note",
-         "ref": { "name": "Ref App", "url": "https://stringers.io/aso/?app=1598920501" },
+         "why": "1-2 short sentences on why this direction fits",
          "dir": "app-store-listing/option-1" }
      ]
    }
    ```
+   Give every set a `why`: one or two plain sentences on who it suits and what makes it catch the eye, based on what is really in the images, with no jargon or invented numbers. The board shows it under the set's title; reference apps stay off the board.
    Include `"current": { "dir": "app-store-listing/current" }` when live store screenshots were saved. Then build the board:
    ```bash
    python3 <skill-dir>/scripts/build-aso-board.py app-store-listing/board.json          # local offline board

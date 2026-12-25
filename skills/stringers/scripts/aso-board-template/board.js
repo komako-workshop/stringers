@@ -75,7 +75,7 @@ function start(DATA, base) {
     return '<button type="button" class="btn ' + (on ? 'sel' : 'pri') + '" data-pick="' + n + '" aria-pressed="' + on + '">' + (on ? ic('check') + '已选' : '选这套') + '</button>';
   }
   function acts(n) { return n ? pickBtn(n) : ''; }
-  function refA(o) { return !o.ref || !/^https?:/.test(o.ref.url) ? '' : '<a class="ref" href="' + esc(o.ref.url) + '" target="_blank" rel="noopener noreferrer">参考 ' + esc(o.ref.name) + ' ↗</a>'; }
+  function why(o) { return o.why ? '<p class="why"><b>推荐理由</b>' + esc(o.why) + '</p>' : ''; }
   function shot(n, i, cap, eager) {
     return '<button type="button" class="shot" data-shot="' + n + '-' + i + '" aria-label="放大' + (n ? '方案 ' + n : '线上版') + '第 ' + i + ' 张"><span class="im">' + img(n, i, false, eager) + '</span>' + (cap ? '<span class="cap" data-cap="' + n + '-' + i + '"></span>' : '') + '</button>';
   }
@@ -84,7 +84,7 @@ function start(DATA, base) {
   function build() {
     $('sets').innerHTML = OPTS.map(function (o) {
       var h = ''; for (var i = 1; i <= slidesIn(o.n); i++) h += shot(o.n, i, true, o.n === 1);
-      return '<article class="set" data-set="' + o.n + '"><div class="set-h"><span class="no">#' + o.n + '</span><div class="set-t"><h2>' + esc(full(o)) + (DONE.indexOf(o.n) >= 0 ? '<span class="fin">已定稿</span>' : '') + '</h2><p>' + esc(o.desc) + '</p>' + refA(o) + '</div><div class="acts"><button type="button" class="btn line pvb" data-pv="' + o.n + '" aria-haspopup="dialog" aria-label="商店页预览，方案 ' + o.n + '">' + ic('phone') + '商店页预览</button><span class="acts-s" data-acts="' + o.n + '"></span></div></div><div class="shots" style="--k:' + slidesIn(o.n) + '">' + h + '</div></article>';
+      return '<article class="set" data-set="' + o.n + '"><div class="set-h"><span class="no">#' + o.n + '</span><div class="set-t"><h2>' + esc(full(o)) + (DONE.indexOf(o.n) >= 0 ? '<span class="fin">已定稿</span>' : '') + '</h2><p>' + esc(o.desc) + '</p>' + why(o) + '</div><div class="acts"><button type="button" class="btn line pvb" data-pv="' + o.n + '" aria-haspopup="dialog" aria-label="商店页预览，方案 ' + o.n + '">' + ic('phone') + '商店页预览</button><span class="acts-s" data-acts="' + o.n + '"></span></div></div><div class="shots" style="--k:' + slidesIn(o.n) + '">' + h + '</div></article>';
     }).join('');
   }
   function sync() {

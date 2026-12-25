@@ -91,25 +91,6 @@ def safe_rel(value, fallback):
     return val
 
 
-def normalize_ref(ref, lang='zh'):
-    """Rewrite App Store URLs to region-free stringers.io/aso/?app=<id> links when an ID is present."""
-    if not isinstance(ref, dict):
-        return None
-    name = (ref.get('name') or '').strip()
-    url = (ref.get('url') or '').strip()
-    app_id = str(ref.get('id') or '').strip()
-    if not app_id and url:
-        m = re.search(r'(?:[?&]app=|/id)(\d{6,})', url)
-        if m:
-            app_id = m.group(1)
-    if app_id:
-        prefix = 'https://stringers.io/en/aso/?app=' if str(lang).lower().startswith('en') else 'https://stringers.io/aso/?app='
-        url = prefix + app_id
-    if not name or not url:
-        return None
-    return {'name': name, 'url': url}
-
-
 def resolve_path(base_dir, rel_or_abs):
     if not rel_or_abs:
         return ''
@@ -206,9 +187,9 @@ def build_board(manifest_path, out_dir=None):
         }
         if s.get('tag'):
             item['tag'] = s['tag']
-        ref = normalize_ref(s.get('ref'), lang=lang)
-        if ref:
-            item['ref'] = ref
+        why = str(s.get('why') or '').strip()
+        if why:
+            item['why'] = why
         sets_out.append(item)
 
     if not sets_out:

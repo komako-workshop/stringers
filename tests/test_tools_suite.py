@@ -648,8 +648,10 @@ class TestScreenshotsToolContract(unittest.TestCase):
         r1 = self.text[self.text.index('## Round 1'):self.text.index('## Round 2')]
         for anchor in ('4 closely relevant peers', '2 on-brand sets + 4 reference-led styles',
                        'six parallel subagents', 'keeps each set\'s final HTML next to its PNGs in `option-N/`',
-                       'https://stringers.io/aso/?app=', 'stop and wait'):
+                       '"why": "1-2 short sentences on why this direction fits"', 'Give every set a `why`',
+                       'stop and wait'):
             self.assertIn(anchor, r1)
+        self.assertNotIn('"ref":', r1)
 
     def test_keeps_copy_out_and_checks_real_captures_and_apple_sizes(self):
         self.assertIn('belong to `/aso-copy`', self.text)
@@ -663,7 +665,7 @@ class TestScreenshotsToolContract(unittest.TestCase):
 class TestBuildAsoBoard(unittest.TestCase):
     SCRIPT = os.path.join(SKILL, 'scripts', 'build-aso-board.py')
 
-    def test_builds_offline_board_and_normalizes_ref_urls(self):
+    def test_builds_offline_board_with_reasons_and_no_reference_links(self):
         d = tempfile.mkdtemp(prefix='aso-board-')
         self.addCleanup(shutil.rmtree, d, True)
         opt1 = os.path.join(d, 'option-1')
@@ -685,7 +687,7 @@ class TestBuildAsoBoard(unittest.TestCase):
                 'lang': 'zh',
                 'app': {'name': 'DemoApp', 'category': 'Business'},
                 'sets': [{
-                    'n': 1, 'name': 'Dark', 'desc': 'Clean dark',
+                    'n': 1, 'name': 'Dark', 'desc': 'Clean dark', 'why': ' Calm and easy to read. ',
                     'ref': {'name': 'dub', 'url': 'https://apps.apple.com/us/app/id1598920501'},
                     'dir': 'option-1',
                 }],
@@ -698,13 +700,22 @@ class TestBuildAsoBoard(unittest.TestCase):
         self.assertTrue(os.path.isfile(os.path.join(board_dir, 'board.js')))
         self.assertTrue(os.path.isfile(os.path.join(board_dir, 'img', 'brand.svg')))
         data = json.loads(read(os.path.join(board_dir, 'board-data.json')))
-        self.assertEqual(data['sets'][0]['ref']['url'], 'https://stringers.io/aso/?app=1598920501')
+        self.assertEqual(data['sets'][0]['why'], 'Calm and easy to read.')
+        self.assertNotIn('ref', data['sets'][0])      # older manifests may still carry one; it never reaches the board
         self.assertEqual(len(data['sets'][0]['slides']), 2)
         self.assertNotIn('votes', data)
         html = read(os.path.join(board_dir, 'index.html'))
         self.assertIn('window.__BOARD_DATA__=', html)
         for banned in ('朋友视角', '投票', '放一起比', '隐私说明', '混搭', '1206×2622'):
             self.assertNotIn(banned, html)
+        self.assertIn('Calm and easy to read.', html)
+        js, css = (read(os.path.join(board_dir, n)) for n in ('board.js', 'board.css'))
+        self.assertIn('esc(o.why)', js)
+        self.assertNotIn('refA', js)
+        self.assertNotRegex(css, r'\.ref\b')
+        for text in (html, js):
+            self.assertNotIn('参考 ', text)
+            self.assertNotIn('1598920501', text)
 
         # Verify upload zip packing matches https://stringers.io/mcp/aso-board contract
         import io, zipfile
@@ -716,6 +727,7 @@ class TestBuildAsoBoard(unittest.TestCase):
             self.assertFalse(any(n.endswith('.svg') for n in names))
             zdata = json.loads(zf.read('board-data.json').decode('utf-8'))
             self.assertEqual(zdata['app']['icon'], '')
+            self.assertEqual(zdata['sets'][0]['why'], 'Calm and easy to read.')
             for sl in zdata['sets'][0]['slides']:
                 self.assertIn(sl['t'].split('?', 1)[0], names)
                 self.assertIn(sl['l'].split('?', 1)[0], names)
