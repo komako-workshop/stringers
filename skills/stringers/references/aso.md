@@ -15,7 +15,7 @@ Before finalizing metadata or screenshots, test candidate keywords with `check_a
 curl -sX POST https://stringers.io/mcp/trial/call -H 'Content-Type: application/json' \
   -d '{"tool":"check_aso_keywords","args":{"terms":"snore recorder,sleep tracker,stop snoring","country":"us"}}'
 ```
-Each term returns: **Apple Ads official Top-500 popularity** (US/GB/JP/DE), **live Apple Search autocomplete long-tails**, **Top-10 revenue ceiling & ratings difficulty**, and the **Top-3 live ranking apps' Slide #1 screenshot URLs**. Download and inspect those SERP rival thumbnails visually so your screenshots stand out next to real search neighbors. If the trial limit is hit, state that honestly and do not invent popularity numbers.
+Each term returns: **Apple Ads official Top-500 popularity** (11 countries: US/GB/JP/DE/CN/TW/HK/KR/FR/CA/AU), **live Apple Search autocomplete long-tails**, **Top-10 revenue ceiling & ratings difficulty**, and the **Top-3 live ranking apps' Slide #1 screenshot URLs**. Download and inspect those SERP rival thumbnails visually so your screenshots stand out next to real search neighbors. If the trial limit is hit, state that honestly and do not invent popularity numbers.
 
 Verify exact Apple character limits in Python before delivering metadata:
 - **Title (`≤30`)** + **Subtitle (`≤30`)** + **Keywords (`≤100`, comma-separated, zero spaces after commas)** + **Promotional Text (`≤170`)**.
