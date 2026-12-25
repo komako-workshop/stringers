@@ -350,7 +350,9 @@ stringer plays
 
 本仓库是公开接入层（说明、Claude Code 插件、Agent Skill、命令行），采集与服务端不在这里：
 
-- [`skills/stringers/SKILL.md`](skills/stringers/SKILL.md) — 统一九轨道路由 Skill：
+- [`skills/stringers/SKILL.md`](skills/stringers/SKILL.md) — 唯一的 Skill：先走工具命令，再走数据层
+  - [`tools/`](skills/stringers/tools/README.md) — 每个工具命令一个文件
+  - [`scripts/stringers.py`](skills/stringers/scripts/stringers.py) — 零依赖命令行，统一查全部数据库和实时接口（[`references/data-layer.md`](skills/stringers/references/data-layer.md)）
   - [`references/design.md`](skills/stringers/references/design.md)、[`craft-floor.md`](skills/stringers/references/craft-floor.md)、[`mobile-stacks.md`](skills/stringers/references/mobile-stacks.md) — 移动端 UI 风格
   - [`references/motion.md`](skills/stringers/references/motion.md) — 100 个真机 60fps SwiftUI / Expo 动效
   - [`references/flows.md`](skills/stringers/references/flows.md) — 160 款引导与付费墙拆解

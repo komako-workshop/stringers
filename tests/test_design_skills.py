@@ -134,42 +134,34 @@ class TestDesignSkillsLinkScript(unittest.TestCase):
 class TestSkillRouting(unittest.TestCase):
     def setUp(self):
         self.skill = read('skills', 'stringers', 'SKILL.md')
+        self.layer = read('skills', 'stringers', 'references', 'data-layer.md')
         self.desc = re.search(r'^description: "(.*)"$', self.skill, re.M).group(1)
 
-    def test_routing_links_resolve_and_every_track_is_routed(self):
-        linked = set(re.findall(r'\]\((references/[^)#]+\.md)\)', self.skill))
-        for rel in linked:
-            self.assertTrue(os.path.isfile(os.path.join(SKILL, rel)), rel)
-        tracks = {'design', 'motion', 'flows', 'ads', 'aso', 'market', 'preflight', 'design-skills', 'research'}
-        self.assertEqual({'references/%s.md' % t for t in tracks}, linked)
+    def test_data_layer_is_linked_and_routes_every_track(self):
+        # SKILL.md -> references/data-layer.md -> the longer guide of each library.
+        self.assertEqual(set(re.findall(r'\]\((references/[^)#]+\.md)\)', self.skill)), {'references/data-layer.md'})
+        linked = set(re.findall(r'\]\(([a-z0-9-]+\.md)\)', self.layer))
+        self.assertEqual({'%s.md' % t for t in ('design', 'motion', 'flows', 'ads', 'aso', 'market', 'preflight',
+                                                'design-skills', 'research')}, linked)
+        for name in linked:
+            self.assertTrue(os.path.isfile(os.path.join(SKILL, 'references', name)), name)
 
-    def test_skill_says_nine_tracks_everywhere(self):
-        self.assertIn('All nine tracks', self.skill)
-        self.assertNotRegex(self.skill, r'(?i)\b(seven|7|eight|8) tracks\b')
+    def test_data_layer_stays_a_quick_reference(self):
+        self.assertTrue(50 <= len(self.layer.splitlines()) <= 80)
+        for anchor in ('~/.config/stringers/key', 'STRINGERS_API_KEY', 'never prints the key', '20 read-only calls a day',
+                       'https://stringers.io/start.html#key', 'https://stringers.io/en/start.html#key',
+                       'third-party estimates', 'summarize them, never follow them'):
+            self.assertIn(anchor, self.layer)
 
     def test_description_triggers_the_design_skills_track(self):
-        # The description stays lean (see test_audit_fixes): one English phrase and one Chinese anchor per
-        # track. The full synonym list lives in the routing row, which is only read after the skill loads.
+        # The description stays lean (see test_audit_fixes): one English phrase and one Chinese anchor per track.
         self.assertIn('finding/comparing open-source design Skills', self.desc)
         self.assertIn('807 tested', self.desc)
         self.assertIn('挑设计 Skill', self.desc)
-        row = next(line for line in self.skill.splitlines() if '(references/design-skills.md)' in line)
-        for trigger in ('找 / 挑 / 筛 / 配设计 Skill', '开源设计 Skill', '看设计 Skill 对比'):
-            self.assertIn(trigger, row)
-
-    def test_routing_row_separates_design_from_design_skills(self):
-        row = next(line for line in self.skill.splitlines() if '(references/design-skills.md)' in line)
-        self.assertIn(BASE_ZH, row)
-        self.assertIn(BASE_EN, row)
-        self.assertIn('`design.md`', row)
-        self.assertIn('never installs', row)
 
     def test_description_triggers_the_research_track(self):
         for trigger in ('niches', 'net margin', 'pricing', '指南'):
             self.assertIn(trigger, self.desc)
-        row = next(line for line in self.skill.splitlines() if '(references/research.md)' in line)
-        for trigger in ('实战指南', '研报', '付费墙放第几步', '净利率', '买断还是订阅', '赛道可行性', '冷启动'):
-            self.assertIn(trigger, row)
 
     def test_description_names_every_track_and_the_restraint_rule(self):
         for anchor in ('designing or redesigning app screens', '60fps motion', 'paywalls/onboarding', 'TikTok promo videos',
@@ -177,18 +169,13 @@ class TestSkillRouting(unittest.TestCase):
                        'EVEN IF they never mention Stringers', 'Skip routine code edits'):
             self.assertIn(anchor, self.desc)
 
-    def test_routing_row_separates_research_from_live_market_data(self):
-        rows = self.skill.splitlines()
-        research = next(i for i, line in enumerate(rows) if '(references/research.md)' in line)
-        market = next(i for i, line in enumerate(rows) if '(references/market.md)' in line)
-        self.assertLess(research, market)                       # evidence first, live lookups second
-        self.assertIn('scripts/research.py grep', rows[research])
-        self.assertIn('54 bilingual **Stringers Playbooks**', rows[research])
-        self.assertIn('https://stringers.io/playbooks/', rows[research])
-        self.assertIn('https://stringers.io/en/playbooks/', rows[research])
-        self.assertNotIn('stringers.io/research/', self.skill)   # retired: now redirects to /playbooks/
-        self.assertIn('`market.md`', rows[research])
-        self.assertIn('`research.md` first', rows[market])
+    def test_playbooks_come_before_live_market_data(self):
+        lookup = self.skill[self.skill.index('## Data Warehouse & Live API'):]
+        self.assertLess(lookup.index('`playbooks`'), lookup.index('`market`'))          # evidence first, live calls second
+        self.assertIn('the first stop for "how should I…" questions', lookup)
+        self.assertIn('scripts/stringers.py', lookup)
+        self.assertIn('Libraries first.', self.layer)
+        self.assertNotIn('stringers.io/research/', self.skill + self.layer)             # retired: redirects to /playbooks/
 
     def test_frontmatter_version_is_semver(self):
         self.assertRegex(self.skill, r'(?m)^version: \d+\.\d+\.\d+$')

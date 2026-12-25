@@ -12,12 +12,13 @@
     python3 early-birds.py --article ios_6831825458            # the full Stringers research on up to 5 apps, one API call each
 
 Source: the Stringers API, tool list_early_apps: every early bird scored 60 or more, about 2 calls, kept for 6 hours.
-With a key (STRINGERS_API_KEY, else ~/.config/stringers/key) the calls count against its quota; without one they go to
-the zero-login trial, 20 calls a day. Each iOS app is then checked at Apple (itunes.apple.com/lookup): exact launch
+With a key (STRINGERS_API_KEY, else ~/.config/stringers/key, read the way stringers.py next to this file does) the
+calls count against its quota; without one they go to the zero-login trial, 20 calls a day. Each iOS app is then checked at Apple (itunes.apple.com/lookup): exact launch
 date, ratings, and everything else the same developer sells. Android apps get their icon, stars and screenshots from
 Google Play. Promo videos and long-running ads come from the public index of https://stringers.io/ads/ and are the
 evidence for why an app took off. Reads only, writes nothing but its cache in ~/.cache/stringers/ and the files in DIR.
 Standard library only. Rules and thresholds are the constants below.
+Exit codes, as in stringers.py: 0 ok, 2 bad input or network, 3 a key is needed or the quota is used up.
 """
 import argparse
 import collections
@@ -37,10 +38,11 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import stringers  # noqa: E402  the same key rules and the same help as the CLI
+
 API = 'https://stringers.io/mcp/call'
 TRIAL = 'https://stringers.io/mcp/trial/call'       # no key: 20 calls a day
-KEY_FILE = os.path.join(os.path.expanduser('~'), '.config', 'stringers', 'key')
-KEY_HELP = 'Free key in 30 seconds: https://stringers.io/start.html#key (中文) / https://stringers.io/en/start.html#key (English)'
 PROMOS = 'https://stringers.io/ads/ads_v2_index.json'
 LOOKUP = 'https://itunes.apple.com/lookup?'
 PLAY = 'https://play.google.com/store/apps/details?id='
@@ -68,9 +70,9 @@ COMPANY = re.compile(r'\b(bank|banco|government|ministry|minist[eè]re|universit
                      r'microsoft|openai|anthropic|bytedance|tencent|alibaba|samsung|adobe)\b', re.I)
 
 
-def die(message):
+def die(message, code=2):
     print('early-birds.py: ' + message, file=sys.stderr)
-    sys.exit(2)
+    sys.exit(code)
 
 
 def download(url, timeout=40, payload=None, key=None, seen=None):
@@ -79,11 +81,13 @@ def download(url, timeout=40, payload=None, key=None, seen=None):
     headers = {'User-Agent': USER_AGENT}
     if payload is not None:
         headers['Content-Type'] = 'application/json'
-    if key:
-        headers['Authorization'] = 'Bearer ' + key
     body = None if payload is None else json.dumps(payload).encode('utf-8')
+    request = urllib.request.Request(url, data=body, headers=headers)
+    if key:
+        headers['Authorization'] = 'Bearer ' + key                              # for curl, which drops it on a redirect to another host
+        request.add_unredirected_header('Authorization', headers['Authorization'])
     try:
-        with urllib.request.urlopen(urllib.request.Request(url, data=body, headers=headers), timeout=timeout) as resp:
+        with urllib.request.urlopen(request, timeout=timeout) as resp:
             seen.update((k.lower(), v) for k, v in resp.headers.items())
             return resp.read().decode('utf-8')
     except urllib.error.URLError as exc:
@@ -105,28 +109,21 @@ def download(url, timeout=40, payload=None, key=None, seen=None):
         return text.decode('utf-8')
 
 
-def load_api_key():
-    """The environment variable, else the key file, else None: the zero-login trial."""
-    key = os.environ.get('STRINGERS_API_KEY', '').strip()
-    if not key:
-        try:
-            with open(KEY_FILE, encoding='utf-8') as f:
-                key = f.read().strip()
-        except OSError:
-            pass
-    return key or None
-
-
 def call_api(tool, args):
     """One counted call to the Stringers API; returns its text. A refused key or a spent quota ends the run with the server's own words."""
-    key, seen = load_api_key(), {}
+    seen = {}
     try:
+        key = stringers.find_key()[0] or None
         text = download(API if key else TRIAL, 60, {'tool': tool, 'args': args}, key, seen)
     except urllib.error.HTTPError as exc:
         if exc.code not in (401, 403, 429):
             raise
-        said = exc.read().decode('utf-8', 'replace').strip()
-        die('the Stringers API answered HTTP %d. %s%s' % (exc.code, said, '' if 'start.html#key' in said else '\n' + KEY_HELP))
+        said = stringers.redact(exc.read().decode('utf-8', 'replace').strip())
+        if exc.code == 429 and re.search(r'too many calls|per[- ]minute|每分钟', said, re.I):
+            die('too many calls this minute: wait a minute, then retry once. ' + said, 3)
+        die('the Stringers API answered HTTP %d. %s%s' % (exc.code, said, '' if 'start.html#key' in said else '\n' + stringers.key_help()), 3)
+    except stringers.Failure as exc:               # a malformed key
+        die(str(exc), exc.code)
     if not key:                                    # the trial counts in a header; under plain text it also adds a line
         answer, mark, note = text.rpartition('\n\n---\n[Stringers ')
         if mark:

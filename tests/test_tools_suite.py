@@ -33,8 +33,9 @@ SCANNER = os.path.join(SKILL, 'scripts', 'stringer-preflight')
 MIN_LINES, MAX_LINES = 60, 110       # one tool file: enough for a contract, too short to restate a track
 LEAN = {'early-birds': 40}           # a sheet that is shorter on purpose: the scripts carry the rules
 MAX_TOOL_BYTES = 8000
-MAX_ROUTING_LINES = 40               # the whole Tool Commands block in SKILL.md, heading and table included
-MAX_ROUTING_BYTES_PER_TOOL = 300     # one table row
+MAX_ROUTING_LINES = 15               # the whole Tool Commands block in SKILL.md: one line per stage, not per tool
+MAX_ROUTING_BYTES_PER_TOOL = 90      # one entry: `[/name](tools/name.md) a few words`
+MAX_SKILL_BYTES = 5500               # read in full on every trigger; 33 tools at ~70 bytes still fit
 LINK_RE = re.compile(r'\]\(([^)#\s]+)(?:#[^)]*)?\)')
 
 
@@ -52,6 +53,10 @@ def routing_block():
     return m.group(0) if m else ''
 
 
+def route(name):
+    return '[/%s](tools/%s.md)' % (name, name)
+
+
 def relative_links(path):
     return [t for t in LINK_RE.findall(read(path)) if not re.match(r'[a-z]+:', t)]
 
@@ -63,24 +68,30 @@ class TestToolRouting(unittest.TestCase):
 
     def test_skill_has_a_tool_commands_section_before_the_restraint_rules(self):
         self.assertTrue(self.block, 'SKILL.md has no "## Tool Commands" section')
-        self.assertLess(self.skill.index('## Routing'), self.skill.index('## Tool Commands'))
-        self.assertLess(self.skill.index('## Tool Commands'), self.skill.index('## Non-negotiable restraint'))
+        order = ['## Tool Commands', '## Data Warehouse & Live API', '## Non-negotiable restraint']
+        self.assertEqual(re.findall(r'^## .*$', self.skill, re.M), order)      # two layers and the restraint, nothing else
+
+    def test_skill_stays_small(self):
+        self.assertLessEqual(len(self.skill.encode('utf-8')), MAX_SKILL_BYTES)
 
     def test_first_tools_exist(self):
-        for name in ('preflight', 'paywall', 'onboarding', 'pricing', 'review-notes', 'validate', 'security-audit',
-                     'brand-style', 'screenshots', 'de-slop', 'icon', 'motion', 'early-birds'):
+        for name in ('preflight', 'paywall', 'onboarding', 'pricing', 'validate',
+                     'brand-style', 'screenshots', 'de-slop', 'icon', 'motion', 'appeal', 'privacy',
+                     'early-birds'):
             self.assertIn(name, tool_names())
+        for folded in ('review-notes', 'security-audit'):
+            self.assertNotIn(folded, tool_names())
 
     def test_every_tool_file_is_routed_and_every_route_resolves(self):
         routed = set(re.findall(r'\]\(tools/([a-z0-9-]+)\.md\)', self.block)) - {'README'}
         self.assertEqual(set(tool_names()), routed)
         for name in tool_names():
-            row = next((line for line in self.block.splitlines() if '(tools/%s.md)' % name in line), '')
-            self.assertIn('`/%s`' % name, row, 'the routing row for %s does not name its slash command' % name)
-            self.assertTrue(row.startswith('|'), 'route %s with a table row' % name)
+            self.assertIn(route(name), self.block, 'the entry for %s does not name its slash command' % name)
+            row = next(line for line in self.block.splitlines() if route(name) in line)
+            self.assertRegex(row, r'^- \*\*[^*]+:\*\* ', 'list %s under a stage' % name)
 
     def test_routing_covers_slash_commands_and_website_short_instructions(self):
-        for trigger in ('用 Stringers 的 /preflight', 'Use Stringers /paywall', '`/stringers paywall`', 'a command from the table below'):
+        for trigger in ('用 Stringers 的 /preflight', 'Use Stringers /paywall', '`/stringers paywall`', 'in their own words'):
             self.assertIn(trigger, self.block)
         self.assertIn('(tools/README.md)', self.block)
         self.assertRegex(self.block, r'read that one file')      # load one tool on demand, not the whole folder
@@ -88,10 +99,10 @@ class TestToolRouting(unittest.TestCase):
     def test_routing_block_stays_a_few_lines(self):
         lines = [line for line in self.block.splitlines() if line.strip()]
         self.assertLessEqual(len(lines), MAX_ROUTING_LINES)
-        rows = [line for line in lines if re.match(r'\| `/', line)]
-        self.assertEqual(len(rows), len(tool_names()))
-        for row in rows:
-            self.assertLessEqual(len(row.encode('utf-8')), MAX_ROUTING_BYTES_PER_TOOL, row[:60])
+        entries = [e for line in lines if line.startswith('- **') for e in line.split(':** ', 1)[1].split(' · ')]
+        self.assertEqual(len(entries), len(tool_names()))
+        for entry in entries:
+            self.assertLessEqual(len(entry.encode('utf-8')), MAX_ROUTING_BYTES_PER_TOOL, entry)
 
     def test_readme_index_lists_every_tool(self):
         index = read(os.path.join(TOOLS, 'README.md'))
@@ -158,6 +169,13 @@ class TestToolLinks(unittest.TestCase):
             refs = [t for t in relative_links(os.path.join(TOOLS, name + '.md')) if t.startswith('../references/')]
             self.assertTrue(refs, '%s.md does not point at a references/ track' % name)
 
+    def test_finalized_tools_fetch_stringers_data_through_the_cli(self):
+        # The other tools still carry raw URLs while they are being iterated on; move them here as they switch.
+        for name in ('screenshots', 'brand-style', 'preflight', 'privacy', 'appeal', 'early-birds'):
+            text = read(os.path.join(TOOLS, name + '.md'))
+            self.assertNotRegex(text, r'curl[^\n]*stringers\.io', name)
+            self.assertNotRegex(text, r'stringers\.io/mcp', name)
+
     def test_skill_dir_paths_named_in_tools_exist(self):
         for name in tool_names():
             for rel in re.findall(r'<skill-dir>/([\w./-]+)', read(os.path.join(TOOLS, name + '.md'))):
@@ -167,21 +185,47 @@ class TestToolLinks(unittest.TestCase):
 class TestPreflightToolContract(unittest.TestCase):
     def setUp(self):
         self.text = read(os.path.join(TOOLS, 'preflight.md'))
+        self.reference = read(os.path.join(SKILL, 'references', 'preflight.md'))
 
-    def test_reuses_the_track_and_the_bundled_scanner(self):
+    def test_reuses_the_track_and_both_bundled_scanners(self):
         self.assertIn('(../references/preflight.md)', self.text)
         self.assertIn('python3 <skill-dir>/scripts/stringer-preflight .', self.text)
+        self.assertIn('python3 <skill-dir>/scripts/stringer-security .', self.text)
         self.assertIn('--metadata', self.text)
         self.assertIn('fastlane/metadata', self.text)
-        self.assertIn('never download it', self.text)
+        self.assertRegex(self.text, r'(?i)never download a scanner')
+        self.assertIn('never make requests to the live app, its database, or its API', self.text)
 
-    def test_report_contract(self):
+    def test_report_contract_and_outside_scan_limit(self):
         self.assertIn('Verdict: BLOCKED', self.text)
         self.assertRegex(self.text, r'Scanned \d+ files in \d+ms')
         positions = [self.text.index(s) for s in ('CRITICAL (', 'HIGH (', 'WARN (')]
         self.assertEqual(positions, sorted(positions))
-        for anchor in ('Rule ids', 'guideline numbers', 'Minimal fix', '**Complete.**', '**Nothing added.**',
-                       'preflight-ignore', '5 manual checks', 'all five', 'Reply in the language'):
+        for anchor in ('Rule ids', 'guideline numbers', 'Minimal fix', '**Complete.**', '**Strict boundary.**',
+                       'Outside the scan (at most 3)', 'preflight-ignore', '5 manual checks', 'all five',
+                       'Reply in the language'):
+            self.assertIn(anchor, self.text)
+
+    def test_folded_security_red_lines_keep_secrets_out_of_chat(self):
+        scan = read(os.path.join(SKILL, 'scripts', 'stringer-security'))
+        self.assertIn('**Never open a file that holds secrets**', self.text)
+        for part in ('READ THESE', 'CLEARED', 'NOT SEEN'):
+            self.assertIn('`%s`' % part, self.text)
+            self.assertIn("'%s (" % part, scan)
+        for anchor in ('Security red lines', 'Checked, fine', 'Only you can do', 'changing code does not un-leak them',
+                       'never edit a Supabase migration that may have run', 'never rewrite git history'):
+            self.assertIn(anchor, self.text)
+
+    def test_folded_review_notes_contract_and_unwired_stub_warning(self):
+        for heading in ('## What the app does', '## Test account', '## How to reach each feature', '## Permissions',
+                        '## Purchases & subscriptions', '## AI & third-party data', '## Anything unusual'):
+            self.assertIn(heading, self.reference)
+            self.assertNotIn(heading, self.text)
+        for placeholder in ('<DEMO_ACCOUNT_EMAIL>', '<DEMO_ACCOUNT_PASSWORD>'):
+            self.assertIn(placeholder, self.reference)
+            self.assertNotIn(placeholder, self.text)
+        for anchor in ('4,000 characters', 'TODO(you)', 'demo credentials always stay literal placeholders',
+                       'git status --porcelain', 'passes the static scan, but the feature is not live'):
             self.assertIn(anchor, self.text)
 
     def test_manual_checks_are_carried_over_from_the_scanner_not_restated(self):
@@ -248,7 +292,7 @@ class TestOnboardingToolContract(unittest.TestCase):
         self.text = read(os.path.join(TOOLS, 'onboarding.md'))
 
     def test_is_routed_by_slash_command_and_stringers_prefix(self):
-        self.assertIn('| `/onboarding` |', routing_block())
+        self.assertIn(route('onboarding'), routing_block())
 
     def test_reuses_the_flows_library_and_the_bundled_playbook_reader(self):
         self.assertIn('(../references/flows.md)', self.text)
@@ -364,51 +408,92 @@ class TestPricingToolContract(unittest.TestCase):
         self.assertIn('(paywall.md)', after)
 
 
-class TestReviewNotesToolContract(unittest.TestCase):
+class TestAppealToolContract(unittest.TestCase):
     def setUp(self):
-        self.text = read(os.path.join(TOOLS, 'review-notes.md'))
-        self.reference = read(os.path.join(SKILL, 'references', 'preflight.md'))
+        self.text = read(os.path.join(TOOLS, 'appeal.md'))
 
-    def test_reuses_step_3_of_the_preflight_track_and_the_bundled_scanner(self):
+    def test_reuses_the_preflight_track_and_the_bundled_guideline_reader(self):
         self.assertIn('(../references/preflight.md)', self.text)
-        self.assertIn('Step 3', self.text)
-        self.assertIn('python3 <skill-dir>/scripts/stringer-preflight .', self.text)
-        self.assertIn('--metadata', self.text)
-        self.assertIn('(preflight.md)', self.text)            # blockers are handed to /preflight, not fixed here
+        self.assertIn('python3 <skill-dir>/scripts/apple-guideline.py', self.text)
+        self.assertIn('Never quote a clause from memory', self.text)
 
-    def test_template_and_credential_rule_stay_in_the_reference(self):
-        # The seven headings and the placeholder rule have one home. The tool points at them.
-        for heading in ('## What the app does', '## Test account', '## How to reach each feature', '## Permissions',
-                        '## Purchases & subscriptions', '## AI & third-party data', '## Anything unusual'):
-            self.assertIn(heading, self.reference)
-            self.assertNotIn(heading, self.text)
-        for placeholder in ('<DEMO_ACCOUNT_EMAIL>', '<DEMO_ACCOUNT_PASSWORD>'):
-            self.assertIn(placeholder, self.reference)
-            self.assertNotIn(placeholder, self.text)
-        self.assertIn('Demo credentials are placeholders, always', self.text)
-
-    def test_writes_exactly_one_file_in_the_first_turn_and_proves_it(self):
-        intro = self.text[:self.text.index('## 1.')]
-        self.assertIn('writes `REVIEW_NOTES.md` in the first turn', intro)
-        self.assertIn('nothing else', intro)
-        self.assertGreaterEqual(self.text.count('git status --porcelain'), 2)      # round 1 and every later round
-        order = ['## 1. Read what a reviewer will touch', '## 2. Write `REVIEW_NOTES.md`', '## 3. Reply',
-                 '## After the user answers']
+    def test_steps_come_in_contract_order(self):
+        order = ['## 1. Look before judging', '## 2. Judge each item', '## 3. Round 1 reply', '## 4. Round 2']
         positions = [self.text.index(h) for h in order]
         self.assertEqual(positions, sorted(positions))
 
-    def test_every_statement_comes_from_the_code_and_unknowns_stay_open(self):
-        for anchor in ('**Only what the code shows.**', '`TODO(you): <the exact question>`', 'plausible guess',
-                       '**Missing things are not papered over.**', 'Only you can fill these in',
-                       'What the notes cannot fix', 'Reply in the language', 'in English'):
+    def test_three_verdicts_each_with_a_condition(self):
+        for verdict in ('| **Change and resubmit** |', '| **Just reply** |', '| **Worth appealing** |'):
+            self.assertIn(verdict, self.text)
+        for name in ('改了重交', '回信解释就行', '值得申诉'):
+            self.assertIn(name, self.text)
+
+    def test_follows_apples_order_and_bans_odds_and_tricks(self):
+        for anchor in ('reply first, appeal only if the reply does not settle it', 'one appeal per rejected submission',
+                       'Never give odds', 'Never suggest hiding a feature'):
             self.assertIn(anchor, self.text)
 
-    def test_later_turns_cover_facts_rewrites_and_disagreement_without_touching_code(self):
-        after = self.text[self.text.index('## After the user answers'):]
-        for anchor in ('They supply facts', 'the placeholders stay', 'They ask for a rewrite',
-                       'They disagree with something the code shows', 'with file and line',
-                       'They ask to fix a blocker', 'changes `REVIEW_NOTES.md` only'):
-            self.assertIn(anchor, after)
+    def test_spam_verdicts_look_at_the_real_shelf(self):
+        self.assertIn('https://itunes.apple.com/search?', self.text)
+        self.assertIn('not a test of those apps', self.text)
+
+    def test_first_reply_is_short_and_edits_nothing(self):
+        report = self.text[self.text.index('## 3.'):self.text.index('## 4.')]
+        for anchor in ('Hard limit: 300 words (450 Chinese characters)', '`file:line`', 'No file changes in this round'):
+            self.assertIn(anchor, report)
+
+    def test_the_letter_claims_only_what_the_code_backs(self):
+        letter = self.text[self.text.index('## 4.'):]
+        for anchor in ('max 150 words', 'max 250 words', 'max 120 words (200 Chinese characters)',
+                       'Do not repeat Round 1 analysis', 'one thing the Board can do in a minute', '`[build number]`',
+                       'sentence by sentence', 'Never write "tested", "fixed" or "deployed"', 'do before you send'):
+            self.assertIn(anchor, letter)
+
+
+class TestAppleGuidelineReader(unittest.TestCase):
+    PAGE = ('<nav>menu</nav><ul><li id="4.2"><strong>4.2 Minimum Functionality</strong><p>Beyond a repackaged website.</p>'
+            '<ul><li id="4.2.1">4.2.1 ARKit</li><li id="4.2.10">4.2.10 Last child</li></ul></li>'
+            '<li id="4.3"><strong>4.3 Spam</strong><ul><li>(a) One&nbsp;app.</li><li>(b) Saturated &amp; copied.</li></ul></li>'
+            '<li id="4.30">4.30 Another clause</li></ul><h2>After You Submit</h2><p>Last Updated: June 8, 2026</p>')
+
+    def setUp(self):
+        path = os.path.join(SKILL, 'scripts', 'apple-guideline.py')
+        spec = importlib.util.spec_from_file_location('apple_guideline', path)
+        self.mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(self.mod)
+
+    def run_main(self, *args):
+        import contextlib
+        import io
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            code = self.mod.main(list(args))
+        return code, out.getvalue(), err.getvalue()
+
+    def test_a_clause_keeps_its_children_and_stops_at_the_next_clause(self):
+        self.assertEqual(self.mod.clause(self.PAGE, '4.2')[-1], '4.2.10 Last child')
+        self.assertEqual(self.mod.clause(self.PAGE, '4.3'), ['4.3 Spam', '(a) One app.', '(b) Saturated & copied.'])
+        self.assertEqual(self.mod.clause(self.PAGE, '4.30'), ['4.30 Another clause'])
+
+    def test_letters_print_the_parent_clause_with_date_and_link(self):
+        self.mod.fetch = lambda url: self.PAGE
+        code, out, _ = self.run_main('4.3(b)')
+        self.assertEqual(code, 0)
+        self.assertIn('last updated by Apple: June 8, 2026', out)
+        self.assertIn('/app-store/review/guidelines/#4.3\n4.3 Spam', out)
+
+    def test_unknown_clause_and_unreachable_page_are_said_not_guessed(self):
+        self.mod.fetch = lambda url: self.PAGE
+        code, out, _ = self.run_main('9.9')
+        self.assertEqual((code, 'not in the current guidelines' in out), (2, True))
+        self.assertEqual(self.run_main('--page', 'nope')[0], 2)
+
+        def offline(url):
+            raise OSError('no network')
+        self.mod.fetch = offline
+        code, out, err = self.run_main('4.3')
+        self.assertEqual((code, out), (1, ''))
+        self.assertIn('no network', err)
 
 
 class TestValidateToolContract(unittest.TestCase):
@@ -488,14 +573,14 @@ class TestEarlyBirdsToolContract(unittest.TestCase):
         self.assertNotRegex(self.text, r'"kind"|"sections"|at most \d+ characters|\d+–\d+ apps')
 
     def test_early_birds_only(self):
-        for text in (self.text, routing_line('early-birds'), routing_line('early-birds', os.path.join(TOOLS, 'README.md'))):
+        for text in (self.text, routing_entry('early-birds'), index_row('early-birds')):
             self.assertNotIn('niche', text.lower())
 
     def test_every_figure_comes_through_the_counted_api(self):
         for anchor in ('`STRINGERS_API_KEY`', '`~/.config/stringers/key`', '20 calls a day', 'about 2 API calls', '6 hours', 'free key', 'up to 20 is still one call', '--article <key>'):
             self.assertIn(anchor, self.text)
         self.assertEqual(load_early_birds().BRIEFS_PER_CALL, 20)
-        for text in (self.text, routing_line('early-birds', os.path.join(TOOLS, 'README.md')), read(os.path.join(SKILL, 'scripts', 'early-birds.py'))):
+        for text in (self.text, index_row('early-birds'), read(os.path.join(SKILL, 'scripts', 'early-birds.py'))):
             self.assertNotRegex(text, r'[Nn]o key needed|No key[.,]|fm\.json|api/appdb2')
 
     def test_reads_everything_and_the_best_closely(self):
@@ -525,8 +610,13 @@ class TestEarlyBirdsToolContract(unittest.TestCase):
             self.assertIn('"%s"' % field, self.text)
 
 
-def routing_line(name, path=os.path.join(SKILL, 'SKILL.md')):
-    return next(line for line in read(path).splitlines() if line.startswith('| `/%s` |' % name))
+def routing_entry(name):
+    """The tool's few words in SKILL.md."""
+    return next(e for line in routing_block().splitlines() for e in line.split(' · ') if route(name) in e)
+
+
+def index_row(name):
+    return next(line for line in read(os.path.join(TOOLS, 'README.md')).splitlines() if line.startswith('| `/%s` |' % name))
 
 
 def load_script(name):
@@ -965,11 +1055,12 @@ class TestEarlyBirdsScript(unittest.TestCase):
         self.cache = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, self.cache)
         self.kit.CACHE_DIR = self.cache
-        self.kit.KEY_FILE = os.path.join(self.cache, 'key')
         env = unittest.mock.patch.dict(os.environ)
         env.start()
         self.addCleanup(env.stop)
-        os.environ.pop('STRINGERS_API_KEY', None)
+        for name in self.kit.stringers.KEY_ENV:
+            os.environ.pop(name, None)
+        os.environ['HOME'] = self.cache                   # no key file of the person running the tests
         self.solo, self.store = [], []
         self.videos = []
         self.play_page, self.asked, self.calls, self.refuse = '', [], [], None
@@ -987,6 +1078,12 @@ class TestEarlyBirdsScript(unittest.TestCase):
                            'artistId': developer, 'artistName': developer, 'sellerName': developer, 'primaryGenreName': genre,
                            'genres': [genre], 'userRatingCount': ratings, 'averageUserRating': stars, 'description': description,
                            'trackViewUrl': 'https://apps.apple.com/us/app/id%d?uo=4' % app_id})
+
+    def save_key(self, text):
+        path = os.path.join(self.cache, '.config', 'stringers', 'key')
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, 'w', encoding='utf-8') as f:
+            f.write(text)
 
     def fake_api(self, url, tool, args, key, seen):
         """As the service answers: a page of early birds as JSON or one dossier as text, with the counter under text, and in a header, on the trial."""
@@ -1145,13 +1242,12 @@ class TestEarlyBirdsScript(unittest.TestCase):
         self.assertEqual(len(self.calls), 3)
         self.refuse = (429, 'spent')
         out, err, code = self.run_script('--briefs', 'ios_1')
-        self.assertEqual((code, out), (2, ''))
+        self.assertEqual((code, out), (3, ''))
         self.assertIn('HTTP 429. spent', err)
 
     def test_with_a_key_the_full_api_is_asked(self):
         self.add(1, 'Young')
-        with open(self.kit.KEY_FILE, 'w', encoding='utf-8') as f:
-            f.write(' wt_file\n')
+        self.save_key(' wt_file\n')
         _, err, code = self.run_script('--all', '--out', self.cache)
         self.assertEqual((code, err), (0, ''))
         os.environ['STRINGERS_API_KEY'] = ' wt_env '         # comes before the file
@@ -1173,10 +1269,40 @@ class TestEarlyBirdsScript(unittest.TestCase):
             self.refuse = (code, said)
             for args in (('--all', '--out', self.cache), ('--article', 'ios_1')):
                 out, err, exit_code = self.run_script(*args)
-                self.assertEqual((exit_code, out), (2, ''))
+                self.assertEqual((exit_code, out), (3, ''))
                 for words in ('HTTP %d' % code, said, 'https://stringers.io/start.html#key', 'https://stringers.io/en/start.html#key'):
                     self.assertIn(words, err)
                 self.assertEqual(err.count('https://stringers.io/start.html#key'), 1)
+
+    def test_the_key_is_read_as_the_cli_reads_it(self):
+        for saved in ('https://stringers.io/mcp/wt_whole_address\n', '"wt_whole_address"', 'https://stringers.io/mcp/wt_whole_address/?x=1'):
+            self.save_key(saved)
+            self.run_script('--article', 'ios_1')
+            self.assertEqual(self.calls[-1][0::3], (self.kit.API, 'wt_whole_address'))
+        os.environ['STRINGERS_API_KEY'] = 'https://stringers.io/mcp/wt_from_the_env'
+        self.run_script('--article', 'ios_1')
+        self.assertEqual(self.calls[-1][3], 'wt_from_the_env')
+
+    def test_a_malformed_key_ends_with_code_3_before_any_call(self):
+        self.save_key('abc def\nghi')
+        out, err, code = self.run_script('--article', 'ios_1')
+        self.assertEqual((code, out, self.calls), (3, '', []))
+        self.assertIn('malformed', err)
+        self.assertNotIn('abc', err)
+
+    def test_exit_code_3_is_for_the_key_and_the_quota_only(self):
+        self.save_key('wt_secret_0123456789')
+        self.refuse = (401, 'bad key wt_secret_0123456789')
+        out, err, code = self.run_script('--article', 'ios_1')
+        self.assertEqual(code, 3)
+        self.assertNotIn('wt_secret', out + err)             # a key echoed by the server is not passed on
+        self.refuse = (429, 'Too many calls, slow down')
+        out, err, code = self.run_script('--article', 'ios_1')
+        self.assertEqual(code, 3)
+        self.assertIn('wait a minute', err)
+        self.assertNotIn('start.html#key', err)              # a new key would not help
+        self.refuse = (500, 'oops')
+        self.assertEqual(self.run_script('--article', 'ios_1')[2], 2)
 
     def test_article_prints_the_whole_research_one_call_per_app(self):
         out, err, code = self.run_script('--article', 'ios_1,play_com.a.b')
@@ -1191,7 +1317,6 @@ class TestEarlyBirdsScript(unittest.TestCase):
 
     def test_a_call_is_a_post_with_the_key_in_the_header(self):
         kit, sent = load_early_birds(), []
-        kit.KEY_FILE = self.kit.KEY_FILE
         def urlopen(req, timeout):
             sent.append((req.get_method(), req.full_url, req.get_header('Authorization'), req.get_header('Content-type'), json.loads(req.data)))
             answer = io.BytesIO(b'{}')
@@ -1222,7 +1347,6 @@ class TestEarlyBirdsScript(unittest.TestCase):
 
     def test_the_curl_fallback_reads_the_headers_too(self):
         kit = load_early_birds()
-        kit.KEY_FILE = self.kit.KEY_FILE
         answer = b'HTTP/1.1 200 Connection established\r\n\r\nHTTP/2 200\r\nContent-Type: text/plain\r\nX-Trial-Used: 3/20\r\n\r\n{"a": "\\r\\n"}\n200'
         with unittest.mock.patch.object(kit.urllib.request, 'urlopen', side_effect=urllib.error.URLError(ssl.SSLError('no certificates'))), \
                 unittest.mock.patch.object(kit.shutil, 'which', return_value='curl'), contextlib.redirect_stderr(io.StringIO()) as err, \
@@ -1404,16 +1528,15 @@ class TestBrandStyleToolContract(unittest.TestCase):
         self.apple = read(os.path.join(SKILL, 'references', 'apple-ios.md'))
 
     def test_apple_is_the_default_and_its_spec_stays_in_the_reference(self):
-        self.assertIn('| `/brand-style` |', routing_block())
+        self.assertIn(route('brand-style'), routing_block())
         for link in ('(../references/apple-ios.md)', '(../references/craft-floor.md)', '(../references/mobile-stacks.md)'):
             self.assertIn(link, self.text)
         self.assertIn('Apple is the default', self.text)
         self.assertNotRegex(self.text, r'#[0-9A-Fa-f]{6}')      # values have one home: the reference or the brand's file
 
     def test_other_brands_come_from_the_public_library(self):
-        for url in ('https://stringers.io/brands/index.md', 'https://stringers.io/brands/md/<slug>.md',
-                    'https://stringers.io/brands/refs-zh/<slug>.jpg'):
-            self.assertIn(url, self.text)
+        for call in ('brands search "linear"', 'brands get <slug> -o', 'brands ref <slug> -o'):
+            self.assertIn('python3 <skill-dir>/scripts/stringers.py ' + call, self.text)
         self.assertIn('describes one particular app', self.text)      # the library's own apple card is not this spec
 
     def test_steps_come_in_contract_order(self):
@@ -1443,6 +1566,16 @@ class TestBrandStyleToolContract(unittest.TestCase):
             self.assertIn(archetype, self.apple)
         self.assertIn('Content never becomes glass', self.apple)
         self.assertIn('Apple does not publish them', self.apple)      # own working values are labelled as such
+
+    def test_pinned_mobile_systems_exist_and_cover_core_sections(self):
+        for fname in ('material-3.md', 'uber-base.md', 'wise-design.md'):
+            self.assertIn(f'(../references/{fname})', self.text)
+            spec = read(os.path.join(SKILL, 'references', fname))
+            for section in ('## 2. Pick the archetype', '## 3. Type', '## 4. Color, shape, spacing',
+                            '## 5. Parts', '## 6. Cross-stack engineering notes', '## 7. Tells'):
+                self.assertIn(section, spec, fname)
+            self.assertIn('aria-checked', spec, fname)
+            self.assertIn('Symbol', spec, fname)
 
     def test_lessons_from_real_runs_stay_in(self):
         # Two apps rebuilt with a component called `Symbol` type-checked, bundled, and opened to a white screen.
@@ -1474,46 +1607,104 @@ class TestScreenshotsToolContract(unittest.TestCase):
     def setUp(self):
         self.text = read(os.path.join(TOOLS, 'screenshots.md'))
 
-    def test_reuses_the_aso_track_and_the_bundled_renderer(self):
+    def test_reuses_the_aso_track_and_both_bundled_scripts(self):
         self.assertIn('(../references/aso.md)', self.text)
-        self.assertIn('replaces its Step 4', self.text)       # one direction and one image first, not three options
-        self.assertIn('python3 <skill-dir>/scripts/render-aso.py', self.text)
-        for flag in ('--size 1206x2622', '--strip preview.png'):
-            self.assertIn(flag, self.text)
+        self.assertIn('replaces its Step 4', self.text)
+        for call in ('aso search', 'aso get <id>', 'aso images <id>'):
+            self.assertIn('python3 <skill-dir>/scripts/stringers.py ' + call, self.text)
+        self.assertIn('stringers.py aso keywords', self.text)
+        self.assertIn('<skill-dir>/scripts/render-aso.py', self.text)
+        self.assertIn('<skill-dir>/scripts/build-aso-board.py', self.text)
+        self.assertIn('--size 1206x2622', self.text)
 
-    def test_steps_come_in_contract_order(self):
-        order = ['## 1. Read the app, then get real screens', '## 2. Look at what the neighbors do',
-                 '## 3. Decide what the five say', '## 4. Build and look',
-                 '## 5. Turn 1: show the first image and stop', '## 6. Turn 2: the full set']
+    def test_two_rounds_in_contract_order_with_six_parallel_directions(self):
+        order = ['## Tools you have', '## Round 1: build six directions and open the picker board',
+                 '## Round 2: polish and export finals']
         positions = [self.text.index(h) for h in order]
         self.assertEqual(positions, sorted(positions))
+        r1 = self.text[self.text.index('## Round 1'):self.text.index('## Round 2')]
+        for anchor in ('4 closely relevant peers', '2 on-brand sets + 4 reference-led styles',
+                       'six parallel subagents', 'keeps each set\'s final HTML next to its PNGs in `option-N/`',
+                       'https://stringers.io/aso/?app=', 'stop and wait'):
+            self.assertIn(anchor, r1)
 
-    def test_first_turn_stops_after_one_image(self):
-        stop = self.text[self.text.index('## 5. Turn 1'):self.text.index('## 6. Turn 2')]
-        self.assertIn('Then wait', stop)
-        self.assertRegex(stop, r'do not build images 2–5 in this turn')
-        self.assertRegex(self.text[self.text.index('## 6. Turn 2'):], r'redo image 1 and ask again')
-
-    def test_only_real_screens_and_no_invented_claims(self):
-        self.assertIn('is not a capture', self.text)
-        self.assertIn('Never retype, recolor', self.text)
+    def test_keeps_copy_out_and_checks_real_captures_and_apple_sizes(self):
+        self.assertIn('belong to `/aso-copy`', self.text)
         self.assertIn('simctl io booted screenshot', self.text)
-        for banned in ('ratings', 'download counts', 'awards', 'prices', 'other platforms',
-                       'any feature you cannot point to in the code'):
-            self.assertIn(banned, self.text)
-        self.assertIn('No other project file changes', self.text)
+        r2 = self.text[self.text.index('## Round 2'):]
+        self.assertIn('option-N/before/', r2)
+        self.assertIn('https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/', r2)
+        self.assertIn('supportsTablet', r2)
 
-    def test_guards_against_the_three_known_failures(self):
-        self.assertIn('200 px wide', self.text)                          # type too small
-        self.assertIn('at most two show a whole phone', self.text)       # five images alike
-        self.assertIn('tilted phones', self.text)                        # template look
-        self.assertIn('gradient', self.text)
 
-    def test_sizes_are_checked_on_apples_page_every_time(self):
-        last = self.text[self.text.index('## 6. Turn 2'):]
-        self.assertIn('https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/', last)
-        self.assertIn('not confirmed today', last)
-        self.assertIn('supportsTablet', last)
+class TestBuildAsoBoard(unittest.TestCase):
+    SCRIPT = os.path.join(SKILL, 'scripts', 'build-aso-board.py')
+
+    def test_builds_offline_board_and_normalizes_ref_urls(self):
+        d = tempfile.mkdtemp(prefix='aso-board-')
+        self.addCleanup(shutil.rmtree, d, True)
+        opt1 = os.path.join(d, 'option-1')
+        os.makedirs(opt1)
+        # Write tiny valid 2x2 RGB PNGs (stdlib only)
+        raw = b'\x00' + b'\x10\x20\x30' * 2 + b'\x00' + b'\x40\x50\x60' * 2
+        png = (b'\x89PNG\r\n\x1a\n' +
+               struct.pack('>I', 13) + b'IHDR' + struct.pack('>IIBBBBB', 2, 2, 8, 2, 0, 0, 0) +
+               struct.pack('>I', zlib.crc32(b'IHDR' + struct.pack('>IIBBBBB', 2, 2, 8, 2, 0, 0, 0))) +
+               struct.pack('>I', len(zlib.compress(raw))) + b'IDAT' + zlib.compress(raw) +
+               struct.pack('>I', zlib.crc32(b'IDAT' + zlib.compress(raw))) +
+               struct.pack('>I', 0) + b'IEND' + struct.pack('>I', zlib.crc32(b'IEND')))
+        for fn in ('01.png', '02.png'):
+            with open(os.path.join(opt1, fn), 'wb') as f:
+                f.write(png)
+        manifest = os.path.join(d, 'board.json')
+        with open(manifest, 'w', encoding='utf-8') as f:
+            json.dump({
+                'lang': 'zh',
+                'app': {'name': 'DemoApp', 'category': 'Business'},
+                'sets': [{
+                    'n': 1, 'name': 'Dark', 'desc': 'Clean dark',
+                    'ref': {'name': 'dub', 'url': 'https://apps.apple.com/us/app/id1598920501'},
+                    'dir': 'option-1',
+                }],
+            }, f)
+        res = subprocess.run([sys.executable, self.SCRIPT, manifest], capture_output=True, text=True)
+        self.assertEqual(res.returncode, 0, res.stderr)
+        board_dir = os.path.join(d, 'board')
+        self.assertTrue(os.path.isfile(os.path.join(board_dir, 'index.html')))
+        self.assertTrue(os.path.isfile(os.path.join(board_dir, 'board.css')))
+        self.assertTrue(os.path.isfile(os.path.join(board_dir, 'board.js')))
+        self.assertTrue(os.path.isfile(os.path.join(board_dir, 'img', 'brand.svg')))
+        data = json.loads(read(os.path.join(board_dir, 'board-data.json')))
+        self.assertEqual(data['sets'][0]['ref']['url'], 'https://stringers.io/aso/?app=1598920501')
+        self.assertEqual(len(data['sets'][0]['slides']), 2)
+        self.assertNotIn('votes', data)
+        html = read(os.path.join(board_dir, 'index.html'))
+        self.assertIn('window.__BOARD_DATA__=', html)
+        for banned in ('朋友视角', '投票', '放一起比', '隐私说明', '混搭', '1206×2622'):
+            self.assertNotIn(banned, html)
+
+        # Verify upload zip packing matches https://stringers.io/mcp/aso-board contract
+        import io, zipfile
+        mod = runpy.run_path(self.SCRIPT)
+        payload = mod['pack_upload_zip'](board_dir, data)
+        with zipfile.ZipFile(io.BytesIO(payload)) as zf:
+            names = set(zf.namelist())
+            self.assertIn('board-data.json', names)
+            self.assertFalse(any(n.endswith('.svg') for n in names))
+            zdata = json.loads(zf.read('board-data.json').decode('utf-8'))
+            self.assertEqual(zdata['app']['icon'], '')
+            for sl in zdata['sets'][0]['slides']:
+                self.assertIn(sl['t'].split('?', 1)[0], names)
+                self.assertIn(sl['l'].split('?', 1)[0], names)
+
+        # Verify --upload gracefully falls back to local board when API key is missing
+        env = dict(os.environ)
+        env.pop('STRINGERS_API_KEY', None)
+        env['HOME'] = d
+        res2 = subprocess.run([sys.executable, self.SCRIPT, manifest, '--upload'], capture_output=True, text=True, env=env)
+        self.assertEqual(res2.returncode, 0, res2.stderr)
+        self.assertIn('Local board built:', res2.stdout)
+        self.assertIn('Falling back to local board:', res2.stderr)
 
 
 class TestScreenshotRenderer(unittest.TestCase):
@@ -1801,41 +1992,117 @@ OFFLINE_RUNNER = (
     "runpy.run_path(sys.argv[0], run_name='__main__')\n")
 
 
-class TestSecurityAuditToolContract(unittest.TestCase):
+class TestPrivacyToolContract(unittest.TestCase):
     def setUp(self):
-        self.text = read(os.path.join(TOOLS, 'security-audit.md'))
+        self.text = read(os.path.join(TOOLS, 'privacy.md'))
+        self.reference = read(os.path.join(SKILL, 'references', 'privacy.md'))
 
-    def test_runs_the_bundled_scan_and_never_reaches_a_live_system(self):
-        self.assertIn('python3 <skill-dir>/scripts/stringer-security .', self.text)
-        self.assertIn('No request to the live app, its database, or its API', self.text)
-        self.assertRegex(self.text, r'Do not deploy, push a migration, or run anything that reaches the live project')
-        self.assertNotRegex(self.text, r'\bcurl\b')
+    def test_reuses_the_reference_and_both_bundled_scripts(self):
+        for anchor in ('(../references/privacy.md)', 'privacy-kit.py scan .', 'privacy-kit.py check', 'privacy-kit.py build',
+                       'scripts/stringer-preflight .', 'https://developer.apple.com/app-store/app-privacy-details/'):
+            self.assertIn(anchor, self.text)
 
-    def test_secrets_stay_out_of_the_chat(self):
-        self.assertIn('**Never open a file that holds secrets**', self.text)
-        self.assertIn('only the first characters', self.text)
-
-    def test_report_leads_with_the_verdict_and_ranks_by_damage(self):
-        report = self.text[self.text.index('## 3. Report'):self.text.index('## 4. Stop and ask')]
-        positions = [report.index(s) for s in ("Don't ship yet", 'Fix before launch', 'Fix soon', 'Can wait', 'Checked, fine',
-                                               'Could not check', 'Only you can do', 'Which ones should I fix?')]
+    def test_first_round_asks_everything_once_and_changes_nothing(self):
+        order = ['## 1. Find out what leaves the device', '## 2. First reply, then stop', '## 3. After the answers', '## 4. Second reply']
+        positions = [self.text.index(h) for h in order]
         self.assertEqual(positions, sorted(positions))
-        for anchor in ('Reply in the language', '**The title is the consequence**', '**Order by damage.**', 'changing the code does not un-leak it'):
-            self.assertIn(anchor, report)
+        first = self.text[positions[1]:positions[2]]
+        for anchor in ('Nothing in the project has changed yet', '3–5 questions, all at once', 'Hard limit: 40 lines', 'Then wait', 'not legal advice'):
+            self.assertIn(anchor, first)
 
-    def test_names_the_four_parts_the_scan_prints(self):
-        scan = read(os.path.join(SKILL, 'scripts', 'stringer-security'))
-        for part in ('READ THESE', 'CLEARED', 'NOT SEEN'):
-            self.assertIn('`%s`' % part, self.text)
-            self.assertIn("'%s (" % part, scan)
+    def test_no_padding_no_promises_no_publishing(self):
+        for anchor in ('Installed or commented out is not collected', 'A permission is not collection', 'No promises on the user\'s behalf',
+                       'What "delete" leaves behind', 'Do not pad it', 'do not publish', 'someone qualified'):
+            self.assertIn(anchor, self.text)
 
-    def test_stops_before_any_edit_and_then_fixes_only_what_was_approved(self):
-        stop = self.text[self.text.index('## 4. Stop and ask'):self.text.index('## After the user answers')]
-        self.assertIn('and wait', stop)
-        self.assertIn('Edit nothing before the answer', stop)
-        after = self.text[self.text.index('## After the user answers'):]
-        for anchor in ('only the approved numbers', 'never edit one that may have run', 'never rewrite git history', 'run the scan again', 'revoke the old key'):
-            self.assertIn(anchor, after)
+    def test_every_sdk_row_cites_an_official_page_and_the_date_is_stated(self):
+        table = self.reference[self.reference.index('## What the SDKs send'):self.reference.index('AI APIs, for')]
+        rows = [r for r in table.splitlines() if r.startswith('| ') and not r.startswith('| SDK')]
+        self.assertGreaterEqual(len(rows), 12)
+        for row in rows:
+            if not row.startswith('| Supabase'):          # a database sends what the project writes; there is no vendor list
+                self.assertIn('https://', row)
+        self.assertRegex(self.reference, r'\*\*20\d\d-\d\d-\d\d\*\*')
+
+
+class TestPrivacyKit(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.kit = runpy.run_path(os.path.join(SKILL, 'scripts', 'privacy-kit.py'), run_name='privacy_kit')
+
+    def setUp(self):
+        self.root = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.root)
+        self.put('package.json', '{"dependencies": {\n"@sentry/react-native": "7",\n"expo-contacts": "15"}}\n')
+        self.put('app.ts', "import * as Sentry from '@sentry/react-native';\n// fetch('https://old.example/api')\nSentry.setUser({ id });\n\n\n\n\n\nfetch('https://api.mine.app/x', { body });\n")
+
+    def put(self, name, text):
+        with open(os.path.join(self.root, name), 'w', encoding='utf-8') as f:
+            f.write(text)
+
+    def inventory(self, **over):
+        row = {'type': 'CrashData', 'what': 'crash reports', 'to': ['Sentry'], 'purposes': ['AppFunctionality'], 'linked': True,
+               'tracking': False, 'evidence': ['app.ts:3'], 'source': 'https://docs.sentry.io/'}
+        row.update(over)
+        return {'app': 'T', 'items': [row], 'skipped': [{'what': 'static file', 'evidence': ['app.ts:9']}]}
+
+    def test_scan_tells_used_from_installed_and_ignores_comments(self):
+        found = self.kit['scan'](self.root)
+        self.assertEqual(list(found['used']), ['Sentry'])
+        self.assertEqual(list(found['unused']), ['Contacts'])
+        self.assertEqual([(s[0], s[1]) for s in found['sends']], [('app.ts', 3), ('app.ts', 9)])
+
+    def test_scan_leaves_out_tests_and_local_database_reads(self):
+        self.put('app.test.ts', "fetch('https://x.example')\n")
+        self.put('Store.swift', 'let rows = try context.fetch(descriptor)\nlet d = try await URLSession.shared.data(from: url)\n')
+        self.assertEqual([(s[0], s[1]) for s in self.kit['scan'](self.root)['sends'] if s[0] != 'app.ts'], [('Store.swift', 2)])
+
+    def test_check_passes_a_true_inventory_and_names_each_kind_of_lie(self):
+        check = self.kit['check']
+        self.assertEqual(check(self.inventory(), self.root), [])
+        for over, word in (({'type': 'Weight'}, 'data types'), ({'evidence': ['app.ts:99']}, 'past the end'), ({'evidence': ['nope.ts:1']}, 'does not exist'),
+                           ({'evidence': ['app.ts:2']}, 'comment'), ({'source': ''}, 'vendor page'), ({'linked': None}, 'true or false'), ({'purposes': ['Fun']}, 'purposes')):
+            self.assertTrue(any(word in b for b in check(self.inventory(**over), self.root)), word)
+
+    def test_check_reports_a_sending_line_nobody_mentioned(self):
+        inv = self.inventory()
+        inv['skipped'] = []
+        self.assertTrue(any('not covered: app.ts:9' in b for b in self.kit['check'](inv, self.root)))
+
+    def test_policy_must_name_every_receiver_and_hold_no_placeholders(self):
+        inv = self.inventory()
+        inv['policy'] = {'en': {'title': 'P', 'updated': 'today', 'sections': [{'h': 'A', 'p': ['Write to [your email].']}]}}
+        bad = ' '.join(self.kit['check'](inv, self.root))
+        self.assertIn('never names Sentry', bad)
+        self.assertIn('unfinished text', bad)
+
+    def test_build_writes_two_standalone_pages_and_escapes_text(self):
+        inv = self.inventory(what='<script>x</script>')
+        doc = {'title': 'Privacy', 'updated': 'today', 'sections': [{'h': 'Who', 'p': ['Sentry gets <b>crashes</b>.', ['mail a@b.co']]}]}
+        inv['policy'] = {'zh': doc, 'en': doc}
+        self.put('inv.json', json.dumps(inv))
+        done = subprocess.run([sys.executable, os.path.join(SKILL, 'scripts', 'privacy-kit.py'), 'build', os.path.join(self.root, 'inv.json'), self.root], capture_output=True, text=True)
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        for name in ('privacy-policy.html', 'app-store-labels.html'):
+            page = read(os.path.join(self.root, 'privacy', name))
+            self.assertNotIn('<script', page)
+            self.assertNotRegex(page, r'(?:src|<link[^>]*href)="http')
+            self.assertNotIn('<b>crashes</b>', page)
+        self.assertIn('mailto:a@b.co', read(os.path.join(self.root, 'privacy', 'privacy-policy.html')))
+
+    def test_types_cover_apples_list_in_both_languages(self):
+        types = self.kit['TYPES']
+        self.assertEqual(len(types), 35)
+        self.assertEqual(types['DeviceID'][:2], ('设备 ID', 'Device ID'))
+
+    def test_manifest_uses_apples_names_and_keeps_sdk_rows_out(self):
+        inv = self.inventory()
+        inv['apis'] = {'UserDefaults': ['CA92.1']}
+        out = self.kit['manifest'](inv)
+        self.assertEqual(out['NSPrivacyCollectedDataTypes'], [])       # Sentry's own manifest covers that row
+        self.assertEqual(out['NSPrivacyAccessedAPITypes'][0]['NSPrivacyAccessedAPIType'], 'NSPrivacyAccessedAPICategoryUserDefaults')
+        inv['items'][0]['own_code'] = True
+        self.assertEqual(self.kit['manifest'](inv)['NSPrivacyCollectedDataTypes'][0]['NSPrivacyCollectedDataType'], 'NSPrivacyCollectedDataTypeCrashData')
 
 
 class TestPreflightCommandRunsOffline(unittest.TestCase):
