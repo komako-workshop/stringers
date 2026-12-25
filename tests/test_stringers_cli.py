@@ -79,6 +79,17 @@ FILES = {
         ('nowall', 'No Wall Fit', 'Fitness', '100000', '0', '4', '', '', '', '', 'u'),
         ('scanly', 'Scanly', 'Business & Scanner', '90000', '0', '4', '3', '20.0', '', '', 'u')),
     '/flows/cards/kindfit.md': '# Kind Fit FLOW\n| 01 | Hook |\n',
+    '/pricing/index.tsv': tsv(
+        ('key', 'store', 'app_id', 'name', 'genre', 'category', 'rev_usd', 'confidence', 'sources',
+         'week', 'month', 'year', 'lifetime', 'iap_count', 'iap_min', 'iap_max', 'backlash_pct', 'flows_flags', 'flows_slug', 'raw_top3'),
+        ('ios:1', 'ios', '1', 'Big Fit', 'Health & Fitness', '健身', '800000', 'verified_flows', 'flows,store_iap',
+         '9.99', '14.99', '59.99', '', '4', '9.99', '59.99', '61.0', 'free_trial', 'bigfit', ''),
+        ('ios:2', 'ios', '2', 'Kind Fit', 'Health & Fitness', '健身', '200000', 'verified_appres', 'appres_v4',
+         '', '9.99', '39.99', '79.99', '0', '', '', '', '', '', ''),
+        ('ios:3', 'ios', '3', 'Steady Fit', 'Health & Fitness', '健身', '150000', 'explicit_iap_title', 'store_iap',
+         '4.99', '11.99', '49.99', '', '3', '4.99', '49.99', '', '', '', ''),
+        ('ios:4', 'ios', '4', 'Coin Fit', 'Health & Fitness', '健身', '50000', 'raw_iap_only', 'store_iap',
+         '', '', '', '', '2', '0.99', '9.99', '', '', '', '100 Coins=$0.99')),
     '/flows/img/kindfit/05.jpg': JPG,
     '/flows/img/kindfit/06.jpg': '<html>not an image</html>',
     '/brands/index.md': '# 品牌\n\n### 开发 & AI\n\nLinear (`linear`)、Fly.io (`fly-io`)\n\n### 生活\n\nAesop (`aesop`)\n',
@@ -429,6 +440,21 @@ class TestLibraries(CliCase):
         self.assertIn('NOT recommended', rejected)
         self.assertNotIn('Other', rejected)
         self.run_cli('skills', 'get', 'made-up-skill', code=2)
+
+    def test_pricing_search_benchmarks_and_categories(self):
+        out = self.run_cli('pricing', 'search', 'fitness')
+        self.assertIn('4 of 4 apps', out)
+        self.assertIn('3 with explicit billing period', out)
+        self.assertIn('Monthly  (n=  3): P25 $10.99 · Median $11.99 · P75 $13.49', out)
+        self.assertIn('Annual   (n=  3): P25 $44.99 · Median $49.99 · P75 $54.99', out)
+        self.assertIn('Annual/Monthly multiple (n=3): Median 4.0x', out)
+        self.assertIn('Big Fit', out)
+        self.assertIn('raw IAPs ($0.99–$9.99)', out)
+        exp_only = self.run_cli('pricing', 'search', 'fitness', '--explicit-only')
+        self.assertNotIn('Coin Fit', exp_only)
+        cats = self.run_cli('pricing', 'categories')
+        self.assertIn('健身', cats)
+        self.assertIn('$11.99/mo · $49.99/yr', cats)
 
 
 class TestLiveTools(CliCase):

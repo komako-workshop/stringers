@@ -1,70 +1,63 @@
-# `/pricing` — a price ladder built from what comparable apps really charge
+# `/pricing` — show 3 data-backed pricing ladders on a picker board, then output the launch sheet or wire the chosen plans
 
-The user is deciding what to charge: weekly, monthly, annual or lifetime, at which prices, which plan is preselected, trial or not, hard wall or freemium. They may have a shipped app or only an idea, they want a ladder they can enter into App Store Connect, every number traceable to a real app or a published sample, and a plain statement of what the evidence cannot tell them. Nothing changes in the project until they say so.
+Picking subscription tiers in the dark is stressful until you see concrete ladders side by side with real peer percentiles and exact unit margins. **Round 1**: read the app's current IAP setup (or product description), query real pricing across 5,500+ earning apps and monetization playbooks, run deterministic margin and PPP math, and open a clean offline picker board with **3 genuinely distinct pricing ladders** — each beside its design rationale and a direct copy button. **Round 2**: once the user pastes their pick back, generate the complete App Store Connect product & global PPP sheet, and (if a project is present) update the IAP plan config cleanly.
 
-The paywall library is described in [../references/flows.md](../references/flows.md), the playbooks in [../references/research.md](../references/research.md). The report needs neither; this file names the exact calls.
+Read [../references/flows.md](../references/flows.md) and [../references/research.md](../references/research.md) for library context and native purchase patterns. Keep scratch files in `/tmp/stringers-pricing/` so Round 1 leaves the user's repo untouched. `S` below is `python3 <skill-dir>/scripts/stringers.py`.
 
-## 1. What they sell today
+## Tools you have
 
-With a project: read the IAP setup (product ids, StoreKit / RevenueCat / Superwall config, files matching `*Paywall*`, `*Purchase*`, `*Subscription*`, `*.storekit`) and the app entry point. Note with `file:line`, from numbered output and never by counting: every plan and price offered, trial wording, the preselected plan, and whether a non-payer can use anything.
+- **Real App Pricing Library (5,500+ earning apps, 4,400+ with explicit billing periods)** — computes category P25 / Median / P75 and Annual/Monthly multiples across iOS & Google Play:
+  ```bash
+  S pricing search "pet food scanner" --explicit-only --limit 15
+  S pricing categories --limit 30
+  ```
+- **Real-Device Paywalls & Monetization Playbooks** — real preselected plans, `backlash_pct` (share of 1–2★ reviews citing paywalls, trials, or charges), and category margin/wall research:
+  ```bash
+  S flows search "health scanner" --has-pricing --limit 10
+  S playbooks read subscription-app-pricing-tiers --section "02 ·"
+  S playbooks read hard-vs-soft-paywall-placement
+  S playbooks read subscription-app-real-net-margin --section "03 ·"
+  ```
+- **Deterministic Pricing & PPP Calculator** — exact 15% Small Business / 30% Standard net proceeds, real margin after variable AI/API cost, plan multiples, price-change break-even, and 11-market App Store PPP starting tiers:
+  ```bash
+  python3 <skill-dir>/scripts/pricing-calc.py --week 4.99 --month 9.99 --year 39.99 --api-cost-mo 0.35 --json
+  python3 <skill-dir>/scripts/pricing-calc.py --old-price 29.99 --new-price 39.99 --api-cost-mo 0.35   # break-even drop
+  ```
+- **Offline Pricing Board Builder** — packs `board.json` into a clean editorial gallery (`/tmp/stringers-pricing/board/index.html`, works directly via `file://`):
+  ```bash
+  python3 <skill-dir>/scripts/build-pricing-board.py /tmp/stringers-pricing/board.json -o /tmp/stringers-pricing/board
+  ```
 
-No project: work from the product as described and say so in one line. Either way, settle two facts first, because they decide the skeleton: how long one user keeps needing the product (once, a few weeks, many months), and whether each use costs money to serve (AI inference, storage, licensed content).
+## Round 1: benchmark peers, calculate margins, and open the 3-option board
 
-## 2. Pull the evidence (zero login)
+1. **Understand the product and cost structure first.**
+   With a project, inspect existing IAP/subscription files (`*Paywall*`, `*Purchase*`, `*Subscription*`, `*.storekit`, RevenueCat/Superwall config) and note current plans, prices, trial wording, and wall type (`file:line`). Without a project, work directly from the user's description. Either way, ground two fundamentals that shape the skeleton: how long a user keeps needing the product (one-off, a few weeks, or year-round), and whether usage incurs variable AI/API/storage cost per active paid user.
 
-```bash
-curl -s https://stringers.io/flows/index.tsv         # slug, name, category_en, mrr_usd, …, backlash_pct, flags, pricing
-curl -s https://stringers.io/flows/cards/<slug>.md   # paywall screen + screenshot URL
-python3 <skill-dir>/scripts/research.py read subscription-app-pricing-tiers --section "02 ·"    # tier skeleton per category
-#   same playbook: --section "04 ·" multiples, lifetime, default plan, Apple's lines; --section "05 ·" numbers to watch after launch
-python3 <skill-dir>/scripts/research.py read hard-vs-soft-paywall-placement                     # wall type: digest + outline
-python3 <skill-dir>/scripts/research.py read subscription-app-real-net-margin --section "03 ·"  # revenue per download by category
-```
+2. **Pull real category benchmarks and comparable peers.**
+   Run `S pricing search` for the app's real job and category to get explicit-period P25 / Median / P75 benchmarks plus 5–8 earning peers; pair with `S flows search` (for `backlash_pct` and real paywall flags) and the three playbooks above (for tier skeleton, wall placement, and category revenue-per-download context). Frame the numbers clearly: revenue is a third-party estimate, `backlash_pct` tracks paywall complaints within 1–2★ reviews, and conversion/LTV stay open for post-launch measurement.
 
-`<skill-dir>` is the directory that holds `SKILL.md`. Run each call as its own command; add `--lang en` for an English request. The wall digest ends with an outline: also pull the one or two sections that compare the three wall types and help choose.
+3. **Design 3 genuinely distinct pricing ladders and run exact math on each.**
+   Run `pricing-calc.py --json` for every candidate ladder so net proceeds, margins after variable API cost, plan multiples, and 11-market PPP tiers are computed deterministically (surfacing any AI-cost pressure automatically). Give the user three clear strategic choices tailored to their category — for example:
+   - **Option 1 (Recommended)**: Annual-anchored value ladder (e.g., Annual preselected with trial or free allowance + Monthly anchor, positioned near category median with healthy net margin and low backlash risk).
+   - **Option 2**: High-velocity weekly / short-horizon ladder (Weekly + Annual for episodic or impulse-driven usage, openly noting the higher `backlash_pct` tradeoff seen in peer flows).
+   - **Option 3**: Low-friction entry or Lifetime-assisted ladder (Annual + Monthly + Lifetime or introductory promo for subscription-fatigued buyers; when per-user AI cost is meaningful, pair Lifetime with usage caps or use a lower-barrier subscription tier).
 
-- **Peers.** From the index, take every row with a non-empty `pricing` that does the same job for its user as this product; the job matters more than the category label. Aim for 5–8; if fewer than 4 qualify, widen to the nearest job and say why it is still comparable.
-- **Anchors.** Among the peers pick the 2–3 the ladder will lean on, plus one warning (`backlash_pct >= 45`, or the peers' highest). Pull their cards and look at each paywall screenshot (URL in the card's `Paywall` row; `curl -s <url> -o /tmp/<slug>.jpg`, then Read it): the preselected plan and how the trial is disclosed are visible only on the screen.
-- **Skip the live API.** These sources are enough; the trial quota is the user's.
+4. **Build the offline board and wait.**
+   Write `/tmp/stringers-pricing/board.json` in the user's language (`lang`, `app: {name, subtitle}`, `options: [...]`, `peers: [...]`), where each option includes:
+   - `n`, `name`, `recommended`, `card_tag`, `wall_short`, `one_liner`
+   - `tiers`: list of `{name, price, equiv, trial, badge, preselected}`
+   - `benchmark`: `{label, p25, median, p75, current, note}` from `S pricing search`
+   - `economics`: `{metrics: [{label, value, sub}], warning}` and `ppp` directly from `pricing-calc.py --json`
+   - `wall`, `fit`, and 3 crisp `reasons` (`[[Title, Detail], ...]`) citing the peers and playbooks
 
-Keeping the numbers honest:
+   Run `build-pricing-board.py` and keep the board local (`/tmp/stringers-pricing/board/index.html`) unless the user asks to publish it online. Reply concisely in the user's language with the local path, a 3-line summary of the three ladders (highlighting your top pick and any big gap vs. current pricing), and invite them to paste back their choice or price tweak. Leave project files untouched in Round 1.
 
-- Quote prices, revenue, `backlash_pct` and playbook figures exactly as printed, with the playbook's sample size. Revenue is a third-party estimate: say so once.
-- The first time `backlash_pct` appears, say what it is: the share of an app's 1–2★ App Store reviews that complain about the paywall, forced trials or surprise charges; not a refund rate.
-- The library has no conversion rate, retention curve or LTV per plan for any app. Do not produce one, a revenue projection or an "expected uplift"; only the user's own data after launch can answer that. The one per-user money figure it has is revenue per download: quote the playbook's quartiles only if the user's category is one of the 15 listed, as a ceiling on what a download is worth and not as a forecast for this app.
-- A number you computed (annual = N weekly prices) is shown with its arithmetic.
+## Round 2: deliver the App Store Connect sheet and wire approved IAP config
 
-## 3. Report
+When the user pastes back a chosen option (or adjusts any price — re-run `pricing-calc.py` first to verify updated multiples and margins):
 
-Reply in the language the user wrote the request in; app names, prices, paths and URLs stay as they are. Order:
+1. **Output the ready-to-enter launch sheet.**
+   Provide the exact App Store Connect / RevenueCat product table (reference name, product ID, billing period, US USD price, intro/trial offer, preselected flag), the 11-market PPP localized price table from `pricing-calc.py`, the chosen wall rule in one line, and the key post-launch metrics to track.
 
-1. **Verdict** — two or three lines: the plans to offer, the wall type, and (with a project) the biggest thing wrong with today's pricing.
-2. **What comparable apps charge** — one table, a row per peer: app, est. monthly revenue, `pricing` verbatim, `backlash_pct` ("no data" when empty), and for the anchors the preselected plan and the paywall screenshot link. Under it, the playbook's category skeleton with its sample size.
-3. **Recommended ladder** — one table, a row per plan: period, price, role (entry / main / anchor), preselected or not, trial or intro offer, and the peer or playbook figure the price leans on. Start each price at the point most peers charge (or the playbook's category median) and move off it only for a reason you state. Then check the multiples against the playbook's range.
-4. **Weekly, annual, lifetime: one verdict each** — offer it or not and what follows from that in this category, with the evidence, rejected plans included.
-5. **Hard wall or freemium** — the verdict and what stays free, from the wall playbook and the anchors.
-6. **What a download is worth** — the category's revenue-per-download quartiles and what they are good for, or one line saying the category is not covered.
-7. **What this does not tell you** — conversion and LTV until launch; the three numbers to watch and the structure to test first.
-8. **Today vs. recommended** (project only) — each difference with `file:line`.
-
-Link each playbook used. Paywall problems outside pricing (fake urgency, no Restore Purchases) get one line pointing to [paywall.md](paywall.md) and [preflight.md](preflight.md), not an audit here.
-
-## 4. Stop and ask
-
-End by asking whether to go with this ladder, and say what a yes will do: with a project, change the products and the plan picker and nothing else; without one, turn it into a launch checklist. Then wait. Prices are a business decision and the user has to see the peers first, so no file is edited, created or deleted in this turn.
-
-## After the user answers
-
-**They want something different** (keep the $9.99 weekly, drop lifetime, another price point): it is their product. Take their number, re-check the rest of the ladder against it (multiples, which plan is now the anchor), say once, in one line, what the evidence says about it, and carry on.
-
-**A partial yes** covers only the plans they named. Leave the rest as it is today and list what is open.
-
-**With a project**, change only what makes the agreed ladder purchasable:
-
-- product ids and plan config in one place; a retired plan is no longer offered, while its id stays recognised for existing subscribers;
-- the smallest plan picker the existing paywall needs, with the agreed plan preselected;
-- prices read from the store (`product.displayPrice`, RevenueCat `priceString`), never typed into the UI; trial wording shown only when the store reports eligibility; the selected plan's full price, period and auto-renewal line next to the button.
-
-Read `flows.md` Step 4 for real purchase calls and imports that resolve. Leave layout, copy, onboarding and the wall type alone: a wall-type change reshapes the flow before the wall, so state the decision and hand it to [paywall.md](paywall.md). End with what changed per file, where the code still differs from the ladder, and what only they can do: the App Store Connect product table (reference name, product id, period, price, intro offer), the RevenueCat offering, a sandbox purchase of each plan.
-
-**Without a project**, reply with the launch checklist and write no file unless asked: the same App Store Connect product table, the plan-picker rules (preselected plan, what sits next to the button, Apple's lines), the wall rule in one sentence, the three numbers to watch. Use only figures already in the report.
+2. **With a project, wire the agreed plans cleanly.**
+   Wire the chosen ladder into the app's IAP layer (`flows.md` Step 4): centralize product IDs and plan config (keeping retired IDs recognized for existing subscribers), pull live prices and trial eligibility directly from StoreKit 2 or RevenueCat, and run the project's tests or build. Hand paywall visual design and onboarding flows to [paywall.md](paywall.md) and [onboarding.md](onboarding.md), and suggest [preflight.md](preflight.md) before submission.

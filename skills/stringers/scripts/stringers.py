@@ -4,6 +4,7 @@
     stringers.py auth status                              is a key set up, and which live door is in use (never prints the key)
     stringers.py aso search "sleep" --limit 5             1,000 App Store pages: search | categories | get | images | keywords
     stringers.py flows search "fitness" --max-backlash 25 real-device onboarding & paywalls: search | get | img
+    stringers.py pricing search "fitness"                 5,500+ apps real IAP pricing benchmarks: search | categories
     stringers.py brands search "linear"                   brand DESIGN.md files: search | get | ref
     stringers.py playbooks grep "paywall pricing"         how-to guides with real figures: list | grep | read
     stringers.py motion search "confetti"                 60fps SwiftUI / Expo motions: search | get
@@ -284,11 +285,11 @@ def cjk_pieces(term, texts):
     return pieces
 
 
-def read_tsv(text):
+def read_tsv(text, required='slug'):
     lines = [line.rstrip('\r') for line in text.split('\n') if line.strip()]
     header = lines[0].lstrip('\ufeff').split('\t') if lines else []
-    if 'slug' not in header:
-        raise Failure('Unexpected index format (no slug column). Retry with --refresh.')
+    if required and required not in header:
+        raise Failure('Unexpected index format (no %s column). Retry with --refresh.' % required)
     rows = []
     for line in lines[1:]:
         row = dict.fromkeys(header, '')
@@ -380,7 +381,7 @@ def auth_status(args):
     else:
         say('Key: not configured')
         say('Live mode: trial (POST %s/mcp/trial/call, 20 read-only calls a day, no login)' % BASE)
-    say('Libraries (aso, flows, brands, playbooks, motion, skills): free, no key needed')
+    say('Libraries (aso, flows, pricing, brands, playbooks, motion, skills): free, no key needed')
     if args.check:
         live('list_waves', {'limit': 1})
         say('Connection: ok (used one live call)')
@@ -523,6 +524,107 @@ def flows_img(args):
             raise Failure('No screenshot %s for "%s". `flows get %s` lists the screens it has.' % (screen, slug, slug))
         raise
     say(path)
+    return 0
+
+
+# ---------------------------------------------------------------- pricing
+
+def pricing_index(refresh=False):
+    return read_tsv(fetch_text('/pricing/index.tsv', refresh), required='key')
+
+
+def quartile(values, q):
+    if not values:
+        return None
+    s = sorted(values)
+    idx = (len(s) - 1) * q
+    lo = int(math.floor(idx))
+    hi = int(math.ceil(idx))
+    return s[lo] if lo == hi else s[lo] + (s[hi] - s[lo]) * (idx - lo)
+
+
+def pricing_line(row):
+    parts = []
+    for col, suffix in (('week', '/wk'), ('month', '/mo'), ('year', '/yr'), ('lifetime', ' lifetime')):
+        v = number(row.get(col))
+        if v is not None and v > 0:
+            parts.append('$%.2f%s' % (v, suffix))
+    price_str = ' · '.join(parts) if parts else (
+        'raw IAPs ($%s–$%s): %s' % (row.get('iap_min') or '?', row.get('iap_max') or '?', cut(row.get('raw_top3'), 100))
+    )
+    cat_bits = [b for b in (row.get('genre'), row.get('category')) if b]
+    extra = []
+    if row.get('backlash_pct'):
+        extra.append('backlash %s%%' % row['backlash_pct'])
+    if row.get('flows_flags'):
+        extra.append(row['flows_flags'])
+    if row.get('flows_slug'):
+        extra.append('flow:%s' % row['flows_slug'])
+    return '%s  %s  [%s]  (%s · %s)\n   %s · %s%s' % (
+        row['key'], row['name'], ' / '.join(cat_bits) or 'Other', row['store'], row['confidence'],
+        money(row.get('rev_usd')), price_str, (' · ' + ' · '.join(extra)) if extra else '')
+
+
+def pricing_search(args):
+    index = pricing_index(args.refresh)
+    rows = by_category(index, args.cat, 'genre', 'category')
+    if args.store:
+        rows = [r for r in rows if (r.get('store') or '').lower() == args.store]
+    if args.explicit_only:
+        rows = [r for r in rows if r.get('confidence') in ('verified_flows', 'verified_appres', 'explicit_iap_title')]
+    hits = rank(rows, args.query, [
+        (3, lambda r: r['name']),
+        (3, lambda r: r['category']),
+        (2, lambda r: r['genre']),
+        (1, lambda r: r['flows_slug'].replace('-', ' ')),
+        (1, lambda r: r['flows_flags'].replace('_', ' ')),
+        (1, lambda r: r['raw_top3']),
+    ])
+    if not hits:
+        say('No pricing matches%s. Try broader Chinese/English keywords or check `pricing categories`.' % (
+            ' "%s"' % args.query if args.query else ''))
+        return 1
+    explicit = [r for r in hits if r.get('confidence') in ('verified_flows', 'verified_appres', 'explicit_iap_title')]
+    say('%d of %d apps%s (%d with explicit billing period):' % (
+        len(hits), len(index), ' match "%s"' % args.query if args.query else '', len(explicit)))
+    if explicit:
+        say('Benchmarks (US USD, explicit-period apps in this match):')
+        for col, label in (('week', 'Weekly  '), ('month', 'Monthly '), ('year', 'Annual  '), ('lifetime', 'Lifetime')):
+            vals = [number(r.get(col)) for r in explicit if number(r.get(col)) and number(r.get(col)) > 0]
+            if len(vals) >= 3:
+                say('  %s (n=%3d): P25 $%.2f · Median $%.2f · P75 $%.2f' % (
+                    label, len(vals), quartile(vals, 0.25), quartile(vals, 0.5), quartile(vals, 0.75)))
+            elif vals:
+                say('  %s (n=%3d): %s' % (label, len(vals), ', '.join('$%.2f' % v for v in sorted(vals))))
+        mo_yr = [number(r['year']) / number(r['month']) for r in explicit
+                 if number(r.get('month')) and number(r.get('year')) and number(r['month']) > 0 and number(r['year']) > 0]
+        if len(mo_yr) >= 3:
+            say('  Annual/Monthly multiple (n=%d): Median %.1fx (P25 %.1fx · P75 %.1fx)' % (
+                len(mo_yr), quartile(mo_yr, 0.5), quartile(mo_yr, 0.25), quartile(mo_yr, 0.75)))
+        say('')
+    shown = hits[:args.limit]
+    say('Showing top %d:' % len(shown))
+    for n, row in enumerate(shown, 1):
+        say('%d. %s' % (n, pricing_line(row)))
+    say('\nconfidence: verified_flows (real-device paywall) > verified_appres (audited) > explicit_iap_title (store title states period) > raw_iap_only (period not inferred).')
+    return 0
+
+
+def pricing_categories(args):
+    index = pricing_index(args.refresh)
+    groups = {}
+    for row in index:
+        label = row.get('category') or row.get('genre') or 'Other'
+        groups.setdefault(label, []).append(row)
+    ranked = sorted(groups.items(), key=lambda kv: -len(kv[1]))[:args.limit]
+    say('%d categories across %d priced apps (showing top %d):' % (len(groups), len(index), len(ranked)))
+    for label, lst in ranked:
+        exp = [r for r in lst if r.get('confidence') in ('verified_flows', 'verified_appres', 'explicit_iap_title')]
+        mos = [number(r['month']) for r in exp if number(r.get('month')) and number(r['month']) > 0]
+        yrs = [number(r['year']) for r in exp if number(r.get('year')) and number(r['year']) > 0]
+        mo_s = '$%.2f/mo' % quartile(mos, 0.5) if mos else 'n/a'
+        yr_s = '$%.2f/yr' % quartile(yrs, 0.5) if yrs else 'n/a'
+        say('%4d (%3d explicit)  %-22s  median %s · %s' % (len(lst), len(exp), label, mo_s, yr_s))
     return 0
 
 
@@ -908,6 +1010,14 @@ def build_parser():
     command(flows, 'get', flows_get, 'print one FLOW.md: every screen with its copy and screenshot link', slug, refresh=True)
     command(flows, 'img', flows_img, 'download one screenshot', slug, ('screen', {'metavar': 'NN', 'help': 'screen number'}),
             output='file (default /tmp/stringers-flows/<slug>/<NN>.jpg)')
+
+    pricing = group('pricing', '5,500+ earning apps real IAP pricing benchmarks (US USD)')
+    command(pricing, 'search', pricing_search, 'search peers and compute P25/Median/P75 subscription benchmarks', query, cat,
+            ('--store', {'choices': ('ios', 'googleplay'), 'help': 'filter by store'}),
+            ('--explicit-only', {'action': 'store_true', 'help': 'only apps with an explicit billing period (not raw IAP only)'}),
+            limit=12, refresh=True)
+    command(pricing, 'categories', pricing_categories, 'list niches/categories with app counts and median monthly/annual prices',
+            limit=30, refresh=True)
 
     brands = group('brands', 'DESIGN.md files in the style of well-known brands')
     command(brands, 'search', brands_search, 'search brand names and categories', query, limit=10, refresh=True)

@@ -171,7 +171,7 @@ class TestToolLinks(unittest.TestCase):
 
     def test_finalized_tools_fetch_stringers_data_through_the_cli(self):
         # The other tools still carry raw URLs while they are being iterated on; move them here as they switch.
-        for name in ('screenshots', 'brand-style', 'preflight', 'privacy', 'appeal', 'paywall', 'onboarding', 'early-birds'):
+        for name in ('screenshots', 'brand-style', 'preflight', 'privacy', 'appeal', 'paywall', 'onboarding', 'early-birds', 'pricing'):
             text = read(os.path.join(TOOLS, name + '.md'))
             self.assertNotRegex(text, r'curl[^\n]*stringers\.io', name)
             self.assertNotRegex(text, r'stringers\.io/mcp', name)
@@ -454,58 +454,100 @@ class TestPricingToolContract(unittest.TestCase):
     def setUp(self):
         self.text = read(os.path.join(TOOLS, 'pricing.md'))
 
-    def test_reuses_the_paywall_library_and_the_playbook_reader(self):
+    def test_reuses_pricing_cli_flows_playbooks_calc_and_board(self):
         for link in ('(../references/flows.md)', '(../references/research.md)'):
             self.assertIn(link, self.text)
-        for call in ('curl -s https://stringers.io/flows/index.tsv', 'curl -s https://stringers.io/flows/cards/<slug>.md',
-                     'python3 <skill-dir>/scripts/research.py read subscription-app-pricing-tiers',
-                     'python3 <skill-dir>/scripts/research.py read hard-vs-soft-paywall-placement',
-                     'python3 <skill-dir>/scripts/research.py read subscription-app-real-net-margin'):
-            self.assertIn(call, self.text)
-        self.assertIn('Skip the live API', self.text)      # the zero-login sources are enough; trial quota stays the user's
+        self.assertIn('python3 <skill-dir>/scripts/stringers.py', self.text)
+        self.assertIn('S pricing search', self.text)
+        self.assertIn('S pricing categories', self.text)
+        self.assertIn('S flows search', self.text)
+        for slug in ('subscription-app-pricing-tiers', 'hard-vs-soft-paywall-placement', 'subscription-app-real-net-margin'):
+            self.assertIn('S playbooks read %s' % slug, self.text)
+        self.assertIn('<skill-dir>/scripts/pricing-calc.py', self.text)
+        self.assertIn('<skill-dir>/scripts/build-pricing-board.py', self.text)
 
-    def test_steps_come_in_contract_order(self):
-        order = ['## 1. What they sell today', '## 2. Pull the evidence', '## 3. Report', '## 4. Stop and ask',
-                 '## After the user answers']
+    def test_two_round_three_option_board_and_round_two_boundary(self):
+        order = ['## Tools you have', '## Round 1: benchmark peers, calculate margins, and open the 3-option board',
+                 '## Round 2: deliver the App Store Connect sheet and wire approved IAP config']
         positions = [self.text.index(h) for h in order]
         self.assertEqual(positions, sorted(positions))
-        self.assertIn('No project:', self.text)             # an idea with no code is a first-class case
+        self.assertIn('3 genuinely distinct pricing ladders', self.text)
+        self.assertIn('/tmp/stringers-pricing/board/index.html', self.text)
+        self.assertIn('Leave project files untouched in Round 1', self.text)
+        self.assertIn('App Store Connect', self.text)
+        self.assertIn('StoreKit 2 or RevenueCat', self.text)
+        self.assertIn('(paywall.md)', self.text)
+        self.assertIn('(preflight.md)', self.text)
 
-    def test_peers_need_real_pricing_and_anchors_are_looked_at(self):
-        self.assertIn('non-empty `pricing`', self.text)
-        self.assertIn('Aim for 5–8', self.text)
-        self.assertIn('`backlash_pct >= 45`', self.text)
-        self.assertIn('visible only on the screen', self.text)
 
-    def test_never_invents_conversion_ltv_or_a_forecast(self):
-        honest = self.text[self.text.index('Keeping the numbers honest'):self.text.index('## 3. Report')]
-        self.assertRegex(honest, r'no conversion rate, retention curve or LTV per plan')
-        self.assertIn('Do not produce one', honest)
-        self.assertIn('revenue projection', honest)
-        self.assertIn('exactly as printed', honest)
-        self.assertIn('not a refund rate', honest)
-        self.assertRegex(honest, r'not as a forecast for this app')
-        self.assertIn('shown with its arithmetic', honest)
+class TestPricingCalcAndBoard(unittest.TestCase):
+    CALC = os.path.join(SKILL, 'scripts', 'pricing-calc.py')
+    BOARD = os.path.join(SKILL, 'scripts', 'build-pricing-board.py')
 
-    def test_report_gives_a_verdict_per_plan_and_says_what_it_cannot_tell(self):
-        for part in ('**Verdict**', '**What comparable apps charge**', '**Recommended ladder**',
-                     '**Weekly, annual, lifetime: one verdict each**', '**Hard wall or freemium**',
-                     '**What a download is worth**', '**What this does not tell you**', '**Today vs. recommended**',
-                     '`file:line`', 'Reply in the language'):
-            self.assertIn(part, self.text)
+    def test_pricing_calc_margins_multiples_ppp_and_ai_warning(self):
+        res = subprocess.run(
+            [sys.executable, self.CALC, '--week', '4.99', '--month', '9.99', '--year', '39.99',
+             '--lifetime', '49.99', '--api-cost-mo', '1.50', '--old-price', '29.99', '--new-price', '39.99', '--json'],
+            capture_output=True, text=True
+        )
+        self.assertEqual(res.returncode, 0, res.stderr)
+        data = json.loads(res.stdout)
+        self.assertAlmostEqual(data['plans']['year']['net_15_usd'], 33.99, places=2)
+        self.assertAlmostEqual(data['plans']['year']['variable_cost_usd'], 18.0, places=2)
+        self.assertAlmostEqual(data['plans']['year']['margin_15_usd'], 15.99, places=2)
+        self.assertAlmostEqual(data['multiples']['year_over_month'], 4.0, places=1)
+        self.assertTrue(any('LIFETIME_AI_CAP' in w for w in data['plans']['lifetime']['warnings']))
+        self.assertEqual(len(data['plans']['year']['ppp']), 11)
+        self.assertLess(data['breakeven']['conversion_change_to_breakeven_pct'], 0)
 
-    def test_stops_before_any_change_and_keeps_round_two_to_pricing(self):
-        stop = self.text[self.text.index('## 4. Stop and ask'):self.text.index('## After the user answers')]
-        self.assertIn('Then wait', stop)
-        self.assertRegex(stop, r'no file is edited, created or deleted in this turn')
-        after = self.text[self.text.index('## After the user answers'):]
-        for anchor in ('**They want something different**', 'it is their product', '**A partial yes**',
-                       '**With a project**', '**Without a project**', 'write no file unless asked',
-                       'never typed into the UI', 'App Store Connect product table'):
-            self.assertIn(anchor, after)
-        # /pricing does not redesign the paywall or change the wall: that job belongs to /paywall
-        self.assertRegex(after, r'Leave layout, copy, onboarding and the wall type alone')
-        self.assertIn('(paywall.md)', after)
+    def test_builds_offline_three_option_pricing_board(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            options = []
+            for i in range(1, 4):
+                options.append({
+                    'n': i,
+                    'name': f'定价方案 {i}',
+                    'recommended': i == 1,
+                    'card_tag': f'定位 {i}',
+                    'wall_short': '软墙 · 免费 3 次',
+                    'one_liner': f'一句话说明 {i}',
+                    'tiers': [
+                        {'name': '年付 Pro', 'price': '$39.99/年', 'equiv': '折合 $3.33/月', 'trial': '7 天免费试用', 'badge': '默认选中', 'preselected': True},
+                        {'name': '月付 Pro', 'price': '$9.99/月', 'trial': '按月续订'},
+                    ],
+                    'benchmark': {'label': '年付 · 同赛道 155 款', 'p25': 34.99, 'median': 49.99, 'p75': 69.99, 'current': 39.99},
+                    'economics': {'metrics': [
+                        {'label': '15% 到手', 'value': '$33.99/年'},
+                        {'label': '扣成本毛利', 'value': '$29.79 (74%)'},
+                        {'label': '年/月倍率', 'value': '4.0×'},
+                    ]},
+                    'ppp': [
+                        {'code': 'US', 'formatted': '$39.99'}, {'code': 'EU', 'formatted': '€36.99'},
+                        {'code': 'JP', 'formatted': '¥5,000'}, {'code': 'CN', 'formatted': '¥198'},
+                        {'code': 'BR', 'formatted': 'R$109.90'}, {'code': 'IN', 'formatted': '₹1,199'},
+                    ],
+                    'wall': ['软墙 · 免费 3 次扫描', '7 天免费试用'],
+                    'fit': ['高复购宠物主', '低 1★ 差评风险'],
+                    'reasons': [['锚定中位偏下', '贴合 155 款同类实价'], ['毛利安全', 'AI 成本占比低于 15%']],
+                })
+            manifest = os.path.join(tmp, 'board.json')
+            with open(manifest, 'w', encoding='utf-8') as f:
+                json.dump({
+                    'lang': 'zh',
+                    'app': {'name': 'PurrScan', 'subtitle': '猫粮成分扫描'},
+                    'options': options,
+                    'peers': [{'name': 'PetMira', 'rev': '$50,871/mo', 'pricing': '$8.99/wk · $49.99/yr', 'backlash': '29.1%', 'source': '真机实拍'}],
+                }, f)
+            out_dir = os.path.join(tmp, 'board')
+            res = subprocess.run([sys.executable, self.BOARD, manifest, '-o', out_dir], capture_output=True, text=True)
+            self.assertEqual(res.returncode, 0, res.stderr)
+            html = read(os.path.join(out_dir, 'index.html'))
+            self.assertEqual(html.count('<article class="set"'), 3)
+            self.assertEqual(html.count('data-copy="'), 3)
+            self.assertIn('复制这套方案', html)
+            self.assertIn('PetMira', html)
+            self.assertIn('bm-pin', html)
+            self.assertNotIn('class="bar"', html)
 
 
 class TestAppealToolContract(unittest.TestCase):

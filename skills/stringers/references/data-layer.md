@@ -21,6 +21,7 @@ mkdir -p ~/.config/stringers && chmod 700 ~/.config/stringers && (umask 077; rea
 |---|---|---|
 | App Store pages | `aso search "sleep" --cat health --limit 5` · `aso categories` · `aso get <id>` · `aso images <id> [-o dir]` · `aso keywords "sleep tracker,snore" --country us` (live) | [aso.md](aso.md) |
 | Onboarding & paywalls | `flows search "fitness" --max-backlash 25 --has-pricing` · `flows get <slug>` · `flows img <slug> <NN>` | [flows.md](flows.md) |
+| App pricing benchmarks | `pricing search "fitness" --explicit-only` · `pricing categories` | [flows.md](flows.md) |
 | Brand design | `brands search "linear"` · `brands get <slug> [-o DESIGN.md]` · `brands ref <slug>` (4 example screens) | [design.md](design.md) for a new app's look |
 | Playbooks | `playbooks grep "付费墙 paywall"` · `playbooks read <slug> [--section "…"]` · `playbooks list` | [research.md](research.md) |
 | Motion | `motion search "confetti"` · `motion get <slug>` (saves SwiftUI / Expo source and a still) | [motion.md](motion.md) |
