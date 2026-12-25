@@ -50,7 +50,7 @@ WORDS = {
         app='App', score='Score', ratings='Ratings', age='Age',
         foot='Data as of %s. Revenue is a third-party estimate: read the order of magnitude only. “Not charting” means there is no usable estimate, not that the app earns nothing. The score is how much Stringers thinks an app deserves a look, out of 100.',
         top_t='Read closely for you', top_p='The ones to look at first, out of everything on the list. Start at the top.', rest_t='Every other %s early bird', rest_p='In the order that suits you. None is left out.',
-        all_n='%d early birds scored %s', read_n='%d read closely for you', rest_n='the other %d in your order below', review='Stringers review', page='Stringers page',
+        all_n='%d early birds scored %s', read_n='%d read closely for you', rest_n='the other %d in your order below', review='Stringers review', page='Stringers',
         cap='At most %s', month='About %s a month', most='At most %s a month', no_money='Revenue unknown', dl='%s downloads a month', rat='%s ratings', no_rat='No ratings yet', recent=' (%s)',
         search='Search names, summaries, reviews, reasons', any_os='All', any_score='All %s', platform='Platform', none_left='No early bird matches.', reset='Clear filters',
         rights='Icons and screenshots are from the App Store and Google Play and belong to their developers.'),
@@ -72,6 +72,7 @@ LOGO = ('<svg class="logo" viewBox="0 0 200 200" aria-hidden="true"><rect width=
         'Q-9.29 -49.08 -9.29 -45.79Q-9.29 -43.46 -8.24 -41.95Q-7.2 -40.44 -4.63 -39.5Q-2.06 -38.57 2.3 -37.9Q12.46 -36.48 18.46 -33.94Q24.46 -31.39 27.06 -27.49Q29.66 -23.59 29.66 -18.05Q29.66 -8.64 22.02 -3.6Q14.38 1.44 1.15 1.44Z"/><circle cx="34.76" cy="-70.76" r="13" fill="#12B76A"/></g></svg>')
 ICONS = {
     'check': '<path stroke-width="2" d="m3.2 8.4 3.1 3.1 6.5-7"/>', 'x': '<path stroke-width="1.7" d="m4 4 8 8m0-8-8 8"/>',
+    'out': '<path stroke-width="1.8" d="M4 12 12 4M5.500 4H12v6.500"/>',
     'copy': '<rect stroke-width="1.5" x="5.600" y="5.600" width="8" height="8" rx="2.200"/><path stroke-width="1.5" d="M10.400 5.400V4.600a2.200 2.200 0 0 0-2.200-2.200H4.600a2.200 2.200 0 0 0-2.200 2.200v3.600a2.200 2.200 0 0 0 2.200 2.200h.8"/>',
     'next': '<path stroke-width="1.6" d="m6 3.500 4.500 4.500L6 12.500"/>', 'prev': '<path stroke-width="1.6" d="M10 3.500 5.500 8l4.500 4.500"/>',
     'grid': '<rect stroke-width="1.4" x="1.800" y="2.800" width="3.200" height="10.400" rx="1"/><rect stroke-width="1.4" x="6.400" y="2.800" width="3.200" height="10.400" rx="1"/><rect stroke-width="1.4" x="11" y="2.800" width="3.200" height="10.400" rx="1"/>',
@@ -80,7 +81,7 @@ ICONS = {
 }
 CSS = """
 :root{color-scheme:light;--bg:#faf9f5;--card:#ffffff;--chip:#f1f0ec;--stage:#f3f1ea;--ink:#121211;--ink2:#4a4945;--ink3:#84827b;--line:#e5e2d9;--line-hi:#bfbaad;--body:#353430;
---pri:#121211;--pri-ink:#ffffff;--up:#0d7a53;--up-bg:rgba(13,122,83,.09);--glass-line:rgba(18,18,17,.09);--fill:rgba(18,18,17,.045);--fill-2:rgba(18,18,17,.085);--field:rgba(255,255,255,.86);
+--pri:#121211;--pri-hi:#33322e;--pri-ink:#ffffff;--up:#0d7a53;--up-bg:rgba(13,122,83,.09);--glass-line:rgba(18,18,17,.09);--fill:rgba(18,18,17,.045);--fill-2:rgba(18,18,17,.085);--field:rgba(255,255,255,.86);
 --sh:0 1px 2px rgba(18,18,17,.04),0 10px 26px -18px rgba(18,18,17,.22);
 --sans:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Inter","Segoe UI","PingFang SC","Hiragino Sans GB","Noto Sans CJK SC","Source Han Sans SC",sans-serif;
 --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;--ease:cubic-bezier(.2,.7,.2,1);--top:56px}
@@ -126,6 +127,8 @@ svg{width:14px;height:14px;flex:none;display:block;fill:none;stroke:currentColor
 .btn:active{transform:scale(.97)}
 .btn.line{flex:none;background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}.btn.line:hover{box-shadow:inset 0 0 0 1px var(--line-hi)}
 .btn.copy{display:inline-grid}.copy>span{grid-area:1/1;display:inline-flex;align-items:center;justify-content:center;gap:6px}.copy .b,.copy.done .a{visibility:hidden}.copy.done .b{visibility:visible}
+.acts{flex:none;display:flex;gap:8px}.acts .page svg{width:11px;height:11px;color:var(--ink3)}.acts .page:hover svg{color:inherit}
+.acts .copy{background:var(--pri);color:var(--pri-ink);box-shadow:none}.acts .copy:hover{background:var(--pri-hi);box-shadow:none}
 .btn.copy.done,.btn.copy.done:hover{background:var(--up);color:#fff;box-shadow:none}
 
 .apps{display:flex;flex-direction:column;gap:12px;padding:14px;background:var(--stage)}
@@ -138,8 +141,7 @@ svg{width:14px;height:14px;flex:none;display:block;fill:none;stroke:currentColor
 .ico.bad::after{font-size:20px;font-weight:700}
 .app-t{flex:1;min-width:0;align-self:center}
 .nm{display:flex;align-items:center;flex-wrap:wrap;gap:3px 9px}.nm i{font:600 12px/1 var(--mono);color:var(--ink3)}
-.nm h3{font-size:16px;line-height:1.4;font-weight:700;letter-spacing:-.01em;overflow-wrap:anywhere}.nm h3 a:hover,.ext:hover{text-decoration:underline;text-underline-offset:3px}
-.ext{font-size:12.5px;color:var(--ink3);white-space:nowrap}.ext:hover{color:var(--ink)}
+.nm h3{font-size:16px;line-height:1.4;font-weight:700;letter-spacing:-.01em;overflow-wrap:anywhere}.nm h3 a:hover{text-decoration:underline;text-underline-offset:3px}
 .tag{padding:0 8px;border-radius:6px;background:var(--chip);font-size:12px;line-height:22px;font-weight:600;color:var(--ink2);font-variant-numeric:tabular-nums}
 .tag.os{background:none;box-shadow:inset 0 0 0 1px var(--line);font-weight:500;color:var(--ink3)}.tag.pt{background:var(--up-bg);color:var(--up);font-weight:700}
 .app-t p{margin-top:2px;font-size:13px;line-height:1.55;color:var(--ink2);text-wrap:pretty}.app-t p b{color:var(--ink);font-weight:600;margin-right:8px}
@@ -209,6 +211,7 @@ td .btn{height:30px;padding:0 12px;font-size:12.5px}
 @media(max-width:860px){
   .wrap{padding:6px 16px 32px}.top>div{padding:0 16px}.hd{flex-wrap:wrap;gap:12px;padding:8px 0 16px}.hd-t{flex-basis:100%}
   .cp{grid-template-columns:minmax(0,1fr);gap:16px}
+  .app-h{flex-wrap:wrap;align-items:center;gap:10px 14px}.app-t{display:contents}.nm{flex:1;min-width:0}.app-t p,.mini-app .app-t p{order:1;flex-basis:100%;margin:0}
   .app,.mini-app .tx{grid-template-columns:minmax(0,1fr)}.shots{grid-template-columns:repeat(3,minmax(0,98px))}
   .big .shots{display:flex;gap:10px;margin:0 -14px;padding:2px 14px 10px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding-left:14px;scrollbar-width:none}.big .shot{flex:none;width:210px;scroll-snap-align:start}
 }
@@ -217,11 +220,11 @@ td .btn{height:30px;padding:0 12px;font-size:12.5px}
   .hd h1{font-size:23px}.hd p{font-size:12.5px}.hbtn{gap:5px;font-size:12.5px}.cp{padding:14px}
   .set-h{flex-wrap:wrap;gap:8px 12px;padding:14px}.set-t{display:contents}.set-t h2{flex:1;min-width:0;line-height:1.45;margin-top:3px}.set-t p{flex-basis:100%}
   .apps{padding:8px;gap:8px}.app{padding:14px;gap:12px}
-  .app-h,.mini-app .app-h{position:relative;flex-wrap:wrap;gap:8px 12px}.ico{width:48px;height:48px}.app-t{display:contents}.nm{flex:1;min-width:0;align-content:center}.app-t p,.mini-app .app-t p{flex-basis:100%;margin:0}.app-t p b{display:block}
-  .app-h .btn,.mini-app .btn{position:absolute;top:0;right:0;height:30px;padding:0 11px 0 9px;font-size:12px}.copy>span{gap:5px}.nm h3{flex:1 0 calc(100% - 48px);min-width:0;padding-right:118px}:lang(en) .nm h3{padding-right:132px}.nm h3 a{display:block;padding:3px 0}
+  .app-h,.mini-app .app-h{gap:10px 12px}.ico{width:48px;height:48px}.app-t p b{display:block}
+  .acts{order:2;flex-basis:100%}.acts .btn,.mini-app .btn{flex:1 1 0;height:36px;padding:0 10px;font-size:13px}.nm h3{max-width:calc(100% - 46px)}.nm h3 a{display:block;padding:3px 0}
   .st{grid-template-columns:repeat(2,minmax(0,1fr))}.st>:nth-child(3){padding-left:0;border-left:0}.st>:nth-child(n+3){border-top:1px solid var(--line)}.st em{display:block}.st em::before{content:none}
   .flt{position:static;gap:8px;padding:10px}.find{flex-basis:100%;height:40px}.find input{font-size:16px}.flt .seg{flex:1 1 auto}.flt .seg button{padding:0 7px}.cnt{flex:1}
-  .rest .apps{padding:8px;gap:8px}.app.mini-app{padding:14px;gap:0}.mini-app .nm{gap:3px 6px}.mini-app .tag.os{display:none}.mini-app .nm .tag{padding:0 6px;font-size:11.5px;line-height:20px}.mini-app .ext{font-size:11.5px;letter-spacing:-.01em}.ms{gap:0 16px}.ms>span::before{left:-16px;width:16px}
+  .rest .apps{padding:8px;gap:8px}.app.mini-app{padding:14px;gap:0}.mini-app .nm{gap:3px 6px}.mini-app .nm .tag{padding:0 6px;font-size:11.5px;line-height:20px}.ms{gap:0 16px}.ms>span::before{left:-16px;width:16px}
   .seg button{flex:1;padding:0 4px;height:30px}
   .pv{width:100vw;max-height:none;height:calc(100dvh - 28px);margin:28px 0 0;border-radius:24px 24px 0 0}.pv-h{padding-left:16px}.pv-b{padding:0 14px 16px}
   .x{display:none}td{padding-left:10px}td .btn{width:30px;padding:0;font-size:0}td .copy>span{gap:0}
@@ -496,9 +499,13 @@ def build(picks, facts, catalog=None):
         return image(a.get('icon'), 'ico', short(a['name'])[:1])
 
     def copier(kind, key, name='', more=''):
-        """The one button of a card: it copies the request to research this app (or direction)."""
+        """The button that copies the request to research this app (or direction)."""
         return '<button type="button" class="btn line copy" data-%s="%s"%s%s><span class="a">%s%s</span><span class="b" aria-hidden="true">%s%s</span></button>' % (
             kind, e(key), ' aria-label="%s: %s"' % (e(w['copy']), e(name)) if name else '', more, icon('copy'), e(w['copy']), icon('check'), e(w['done']))
+
+    def acts(key, name):
+        """The two ways on from an app, at the right of its card: its page on Stringers, and the request for the agent."""
+        return '<div class="acts"><a class="btn line page" href="%s" target="_blank" rel="noopener" aria-label="%s: %s">%s%s</a>%s</div>' % (e(page(key)), e(w['page']), e(name), e(w['page']), icon('out'), copier('app', key, name))
 
     def cash(a):
         """(text, is it a figure). No figure: off the grossing charts, or (thin) an estimate that hardly any rating backs."""
@@ -548,11 +555,10 @@ def build(picks, facts, catalog=None):
         shots = ''.join('<button type="button" class="shot" data-shot="%d" aria-label="%s">%s</button>' % (
             i, e(w['shot'].replace('%2$d', str(i + 1)).replace('%1$s', name) if '%1$s' in w['shot'] else w['shot'] % (name, i + 1)), image(url, 'im', w['broken']))
             for i, url in enumerate(u for u in (a.get('shots') or [])[:3] if safe(u)))
-        link, (platform, shop) = safe(a.get('url') or ''), store(key, a)
-        return ('<article class="app" id="app-%s" data-id="%s"><div class="app-h">%s<div class="app-t"><div class="nm"><i>%02d</i><h3><a href="%s" target="_blank" rel="noopener" title="%s"><bdi>%s</bdi></a></h3><span class="tag os">%s</span>%s%s%s</div>'
+        return ('<article class="app" id="app-%s" data-id="%s"><div class="app-h">%s<div class="app-t"><div class="nm"><i>%02d</i><h3><a href="%s" target="_blank" rel="noopener" title="%s"><bdi>%s</bdi></a></h3><span class="tag os">%s</span>%s%s</div>'
                 '<p><b>%s</b>%s</p></div>%s</div><div class="app-b">%s<div class="tx">%s</div></div>%s</article>') % (
-            e(key), e(key), face(a), n, e(page(key)), e(a['name']), e(name), platform, badge(a), '<span class="tag">%s</span>' % e(w['cross']) if p.get('cross') else '',
-            '<a class="ext" href="%s" target="_blank" rel="noopener">%s ↗</a>' % (link, shop) if link else '', e(p['hook']), e(p['what']), copier('app', key, name),
+            e(key), e(key), face(a), n, e(page(key)), e(a['name']), e(name), store(key, a)[0], badge(a), '<span class="tag">%s</span>' % e(w['cross']) if p.get('cross') else '',
+            e(p['hook']), e(p['what']), acts(key, name),
             signals(key, p, a), ''.join('<div%s><h4>%s</h4><p>%s</p></div>' % (' class="me"' if i == 2 else '', e(h), e(t)) for i, (h, t) in enumerate(parts)), '<div class="shots">%s</div>' % shots if shots else '')
 
     def line(key, p, a):
@@ -563,17 +569,17 @@ def build(picks, facts, catalog=None):
 
     def mini(n, key, note, a):
         """A card of the full list: as one read closely, but without screenshots and the reasons for this reader."""
-        name, (platform, shop), link = short(a['name']), store(key, a), safe(a.get('url') or '')
+        name, platform = short(a['name']), store(key, a)[0]
         says = a.get('review') if lang == 'zh' else a.get('review_en') or a.get('review')
         under, point = told(note, a)
         figure = '<b>%s</b>' % e(w['month'] % money(a['revenue'])) if a.get('revenue') else e(w['most'] % money(a['cap']) if a.get('cap') else w['no_money'])
         strip = [figure, e(w['dl'] % amount(a['dl'])) if a.get('dl') else '',
                  e(w['rat'] % format(a['ratings'], ',')) + (e(w['recent']) % ('<em>%s</em>' % e(w['fresh'] % format(a['rn'], ','))) if a.get('rn') else '') if a.get('ratings') else e(w['no_rat']), e(w['launched'] % a['launched'])]
         more = ' '.join(x for x in (a.get('zh'), a.get('tagline')) if x) if lang == 'zh' else label(a)          # found by the search, shown or not
-        return ('<article class="app mini-app" id="app-%s" data-id="%s" data-os="%s" data-sc="%d" data-more="%s"><div class="app-h">%s<div class="app-t"><div class="nm"><i>#%d</i><h3><a href="%s" target="_blank" rel="noopener" title="%s"><bdi>%s</bdi></a></h3><span class="tag os">%s</span>%s'
-                '<a class="ext" href="%s" target="_blank" rel="noopener">%s ↗</a>%s</div>%s</div>%s</div><div class="ms">%s</div><div class="tx">%s</div></article>') % (
+        return ('<article class="app mini-app" id="app-%s" data-id="%s" data-os="%s" data-sc="%d" data-more="%s"><div class="app-h">%s<div class="app-t"><div class="nm"><i>#%d</i><h3><a href="%s" target="_blank" rel="noopener" title="%s"><bdi>%s</bdi></a></h3><span class="tag os">%s</span>%s</div>'
+                '%s</div>%s</div><div class="ms">%s</div><div class="tx">%s</div></article>') % (
             e(key), e(key), 'play' if platform == 'Android' else 'ios', a.get('score') or 0, e(more), face(dict(a, icon=thumb(a.get('icon')))), n, e(page(key)), e(a['name']), e(name), platform, badge(a),
-            e(page(key)), e(w['page']), '<a class="ext" href="%s" target="_blank" rel="noopener">%s ↗</a>' % (link, shop) if link else '', '<p data-q>%s</p>' % e(under) if under else '', copier('app', key, name),
+            '<p data-q>%s</p>' % e(under) if under else '', acts(key, name),
             ''.join('<span>%s</span>' % x for x in strip if x),
             ''.join('<div%s><h4>%s</h4><p data-q>%s</p></div>' % (tip, e(h), e(t)) for h, t, tip in ((w['idea'], point, ''), (w['worth'], says, ' title="%s"' % e(w['review']))) if t))
 

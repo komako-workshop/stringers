@@ -712,14 +712,14 @@ class TestEarlyBirdsReport(unittest.TestCase):
         self.picks['sections'][0]['title'] = 'Own title'
         self.assertIn('<h2>Own title</h2>', self.kit.build(self.picks, self.facts))
 
-    def test_each_card_leads_to_its_own_store(self):
+    def test_each_card_knows_its_own_store(self):
         self.trio()
         page = self.kit.build(self.picks, self.facts)
         cards = dict(re.findall(r'<article class="app" id="app-([^"]+)"(.*?)</article>', page, re.S))
         ios, android = cards['1'], cards['play_com.a.b']
-        for words in ('App Store ↗', '>iOS<', 'https://stringers.io/appdb/#app/ios_1"', 'App Store 均分'):
+        for words in ('>iOS<', 'https://stringers.io/appdb/#app/ios_1"', 'App Store 均分'):
             self.assertIn(words, ios)
-        for words in ('Google Play ↗', '>Android<', 'https://stringers.io/appdb/#app/play_com.a.b"', 'href="https://play.google.com/store/apps/details?id=com.a.b"',
+        for words in ('>Android<', 'https://stringers.io/appdb/#app/play_com.a.b"',
                       '<b>1,708,243</b><span>累计安装</span>', '<b class="w">暂无</b><span>人打分</span>'):
             self.assertIn(words, android)
         self.assertNotIn('App Store', android)
@@ -858,7 +858,7 @@ class TestEarlyBirdsReport(unittest.TestCase):
     def under(self, page):
         """The line under the name of every card of the full list, by app."""
         cards = re.findall(r'<article class="app mini-app" id="app-([^"]+)"(.*?)</article>', page, re.S)
-        return {key: ''.join(re.findall(r'</div><p data-q>(.*?)</p></div><button', card)) for key, card in cards}
+        return {key: ''.join(re.findall(r'</div><p data-q>(.*?)</p></div><div class="acts">', card)) for key, card in cards}
 
     def test_a_card_of_the_full_list_has_the_same_columns_but_why_for_you(self):
         catalog = self.whole_list()
@@ -894,11 +894,28 @@ class TestEarlyBirdsReport(unittest.TestCase):
     def test_a_card_of_the_full_list_is_built_like_one_read_closely(self):
         catalog = self.whole_list()
         page = self.kit.build(self.picks, self.facts, catalog)
-        for css, strip in (('app', 'st'), ('app mini-app', 'ms')):          # header with the button at its end, figures, then the columns
+        for css, strip in (('app', 'st'), ('app mini-app', 'ms')):          # header with the buttons at its end, figures, then the columns
             for card in re.findall(r'<article class="%s"(.*?)</article>' % css, page, re.S):
-                self.assertRegex(card, r'(?s)<div class="app-h"><span class="ico.*<div class="app-t"><div class="nm">.*</div><button type="button" class="btn line copy" data-app=.*</button></div>.*<div class="%s">.*<div class="tx">' % strip)
+                self.assertRegex(card, r'(?s)<div class="app-h"><span class="ico.*<div class="app-t"><div class="nm">.*</div><div class="acts"><a class="btn line page" .*</a><button type="button" class="btn line copy" data-app=.*</button></div></div>.*<div class="%s">.*<div class="tx">' % strip)
                 self.assertEqual(card.count('<button type="button" class="btn'), 1)
         self.assertIn('1,200 人打分（<em>近 30 天 +300</em>）', page)
+
+    def test_a_card_has_two_buttons_and_no_link_to_a_store(self):
+        for lang, page in self.boards():
+            label = {'zh': 'Stringers 详情', 'en': 'Stringers'}[lang]
+            keys = {k: a['key'] for k, a in self.data(page)['apps'].items()}
+            cards = re.findall(r'<article class="app(?: mini-app)?" id="app-([^"]+)"(.*?)</article>', page, re.S)
+            self.assertEqual({k for k, _ in cards}, set(keys))                             # every card, read closely or not
+            for key, card in cards:
+                title, acts = re.search(r'(?s)<div class="nm">(.*?)</div>.*?<div class="acts">(.*?)</div>', card).groups()
+                link, button = re.fullmatch(r'(<a .*?</a>)(<button .*?</button>)', acts).groups()
+                self.assertIn('<a class="btn line page" href="https://stringers.io/appdb/#app/%s" target="_blank" rel="noopener"' % keys[key], link)
+                self.assertRegex(link, r'>%s<svg[^>]*><use href="#i-out"/></svg></a>$' % label)
+                self.assertIn('data-app="%s"' % key, button)
+                self.assertEqual(title.count('<a '), 1)                                    # the name, and no other link beside it
+            for gone in ('App Store ↗', 'Google Play ↗', 'class="ext"', 'href="https://apps.apple.com', 'href="https://play.google.com'):
+                self.assertNotIn(gone, page)
+        self.assertNotIn('.ext', self.kit.CSS)
 
     def test_sentences_are_joined_with_one_full_stop(self):
         for parts, said in ((('一。', '二。'), '一。二。'), (('一', '二'), '一。二。'), (('一，', None), '一。'), (('真的？', '“好。”'), '真的？“好。”'), (('同一句', '同一句。'), '同一句。'), (('', ''), '')):
@@ -909,9 +926,9 @@ class TestEarlyBirdsReport(unittest.TestCase):
         page = self.kit.build(self.picks, self.facts, catalog)
         cards = dict(re.findall(r'<article class="app mini-app" id="app-([^"]+)"(.*?)</article>', page, re.S))
         for words in ('data-os="ios" data-sc="85"', '85 分', '约 $4.3K / 月', '月下载 8.1K', '1,200 人打分', '近 30 天 +300', '说明', '简介Forgotten', '评语Forgotten', 'Stringers 评估', 'https://stringers.io/appdb/#app/ios_2"',
-                      'App Store ↗', 'data-app="2"', 'loading="lazy"', 'https://x/a/144x144bb.jpg'):
+                      'data-app="2"', 'loading="lazy"', 'https://x/a/144x144bb.jpg'):
             self.assertIn(words, cards['2'])
-        for words in ('data-os="play"', '>Android<', '上限 $2.4K / 月', '还没人打分', 'Google Play ↗', 'ico bad'):
+        for words in ('data-os="play"', '>Android<', '上限 $2.4K / 月', '还没人打分', 'ico bad'):
             self.assertIn(words, cards['play_com.a.b'])
         self.assertIn('<p data-q>why &lt;here&gt;</p>', cards['4'])
         self.assertIn('&lt;i&gt;Last&lt;/i&gt;', cards['4'])
