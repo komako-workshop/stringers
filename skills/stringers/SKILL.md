@@ -16,7 +16,7 @@ A toolbox for people building indie mobile apps: tool commands that carry one jo
 
 This is the main way in. When a request matches a tool, by its command (`/paywall`, `/stringers paywall`), by a line copied from the website ("用 Stringers 的 /preflight …", "Use Stringers /paywall …") or just by what the user describes in their own words, read that one file and let it lead. It names whatever else it needs, so there is no reason to open other files first.
 
-- **Idea and money:** [/validate](tools/validate.md) is this idea worth building · [/pricing](tools/pricing.md) what to charge · [/paywall](tools/paywall.md) review and rebuild the paywall
+- **Idea and money:** [/validate](tools/validate.md) is this idea worth building · [/early-birds](tools/early-birds.md) new apps worth learning from · [/pricing](tools/pricing.md) what to charge · [/paywall](tools/paywall.md) review and rebuild the paywall
 - **Product and look:** [/onboarding](tools/onboarding.md) the first run · [/brand-style](tools/brand-style.md) Apple's or a named brand's look · [/de-slop](tools/de-slop.md) stop looking AI-made · [/motion](tools/motion.md) add 60fps motion · [/icon](tools/icon.md) app icon
 - **Store page:** [/screenshots](tools/screenshots.md) App Store screenshots
 - **App Review:** [/preflight](tools/preflight.md) check before submitting · [/privacy](tools/privacy.md) privacy label and policy · [/appeal](tools/appeal.md) answer a rejection
