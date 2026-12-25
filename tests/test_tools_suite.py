@@ -1360,14 +1360,15 @@ class TestUiInspireToolContract(unittest.TestCase):
             self.assertIn(call, self.text)
         self.assertIn('<skill-dir>/scripts/build-ui-inspire-board.py', self.text)
 
-    def test_two_round_five_option_board_with_gallery_fallback_then_one_shot_build(self):
+    def test_two_round_four_by_four_board_with_gallery_fallback_then_one_shot_build(self):
         order = ['## Tools you have',
-                 '## Round 1: search all 452 styles, dress your real home screen in 5 directions, and open the board',
+                 '## Round 1: search all 452 styles, render 4 directions × 4 real screens, and open the board',
                  '## Round 2: lock `DESIGN.md` and rebuild in one shot']
         positions = [self.text.index(h) for h in order]
         self.assertEqual(positions, sorted(positions))
         self.assertIn('452-style', self.text)
         self.assertIn('390×844', self.text)
+        self.assertIn('four parallel subagents', self.text)
         self.assertIn('/tmp/stringers-ui-inspire/board/index.html', self.text)
         self.assertIn('?pick=', self.text)
         self.assertIn('Leave all project files untouched in Round 1', self.text)
@@ -1389,13 +1390,17 @@ class TestBuildUiInspireBoard(unittest.TestCase):
         with open(path, 'wb') as f:
             f.write(png)
 
-    def test_builds_offline_five_option_board_with_swatches_inlined_assets_and_pick_fallback(self):
+    def test_builds_offline_four_by_four_gallery_with_swatches_before_strip_and_pick_fallback(self):
         with tempfile.TemporaryDirectory() as tmp:
             self._make_png_1x1(os.path.join(tmp, 'app.png'))
             options = []
-            for i, slug in enumerate(('spine-still', 'cinder-wall', 'iris-rungs', 'coral-cadence', 'noon-plinth'), 1):
-                with open(os.path.join(tmp, f'option-{i}.html'), 'w', encoding='utf-8') as f:
-                    f.write(f'<!doctype html><html><body><img src="app.png"><h1>Preview {i}</h1></body></html>')
+            for i, slug in enumerate(('porcelain-deck', 'lunar-ledger', 'iris-rungs', 'custard-factspanel'), 1):
+                screens = []
+                for s, label in enumerate(('首页', '统计', '记一笔', '流水'), 1):
+                    fn = f'opt{i}_{s}.html'
+                    with open(os.path.join(tmp, fn), 'w', encoding='utf-8') as f:
+                        f.write(f'<!doctype html><html><body><img src="app.png"><h1>{slug} {label}</h1></body></html>')
+                    screens.append({'label': label, 'html': fn})
                 options.append({
                     'n': i,
                     'name': f'方案 {i}',
@@ -1403,18 +1408,18 @@ class TestBuildUiInspireBoard(unittest.TestCase):
                     'recommended': i == 1,
                     'mode': 'light' if i % 2 else 'dark',
                     'palette': [['画布', '#FAF9F5'], ['墨色', '#1C1C1C'], ['点睛', '#DE3B26']],
-                    'traits': 'paper · condensed',
+                    'traits': 'paper · serif',
                     'one_liner': f'一句话风格总结 {i}',
                     'reasons': [['贴合点一', '具体说明一'], ['贴合点二', '具体说明二']],
-                    'html': f'option-{i}.html',
+                    'screens': screens,
                 })
             manifest = os.path.join(tmp, 'board.json')
             with open(manifest, 'w', encoding='utf-8') as f:
                 json.dump({
                     'lang': 'zh',
-                    'app': {'name': '什么值得做', 'subtitle': '独立开发者出海雷达'},
-                    'before': {'image': 'app.png', 'title': '改造前首页', 'note': '紫黑卡片原版'},
-                    'pick_slugs': ['spine-still', 'cinder-wall', 'iris-rungs', 'coral-cadence', 'noon-plinth', 'hard-cut'],
+                    'app': {'name': 'Expense Tracker', 'subtitle': '开源 Expo 记账 App'},
+                    'before': {'title': '改造前', 'note': '紫黑原版', 'screens': [{'label': '首页', 'image': 'app.png'}, {'label': '统计', 'image': 'app.png'}]},
+                    'pick_slugs': ['porcelain-deck', 'lunar-ledger', 'iris-rungs', 'custard-factspanel', 'kerf-ledger'],
                     'options': options,
                 }, f)
             out_dir = os.path.join(tmp, 'board')
@@ -1423,14 +1428,15 @@ class TestBuildUiInspireBoard(unittest.TestCase):
             out_file = os.path.join(out_dir, 'index.html')
             self.assertTrue(os.path.isfile(out_file))
             html = read(out_file)
-            self.assertEqual(html.count('<article class="set"'), 5)
+            self.assertEqual(html.count('<article class="set"'), 4)
+            self.assertEqual(html.count('<iframe class="scr-frame"'), 16)
+            self.assertEqual(html.count('data-copy="'), 4)
+            self.assertIn('strip n4', html)
             self.assertIn('当前界面 · 改造前', html)
-            self.assertIn('改造前首页', html)
-            self.assertEqual(html.count('data-copy="'), 5)
             self.assertIn('复制这套方案', html)
             self.assertIn('data:image/png;base64,', html)
-            self.assertIn('https://stringers.io/styles/?s=spine-still', html)
-            self.assertIn('https://stringers.io/styles/?pick=spine-still,cinder-wall,iris-rungs,coral-cadence,noon-plinth,hard-cut', html)
+            self.assertIn('https://stringers.io/styles/?s=porcelain-deck', html)
+            self.assertIn('https://stringers.io/styles/?pick=porcelain-deck,lunar-ledger,iris-rungs,custard-factspanel,kerf-ledger', html)
             self.assertIn('逛全部 452 套', html)
             self.assertIn('#FAF9F5', html)
 

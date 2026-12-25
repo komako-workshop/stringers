@@ -80,7 +80,7 @@ Coding agents already write code fast — what they lack is **real-device mobile
 
 | Pillar | What Your AI Gets | Zero-Login | Explore |
 |---|---|---|---|
-| **Mobile UI Styles** | 452 iOS Simulator-rendered design systems (`DESIGN.md` + 4-screen strips + `/ui-inspire` 5-option preview board + anti-AI-slop craft floor) for SwiftUI, Expo, RN & Flutter | 100% free via Skill | [Browse 452 Styles](https://stringers.io/en/styles/) |
+| **Mobile UI Styles** | 452 iOS Simulator-rendered design systems (`DESIGN.md` + 4-screen strips + `/ui-inspire` 4×4 preview gallery + anti-AI-slop craft floor) for SwiftUI, Expo, RN & Flutter | 100% free via Skill | [Browse 452 Styles](https://stringers.io/en/styles/) |
 | **60fps Mobile Motions** | 100 on-device 60fps micro-interactions, spring physics, shaders & AI orbs (100 SwiftUI · 97 Expo · 66 interactive playable) | 100% free via Skill (`index.tsv` + source) | [Play 100 Motions](https://stringers.io/en/motion/) |
 | **Onboarding & Paywalls** | 160 real iPhone-captured flows (1,709 screens) paired with monthly revenue, ad activity, App Store **billing-backlash %** & objective `FLOW.md` | 100% free via Skill | [Inspect 160 Flows](https://stringers.io/en/flows/) |
 | **Promo Videos (Social + Ads)** | 1,140 viral TikTok & Reels posts (964 videos + 176 photo carousels from earning new apps) + 817 evergreen Meta video ads (60–865d live), all with deep `.md` teardowns & raw media | 100% free via Skill | [Study 1,957 Clips](https://stringers.io/en/ads/) |

@@ -1,6 +1,6 @@
 # Mobile UI Design Track (`stringers.io/styles/`)
 
-Give any mobile app (SwiftUI, Expo / React Native, Flutter) an intentional, non-AI-slop visual identity backed by 452 iOS Simulator-rendered `DESIGN.md` style specs and 4-screen demo strips. For the full interactive workflow (5 tailored previews of the user's real home screen on an offline board, then one-shot build), follow [../tools/ui-inspire.md](../tools/ui-inspire.md).
+Give any mobile app (SwiftUI, Expo / React Native, Flutter) an intentional, non-AI-slop visual identity backed by 452 iOS Simulator-rendered `DESIGN.md` style specs and 4-screen demo strips. For the full interactive workflow (4 tailored directions × 4 real screens of the user's app on an offline gallery board, then one-shot build), follow [../tools/ui-inspire.md](../tools/ui-inspire.md).
 
 ## Step 0 — Classify the task before doing anything
 
@@ -40,7 +40,7 @@ Do **not** ask "would you like to pick a style?" as an empty extra turn. Go stra
    Open `/tmp/stringers-styles/sheet/sheet.png` (or the downloaded 4-screen strips if headless Chrome is unavailable) so you see all 4 screens — including real feed, stats, and detail layouts, not just welcome covers. Shortlist diverse, high-craft styles that fit this brief:
    - Prefer `S` and `A` tiers; skip `native` (the user already has `skip` for native defaults).
    - **Span both `light` and `dark`** (unless the user explicitly asked for one mode only) and mix moods/materials — never return near-clones, and in Redesign mode never lock every option to the app's current mode.
-   - For the standard `/ui-inspire` flow, dress the user's real home screen into **5 contrasting styles** on an offline picker board ([../tools/ui-inspire.md](../tools/ui-inspire.md)), with a `?pick=` fallback link at the bottom. If only sending a web shortlist link (e.g. headless or text-only fallback), present the `?pick=` board link and full gallery link below:
+   - For the standard `/ui-inspire` flow, dress up to 4 real screens of the user's app into **4 contrasting styles** on an offline 4×4 gallery board ([../tools/ui-inspire.md](../tools/ui-inspire.md)), with a `?pick=` fallback link at the bottom. If only sending a web shortlist link (e.g. headless or text-only fallback), present the `?pick=` board link and full gallery link below:
    - Chinese users:
      - Shortlist board: `https://stringers.io/styles/?pick=<s1>,<s2>,...`
      - Full gallery (452 styles): `https://stringers.io/styles/`

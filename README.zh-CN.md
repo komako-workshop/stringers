@@ -80,7 +80,7 @@ AI 写代码已经足够快，它真正缺的是**真实移动端的审美品味
 
 | 模块 | 给 AI 提供什么 | 免登录体验 | 在线浏览 |
 |---|---|---|---|
-| **移动端 UI 风格** | 452 套 iOS 模拟器实渲设计系统（`DESIGN.md` + 4 屏参考条 + `/ui-inspire` 5 方案实景对比板 + 反 AI 味底线），覆盖 SwiftUI / Expo / RN / Flutter | Skill 全量免费 | [浏览 452 套风格](https://stringers.io/styles/) |
+| **移动端 UI 风格** | 452 套 iOS 模拟器实渲设计系统（`DESIGN.md` + 4 屏参考条 + `/ui-inspire` 4×4 实景对比画廊 + 反 AI 味底线），覆盖 SwiftUI / Expo / RN / Flutter | Skill 全量免费 | [浏览 452 套风格](https://stringers.io/styles/) |
 | **60fps 移动端动效** | 100 个真机 60fps 微交互、弹簧物理、Shader 与 AI 光球（100 SwiftUI · 97 Expo · 66 个可在线把玩） | Skill 全量免费（`index.tsv` + 源码） | [把玩 100 个动效](https://stringers.io/motion/) |
 | **引导与付费墙** | 160 款 iPhone 真机实采流程（1,709 屏），挂真实月入、广告数、App Store **收费差评反噬率 %** 与纯客观 `FLOW.md` | Skill 全量免费 | [拆解 160 款付费墙](https://stringers.io/flows/) |
 | **视频推广（社媒 + 广告）** | 1,140 条近一年赚钱新品 TikTok / Reels 社媒爆款（964 视频 + 176 图文轮播）+ 817 条连投 60–865 天常青 Meta 广告，全附深度逐秒/逐张 `.md` 拆解与原片 | Skill 全量免费 | [研究 1,957 条素材](https://stringers.io/ads/) |
