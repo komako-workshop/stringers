@@ -11,7 +11,7 @@ Scope boundary: for Apple HIG, Material 3, Uber Base, Wise, or a named brand, us
   S styles search "ledger balance chart" --skeleton hero-metric,editorial-list --tier S,A --limit 20
   S styles sheet <slug1,slug2,...> -o /tmp/stringers-ui-inspire/sheet   # 4-screen PNG + HTML contact sheet (up to 20 slugs)
   S styles get <slug> [-o DESIGN.md]                                    # full numerical DESIGN.md (atomic write)
-  S styles ref <slug> [-o /tmp/stringers-ui-inspire/ref-<slug>]         # 4-screen reference image(s) to inspect
+  S styles ref <slug> [-o /tmp/stringers-ui-inspire/ref-<slug>.jpg]     # 4-screen reference image(s) to inspect
   ```
 - **`<skill-dir>/scripts/build-ui-inspire-board.py`** — packs `board.json` + four 4-screen horizontal strips (`390×844` interactive HTML screens, plus optional Before captures) into a self-contained offline gallery board (`/tmp/stringers-ui-inspire/board/index.html`, works directly via `file://`).
 
