@@ -507,8 +507,10 @@ class TestEarlyBirdsToolContract(unittest.TestCase):
     def test_hands_over_the_board_and_says_how_to_go_on(self):
         self.assertNotIn('pdf', self.text.lower())
         reply = self.text[self.text.index('Reply briefly'):]
-        for anchor in ('`report.html`', '`/teardown`', '`/validate`', 'full research'):
+        for anchor in ('`report.html`', '`--briefs`', '`--article`', '`get_app`', 'side by side', 'worth following and how to get in'):
             self.assertIn(anchor, reply)
+        for gone in ('/teardown', '/validate'):          # the reader of the board never has to choose between commands
+            self.assertNotIn(gone, reply)
         kit = load_script('early-birds-report.py')
         for label in ('pick', 'copy'):                   # the reply names the buttons as the page does
             self.assertIn('%s / %s' % (kit.WORDS['zh'][label], kit.WORDS['en'][label]), reply)
@@ -626,7 +628,7 @@ class TestEarlyBirdsReport(unittest.TestCase):
                       '<b>1,708,243</b><span>累计安装</span>', '<b class="w">暂无</b><span>人打分</span>'):
             self.assertIn(words, android)
         self.assertNotIn('App Store', android)
-        self.assertEqual(self.data(page)['apps']['play_com.a.b']['page'], 'https://stringers.io/appdb/#app/play_com.a.b')
+        self.assertEqual([a['key'] for a in self.data(page)['apps'].values()], ['ios_2', 'play_com.a.b', 'ios_1'])      # what the agent can look up
         self.facts['apps']['play_com.a.b']['stars'] = 4.87
         self.assertIn('Google Play 均分', self.kit.build(self.picks, self.facts))
 
@@ -653,7 +655,7 @@ class TestEarlyBirdsReport(unittest.TestCase):
     def test_both_languages_say_the_same_things(self):
         for words in (self.kit.WORDS, self.kit.SCRIPT_WORDS):
             self.assertEqual(set(words['zh']), set(words['en']))
-        self.assertEqual(set(re.findall(r'\bT\.(\w+)', self.kit.JS)) | {'teardown', 'validate', 'more', 'research'}, set(self.kit.SCRIPT_WORDS['en']))
+        self.assertEqual(set(re.findall(r'\bT\.(\w+)', self.kit.JS)), set(self.kit.SCRIPT_WORDS['en']))
         self.grouped()
         self.picks.update(lang='en', title='Birds')
         self.facts['apps']['1']['shots'] = ['https://x/0.jpg']
@@ -752,25 +754,79 @@ class TestEarlyBirdsReport(unittest.TestCase):
         page = self.kit.build(self.picks, self.facts, catalog)
         self.assertEqual(re.findall(r'data-fos="(\w*)"', page), ['', 'ios', 'play'])
         self.assertEqual(re.findall(r'data-fsc="(\d+)" aria-pressed="false">(.*?)<', page), [('0', '全部 60+'), ('70', '70+'), ('80', '80+')])
-        self.assertEqual(re.findall(r'data-next="(\w+)"', page), ['teardown', 'validate', 'research'])
-        self.assertEqual(self.data(page)['steps'], ['teardown', 'validate', 'research'])
         self.assertEqual((page.count('type="search"'), page.count(' data-only ')), (1, 1))
         self.assertEqual(set(re.findall(r'#i-(\w+)', page)), set(self.kit.ICONS))
         for name in set(re.findall(r"\$\('([\w-]+)'\)", self.kit.JS)):
             self.assertEqual(page.count(' id="%s"' % name), 1, name)
         catalog['min_score'] = 70
         self.assertEqual(re.findall(r'data-fsc="(\d+)"', self.kit.build(self.picks, self.facts, catalog)), ['0', '80'])
-        self.grouped()                                              # a board made earlier has no such filters and keeps its third step
+        self.grouped()                                              # a board made earlier has no such filters
         self.picks.pop('top')
         page = self.kit.build(self.picks, self.facts)
         self.assertNotIn('class="flt"', page)
-        self.assertEqual(re.findall(r'data-next="(\w+)"', page), ['teardown', 'validate', 'more'])
+
+    def boards(self):
+        """The page of every kind of board there is, in both languages."""
+        for lang in ('zh', 'en'):
+            catalog = self.whole_list()
+            self.picks['lang'] = lang
+            yield lang, self.kit.build(self.picks, self.facts, catalog)
+            self.picks.pop('top')
+            self.grouped()
+            yield lang, self.kit.build(self.picks, self.facts)
+            self.trio()
+            yield lang, self.kit.build(self.picks, self.facts)
+
+    def test_the_bar_is_two_rows_and_asks_for_one_thing(self):
+        for lang, page in self.boards():
+            for gone in ('/teardown', '/validate', 'data-next', 'class="acts"', '细拆竞品', '验证方向', '读完整调研', '再换一批', '下一步', 'Take apart', 'Another batch', 'Next step'):
+                self.assertNotIn(gone, page)
+            rows = page[page.index('<div class="b-main">'):page.index('<dialog')]
+            self.assertEqual(re.findall(r'<(?:button|input)[^>]* id="(\w+)"', rows), ['clear', 'note', 'eye', 'copy'])
+            for words in {'zh': ('已选：', '清空', '补充一句（可不填），比如：重点看变现和获客 / 对比哪款更适合我', '复制给我的 Agent'),
+                          'en': ('Picked:', 'Clear', 'Optional note, e.g. focus on monetization or compare for me', 'Copy for my agent')}[lang]:
+                self.assertIn(words, rows)
+
+    def request(self, page, apps=(), dirs=(), note=''):
+        """What the button copies, written by the script of the page itself."""
+        js = self.kit.JS
+        code = 'var D = %s, T = D.words, S = %s;\n%s\n%s\nprocess.stdout.write(prompt());' % (
+            json.dumps(self.data(page)), json.dumps({'apps': apps, 'dirs': dirs, 'note': note}), re.search(r'  function fill\(.*', js).group(0),
+            js[js.index('  function named('):js.index('  /* ---- show the state */')])
+        return subprocess.run(['node', '-e', code], capture_output=True, check=True, encoding='utf-8').stdout
+
+    @unittest.skipUnless(shutil.which('node'), 'node is not installed')
+    def test_the_request_names_the_picks(self):
+        catalog = self.whole_list()
+        page = self.kit.build(self.picks, self.facts, catalog)
+        one = '我从早鸟看板里选了 Best (ios_1)，帮我深入研究一下这款（起量路径、怎么收钱、竞品与隐患，结合我的情况看值不值得跟）。'
+        self.assertEqual(self.request(page, ['1']), one)
+        self.assertEqual(self.request(page, ['1'], note='  重点看 %s 变现 '), one + '\n补充：重点看 %s 变现')
+        self.assertEqual(self.request(page, ['1', 'play_com.a.b', '4']), '我从早鸟看板里选了这 3 款：Best (ios_1)、Robot (play_com.a.b)、<i>Last</i> (ios_4)。'
+                         '帮我深入研究并对比一下（各自的起量路径、怎么收钱与隐患，结合我的情况看哪款更值得跟）。')
+        self.picks['lang'] = 'en'
+        page = self.kit.build(self.picks, self.facts, catalog)
+        self.assertEqual(self.request(page, ['1']), 'I picked Best (ios_1) from the early-bird board. Please research it deeply — how it grew, how it earns, competitors and risks, and whether it is worth pursuing for me.')
+        self.assertEqual(self.request(page, ['1', 'play_com.a.b'], note='money'), 'I picked these 2 apps from the early-bird board: Best (ios_1), Robot (play_com.a.b). '
+                         'Please research and compare them — how each grew, earns, and where the risks are, and which is most worth pursuing for me.\nNote: money')
+
+    @unittest.skipUnless(shutil.which('node'), 'node is not installed')
+    def test_a_direction_of_an_earlier_board_goes_before_the_note(self):
+        self.grouped()
+        page = self.kit.build(self.picks, self.facts)
+        followed = '我关注的方向：#1「Dir <A>」（看板上有：Paid (ios_2)、Follower (ios_3)）'
+        lines = self.request(page, ['2'], ['d1'], 'n').split('\n')
+        self.assertTrue(lines[0].startswith('我从早鸟看板里选了 Paid (ios_2)，'))
+        self.assertEqual(lines[1:], [followed, '补充：n'])
+        lines = self.request(page, [], ['d1']).split('\n')        # a direction and no app
+        self.assertIn('还没选具体的 App', lines[0])
+        self.assertEqual(lines[1:], [followed])
 
     def test_the_full_list_in_english(self):
         catalog = self.whole_list()
         self.picks['lang'] = 'en'
         page = self.kit.build(self.picks, self.facts, catalog)
-        for words in ('4 early birds scored 60+', '1 read closely for you', 'About $4.3K a month', 'At most $2.4K a month', 'Review Forgotten', 'Says what it is.', 'Full research', 'Clear filters'):
+        for words in ('4 early birds scored 60+', '1 read closely for you', 'About $4.3K a month', 'At most $2.4K a month', 'Review Forgotten', 'Says what it is.', 'Clear filters'):
             self.assertIn(words, page)
         self.assertNotRegex(re.sub(r'<style>.*?</style>|/\*.*?\*/', '', page, flags=re.S), r'[\u4e00-\u9fff]')
 

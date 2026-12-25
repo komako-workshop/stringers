@@ -6,7 +6,7 @@
 
 The page is a single file: styles, script and logo are inside it, so it opens with a double click and can be passed on
 as it is. Only icons and store screenshots come from Apple's and Google's servers, with a placeholder when they do not
-load. The reader picks apps there and copies the next instruction for their agent. Names, figures, icons and
+load. The reader picks apps there and copies one request for their agent: research these. Names, figures, icons and
 screenshots come from facts.json and catalog.json only; picks.json holds the judgement: "top", the apps recommended with
 reasons, and "rest", all the others in the order that suits this reader, each with a "note" or without. An early bird
 of the catalog that is in neither is added at the end by score, so none is ever missing from the board. Boards made
@@ -35,11 +35,11 @@ WORDS = {
         plays='视频播放', stars='%s 均分', installs='累计安装', none='暂无', hard='为什么真有机会', soft='目前有什么信号', craft='核心巧思', cut='你来做怎么切',
         worth='为什么值得做', fun='这个点子有趣在哪', why='为什么推荐给你', shot='放大看 %s 的第 %d 张截图', broken='图没加载出来', close='关闭', prev='上一张', next='下一张',
         app='App', score='分数', ratings='打分人数', age='上架', empty='还没有选。点卡片上的「选这款」，选中的会留在这里。', all='看全部',
-        idle='点卡片上的<b>「选这款」</b>或<b>「关注这个方向」</b>，自动生成发回给 Agent 的下一步指令', idle_trio='点卡片上的<b>「选这款」</b>，自动生成发回给 Agent 的下一步指令', chosen='已选', clear='清空', next_step='下一步', teardown='细拆竞品', validate='验证方向', more='再换一批',
-        note='补充一句（可不填），比如：先做中文区', copy='复制给我的 Agent', see='看指令原文',
+        idle='点卡片上的<b>「选这款」</b>或<b>「关注这个方向」</b>，选好后一键复制，让你的 Agent 帮你研究这几款', idle_trio='点卡片上的<b>「选这款」</b>，选好后一键复制，让你的 Agent 帮你研究这几款', chosen='已选：', clear='清空',
+        note='补充一句（可不填），比如：重点看变现和获客 / 对比哪款更适合我', copy='复制给我的 Agent', see='看指令原文',
         foot='数据截至 %s。月收入是第三方估算，只看数量级；「未上畅销榜」指没有可用的估算，不等于没有收入。分数是 Stringers 给的值得关注程度，满分 100。',
         top_t='为你精读的重点推荐', top_p='看完全部之后，最值得你先看的。按顺序看就行。', rest_t='其余全部 %s 早鸟', rest_p='按与你的相关性排序，一款不藏。',
-        all_n='共收录 %d 款 %s 早鸟', read_n='精读推荐 %d 款', rest_n='其余 %d 款全部按相关性排在下方', research='读完整调研', review='Stringers 评估', page='Stringers 详情',
+        all_n='共收录 %d 款 %s 早鸟', read_n='精读推荐 %d 款', rest_n='其余 %d 款全部按相关性排在下方', review='Stringers 评估', page='Stringers 详情',
         cap='上限 %s', month='约 %s / 月', most='上限 %s / 月', no_money='月收入未知', dl='月下载 %s', rat='%s 人打分', no_rat='还没人打分',
         search='搜名字、简介、评估、理由', any_os='全部', any_score='全部 %s', platform='平台', none_left='没有符合筛选的早鸟。', reset='清除筛选',
         rights='图标和截图来自 App Store 和 Google Play，版权归各自开发者。你的选择只存在这台设备的浏览器里。'),
@@ -51,35 +51,29 @@ WORDS = {
         plays='video plays', stars='%s average', installs='installs so far', none='None yet', hard='Why the opportunity is real', soft='What there is to go on so far', craft='The clever part', cut='How you would cut it',
         worth='Why it is worth doing', fun='What makes the idea interesting', why='Why it is here for you', shot='Enlarge screenshot %2$d of %1$s', broken='Image did not load', close='Close', prev='Previous', next='Next',
         app='App', score='Score', ratings='Ratings', age='Age', empty='Nothing picked yet. Press “Pick” on a card and it stays here.', all='Show all',
-        idle='Press <b>Pick</b> on a card or <b>Follow this direction</b> to get the next instruction for your agent', idle_trio='Press <b>Pick</b> on a card to get the next instruction for your agent', chosen='Picked', clear='Clear', next_step='Next step', teardown='Take apart', validate='Validate', more='Another batch',
-        note='Add a line (optional), e.g. US market first', copy='Copy for my agent', see='See the instruction',
+        idle='Press <b>Pick</b> on a card or <b>Follow this direction</b> then copy them and have your agent research them', idle_trio='Press <b>Pick</b> on a card then copy them and have your agent research them', chosen='Picked:', clear='Clear',
+        note='Optional note, e.g. focus on monetization or compare for me', copy='Copy for my agent', see='See the instruction',
         foot='Data as of %s. Revenue is a third-party estimate: read the order of magnitude only. “Not charting” means there is no usable estimate, not that the app earns nothing. The score is how much Stringers thinks an app deserves a look, out of 100.',
         top_t='Read closely for you', top_p='The ones to look at first, out of everything on the list. Start at the top.', rest_t='Every other %s early bird', rest_p='In the order that suits you. None is left out.',
-        all_n='%d early birds scored %s', read_n='%d read closely for you', rest_n='the other %d in your order below', research='Full research', review='Stringers review', page='Stringers page',
+        all_n='%d early birds scored %s', read_n='%d read closely for you', rest_n='the other %d in your order below', review='Stringers review', page='Stringers page',
         cap='At most %s', month='About %s a month', most='At most %s a month', no_money='Revenue unknown', dl='%s downloads a month', rat='%s ratings', no_rat='No ratings yet',
         search='Search names, summaries, reviews, reasons', any_os='All', any_score='All %s', platform='Platform', none_left='No early bird matches.', reset='Clear filters',
         rights='Icons and screenshots are from the App Store and Google Play and belong to their developers. Your picks stay in this browser.'),
 }
-# what the script in the page says, and the instruction it writes
+# what the script in the page says, and the request it writes
 SCRIPT_WORDS = {
     'zh': dict(
-        copied='已复制，粘贴给你的 Agent 就行', failed='没能自动复制，请手动选中上面的指令', remove='去掉 %s', comma='、', gap='',
-        head='我看完了早鸟机会看板《%s》（数据截至 %s）。',
-        teardown='请用 Stringers 的 /teardown 细拆竞品：它怎么赚钱、第一批用户从哪来、用户在骂什么、我能从哪里切进去。',
-        teardown_many='一款一款拆，最后并排比一下，告诉我先做哪个。', teardown_dir='我还没选具体的 App，请先从我关注的方向里挑最值得拆的 1 到 2 款。',
-        validate='请用 Stringers 的 /validate 验证方向：现在谁在赚钱、近一年新进来的人赚不赚得到、用户最不满意什么。最后直接告诉我：做、换个切法做，还是别做。',
-        more='请用 Stringers 的 /early-birds 再换一批，口味参考我在看板上选的这些。', skip='看板上已经有的不要再出现：',
-        research='请用 Stringers 的 /early-birds 读完整调研（early-birds.py --article，一次最多 5 款，每款 1 次 API 调用）：它怎么起量、怎么收钱、最大的坑在哪。最后告诉我哪款最适合我先动手。',
-        reason='   看板推荐理由：', shown='显示 %n / %a 款', apps='我选的 App：', app='%n. %s（%d）：%h', app_flat='%n. %s：%h', cut='   看板建议的切法：', dirs='我关注的方向：', dir='- %t「%s」', has='，看板上有：', id='%s（id %i）', note='我的补充：'),
+        copied='已复制，粘贴给你的 Agent 就行', failed='没能自动复制，请手动选中上面的指令', remove='去掉 %s', shown='显示 %n / %a 款', comma='、', semi='；',
+        one='我从早鸟看板里选了 %s，帮我深入研究一下这款（起量路径、怎么收钱、竞品与隐患，结合我的情况看值不值得跟）。',
+        many='我从早鸟看板里选了这 %n 款：%s。帮我深入研究并对比一下（各自的起量路径、怎么收钱与隐患，结合我的情况看哪款更值得跟）。',
+        none='我看完了早鸟看板，还没选具体的 App。请从我关注的方向里挑最值得看的 1 到 2 款，帮我深入研究一下（起量路径、怎么收钱、竞品与隐患，结合我的情况看值不值得跟）。',
+        dirs='我关注的方向：', dir='%t「%s」（看板上有：%a）', note='补充：'),
     'en': dict(
-        copied='Copied. Paste it to your agent', failed='Could not copy. Select the instruction above by hand', remove='Remove %s', comma=', ', gap=' ',
-        head='I went through the early bird board “%s” (data as of %s).',
-        teardown='Use Stringers /teardown to take the competition apart: how it makes money, where its first users came from, what users complain about, and where I can get in.',
-        teardown_many='Do them one at a time, then compare them side by side and tell me which to do first.', teardown_dir='I have not picked an app yet: start with the 1 or 2 most worth taking apart in the directions I follow.',
-        validate='Use Stringers /validate to check the direction: who earns today, whether newcomers of the last year earn too, and what users dislike most. End with a straight answer: build it, build a different cut, or don’t.',
-        more='Use Stringers /early-birds to find another batch, with the ones I picked on the board as a guide to my taste.', skip='Leave out everything already on the board: ',
-        research='Use Stringers /early-birds to read the full research (early-birds.py --article, up to 5 apps at a time, one API call each): how it took off, how it makes money, and the biggest trap. End by telling me which one suits me best to start with.',
-        reason='   Why the board recommends it: ', shown='%n of %a shown', apps='Apps I picked:', app='%n. %s (%d): %h', app_flat='%n. %s: %h', cut='   The cut the board suggests: ', dirs='Directions I follow:', dir='- %t “%s”', has=', on the board: ', id='%s (id %i)', note='My note: '),
+        copied='Copied. Paste it to your agent', failed='Could not copy. Select the instruction above by hand', remove='Remove %s', shown='%n of %a shown', comma=', ', semi='; ',
+        one='I picked %s from the early-bird board. Please research it deeply — how it grew, how it earns, competitors and risks, and whether it is worth pursuing for me.',
+        many='I picked these %n apps from the early-bird board: %s. Please research and compare them — how each grew, earns, and where the risks are, and which is most worth pursuing for me.',
+        none='I went through the early-bird board and have not picked an app yet. Please take the 1 or 2 most worth a look in the directions I follow and research them deeply — how they grew, how they earn, competitors and risks, and whether they are worth pursuing for me.',
+        dirs='Directions I follow: ', dir='%t “%s” (on the board: %a)', note='Note: '),
 }
 LOGO = ('<svg class="logo" viewBox="0 0 200 200" aria-hidden="true"><rect width="200" height="200" rx="45" fill="#0A0A0B"/><g transform="translate(89.93,146.1) scale(1.12)"><path fill="#fff" d="M1.15 1.44Q-9.19 1.44 -15.85 -1.36Q-22.51 -4.15 -25.91 -9.05Q-29.3 -13.94 -29.78 -20.26L-11.52 -20.9'
         'Q-10.7 -16.3 -7.79 -13.81Q-4.87 -11.33 1.22 -11.33Q6.05 -11.33 8.58 -12.92Q11.11 -14.52 11.11 -17.76Q11.11 -19.78 10.15 -21.1Q9.19 -22.42 6.44 -23.42Q3.7 -24.43 -1.63 -25.34Q-11.74 -27.1 -17.46 -29.54Q-23.18 -31.99 -25.51 -35.77Q-27.84 -39.55 -27.84 -45.17'
@@ -208,13 +202,12 @@ svg{width:14px;height:14px;flex:none;display:block;fill:none;stroke:currentColor
 .chip.d{background:var(--up-bg);color:var(--up);box-shadow:none}.chip span{overflow:hidden;text-overflow:ellipsis}
 .chip button{flex:none;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;color:var(--ink3)}.chip button:hover{background:var(--fill-2);color:var(--ink)}.chip button svg{width:11px;height:11px}
 .mini{flex:none;height:28px;padding:0 9px;border-radius:8px;font-size:12px;font-weight:600;color:var(--ink2);white-space:nowrap}.mini:hover{background:var(--fill-2);color:var(--ink)}
-.acts{display:flex;align-items:center;gap:8px}
 .seg{flex:none;display:inline-flex;padding:3px;border-radius:999px;background:var(--fill-2)}
-.seg button{height:32px;padding:0 13px;border-radius:999px;font-size:13px;font-weight:500;color:var(--ink2);white-space:nowrap;transition:background .15s}.seg button code{margin-left:5px;font:500 11.5px/1 var(--mono);color:var(--ink3)}
+.seg button{height:32px;padding:0 13px;border-radius:999px;font-size:13px;font-weight:500;color:var(--ink2);white-space:nowrap;transition:background .15s}
 .seg button[aria-pressed="true"]{background:var(--card);color:var(--ink);font-weight:600;box-shadow:0 1px 4px rgba(18,18,17,.14)}
 .go{display:flex;align-items:center;gap:8px}
 .go input{flex:1;min-width:0;height:40px;padding:0 14px;border:0;border-radius:999px;background:var(--fill);box-shadow:inset 0 0 0 1px transparent;outline:none;font-size:13.5px;transition:box-shadow .15s,background .15s}
-.go input::placeholder{color:var(--ink3)}.go input:focus{background:var(--card);box-shadow:inset 0 0 0 1.5px var(--up)}.go .btn{height:40px;padding:0 18px}
+.go input::placeholder{color:var(--ink3)}.go input:placeholder-shown{text-overflow:ellipsis}.go input:focus{background:var(--card);box-shadow:inset 0 0 0 1.5px var(--up)}.go .btn{height:40px;padding:0 18px}
 .eye{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;color:var(--ink2);box-shadow:inset 0 0 0 1px var(--line);transition:.18s}.eye:hover,.eye[aria-expanded="true"]{color:var(--ink);background:var(--fill);box-shadow:inset 0 0 0 1px var(--line-hi)}.eye svg{width:17px;height:17px}
 .f-pre pre{max-height:min(40vh,340px);overflow:auto;padding:16px 18px 14px;border-bottom:1px solid var(--line);font:400 13px/1.7 var(--sans);color:var(--body);white-space:pre-wrap;overflow-wrap:anywhere}
 
@@ -266,7 +259,7 @@ td .btn{height:30px;padding:0 12px;font-size:12.5px}
   .m-s{grid-column:1/-1;grid-row:3;gap:0 10px;margin-top:6px}.m-r{grid-row:4;margin-top:5px;font-size:12px;line-height:1.55}.m-r .note{font-size:12.5px}
   .bar,.bar.idle{width:calc(100vw - 20px);bottom:calc(10px + env(safe-area-inset-bottom));border-radius:22px}
   .b-idle{padding:12px 16px}.b-main{gap:8px;padding:10px 12px 12px}.chips{flex-wrap:nowrap}.chip{flex:none;height:28px;max-width:200px;font-size:12.5px;padding-left:9px}
-  .b-lb.s,.seg code{display:none}.acts .seg{flex:1}.seg button{flex:1;padding:0 4px;height:30px}
+  .seg button{flex:1;padding:0 4px;height:30px}
   .go input{font-size:16px;height:44px}.go .btn{height:44px;padding:0 14px}.eye{width:36px;height:36px}
   .pv{width:100vw;max-height:none;height:calc(100dvh - 28px);margin:28px 0 0;border-radius:24px 24px 0 0}.pv-h{padding-left:16px}.pv-b{padding:0 14px 16px}
   .x{display:none}td{padding-left:10px}td .btn{width:30px;padding:0;font-size:0;gap:0}
@@ -280,7 +273,7 @@ JS = r"""
 (function () {
   'use strict';
   var doc = document, root = doc.documentElement, D = JSON.parse(doc.getElementById('board-data').textContent), T = D.words;
-  var KEY = 'stringers-early-birds:' + D.key, S = { apps: [], dirs: [], next: 'teardown', note: '' }, only = false, L = null, tm, F = doc.querySelector('.flt'), Q = { os: '', sc: 0 };
+  var KEY = 'stringers-early-birds:' + D.key, S = { apps: [], dirs: [], note: '' }, only = false, L = null, tm, F = doc.querySelector('.flt'), Q = { os: '', sc: 0 };
   function $(id) { return doc.getElementById(id); }
   function all(q, el) { return Array.prototype.slice.call((el || doc).querySelectorAll(q)); }
   function fill(text, map) { return text.replace(/%([a-z])/g, function (m, k) { return k in map ? map[k] : m; }); }
@@ -288,27 +281,19 @@ JS = r"""
   try {
     var old = JSON.parse(localStorage.getItem(KEY) || '{}');
     S.apps = list(old.apps, D.apps); S.dirs = list(old.dirs, D.dirs);
-    if (D.steps.indexOf(old.next) >= 0) S.next = old.next;
     if (typeof old.note === 'string') S.note = old.note;
   } catch (e) {}
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 
-  /* ---- the instruction */
+  /* ---- the request */
+  function named(id) { return D.apps[id].name + ' (' + D.apps[id].key + ')'; }
   function prompt() {
-    var out = [T.head.replace('%s', function () { return D.title; }).replace('%s', function () { return D.asof; })], ask = T[S.next];
-    if (S.next === 'teardown') ask += T.gap + (S.apps.length > 1 ? T.teardown_many : S.apps.length ? '' : T.teardown_dir);
-    out.push(ask.trim());
-    if (S.apps.length) out.push(T.apps + '\n' + S.apps.map(function (id, i) {
-      var a = D.apps[id], d = D.dirs[a.dir];
-      return fill(d ? T.app : T.app_flat, { n: i + 1, s: a.name, d: d ? (d.tag + ' ' + d.title).trim() : '', h: a.hook }) + (S.next === 'more' || !a.cut ? '' : '\n' + (D.layers ? T.reason : T.cut) + a.cut) + '\n   ' + a.page;
-    }).join('\n'));
-    if (S.dirs.length) out.push(T.dirs + '\n' + S.dirs.map(function (k) {
-      var d = D.dirs[k];
-      return fill(T.dir, { t: d.tag, s: d.title }) + (S.next === 'more' ? '' : T.has + d.ids.map(function (id) { return fill(T.id, { s: D.apps[id].name, i: id }); }).join(T.comma));
-    }).join('\n'));
-    if (S.next === 'more') out.push(T.skip + Object.keys(D.apps).join(','));
+    var n = S.apps.length, out = [n ? fill(n > 1 ? T.many : T.one, { n: n, s: S.apps.map(named).join(T.comma) }) : T.none];
+    if (S.dirs.length) out.push(T.dirs + S.dirs.map(function (k) {
+      var d = D.dirs[k]; return fill(T.dir, { t: d.tag, s: d.title, a: d.ids.map(named).join(T.comma) });
+    }).join(T.semi));
     if (S.note.trim()) out.push(T.note + S.note.trim());
-    return out.join('\n\n');
+    return out.join('\n');
   }
 
   /* ---- show the state */
@@ -328,7 +313,6 @@ JS = r"""
     });
     root.classList.toggle('only', only); root.classList.toggle('nothing', !n);
     all('#only,[data-only]').forEach(function (b) { b.setAttribute('aria-pressed', only); }); $('count').textContent = n ? ' ' + n : '';
-    all('[data-next]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.next === S.next); });
     if (n) $('chips').replaceChildren.apply($('chips'), S.dirs.map(function (k) { return chip('dir', k, D.dirs[k].tag + ' ' + D.dirs[k].title); }).concat(S.apps.map(function (id) { return chip('app', id, D.apps[id].name); })));
     if (!n) see(false);
     $('bar').classList.toggle('idle', !n);
@@ -405,7 +389,6 @@ JS = r"""
     if (!t) return;
     if (d.app) flip(S.apps, d.app);
     else if (d.dir) flip(S.dirs, d.dir);
-    else if (d.next) { S.next = d.next; save(); sync(); }
     else if (d.shot) lightbox(t.closest('.app'), +d.shot);
     else if (d.go) { if (!swiped) go(+d.go); }
     else if (t.id === 'stage') { if (!swiped) $('lb').close(); }
@@ -605,8 +588,11 @@ def build(picks, facts, catalog=None):
         return '<div class="st">%s%s%s%s</div>' % (
             cell(figure, e(w['money']), not known, tip=tip), cell(format(a['ratings'], ',') if a.get('ratings') else w['none'], e(w['rated']) + fresh, not a.get('ratings')), cell(age(a), e(w['launched'] % a['launched'])), last)
 
+    def full(key):
+        return key if key.startswith('play_') else 'ios_' + key
+
     def page(key):
-        return APP_PAGE + (key if key.startswith('play_') else 'ios_' + key)
+        return APP_PAGE + full(key)
 
     def badge(a):
         """A niche member has no score of its own: how many apps earn there stands in for it."""
@@ -682,7 +668,7 @@ def build(picks, facts, catalog=None):
             n += 1
             app_id = store_id(p['id'])
             a = facts['apps'][app_id]
-            data['apps'][app_id] = {'name': short(a['name']), 'hook': p['hook'], 'cut': p['why'], 'dir': key if grouped else '', 'page': page(app_id)}
+            data['apps'][app_id] = {'name': short(a['name']), 'key': full(app_id)}
             cards.append(card(n, p, a, early))
             rows.append(line(app_id, p, a))
         body = '<div class="apps">%s</div>' % ''.join(cards)
@@ -701,7 +687,7 @@ def build(picks, facts, catalog=None):
             minis = []
             for i, (key, note, a) in enumerate(rest, n + 1):
                 a = dict(a, icon=a.get('icon') or (facts['apps'].get(key) or {}).get('icon'))              # looked at closely, not recommended: its icon is known
-                data['apps'][key] = {'name': short(a['name']), 'hook': note or label(a), 'cut': '', 'dir': '', 'page': page(key)}
+                data['apps'][key] = {'name': short(a['name']), 'key': full(key)}
                 minis.append(mini(i, key, note, a))
                 rows.append(line(key, {'hook': note or label(a)}, dict(a, icon=thumb(a['icon']))))
             title = w['rest_t'] % low
@@ -716,11 +702,9 @@ def build(picks, facts, catalog=None):
     facts_line += [' + '.join(w[k] % v for k, v in (('fit_n', size['fit']), ('cross_n', size['cross']), ('proven', proven), ('early_n', young)) if v) if grouped else w['apps_n'] % n, asof]
     if layers:
         facts_line = [w['all_n'] % (n + len(rest), low), w['read_n'] % n] + ([w['rest_n'] % len(rest)] if rest else [])
-    steps = ('teardown', 'validate', 'research' if layers else 'more')
     you = [x for x in picks.get('you') or [] if str(x).strip()]
-    data.update(title=picks['title'], asof=asof, lang=lang, words=SCRIPT_WORDS[lang], big=w['big'], small=w['small'], steps=steps, layers=layers,
+    data.update(words=SCRIPT_WORDS[lang], big=w['big'], small=w['small'],
                 key=hashlib.sha256('|'.join([asof, picks['title']] + list(data['apps'])).encode('utf-8')).hexdigest()[:12])
-    buttons = ''.join('<button type="button" data-next="%s" aria-pressed="false">%s%s</button>' % (k, e(w[k]), '<code>/%s</code>' % k if k in ('teardown', 'validate') else '') for k in steps)
     close = '<button type="button" class="ib" data-close aria-label="%s">%s</button>' % (e(w['close']), icon('x'))
     out = [
         '<!doctype html>\n<html lang="%s"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>%s · Stringers %s</title>' % (w['lang'], e(picks['title']), e(w['board'])),
@@ -738,8 +722,7 @@ def build(picks, facts, catalog=None):
         '<div class="sets" id="sets">%s<div class="empty"><span>%s</span><button type="button" class="btn line" data-all>%s</button></div></div>' % (''.join(sets), e(w['empty']), e(w['all'])),
         '<footer class="ft"><p>%s</p><p>%s</p></footer></main>' % (e(w['foot'] % asof), e(w['rights'])),
         '<div class="bar idle" id="bar" role="region" aria-label="%s" hidden><div class="fold f-idle"><div><p class="b-idle">%s</p></div></div><div class="fold f-pre"><div><pre id="pre" tabindex="0"></pre></div></div>' % (e(w['copy']), w['idle' if follow else 'idle_trio']),
-        '<div class="fold f-main"><div><div class="b-main"><div class="b-sel"><span class="b-lb s">%s</span><div class="chips" id="chips"></div><button type="button" class="mini" id="clear">%s</button></div>' % (e(w['chosen']), e(w['clear'])),
-        '<div class="acts"><span class="b-lb s">%s</span><div class="seg" role="group" aria-label="%s">%s</div></div>' % (e(w['next_step']), e(w['next_step']), buttons),
+        '<div class="fold f-main"><div><div class="b-main"><div class="b-sel"><span class="b-lb">%s</span><div class="chips" id="chips"></div><button type="button" class="mini" id="clear">%s</button></div>' % (e(w['chosen']), e(w['clear'])),
         '<div class="go"><input id="note" type="text" maxlength="300" autocomplete="off" placeholder="%s" aria-label="%s"><button type="button" class="eye" id="eye" aria-expanded="false" aria-label="%s" title="%s">%s</button><button type="button" class="btn pri" id="copy">%s%s</button></div></div></div></div></div>' % (
             e(w['note']), e(w['note']), e(w['see']), e(w['see']), icon('eye'), icon('copy'), e(w['copy'])),
         '<dialog class="pv" id="table" aria-label="%s"><div class="pv-h"><h2>%s</h2>%s</div><div class="pv-b"><table><thead><tr><th>%s</th><th>%s</th><th>%s</th><th class="x">%s</th><th class="x">%s</th><th></th></tr></thead><tbody>%s</tbody></table></div></dialog>' % (
