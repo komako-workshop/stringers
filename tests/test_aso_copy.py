@@ -192,6 +192,7 @@ class TestBuildAsoCopyBoard(unittest.TestCase):
                 self.assertNotIn('Twofold: Couples Budget","category":"Finance","ratings":0', html)  # own app filtered from rivals
                 self.assertNotIn('线上现版', html)
                 self.assertNotIn('备选版', html)
+                self.assertNotIn('noteInput', html)
 
 
 if __name__ == '__main__':

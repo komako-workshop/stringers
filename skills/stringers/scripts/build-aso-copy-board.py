@@ -100,12 +100,10 @@ STRINGS = {
         'btn_added': '已标换入',
         'namesake_safe': '未发现同类撞名',
         'namesake_warn': '发现近似名称，建议核对',
-        'note_ph': '补充一句方向意见（可选，如：标题去掉「出海」、副标题偏产品经理…）',
         'bar_default': '直接采用这套 ASO 方向',
         'bar_changed': '采用推荐方向',
         'bar_drop_n': '标删 {n} 词',
         'bar_add_n': '建议换入 {n} 词',
-        'bar_note_set': '附 1 条备注',
         'reset': '还原',
         'preview_cmd': '看指令',
         'send_btn': '复制发回给 Agent',
@@ -173,12 +171,10 @@ STRINGS = {
         'btn_added': 'Marked swap-in',
         'namesake_safe': 'No same-space namesake found',
         'namesake_warn': 'Similar app name found — verify',
-        'note_ph': 'Optional direction note for your Agent (e.g. drop "indie" from title, lean toward product managers…)',
         'bar_default': 'Approve this ASO direction as-is',
         'bar_changed': 'Approve with tweaks',
         'bar_drop_n': 'drop {n}',
         'bar_add_n': 'swap in {n}',
-        'bar_note_set': '1 note',
         'reset': 'Reset',
         'preview_cmd': 'Preview',
         'send_btn': 'Copy decision for Agent',
@@ -557,14 +553,13 @@ tbody tr.sel{background:rgba(13,122,83,.06)}
 .ns-box p{font-size:13px;line-height:1.65;color:var(--ink2)}
 
 /* 底部悬浮轻决策条 */
-.bar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;width:min(960px,calc(100vw - 28px));border-radius:20px;background:rgba(255,255,255,.95);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:1px solid rgba(18,18,17,.12);box-shadow:0 22px 54px -18px rgba(18,18,17,.38),0 2px 8px rgba(18,18,17,.06);overflow:hidden}
+.bar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;width:min(640px,calc(100vw - 28px));border-radius:999px;background:rgba(255,255,255,.95);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:1px solid rgba(18,18,17,.12);box-shadow:0 22px 54px -18px rgba(18,18,17,.38),0 2px 8px rgba(18,18,17,.06);overflow:hidden}
+.bar.open{border-radius:20px}
 .bar-pre{padding:12px 16px;border-bottom:1px solid var(--line);background:#faf9f5}
 .bar-pre pre{font:400 12.5px/1.6 var(--sans);color:var(--ink2);white-space:pre-wrap;max-height:220px;overflow-y:auto}
-.bar-main{display:flex;align-items:center;gap:10px;padding:10px 12px 10px 16px;flex-wrap:wrap}
+.bar-main{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 10px 9px 18px;flex-wrap:wrap}
 .bar-stat{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:650;color:var(--ink);white-space:nowrap}
 .bar-stat i{width:8px;height:8px;border-radius:50%;background:var(--up);display:inline-block}
-.bar-note{flex:1;min-width:200px;height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:#fcfbf8;font-size:13px}
-.bar-note:focus{outline:none;border-color:var(--ink);background:#fff}
 .bar-acts{display:flex;align-items:center;gap:6px;flex:none}
 .btn{height:36px;padding:0 14px;border-radius:999px;font-size:12.5px;font-weight:650;white-space:nowrap;transition:all .14s}
 .btn.pri{background:var(--pri);color:var(--pri-ink)}
@@ -686,11 +681,10 @@ tbody tr.sel{background:rgba(13,122,83,.06)}
   </section>
 </main>
 
-<div class="bar" role="region" aria-label="Decision bar">
+<div class="bar" id="bar" role="region" aria-label="Decision bar">
   <div class="bar-pre" id="barPre" hidden><pre id="barPreText"></pre></div>
   <div class="bar-main">
     <div class="bar-stat"><i></i><span id="barStat"></span></div>
-    <input class="bar-note" id="noteInput" type="text" autocomplete="off">
     <div class="bar-acts">
       <button type="button" class="btn line" id="resetBtn" hidden></button>
       <button type="button" class="btn line" id="previewBtn"></button>
@@ -721,7 +715,6 @@ let evQuery = '';
 let previewOpen = false;
 const dropped = new Set();
 const added = new Set();
-let note = '';
 
 function esc(v){ return String(v == null ? '' : v).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
 function bLen(s){ return enc.encode(s).length; }
@@ -808,7 +801,6 @@ function renderHeader(){
   document.getElementById('lblKw').textContent = S.keywords_lbl;
   document.getElementById('evTitle').textContent = S.sec_evidence;
   document.getElementById('filterIn').placeholder = S.search_ph;
-  document.getElementById('noteInput').placeholder = S.note_ph;
   document.getElementById('resetBtn').textContent = S.reset;
   document.getElementById('previewBtn').textContent = S.preview_cmd;
   document.getElementById('sendBtn').textContent = S.send_btn;
@@ -1048,7 +1040,6 @@ function buildDecisionPrompt(){
   const c = DATA.copy;
   const drops = Array.from(dropped);
   const adds = Array.from(added);
-  const noteClean = note.trim();
   if (DATA.lang === 'en') {
     const lines = [
       `Approve this App Store ASO direction for ${DATA.app.name} (${DATA.country}):`,
@@ -1058,7 +1049,6 @@ function buildDecisionPrompt(){
     ];
     if (drops.length) lines.push(`- Please drop from keywords: ${drops.join(', ')}`);
     if (adds.length) lines.push(`- Please consider swapping in: ${adds.join(', ')}`);
-    if (noteClean) lines.push(`- Direction note: ${noteClean}`);
     lines.push('Please adjust as needed, re-check limits, draft promotional text & full description, and write the metadata files.');
     return lines.join('\n');
   }
@@ -1070,7 +1060,6 @@ function buildDecisionPrompt(){
   ];
   if (drops.length) lines.push(`- 建议从关键词里删掉：${drops.join('、')}`);
   if (adds.length) lines.push(`- 建议换入试试：${adds.join('、')}`);
-  if (noteClean) lines.push(`- 方向补充意见：${noteClean}`);
   lines.push('请按以上方向微调并重新校验字数，顺手补齐宣传语和完整简介，写入项目元数据文件。');
   return lines.join('\n');
 }
@@ -1079,9 +1068,9 @@ function renderBar(){
   const parts = [];
   if (dropped.size) parts.push(fmt(S.bar_drop_n, { n: dropped.size }));
   if (added.size) parts.push(fmt(S.bar_add_n, { n: added.size }));
-  if (note.trim()) parts.push(S.bar_note_set);
   document.getElementById('barStat').textContent = parts.length ? `${S.bar_changed} · ${parts.join(' · ')}` : S.bar_default;
   document.getElementById('resetBtn').hidden = parts.length === 0;
+  document.getElementById('bar').classList.toggle('open', previewOpen);
   document.getElementById('barPre').hidden = !previewOpen;
   if (previewOpen) document.getElementById('barPreText').textContent = buildDecisionPrompt();
 }
@@ -1108,10 +1097,8 @@ document.querySelectorAll('#themeSeg button').forEach(b => b.onclick = () => {
 });
 document.querySelectorAll('.cp').forEach(b => b.onclick = () => copyText(DATA.copy[b.dataset.copy] || '', b, S.toast_copy));
 document.getElementById('filterIn').addEventListener('input', e => { evQuery = e.target.value; renderEvidence(); });
-document.getElementById('noteInput').addEventListener('input', e => { note = e.target.value; renderBar(); });
 document.getElementById('resetBtn').onclick = () => {
-  dropped.clear(); added.clear(); note = '';
-  document.getElementById('noteInput').value = '';
+  dropped.clear(); added.clear();
   renderAll();
 };
 document.getElementById('previewBtn').onclick = () => { previewOpen = !previewOpen; renderBar(); };
