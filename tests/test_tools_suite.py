@@ -1413,6 +1413,7 @@ class TestBuildUiInspireBoard(unittest.TestCase):
                 json.dump({
                     'lang': 'zh',
                     'app': {'name': '什么值得做', 'subtitle': '独立开发者出海雷达'},
+                    'before': {'image': 'app.png', 'title': '改造前首页', 'note': '紫黑卡片原版'},
                     'pick_slugs': ['spine-still', 'cinder-wall', 'iris-rungs', 'coral-cadence', 'noon-plinth', 'hard-cut'],
                     'options': options,
                 }, f)
@@ -1423,6 +1424,8 @@ class TestBuildUiInspireBoard(unittest.TestCase):
             self.assertTrue(os.path.isfile(out_file))
             html = read(out_file)
             self.assertEqual(html.count('<article class="set"'), 5)
+            self.assertIn('当前界面 · 改造前', html)
+            self.assertIn('改造前首页', html)
             self.assertEqual(html.count('data-copy="'), 5)
             self.assertIn('复制这套方案', html)
             self.assertIn('data:image/png;base64,', html)

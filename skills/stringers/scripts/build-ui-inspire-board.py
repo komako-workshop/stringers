@@ -31,6 +31,9 @@ STRINGS = {
         'subtitle_tpl': '{app} · {sub} · {count} 套用你的真实首页套进 Stringers 452 套风格库做的预览，点中一套直接复制发回给 Agent 一次改好',
         'subtitle_no_sub': '{app} · {count} 套用你的真实首页套进 Stringers 452 套风格库做的预览，点中一套直接复制发回给 Agent 一次改好',
         'recommended': '推荐',
+        'before_kicker': '当前界面 · 改造前',
+        'before_default_title': '改造前的首页实拍',
+        'before_default_note': '下面 5 套均用这个 App 的真实金额、流水与操作重新设计，原项目代码尚未改动。',
         'mode_light': '浅色',
         'mode_dark': '深色',
         'mode_both': '浅 + 深',
@@ -60,6 +63,9 @@ STRINGS = {
         'subtitle_tpl': '{app} · {sub} · {count} previews of your real home screen dressed in styles from the 452-style Stringers library — copy one to build it in one shot',
         'subtitle_no_sub': '{app} · {count} previews of your real home screen dressed in styles from the 452-style Stringers library — copy one to build it in one shot',
         'recommended': 'Recommended',
+        'before_kicker': 'Current screen · Before',
+        'before_default_title': 'Your current home screen',
+        'before_default_note': 'All directions below use your app\'s real figures, entries, and actions. Your project files stay untouched until you pick one.',
         'mode_light': 'Light',
         'mode_dark': 'Dark',
         'mode_both': 'Light + Dark',
@@ -125,6 +131,14 @@ svg{display:block;flex:none;fill:none;stroke:currentColor;stroke-linecap:round;s
 .hd h1{font-size:40px;line-height:1.2;font-weight:700;letter-spacing:-.03em}
 .hd p{margin-top:12px;font-size:15px;line-height:1.7;color:var(--ink2);text-wrap:pretty}
 
+.before{display:grid;grid-template-columns:168px minmax(0,1fr);gap:28px;align-items:center;margin-bottom:40px;padding:20px 24px;border-radius:20px;background:var(--soft);border:1px solid var(--line)}
+.before-shot{width:168px;border-radius:24px;overflow:hidden;background:#111;border:4px solid #161617;box-shadow:0 14px 30px -14px rgba(18,18,17,.28)}
+.before-shot img{display:block;width:100%;height:auto}
+.before-t{min-width:0}
+.before-k{display:inline-block;padding:2px 8px;border-radius:4px;background:#fff;box-shadow:inset 0 0 0 1px var(--line);font-size:12px;font-weight:600;color:var(--ink2)}
+.before-t h2{margin-top:10px;font-size:20px;line-height:1.35;font-weight:700;letter-spacing:-.02em}
+.before-t p{margin-top:6px;font-size:14px;line-height:1.65;color:var(--ink2);text-wrap:pretty}
+
 .set{display:grid;grid-template-columns:320px minmax(0,1fr);gap:64px;align-items:center;padding:56px 0;border-top:1px solid var(--line)}
 .inf{min-width:0}
 .k{display:flex;align-items:center;flex-wrap:wrap;gap:10px;min-height:22px;font-size:13px;line-height:22px;color:var(--ink3);font-variant-numeric:tabular-nums}
@@ -187,6 +201,8 @@ svg{display:block;flex:none;fill:none;stroke:currentColor;stroke-linecap:round;s
 @media(max-width:860px){
   .wrap{padding:12px 18px 64px}
   .hd{padding:24px 0 28px}.hd h1{font-size:28px}.hd p{font-size:14px}
+  .before{grid-template-columns:1fr;gap:16px;padding:18px}
+  .before-shot{width:150px;justify-self:center}
   .set{grid-template-columns:1fr;gap:28px;padding:36px 0}
   .fit{--s:.78}
   .inf h2{font-size:22px;line-height:30px}
@@ -289,6 +305,29 @@ def build_board(manifest_path, out_dir=None):
 
     footnote = str(data.get('footnote') or S['default_footnote']).strip()
     gallery_base = S['gallery_base']
+
+    before_html = ''
+    before = data.get('before')
+    if isinstance(before, dict) and before.get('image'):
+        raw_img = str(before['image']).strip()
+        img_src = ''
+        if raw_img.startswith(('data:', 'http://', 'https://')):
+            img_src = raw_img
+        else:
+            cand = raw_img if os.path.isabs(raw_img) else os.path.normpath(os.path.join(manifest_dir, raw_img))
+            if os.path.isfile(cand):
+                mime, _ = mimetypes.guess_type(cand)
+                with open(cand, 'rb') as bf:
+                    img_src = f'data:{mime or "image/png"};base64,{base64.b64encode(bf.read()).decode("ascii")}'
+        if img_src:
+            b_title = str(before.get('title') or S['before_default_title']).strip()
+            b_note = str(before.get('note') or S['before_default_note']).strip()
+            before_html = (
+                f'<section class="before" aria-label="{html_mod.escape(S["before_kicker"])}">'
+                f'<div class="before-shot"><img src="{img_src}" alt="{html_mod.escape(b_title)}"></div>'
+                f'<div class="before-t"><span class="before-k">{html_mod.escape(S["before_kicker"])}</span>'
+                f'<h2>{html_mod.escape(b_title)}</h2><p>{html_mod.escape(b_note)}</p></div></section>'
+            )
 
     articles = []
     copy_map = {}
@@ -434,6 +473,7 @@ def build_board(manifest_path, out_dir=None):
     <h1>{html_mod.escape(S['heading'])}</h1>
     <p>{html_mod.escape(subtitle)}</p>
   </header>
+  {before_html}
   <section class="sets" aria-label="{html_mod.escape(S['heading'])}">
     {"".join(articles)}
   </section>
