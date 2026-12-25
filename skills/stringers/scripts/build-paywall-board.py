@@ -134,6 +134,8 @@ svg{display:block;flex:none;fill:none;stroke:currentColor;stroke-linecap:round;s
 .fit{--s:.74;width:calc(404px*var(--s));height:calc(858px*var(--s));justify-self:center}
 .dev{width:404px;height:858px;padding:7px;border-radius:57px;background:#161617;box-shadow:0 0 0 1px rgba(71,71,75,.85),0 2px 6px rgba(18,18,17,.08),0 22px 42px -18px rgba(18,18,17,.22),0 50px 80px -38px rgba(18,18,17,.26);transform:scale(var(--s));transform-origin:0 0}
 .scr-wrap{position:relative;width:390px;height:844px;border-radius:50px;overflow:hidden;background:#000}
+.scr-wrap::before{content:"";position:absolute;left:50%;top:11px;z-index:4;width:114px;height:32px;margin-left:-57px;border-radius:16px;background:#000;pointer-events:none}
+.scr-wrap::after{content:"";position:absolute;left:50%;bottom:8px;z-index:4;width:136px;height:5px;margin-left:-68px;border-radius:3px;background:rgba(128,128,128,.45);pointer-events:none}
 .scr-frame{display:block;width:390px;height:844px;border:0;background:transparent}
 
 @media(max-width:860px){

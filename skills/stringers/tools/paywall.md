@@ -1,6 +1,6 @@
 # `/paywall` — show 5 real paywall options on a picker board, then build the chosen one in one shot
 
-Most developers do not have a strong feel for paywall design until they see concrete options for their own app. This command runs in two rounds. **Round 1**: read the project, study comparable high-earning apps in the real-device library, design **5 genuinely distinct, review-ready paywall options** tailored to this app, and open a clean one-per-row picker board where each phone sits beside the reasons behind its design and a direct copy button. **Round 2**: once the user pastes their chosen option back, implement it in one shot — UI, pricing tiers, StoreKit 2 / RevenueCat wiring, and compliance floor — with zero extra back-and-forth.
+Most developers do not have a strong feel for paywall design until they see real options for their own app. **Round 1**: read the project, study comparable earners in the real-device library, design **5 genuinely distinct, review-ready paywall options** for this app, and open a clean one-per-row picker board (each phone beside its design rationale and a direct copy button). **Round 2**: once the user pastes their pick back, build it in one shot — UI, pricing tiers, StoreKit 2 / RevenueCat wiring, and compliance floor.
 
 The compliance floor, anti-backlash lessons, and StoreKit 2 / RevenueCat build rules live in [../references/flows.md](../references/flows.md). Read it now. Keep scratch previews in `/tmp/stringers-paywall/` so Round 1 leaves the user's repo untouched. `S` below is `python3 <skill-dir>/scripts/stringers.py`.
 
@@ -29,12 +29,12 @@ The compliance floor, anti-backlash lessons, and StoreKit 2 / RevenueCat build r
    Run `S flows search` for the app's real job (not just broad category label), pull 4–6 strong comparables (low-backlash earners plus at least one high-backlash warning so you see what triggers 1★ reviews), read their cards (`S flows get`), and open their paywall screenshots (`S flows img` + Read) to study visual hierarchy, price anchoring, and trial framing. Keep the library research behind the scenes: the board presents *this app's* five tailored options and the reasoning behind them, without cluttering the page with third-party reference screenshots.
 
 3. **Design 5 genuinely distinct `390×844` interactive HTML options.**
-   Save five standalone HTML screens in `/tmp/stringers-paywall/option-{1..5}.html` (each fills a `390×844` viewport cleanly with no scrollbars, includes real plan-selection / trial-toggle interactivity in JS, and uses this app's authentic features, tone, and language). Give the user five meaningfully different conversion & visual directions rather than five recolors — for example:
-   - **Option 1 (Recommended)**: Value-anchor dual-plan (lead with the app's real output or result card, preselect annual with free trial + monthly anchor).
-   - **Option 2**: Trial-timeline trust layout (Today $0 → reminder day → billing day, paired with a native free-trial toggle to neutralize charge anxiety).
-   - **Option 3**: Dark high-craft multi-tier (premium dark surface, visual focal graphic, 3-column Monthly / Annual / Lifetime ladder for subscription-averse buyers).
-   - **Option 4**: Visual-hero or live-demo sheet (top half shows the product in action, crisp bottom sheet holds 2 clear plans such as annual trial + low-friction intro offer).
-   - **Option 5**: Free-vs-Pro comparison table (crisp single-screen matrix for utility-minded users, listing only features that actually exist in the project).
+   Save five standalone HTML screens in `/tmp/stringers-paywall/option-{1..5}.html` (each fills a `390×844` viewport cleanly with no scrollbars, leaves ~52 px top safe area for the status bar / Dynamic Island so controls never collide, includes real plan-selection interactivity in JS, and uses this app's authentic features, tone, and language). Vary both the top hero **and** the lower pricing/CTA layout, palette, and typography across the five options so they feel like five truly different visual directions with balanced vertical rhythm (no hollow mid-screen gaps) — for example:
+   - **Option 1 (Recommended)**: Value-anchor dual-plan (lead with the app's real output or result card, warm/on-brand palette, stacked annual-with-trial + secondary tier).
+   - **Option 2**: Trial-timeline trust layout (Today $0 → reminder day → billing day, paired with clean explicit plan cards — avoid free-trial toggle switches, which trigger App Review rejections).
+   - **Option 3**: Dark high-craft multi-tier (premium dark surface, bold visual focal graphic, 3-column horizontal Monthly / Annual / Lifetime ladder for subscription-averse buyers).
+   - **Option 4**: Visual-hero or live-demo sheet (top half shows the product in action, crisp rounded bottom sheet holds side-by-side plan tiles such as annual trial + low-friction intro offer).
+   - **Option 5**: Free-vs-Pro comparison table (crisp single-screen matrix with segmented billing switcher for utility-minded users, listing only features that actually exist in the project).
 
    Every option fixes the compliance floor right inside the screen: visible Close and Restore controls, legible full-price and auto-renewal disclosure directly above the CTA, Terms & Privacy links, honest product claims only, and no fake urgency. If a Chromium binary is available, render a quick screenshot check so none of the five screens clips or overflows `390×844`.
 
@@ -43,7 +43,7 @@ The compliance floor, anti-backlash lessons, and StoreKit 2 / RevenueCat build r
    ```bash
    python3 <skill-dir>/scripts/build-paywall-board.py /tmp/stringers-paywall/board.json -o /tmp/stringers-paywall/board
    ```
-   Reply concisely in the user's language with the local board path (`/tmp/stringers-paywall/board/index.html`), a compact 5-line summary of the five options (noting your top pick), and invite them to open the board and paste back their chosen option. Leave project files untouched in Round 1.
+   Keep the board local (`/tmp/stringers-paywall/board/index.html`) unless the user asks to publish it online. Reply concisely in the user's language with the local path, a 5-line summary (noting your top pick), and invite them to paste back their choice. Leave project files untouched in Round 1.
 
 ## Round 2: implement the chosen option in one shot
 
@@ -51,7 +51,7 @@ When the user replies with a chosen option (or asks for the recommended one, opt
 
 1. **Build the full paywall end-to-end.**
    Follow `flows.md` Step 4 and the project's native stack (SwiftUI / React Native / Flutter):
-   - Recreate the chosen option's visual layout, hierarchy, dark/light surfaces, plan cards, trial switch/timeline, and responsive fit faithfully in real app components (pulling prices and intro-offer eligibility live from StoreKit 2 or RevenueCat — never hardcoded CTA prices or stub alerts).
+   - Recreate the chosen option's visual layout, hierarchy, dark/light surfaces, plan cards, trial timeline, and responsive fit faithfully in real app components (pulling prices and intro-offer eligibility live from StoreKit 2 or RevenueCat — never hardcoded CTA prices or stub alerts).
    - Fix any surrounding paywall-entry blockers automatically (e.g., wiring dismiss / free allowance if the chosen option is a soft wall, removing fake countdowns or unbacked claims, adding loading/retry/error states, and keeping existing subscriber entitlements intact when retiring old tiers).
    - Only promise features that are actually built (if the chosen option includes a trial-ending reminder notification, wire the local notification scheduling too).
 
