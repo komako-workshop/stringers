@@ -1,4 +1,4 @@
-"""The /aso-copy helper: counting, Apple's written rules, and the front-row lookup. No network."""
+"""The /aso-copy helper: counting, Apple's written rules, and the front-row lookup, and the peer library. No network."""
 import contextlib
 import importlib.util
 import io
@@ -6,6 +6,7 @@ import json
 import os
 import plistlib
 import tempfile
+import time
 import unittest
 from unittest import mock
 
@@ -48,7 +49,7 @@ class TestCheck(unittest.TestCase):
         self.assertNotIn('"rent"', look)
 
     def test_words_that_only_look_plural_are_left_alone(self):
-        for word in ('fitness', 'focus', 'tennis', 'bus'):
+        for word in ('fitness', 'focus', 'tennis', 'bus', 'news'):
             self.assertEqual(aso.singular(word), word)
         self.assertEqual([aso.singular(w) for w in ('groceries', 'boxes', 'expenses', 'chores')], ['grocery', 'box', 'expense', 'chore'])
 
@@ -142,6 +143,146 @@ class TestCommandLine(unittest.TestCase):
             return b'{"results": []}'
         with mock.patch.object(aso, 'get', side_effect=fake):
             self.assertIn('suggested by the search box: could not be read', run('rank', 'rent')[1])
+
+
+def page(title, sub, cat, rev, one='A note.', plays=()):
+    return {'id': '1', 'title': title, 'sub': sub, 'cat': cat, 'rev': rev, 'one': one, 'plays': list(plays)}
+
+
+PAGES = [
+    page('Hotel Finder', 'Rooms tonight', 'Travel', 9000000, 'Speaks to people on a budget.', ['dollar-tag-hook']),
+    page('Copilot: Track & Budget Money', 'Spending, investing, net worth', 'Finance', 943210),
+    page('Pocket', 'Budgeting made simple', 'Finance', 1240000, 'The conversion essence in one line: ' + 'calm words ' * 30),
+    page('Grit: Daily Habit Tracker', 'Goal & Routine Planner', 'Productivity', 113000),
+    page('Tracking Habits', 'Streaks', 'Health & Fitness', 500000),
+    page('Plant Care', 'Water reminders', 'Lifestyle', 80000),
+]
+PAGES_ZH = [page('Pocket', 'Budgeting made simple', '财务', 1240000, '它卖的不是记账，是安心。' * 20)]
+
+
+class TestPeers(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.cache = os.path.join(tmp.name, 'cache')
+        self.fail, self.asked = None, []
+
+        def fake(url, headers=None):
+            self.asked.append(url)
+            if self.fail:
+                raise self.fail
+            return json.dumps({'apps': PAGES if '/en/' in url else PAGES_ZH}).encode()
+        for name, value in (('CACHE', self.cache), ('get', fake)):
+            patch = mock.patch.object(aso, name, value)
+            patch.start()
+            self.addCleanup(patch.stop)
+
+    def titles(self, *argv):
+        code, out = run('peers', *argv)
+        self.assertEqual(code, 0)
+        return [line.split(' · ')[2].split(' (')[0] for line in out.splitlines() if line[:1].isdigit() and '. $' in line]
+
+    def age(self, hours, lang='en'):
+        then = time.time() - hours * 3600
+        os.utime(os.path.join(self.cache, 'aso_1000_slim_%s.json' % lang), (then, then))
+
+    def test_relevance_comes_before_revenue(self):
+        # the hotel earns most but only its note mentions a budget; the other two are equally close, so revenue decides
+        self.assertEqual(self.titles('budget'), ['Pocket', 'Copilot: Track & Budget Money', 'Hotel Finder'])
+        self.assertIn('3 matches, 2 with every word in the title or subtitle', run('peers', 'budget')[1])
+
+    def test_an_exact_phrase_beats_the_same_words_apart(self):
+        for argv in (['habit tracker'], ['habit', 'tracker']):
+            self.assertEqual(self.titles(*argv)[:2], ['Grit: Daily Habit Tracker', 'Tracking Habits'])
+
+    def test_word_forms_match_but_word_beginnings_do_not(self):
+        self.assertEqual(self.titles('plans'), ['Grit: Daily Habit Tracker'])          # Planner, not Plant
+        for a, b in (('tracker', 'tracking'), ('scanner', 'scan'), ('invoicing', 'invoice'), ('budgeting', 'budget')):
+            self.assertEqual(aso.root(a), aso.root(b))
+
+    def test_categories_and_tags_are_searched_and_filler_is_not(self):
+        self.assertEqual(self.titles('finance'), ['Pocket', 'Copilot: Track & Budget Money'])
+        self.assertEqual(self.titles('dollar'), ['Hotel Finder'])
+        self.assertEqual(self.titles('plant for the'), ['Plant Care'])
+
+    def test_category_filter_takes_any_case_and_part_of_the_name(self):
+        self.assertEqual(self.titles('--category', 'FINANCE'), ['Pocket', 'Copilot: Track & Budget Money'])
+        self.assertEqual(self.titles('--category', 'health'), ['Tracking Habits'])
+        self.assertEqual(self.titles('budget', '--category', 'travel'), ['Hotel Finder'])
+        self.assertEqual(self.titles('--category', 'finance', '--limit', '1'), ['Pocket'])
+
+    def test_an_unknown_category_lists_the_real_ones(self):
+        code, out = run('peers', '--category', 'Money')
+        self.assertEqual(code, 0)
+        self.assertIn('No category matches "Money"', out)
+        self.assertIn('Finance 2 · Travel 1', out)
+
+    def test_categories_are_listed_on_request_or_without_a_query(self):
+        code, out = run('peers', '--categories')
+        self.assertEqual((code, out), run('peers'))
+        self.assertIn('Finance 2 · Travel 1', out)
+        self.assertNotIn('Pocket', out)
+
+    def test_a_row_is_short_and_shows_counts(self):
+        out = run('peers', 'budgeting', '--limit', '1')[1]
+        self.assertIn('Stringers library, 6 high-revenue US App Store pages · "budgeting" · 3 matches', out)
+        self.assertIn('showing 1', out)
+        self.assertIn('1. $1.2M/mo · Finance · Pocket (6/30) | Budgeting made simple (21/30)\n   calm words', out)
+        self.assertLess(max(map(len, out.splitlines()[2:])), 120)
+        self.assertEqual([aso.money(n) for n in (37098, 943210, 999600, 22497459)], ['$37K/mo', '$943K/mo', '$1.0M/mo', '$22.5M/mo'])
+
+    def test_chinese_notes_are_searched_without_spaces(self):
+        out = run('peers', '记账软件', '--lang', 'zh')[1]
+        self.assertIn('财务 · Pocket (6/30)', out)
+        self.assertLess(max(map(len, out.splitlines()[2:])), 70)
+        self.assertEqual(self.asked, [aso.LIBRARY['zh']])
+
+    def test_no_match_says_what_to_try(self):
+        for term in ('zzqx', '???'):
+            code, out = run('peers', term)
+            self.assertEqual(code, 0)
+            self.assertIn('0 matches. Titles and subtitles there are mostly English', out)
+            self.assertIn('--categories', out)
+
+    def test_the_library_is_kept_for_a_day(self):
+        run('peers', 'budget')
+        run('peers', 'habit')
+        self.assertEqual(len(self.asked), 1)
+        run('peers', 'budget', '--refresh')
+        self.assertEqual(len(self.asked), 2)
+        self.age(25)
+        run('peers', 'budget')
+        self.assertEqual(len(self.asked), 3)
+        run('peers', 'budget')                                     # the download above renewed the copy
+        self.assertEqual(len(self.asked), 3)
+
+    def test_a_damaged_copy_is_downloaded_again(self):
+        run('peers')
+        with open(os.path.join(self.cache, 'aso_1000_slim_en.json'), 'w') as f:
+            f.write('{"apps": [')
+        self.assertEqual(self.titles('plant'), ['Plant Care'])
+        self.assertEqual(len(self.asked), 2)
+
+    def test_offline_uses_the_old_copy_and_says_so(self):
+        run('peers')
+        self.age(48)
+        self.fail = OSError('offline')
+        code, out = run('peers', 'plant')
+        self.assertEqual(code, 0)
+        self.assertIn('Note: could not refresh the library (offline); using the copy from ', out)
+        self.assertIn('Plant Care', out)
+
+    def test_offline_without_a_copy_fails(self):
+        self.fail = OSError('offline')
+        with self.assertRaises(SystemExit) as stop:
+            run('peers', 'budget')
+        self.assertIn('could not download https://stringers.io/en/aso/aso_1000_slim.json: offline', stop.exception.code)
+        self.assertFalse(os.path.exists(self.cache))
+
+    def test_a_folder_that_cannot_be_written_does_not_stop_the_search(self):
+        with open(self.cache, 'w'):                                # a file where the folder should go
+            pass
+        self.assertEqual(self.titles('plant'), ['Plant Care'])
 
 
 if __name__ == '__main__':

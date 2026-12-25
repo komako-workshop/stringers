@@ -1,11 +1,16 @@
 #!/usr/bin/env python3
-"""Facts for App Store text: who ranks for a term, and whether a draft fits. Standard library only.
+"""Facts for App Store text: who ranks for a term, how high earners word theirs, whether a draft fits. Standard library only.
 
   aso-copy.py rank "budget for couples" "split expenses" --name "Twofold" --country us [--save FILE]
       Per term: the first apps Apple's public search returns, how many ratings they have, how new they are, and
       whether Apple's own search box suggests the term. No key, no quota. It is NOT a popularity score.
       --name lists apps with the same or nearly the same name among everything these searches return. The comparison
       runs on this machine: the name of an unreleased app is never sent anywhere.
+
+  aso-copy.py peers "habit tracker" [--category Productivity] [--limit 15] [--lang en|zh]
+  aso-copy.py peers --categories
+      Real titles and subtitles from the Stringers library of 1,000 high-revenue US App Store pages: closest match first,
+      then by estimated monthly revenue. No key. The library is kept in /tmp for a day; --refresh fetches it again.
 
   aso-copy.py check draft.json [--rivals FILE] [--category Finance]
   aso-copy.py check fastlane/metadata/en-US [--rivals FILE] [--category Finance]
@@ -26,6 +31,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 
 FIELDS = ('name', 'subtitle', 'keywords', 'promotional_text', 'description')
@@ -37,6 +43,9 @@ PRICE = re.compile(r'[$€£¥￥]\s*\d|\d\s*(?:元|块|美元|usd|dollars?)\b|\
 CJK = r'\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af'
 STOREFRONTS = {'us': '143441-1', 'gb': '143444-2', 'au': '143460', 'ca': '143455-6', 'de': '143443-4', 'fr': '143442-3',
                'jp': '143462-9', 'kr': '143466-13', 'cn': '143465-19', 'tw': '143470-18', 'hk': '143463-45'}
+LIBRARY = {'en': 'https://stringers.io/en/aso/aso_1000_slim.json', 'zh': 'https://stringers.io/aso/aso_1000_slim.json'}
+CACHE = '/tmp/stringers-aso-copy'
+WEIGHTS = {'title': 3, 'sub': 3, 'cat': 2, 'one': 1, 'plays': 1}
 
 
 def is_cjk(text):
@@ -48,7 +57,7 @@ def singular(word):
         return word[:-3] + 'y'
     if len(word) > 4 and re.search(r'(?:ss|sh|ch|x|z)es$', word):
         return word[:-2]
-    if len(word) > 3 and word.endswith('s') and not word.endswith(('ss', 'us', 'is')):
+    if len(word) > 3 and word.endswith('s') and not word.endswith(('ss', 'us', 'is', 'news')):
         return word[:-1]
     return word
 
@@ -242,6 +251,110 @@ def describe(row, today):
     return '\n'.join(lines)
 
 
+def library(lang, refresh=False):
+    """Return (apps, note). A copy under a day old is reused; an older one still serves when the site cannot be reached."""
+    path = os.path.join(CACHE, 'aso_1000_slim_%s.json' % lang)
+    try:
+        with open(path, encoding='utf-8') as f:
+            kept, age = json.load(f)['apps'], time.time() - os.path.getmtime(path)
+    except (OSError, ValueError, KeyError, TypeError):
+        kept, age = None, 0
+    if kept and age < 86400 and not refresh:
+        return kept, ''
+    try:
+        raw = get(LIBRARY[lang], {'User-Agent': 'stringers-aso-copy'})    # the site refuses Python's default one
+        apps = json.loads(raw.decode('utf-8'))['apps']
+    except Exception as e:
+        if kept:
+            return kept, 'could not refresh the library (%s); using the copy from %s' % (
+                str(e)[:120], datetime.date.fromtimestamp(time.time() - age))
+        raise SystemExit('could not download %s: %s' % (LIBRARY[lang], str(e)[:120]))
+    try:
+        os.makedirs(CACHE, exist_ok=True)
+        part = '%s.%d' % (path, os.getpid())
+        with open(part, 'wb') as f:
+            f.write(raw)
+        os.replace(part, path)
+    except OSError:
+        pass                                       # no cache, the search itself still works
+    return apps, ''
+
+
+def root(word):
+    """track, tracker and tracking are the same word when searching."""
+    m = re.match(r'(.{4,})(?:er|or|ing|ed)$', word)
+    if m:
+        word = re.sub(r'([^ls])\1$', r'\1', m.group(1))
+    return word[:-1] if len(word) > 4 and word.endswith('e') else word
+
+
+def roots(text):
+    return ' %s ' % ' '.join(root(w) for w in latin_words(text))
+
+
+def find_peers(apps, terms):
+    """[(score, every word is in the title or subtitle, app)], best first. Words count once, in their best field; phrases add to that."""
+    text = ' '.join(terms).lower()
+    words = {w for w in latin_words(text) if w not in FILLER} or set(latin_words(text))
+    wanted = {' %s ' % root(w) for w in words}
+    for run in re.findall('[%s]+' % CJK, text):    # no spaces to split on: look for each pair of characters
+        wanted |= {run[i:i + 2] for i in range(max(1, len(run) - 1))}
+    phrases = {t.lower() if is_cjk(t) else roots(t) for t in terms + [text]} - wanted if len(wanted) > 1 else set()
+    found = []
+    for a in apps:
+        fields = {k: ' '.join(a[k]) if k == 'plays' else a[k] for k in WEIGHTS}
+        fields = {k: (v.lower(), roots(v)) for k, v in fields.items()}
+
+        def best(piece):
+            return max(WEIGHTS[k] if piece.strip() and piece in v[not is_cjk(piece)] else 0 for k, v in fields.items())
+        hits = [best(w) for w in wanted]
+        if any(hits):
+            found.append((sum(hits) + sum(map(best, phrases)), min(hits) == WEIGHTS['title'], a))
+    return sorted(found, key=lambda f: (-f[0], -f[2]['rev']))
+
+
+def money(n):
+    return '$%.1fM/mo' % (n / 1e6) if n >= 999500 else '$%.0fK/mo' % (n / 1e3)
+
+
+def describe_peer(i, a):
+    one = re.sub(r'^(?:The )?conversion essence[^:]*:\s*', '', a['one'], flags=re.I)
+    width = 60 if is_cjk(one) else 110
+    if len(one) > width:
+        one = (one[:width] if is_cjk(one) else one[:width].rsplit(' ', 1)[0]).rstrip(' ,.…') + '…'
+    return '%d. %s · %s · %s (%d/30) | %s (%d/30)\n   %s' % (
+        i, money(a['rev']), a['cat'], a['title'], len(a['title']), a['sub'], len(a['sub']), one)
+
+
+def peers(args):
+    apps, note = library(args.lang, args.refresh)
+    if note:
+        print('Note: ' + note)
+    source = 'Stringers library, %s high-revenue US App Store pages' % format(len(apps), ',')
+    counts = Counter(a['cat'] for a in apps)
+    listing = ' · '.join('%s %d' % c for c in counts.most_common())
+    if args.categories or not (args.terms or args.category):
+        print('%s, by category:\n%s' % (source, listing))
+        return 0
+    asked = args.category.strip().lower()
+    cats = [c for c in counts if c.lower() == asked] or [c for c in counts if asked in c.lower()]
+    if not cats:
+        print('No category matches "%s". Categories in the library:\n%s' % (args.category, listing))
+        return 0
+    pool = [a for a in apps if a['cat'] in cats]
+    found = find_peers(pool, args.terms) if args.terms else [(0, True, a) for a in sorted(pool, key=lambda a: -a['rev'])]
+    what = ' + '.join(['"%s"' % t for t in args.terms] + ([' / '.join(cats)] if asked else []))
+    if not found:
+        print('%s · %s · 0 matches. Titles and subtitles there are mostly English: try a broader or different '
+              'English word, or see --categories.' % (source, what))
+        return 0
+    shown = found[:max(args.limit, 1)]
+    print('%s · %s · %d matches%s · showing %d · revenue is estimated\n' % (
+        source, what, len(found), ', %d with every word in the title or subtitle' % sum(f[1] for f in found) if args.terms else '', len(shown)))
+    print('\n'.join(describe_peer(i, f[2]) for i, f in enumerate(shown, 1)))
+    return 0
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest='cmd', required=True)
@@ -254,7 +367,17 @@ def main(argv=None):
     c.add_argument('draft')
     c.add_argument('--rivals', help='the file saved by rank --save')
     c.add_argument('--category', default='')
+    s = sub.add_parser('peers')
+    s.add_argument('terms', nargs='*')
+    s.add_argument('--category', default='', help='the full name or part of it')
+    s.add_argument('--categories', action='store_true', help='list the categories and how many apps each has')
+    s.add_argument('--limit', type=int, default=15)
+    s.add_argument('--lang', choices=sorted(LIBRARY), default='en', help='language of the categories and notes')
+    s.add_argument('--refresh', action='store_true', help='download the library again')
     args = p.parse_args(argv)
+
+    if args.cmd == 'peers':
+        return peers(args)
 
     if args.cmd == 'rank':
         with ThreadPoolExecutor(3) as pool:

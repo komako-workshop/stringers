@@ -13,8 +13,9 @@ This command focuses on store **copy** — screenshots belong to [screenshots.md
     Accepts `draft.json` (format in `--help`) or a `fastlane/metadata/<locale>/` folder. Reports exact character counts and flags limit overruns, comma/space issues, cross-field or plural duplicates, rival brands, price terms, and the UTF-8 100-byte cutoff for CJK keywords.
 - **Live popularity (`check_aso_keywords`, see [../references/aso.md](../references/aso.md))**
   Via `/mcp/trial/call` (limited free trial) or `/mcp/call` with `STRINGERS_API_KEY`, up to 5 terms per call. Returns Apple Ads Top-500 popularity (US/GB/JP/DE and select stores; empty means not in Top-500 or unsupported store) and long-tail autocomplete. On 401/403/429, rely on `rank` and share the key link from `SKILL.md`.
-- **1,000-app Storefront Library (`https://stringers.io/aso/aso_1000_slim.json`, `/en/aso/` in English)**
-  Real 30-character titles, subtitles, and teardowns (`reports/<id>.md`) across 24 categories — useful for seeing how top-earning peers combine brand and search terms.
+- **1,000-app Storefront Library (`aso-copy.py peers`, no key needed)**
+  `python3 <skill-dir>/scripts/aso-copy.py peers "habit tracker" --category Productivity --limit 15` (`--categories` lists all 24, `--lang zh` for Chinese notes)
+  Real titles and subtitles with counts, estimated revenue and a one-line note, showing how high earners combine brand and search terms. It is a US-store sample: strongest for English and overseas apps, while for a China-only app the live top 10 from `rank` is closer.
 
 ## App Store context
 
@@ -26,7 +27,7 @@ This command focuses on store **copy** — screenshots belong to [screenshots.md
 
 ## Round 1: research and propose
 
-Ground the copy in what the app actually ships today (code, UI strings, existing metadata). Search candidate user terms with `aso-copy.py rank`, optionally pull popularity via `check_aso_keywords`, and skim peer titles/subtitles in `aso_1000_slim.json`. Highlight any same-space namesake up front (or remind the user to verify the name directly in the App Store if none turned up locally).
+Ground the copy in what the app actually ships today (code, UI strings, existing metadata). Search candidate user terms with `aso-copy.py rank`, optionally pull popularity via `check_aso_keywords`, and skim peer titles/subtitles with `aso-copy.py peers`. Highlight any same-space namesake up front (or remind the user to verify the name directly in the App Store if none turned up locally).
 
 Propose a **recommended** direction and a meaningfully different **alternative** (Name, Subtitle, Keywords), plus shared Promotional Text and the opening 3 lines of Description, verified with `aso-copy.py check`.
 
