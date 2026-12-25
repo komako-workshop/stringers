@@ -76,10 +76,10 @@ class TestToolRouting(unittest.TestCase):
 
     def test_first_tools_exist(self):
         for name in ('preflight', 'paywall', 'onboarding', 'pricing', 'validate',
-                     'ui-inspire', 'brand-style', 'aso', 'screenshots', 'de-slop', 'icon', 'motion', 'appeal', 'privacy',
+                     'ui-inspire', 'brand-style', 'aso', 'screenshots', 'icon', 'motion', 'appeal', 'privacy',
                      'early-birds'):
             self.assertIn(name, tool_names())
-        for folded in ('review-notes', 'security-audit'):
+        for folded in ('review-notes', 'security-audit', 'de-slop'):
             self.assertNotIn(folded, tool_names())
 
     def test_every_tool_file_is_routed_and_every_route_resolves(self):
@@ -2360,53 +2360,6 @@ class TestPreflightCommandRunsOffline(unittest.TestCase):
                 self.assertTrue(f[key], f)
 
 
-class TestDeSlopToolContract(unittest.TestCase):
-    def setUp(self):
-        self.text = read(os.path.join(TOOLS, 'de-slop.md'))
-
-    def section(self, number):
-        m = re.search(r'(?ms)^## %d\. .*?(?=^## |\Z)' % number, self.text)
-        return m.group(0) if m else ''
-
-    def test_steps_run_from_looking_to_checking(self):
-        self.assertEqual(re.findall(r'(?m)^## (\d)\. ', self.text), ['1', '2', '3', '4', '5', '6'])
-
-    def test_looks_at_real_renders_before_and_after(self):
-        self.assertIn('npx expo export -p web', self.section(1))
-        self.assertIn('--screenshot=', self.section(1))
-        self.assertIn('mktemp -d', self.section(1))                     # exports stay out of the user's project
-        self.assertIn('Render every screen as in step 1', self.section(6))
-        self.assertIn('Do not claim a screen looks right if you did not open its image', self.text)
-
-    def test_tells_carry_file_and_line_and_cover_the_usual_ones(self):
-        tells = self.section(2)
-        self.assertIn('`file:line`', tells)
-        for tell in ('Stock palette', 'Emoji', 'floating card', 'Stat trio', 'Stripes', 'No hierarchy'):
-            self.assertIn(tell, tells)
-
-    def test_direction_comes_from_the_app_and_refuses_the_second_kind_of_slop(self):
-        direction = self.section(3)
-        self.assertIn('Swap test', direction)
-        self.assertIn('Second-slop test', direction)
-        for default in ('serif', 'cream', 'neon', 'monospace', 'signal yellow'):
-            self.assertIn(default, direction)
-        self.assertIn('Every screen carries it', direction)
-        self.assertIn('skip the style picker', self.text)                # /brand-style and the style library are other jobs
-
-    def test_first_round_reports_and_stops(self):
-        report = self.section(4)
-        self.assertIn('then stop', report.splitlines()[0])
-        self.assertIn('Change no project file before the answer', report)
-        self.assertIn('What stays', report)
-
-    def test_build_reuses_the_references_and_keeps_every_function(self):
-        self.assertIn('(../references/craft-floor.md)', self.section(5))
-        self.assertIn('(../references/mobile-stacks.md)', self.section(5))
-        self.assertIn('inventory', self.section(1))
-        self.assertRegex(self.section(6), r'walk the inventory control by control')
-        self.assertIn('Anything missing goes back in', self.section(6))
-
-
 class TestUiInspireToolContract(unittest.TestCase):
     def setUp(self):
         self.text = read(os.path.join(TOOLS, 'ui-inspire.md'))
@@ -2414,7 +2367,7 @@ class TestUiInspireToolContract(unittest.TestCase):
     def test_reuses_design_track_styles_cli_and_board_builder(self):
         self.assertIn(route('ui-inspire'), routing_block())
         for link in ('(../references/design.md)', '(../references/craft-floor.md)', '(../references/mobile-stacks.md)',
-                     '(brand-style.md)', '(de-slop.md)'):
+                     '(brand-style.md)'):
             self.assertIn(link, self.text)
         self.assertIn('python3 <skill-dir>/scripts/stringers.py', self.text)
         for call in ('S styles search', 'S styles sheet', 'S styles get <slug>', 'S styles ref <slug>'):

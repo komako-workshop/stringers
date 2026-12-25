@@ -2,7 +2,7 @@
 
 Looking at one hero mock rarely shows whether a style holds up across real charts, lists, and forms. **Round 1**: read the project's screens and data, search the 452-style library, inspect 4-screen contact sheets, dress **up to 4 core screens** into **4 distinct directions** (in parallel), and open an offline 4×4 gallery board (with optional Before captures and a `?pick=` fallback link). **Round 2**: once the user picks one (or sends any slug), lock `DESIGN.md` and rebuild in one shot.
 
-Scope boundary: for Apple HIG, Material 3, Uber Base, Wise, or a named brand, use [brand-style.md](brand-style.md); for an original cleanup with no library style, use [de-slop.md](de-slop.md). Track rules live in [../references/design.md](../references/design.md), [../references/craft-floor.md](../references/craft-floor.md), and [../references/mobile-stacks.md](../references/mobile-stacks.md). Keep Round 1 scratch previews in `/tmp/stringers-ui-inspire/` so the project stays untouched. `S` below is `python3 <skill-dir>/scripts/stringers.py`.
+Scope boundary: for Apple HIG, Material 3, Uber Base, Wise, or a named brand, use [brand-style.md](brand-style.md). Track rules live in [../references/design.md](../references/design.md), [../references/craft-floor.md](../references/craft-floor.md), and [../references/mobile-stacks.md](../references/mobile-stacks.md). Keep Round 1 scratch previews in `/tmp/stringers-ui-inspire/` so the project stays untouched. `S` below is `python3 <skill-dir>/scripts/stringers.py`.
 
 ## Tools you have
 

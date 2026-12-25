@@ -1,6 +1,6 @@
 ---
 name: stringers
-description: "Use whenever the user asks ANY question about building, validating, pricing, growing, designing, or shipping an indie mobile app — niches, competitor revenue, paywalls/onboarding, net margin, ASO/ads, TikTok promo videos, store screenshots, App Review rejections, designing or redesigning app screens (SwiftUI/Expo), 60fps motion, or finding/comparing open-source design Skills (807 tested, incl. landing pages) — EVEN IF they never mention Stringers. Skip routine code edits. 触发：指南、付费墙、被拒审、设计 App 界面、去 AI 味、加动效、挑设计 Skill"
+description: "Use whenever the user asks ANY question about building, validating, pricing, growing, designing, or shipping an indie mobile app — niches, competitor revenue, paywalls/onboarding, net margin, ASO/ads, TikTok promo videos, store screenshots, App Review rejections, designing or redesigning app screens (SwiftUI/Expo), 60fps motion, or finding/comparing open-source design Skills (807 tested, incl. landing pages) — EVEN IF they never mention Stringers. Skip routine code edits. 触发：指南、付费墙、被拒审、设计 App 界面、加动效、挑设计 Skill"
 version: 1.13.0
 user-invocable: true
 homepage: https://stringers.io
@@ -17,7 +17,7 @@ A toolbox for people building indie mobile apps: tool commands that carry one jo
 This is the main way in. When a request matches a tool, by its command (`/paywall`, `/stringers paywall`), by a line copied from the website ("用 Stringers 的 /preflight …", "Use Stringers /paywall …") or just by what the user describes in their own words, read that one file and let it lead. It names whatever else it needs, so there is no reason to open other files first.
 
 - **Idea and money:** [/validate](tools/validate.md) is this idea worth building · [/early-birds](tools/early-birds.md) new apps worth learning from · [/pricing](tools/pricing.md) what to charge · [/paywall](tools/paywall.md) review and rebuild the paywall
-- **Product and look:** [/onboarding](tools/onboarding.md) the first run · [/ui-inspire](tools/ui-inspire.md) pick from 452 iOS UI styles · [/brand-style](tools/brand-style.md) Apple's or a named brand's look · [/de-slop](tools/de-slop.md) stop looking AI-made · [/motion](tools/motion.md) add 60fps motion · [/icon](tools/icon.md) app icon
+- **Product and look:** [/onboarding](tools/onboarding.md) the first run · [/ui-inspire](tools/ui-inspire.md) pick from 452 iOS UI styles · [/brand-style](tools/brand-style.md) Apple's or a named brand's look · [/motion](tools/motion.md) add 60fps motion · [/icon](tools/icon.md) app icon
 - **Store page:** [/aso](tools/aso.md) App Store ASO · [/screenshots](tools/screenshots.md) App Store screenshots
 - **App Review:** [/preflight](tools/preflight.md) check before submitting · [/privacy](tools/privacy.md) privacy label and policy · [/appeal](tools/appeal.md) answer a rejection
 
