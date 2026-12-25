@@ -512,8 +512,8 @@ class TestEarlyBirdsToolContract(unittest.TestCase):
         for gone in ('/teardown', '/validate'):          # the reader of the board never has to choose between commands
             self.assertNotIn(gone, reply)
         kit = load_script('early-birds-report.py')
-        for label in ('pick', 'copy'):                   # the reply names the buttons as the page does
-            self.assertIn('%s / %s' % (kit.WORDS['zh'][label], kit.WORDS['en'][label]), reply)
+        self.assertIn('%s / %s' % (kit.WORDS['zh']['copy'], kit.WORDS['en']['copy']), reply)      # the button is named as on the page
+        self.assertNotRegex(reply, r'选这款|\bPick\b')
 
     def test_the_example_names_the_columns_in_the_order_of_the_card(self):
         example = self.text[self.text.index('```json'):]
@@ -580,7 +580,7 @@ class TestEarlyBirdsReport(unittest.TestCase):
         page = self.kit.build(self.picks, self.facts)
         self.assertEqual((page.count('<article class="app"'), page.count('<section class="set"')), (3, 2))
         for words in ('1 个机会方向', '2 款已验证 + 1 款极早期', '<span class="no">#1</span>', '<span class="no">雷达</span>', 'Dir &lt;A&gt;', '88 分', '$12K', '5,301', '近 30 天 +3,323',
-                      '同赛道 4 家月入过 $1K', '目前有什么信号', '为什么真有机会', '核心巧思', '你来做怎么切', '跨圈高潜力', '关注这个方向', '选这款', '复制给 Agent', '一眼总览表', '<span>数据截至 2026-12-22</span>', '只看已选', '展开全部截图'):
+                      '同赛道 4 家月入过 $1K', '目前有什么信号', '为什么真有机会', '核心巧思', '你来做怎么切', '跨圈高潜力', 'data-dir="d1"', '复制给 Agent', '一眼总览表', '<span>数据截至 2026-12-22</span>', '展开全部截图'):
             self.assertIn(words, page)
         self.assertIn('未上畅销榜', page)
         self.assertNotIn('评分太少', page)
@@ -617,7 +617,7 @@ class TestEarlyBirdsReport(unittest.TestCase):
         self.assertEqual(re.findall(r'data-jump="d\d"><b>(.*?)</b>(.*?)</a>', page), groups)
         self.assertIn('1 款对得上 + 1 款跨圈 + 1 款极早期', page)
         self.assertEqual(list(self.data(page)['apps']), ['2', 'play_com.a.b', '1'])
-        for gone in ('个机会方向', 'data-dir="d', '关注这个方向'):      # a group is not a direction one can follow
+        for gone in ('个机会方向', 'data-dir="d'):      # a group is not a direction one can follow
             self.assertNotIn(gone, page)
         self.picks['sections'][0]['title'] = 'Own title'
         self.assertIn('<h2>Own title</h2>', self.kit.build(self.picks, self.facts))
@@ -744,7 +744,7 @@ class TestEarlyBirdsReport(unittest.TestCase):
 
     def test_a_card_read_closely_tells_the_idea_then_the_worth_then_why_for_you(self):
         catalog = self.whole_list()
-        heads = {'zh': ['介绍这个点子', '为什么值得做', '为什么推荐给你'], 'en': ['The idea', 'Why it is worth doing', 'Why for you']}
+        heads = {'zh': ['是什么', '为什么值得做', '为什么推荐给你'], 'en': ['What it is', 'Why it is worth doing', 'Why for you']}
         flat = {k: v for k, v in self.picks.items() if k not in ('top', 'rest')}
         for lang in ('zh', 'en'):
             for given, said in (({'fun': 'as before'}, 'as before'), ({'idea': 'as now'}, 'as now'), ({'idea': 'as now', 'fun': 'as before'}, 'as now'), ({'idea': ' ', 'fun': 'as before'}, 'as before')):
@@ -765,30 +765,50 @@ class TestEarlyBirdsReport(unittest.TestCase):
                 self.kit.check(dict(self.picks, top=[dict(self.picks['top'][0], **given)]), self.facts, catalog)
             self.assertIn('pick 1: ' + words, err.getvalue())
 
+    def under(self, page):
+        """The line under the name of every card of the full list, by app."""
+        cards = re.findall(r'<article class="app mini-app" id="app-([^"]+)"(.*?)</article>', page, re.S)
+        return {key: ''.join(re.findall(r'</div><p data-q>(.*?)</p></div><button', card)) for key, card in cards}
+
     def test_a_card_of_the_full_list_has_the_same_columns_but_why_for_you(self):
         catalog = self.whole_list()
         items = {a['key']: a for a in catalog['items']}
+        self.picks['rest'].append({'id': 'ios_2', 'note': '先看这个'})
         items['ios_2'].update(zh='植物管理。', hook='把时长算进学校的名次里')
-        items['play_com.a.b'].update(zh='', hook='听得完吗？')
+        items['play_com.a.b'].update(zh='读书打卡', hook='听得完吗？')
         page = self.kit.build(self.picks, self.facts, catalog)
-        cards = self.columns(page, 'app mini-app')
-        self.assertEqual(cards['2'], [('介绍这个点子', '植物管理。把时长算进学校的名次里。'), ('为什么值得做', '评语Forgotten')])
-        self.assertEqual(cards['play_com.a.b'][0], ('介绍这个点子', '听得完吗？'))
-        self.assertEqual(cards['4'][0], ('介绍这个点子', '说明。'))                     # a catalog made before there was a hook
+        cards, under = self.columns(page, 'app mini-app'), self.under(page)
+        self.assertEqual(cards['2'], [('是什么', '植物管理。把时长算进学校的名次里。'), ('为什么值得做', '评语Forgotten')])
+        self.assertEqual((under['2'], under['4']), ('先看这个', 'why &lt;here&gt;'))
+        self.assertEqual((under['play_com.a.b'], cards['play_com.a.b'][0]), ('读书打卡', ('是什么', '听得完吗？')))      # no note: what it does goes up, and is not said again
+        self.assertEqual(cards['4'][0], ('是什么', '说明。'))                     # a catalog made before there was a hook
         self.assertEqual(page.count('为什么推荐给你'), 1)                             # the one read closely
         items['ios_4'].update(zh='', review='')
-        self.assertEqual(self.columns(self.kit.build(self.picks, self.facts, catalog), 'app mini-app')['4'], [('介绍这个点子', '简介&lt;i&gt;Last&lt;/i&gt;。')])
+        self.assertEqual(self.columns(self.kit.build(self.picks, self.facts, catalog), 'app mini-app')['4'], [('是什么', '简介&lt;i&gt;Last&lt;/i&gt;。')])
+        self.picks['rest'] = []
+        items['ios_4'].update(tagline='', zh='只有这句', hook='')                     # one text and no note: said once, under the name
+        page = self.kit.build(self.picks, self.facts, catalog)
+        self.assertEqual((self.under(page)['4'], self.columns(page, 'app mini-app')['4']), ('只有这句', []))
         self.picks['lang'] = 'en'
         items['ios_2']['about'] = '**Grow** with friends.'
         items['play_com.a.b'].update(hook='Hours count for the school.')
-        items['ios_4']['about'] = ''
-        cards = self.columns(self.kit.build(self.picks, self.facts, catalog), 'app mini-app')
-        self.assertEqual(cards['2'][0], ('The idea', 'Grow with friends.'))
-        self.assertEqual(cards['2'][1], ('Why it is worth doing', 'Review Forgotten'))
-        self.assertEqual(cards['play_com.a.b'][0], ('The idea', 'Hours count for the school.'))
-        self.assertEqual([h for h, _ in cards['4']], ['Why it is worth doing'])           # only its category is known: that is no idea
+        items['ios_4'].update(about='', review='评语')
+        page = self.kit.build(self.picks, self.facts, catalog)
+        cards, under = self.columns(page, 'app mini-app'), self.under(page)
+        self.assertEqual((under['2'], cards['2']), ('Utilities', [('What it is', 'Grow with friends.'), ('Why it is worth doing', 'Review Forgotten')]))
+        self.assertEqual(cards['play_com.a.b'][0], ('What it is', 'Hours count for the school.'))
+        self.assertEqual((under['4'], [h for h, _ in cards['4']]), ('Utilities', ['Why it is worth doing']))           # only its category is known: that is no idea
         items['ios_2']['about'] = ('One sentence. ' * 20)[:160]
         self.assertRegex(self.columns(self.kit.build(self.picks, self.facts, catalog), 'app mini-app')['2'][0][1], r'[a-z]…$')
+
+    def test_a_card_of_the_full_list_is_built_like_one_read_closely(self):
+        catalog = self.whole_list()
+        page = self.kit.build(self.picks, self.facts, catalog)
+        for css, strip in (('app', 'st'), ('app mini-app', 'ms')):          # header with the button at its end, figures, then the columns
+            for card in re.findall(r'<article class="%s"(.*?)</article>' % css, page, re.S):
+                self.assertRegex(card, r'(?s)<div class="app-h"><span class="ico.*<div class="app-t"><div class="nm">.*</div><button type="button" class="btn line copy" data-app=.*</button></div>.*<div class="%s">.*<div class="tx">' % strip)
+                self.assertEqual(card.count('<button type="button" class="btn'), 1)
+        self.assertIn('1,200 人打分（<em>近 30 天 +300</em>）', page)
 
     def test_sentences_are_joined_with_one_full_stop(self):
         for parts, said in ((('一。', '二。'), '一。二。'), (('一', '二'), '一。二。'), (('一，', None), '一。'), (('真的？', '“好。”'), '真的？“好。”'), (('同一句', '同一句。'), '同一句。'), (('', ''), '')):
@@ -798,13 +818,12 @@ class TestEarlyBirdsReport(unittest.TestCase):
         catalog = self.whole_list()
         page = self.kit.build(self.picks, self.facts, catalog)
         cards = dict(re.findall(r'<article class="app mini-app" id="app-([^"]+)"(.*?)</article>', page, re.S))
-        for words in ('data-os="ios" data-sc="85"', '85 分', '约 $4.3K / 月', '月下载 8.1K', '1,200 人打分', '近 30 天 +300', '简介Forgotten', '评语Forgotten', 'Stringers 评估', 'https://stringers.io/appdb/#app/ios_2"',
+        for words in ('data-os="ios" data-sc="85"', '85 分', '约 $4.3K / 月', '月下载 8.1K', '1,200 人打分', '近 30 天 +300', '说明', '简介Forgotten', '评语Forgotten', 'Stringers 评估', 'https://stringers.io/appdb/#app/ios_2"',
                       'App Store ↗', 'data-app="2"', 'loading="lazy"', 'https://x/a/144x144bb.jpg'):
             self.assertIn(words, cards['2'])
-        self.assertNotIn('class="note"', cards['2'])
         for words in ('data-os="play"', '>Android<', '上限 $2.4K / 月', '还没人打分', 'Google Play ↗', 'ico bad'):
             self.assertIn(words, cards['play_com.a.b'])
-        self.assertIn('<p class="note" data-q>why &lt;here&gt;</p>', cards['4'])
+        self.assertIn('<p data-q>why &lt;here&gt;</p>', cards['4'])
         self.assertIn('&lt;i&gt;Last&lt;/i&gt;', cards['4'])
         for bad in ('<i>Last', 'javascript:', 'why <here>'):
             self.assertNotIn(bad, page.split('<script type="application/json"')[0])
@@ -816,7 +835,8 @@ class TestEarlyBirdsReport(unittest.TestCase):
         page = self.kit.build(self.picks, self.facts, catalog)
         self.assertEqual(re.findall(r'data-fos="(\w*)"', page), ['', 'ios', 'play'])
         self.assertEqual(re.findall(r'data-fsc="(\d+)" aria-pressed="false">(.*?)<', page), [('0', '全部 60+'), ('70', '70+'), ('80', '80+')])
-        self.assertEqual((page.count('type="search"'), page.count(' data-only ')), (1, 1))
+        self.assertEqual(page.count('type="search"'), 1)
+        self.assertIn('data-more="说明 简介Forgotten"', page)            # found by what it does, also when the card says it in other words
         self.assertEqual(set(re.findall(r'#i-(\w+)', page)), set(self.kit.ICONS))
         for name in set(re.findall(r"\$\('([\w-]+)'\)", self.kit.JS)):
             self.assertEqual(page.count(' id="%s"' % name), 1, name)
@@ -850,66 +870,48 @@ class TestEarlyBirdsReport(unittest.TestCase):
             self.assertNotIn('bottom:', rule)
         self.assertNotIn('S.note', self.kit.JS)
 
-    def test_the_actions_stay_at_the_top_right(self):
+    def test_the_header_stays_and_has_the_table_only(self):
         self.assertRegex(self.kit.CSS, r'\.top\{position:sticky;top:0;')
         self.assertIn('scroll-padding-top:var(--top)', self.kit.CSS)                      # a jump never ends below the header
         for lang, page in self.boards():
             top = page[page.index('<div class="top">'):page.index('<main')]               # outside main, so it stays for the whole page
-            self.assertEqual(re.findall(r'<button[^>]* id="(\w+)"', top), ['overview', 'clear', 'copy'])
-            self.assertRegex(top, r'id="clear" hidden>%s</button>' % {'zh': '清空', 'en': 'Clear'}[lang])
-            self.assertIn('<span>%s<span id="n"></span></span></button>' % {'zh': '复制给 Agent', 'en': 'Copy for Agent'}[lang], top)
+            self.assertEqual(re.findall(r'<button[^>]* id="(\w+)"', top), ['overview'])   # and nothing else to press up there
 
-    def in_page(self, page, call, apps=(), dirs=()):
-        """What a function of the page's own script returns for these picks."""
+    def test_nothing_is_collected_before_it_is_copied(self):
+        for lang, page in self.boards():
+            for gone in ('选这款', '已选', '清空', '关注这个方向', 'data-only', 'id="clear"', 'id="copy"', 'id="only"', 'Picked', '>Pick<', 'Clear<', 'localStorage'):
+                self.assertNotIn(gone, page)
+            body = page[page.index('<main'):page.index('<script type="application/json"')]
+            label, done = {'zh': ('复制给 Agent', '已复制'), 'en': ('Copy for Agent', 'Copied')}[lang]
+            for key in self.data(page)['apps']:                      # one button on the card, one in its row of the table
+                self.assertEqual(len(re.findall(r'data-app="%s"' % re.escape(key), body)), 2, key)
+            self.assertEqual(len(re.findall('</svg>%s</span><span class="b" aria-hidden="true"><svg[^>]*><use href="#i-check"/></svg>%s</span></button>' % (label, done), body)), body.count('class="btn line copy"'))
+            self.assertEqual(self.data(page)['words']['copied'], {'zh': '已复制，直接粘贴给你的 Agent', 'en': 'Copied — paste it to your agent'}[lang])
+        self.assertIn('}, 1800);', self.kit.JS)
+
+    def request(self, page, call, key):
+        """What the page's own script copies for a button."""
         js = self.kit.JS
-        code = 'var D = %s, T = D.words, S = %s;\n%s\n%s\nprocess.stdout.write(JSON.stringify(%s()));' % (
-            json.dumps(self.data(page)), json.dumps({'apps': apps, 'dirs': dirs}), re.search(r'  function fill\(.*', js).group(0),
-            js[js.index('  function named('):js.index('  /* ---- show the state */')], call)
-        return json.loads(subprocess.run(['node', '-e', code], capture_output=True, check=True, encoding='utf-8').stdout)
-
-    def request(self, page, apps=(), dirs=()):
-        return self.in_page(page, 'prompt', apps, dirs)
+        code = 'var D = %s, T = D.words;\n%s\n%s\nprocess.stdout.write(%s(%s));' % (
+            json.dumps(self.data(page)), re.search(r'  function fill\(.*', js).group(0), js[js.index('  function named('):js.index('  /* ---- the filters over')], call, json.dumps(key))
+        return subprocess.run(['node', '-e', code], capture_output=True, check=True, encoding='utf-8').stdout
 
     @unittest.skipUnless(shutil.which('node'), 'node is not installed')
-    def test_the_copy_button_counts_and_names_the_picks(self):
-        catalog = self.whole_list()
-        for lang, first, comma in (('zh', '先点卡片上的「选这款」', '、'), ('en', 'Press “Pick” on a card first', ', ')):
-            self.picks['lang'] = lang
-            page = self.kit.build(self.picks, self.facts, catalog)
-            self.assertEqual(self.in_page(page, 'face'), {'count': '', 'title': first})
-            self.assertEqual(self.in_page(page, 'face', ['1']), {'count': ' (1)', 'title': 'Best'})
-            self.assertEqual(self.in_page(page, 'face', ['1', 'play_com.a.b']), {'count': ' (2)', 'title': 'Best%sRobot' % comma})
-            self.assertEqual(self.data(page)['words']['copied'], {'zh': '已复制，粘贴给你的 Agent 即可', 'en': 'Copied — paste to your agent'}[lang])
-        self.picks.pop('top')
-        self.grouped()                                              # a direction followed on an earlier board counts too
-        page = self.kit.build(dict(self.picks, lang='zh'), self.facts)
-        self.assertEqual(self.in_page(page, 'face', ['2'], ['d1']), {'count': ' (2)', 'title': '#1 Dir <A>、Paid'})
-
-    @unittest.skipUnless(shutil.which('node'), 'node is not installed')
-    def test_the_request_names_the_picks(self):
+    def test_the_request_names_the_app(self):
         catalog = self.whole_list()
         page = self.kit.build(self.picks, self.facts, catalog)
-        self.assertEqual(self.request(page, ['1']), '我从早鸟看板里选了 Best (ios_1)，帮我深入研究这款（起量路径、怎么收钱、竞品与隐患，结合我的情况看值不值得跟）。')
-        self.assertEqual(self.request(page, ['1', 'play_com.a.b']), '我从早鸟看板里选了这 2 款：Best (ios_1)、Robot (play_com.a.b)。'
-                         '帮我深入研究并对比这 2 款（各自的起量路径、怎么收钱与隐患，结合我的情况看哪款更值得跟）。')
-        self.assertIn('、<i>Last</i> (ios_4)。帮我深入研究并对比这 3 款（', self.request(page, ['1', 'play_com.a.b', '4']))
+        self.assertEqual(self.request(page, 'appText', '1'), '我从早鸟看板看到 Best (ios_1)，帮我深入研究一下这款（起量路径、怎么收钱、竞品与隐患，结合我的情况看值不值得跟）。')
+        self.assertIn(' <i>Last</i> (ios_4)，', self.request(page, 'appText', '4'))
         self.picks['lang'] = 'en'
         page = self.kit.build(self.picks, self.facts, catalog)
-        self.assertEqual(self.request(page, ['1']), 'I picked Best (ios_1) from the early-bird board. Please research it deeply — how it grew, how it earns, competitors and risks, and whether it is worth pursuing for me.')
-        self.assertEqual(self.request(page, ['1', 'play_com.a.b']), 'I picked these 2 apps from the early-bird board: Best (ios_1), Robot (play_com.a.b). '
-                         'Please research and compare them — how each grew, earns, and where the risks are, and which is most worth pursuing for me.')
+        self.assertEqual(self.request(page, 'appText', 'play_com.a.b'), 'I spotted Robot (play_com.a.b) on the early-bird board. Please research it deeply — how it grew, how it earns, competitors and risks, and whether it is worth pursuing for me.')
 
     @unittest.skipUnless(shutil.which('node'), 'node is not installed')
-    def test_a_direction_of_an_earlier_board_is_in_the_request(self):
+    def test_a_direction_of_an_earlier_board_is_copied_the_same_way(self):
         self.grouped()
-        page = self.kit.build(self.picks, self.facts)
-        followed = '我关注的方向：#1「Dir <A>」（看板上有：Paid (ios_2)、Follower (ios_3)）'
-        lines = self.request(page, ['2'], ['d1']).split('\n')
-        self.assertTrue(lines[0].startswith('我从早鸟看板里选了 Paid (ios_2)，'))
-        self.assertEqual(lines[1:], [followed])
-        lines = self.request(page, [], ['d1']).split('\n')        # a direction and no app
-        self.assertIn('还没选具体的 App', lines[0])
-        self.assertEqual(lines[1:], [followed])
+        self.assertTrue(self.request(self.kit.build(self.picks, self.facts), 'dirText', 'd1').startswith('我从早鸟看板看到 #1「Dir <A>」这个方向（看板上有：Paid (ios_2)、Follower (ios_3)），帮我深入研究一下（'))
+        self.picks['lang'] = 'en'
+        self.assertTrue(self.request(self.kit.build(self.picks, self.facts), 'dirText', 'd1').startswith('I spotted the direction #1 “Dir <A>” on the early-bird board (apps there: Paid (ios_2), Follower (ios_3)). Please research it deeply'))
 
     def test_the_full_list_in_english(self):
         catalog = self.whole_list()
