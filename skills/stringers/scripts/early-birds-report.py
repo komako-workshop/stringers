@@ -35,8 +35,7 @@ WORDS = {
         plays='视频播放', stars='%s 均分', installs='累计安装', none='暂无', hard='为什么真有机会', soft='目前有什么信号', craft='核心巧思', cut='你来做怎么切',
         worth='为什么值得做', fun='这个点子有趣在哪', why='为什么推荐给你', shot='放大看 %s 的第 %d 张截图', broken='图没加载出来', close='关闭', prev='上一张', next='下一张',
         app='App', score='分数', ratings='打分人数', age='上架', empty='还没有选。点卡片上的「选这款」，选中的会留在这里。', all='看全部',
-        idle='点卡片上的<b>「选这款」</b>或<b>「关注这个方向」</b>，选好后一键复制，让你的 Agent 帮你研究这几款', idle_trio='点卡片上的<b>「选这款」</b>，选好后一键复制，让你的 Agent 帮你研究这几款', chosen='已选：', clear='清空',
-        note='补充一句（可不填），比如：重点看变现和获客 / 对比哪款更适合我', copy='复制给我的 Agent', see='看指令原文',
+        clear='清空', copy='复制给 Agent',
         foot='数据截至 %s。月收入是第三方估算，只看数量级；「未上畅销榜」指没有可用的估算，不等于没有收入。分数是 Stringers 给的值得关注程度，满分 100。',
         top_t='为你精读的重点推荐', top_p='看完全部之后，最值得你先看的。按顺序看就行。', rest_t='其余全部 %s 早鸟', rest_p='按与你的相关性排序，一款不藏。',
         all_n='共收录 %d 款 %s 早鸟', read_n='精读推荐 %d 款', rest_n='其余 %d 款全部按相关性排在下方', review='Stringers 评估', page='Stringers 详情',
@@ -51,8 +50,7 @@ WORDS = {
         plays='video plays', stars='%s average', installs='installs so far', none='None yet', hard='Why the opportunity is real', soft='What there is to go on so far', craft='The clever part', cut='How you would cut it',
         worth='Why it is worth doing', fun='What makes the idea interesting', why='Why it is here for you', shot='Enlarge screenshot %2$d of %1$s', broken='Image did not load', close='Close', prev='Previous', next='Next',
         app='App', score='Score', ratings='Ratings', age='Age', empty='Nothing picked yet. Press “Pick” on a card and it stays here.', all='Show all',
-        idle='Press <b>Pick</b> on a card or <b>Follow this direction</b> then copy them and have your agent research them', idle_trio='Press <b>Pick</b> on a card then copy them and have your agent research them', chosen='Picked:', clear='Clear',
-        note='Optional note, e.g. focus on monetization or compare for me', copy='Copy for my agent', see='See the instruction',
+        clear='Clear', copy='Copy for Agent',
         foot='Data as of %s. Revenue is a third-party estimate: read the order of magnitude only. “Not charting” means there is no usable estimate, not that the app earns nothing. The score is how much Stringers thinks an app deserves a look, out of 100.',
         top_t='Read closely for you', top_p='The ones to look at first, out of everything on the list. Start at the top.', rest_t='Every other %s early bird', rest_p='In the order that suits you. None is left out.',
         all_n='%d early birds scored %s', read_n='%d read closely for you', rest_n='the other %d in your order below', review='Stringers review', page='Stringers page',
@@ -63,17 +61,17 @@ WORDS = {
 # what the script in the page says, and the request it writes
 SCRIPT_WORDS = {
     'zh': dict(
-        copied='已复制，粘贴给你的 Agent 就行', failed='没能自动复制，请手动选中上面的指令', remove='去掉 %s', shown='显示 %n / %a 款', comma='、', semi='；',
-        one='我从早鸟看板里选了 %s，帮我深入研究一下这款（起量路径、怎么收钱、竞品与隐患，结合我的情况看值不值得跟）。',
-        many='我从早鸟看板里选了这 %n 款：%s。帮我深入研究并对比一下（各自的起量路径、怎么收钱与隐患，结合我的情况看哪款更值得跟）。',
+        copied='已复制，粘贴给你的 Agent 即可', failed='没能自动复制，请手动复制这段话', first='先点卡片上的「选这款」', shown='显示 %n / %a 款', comma='、', semi='；',
+        one='我从早鸟看板里选了 %s，帮我深入研究这款（起量路径、怎么收钱、竞品与隐患，结合我的情况看值不值得跟）。',
+        many='我从早鸟看板里选了这 %n 款：%s。帮我深入研究并对比这 %n 款（各自的起量路径、怎么收钱与隐患，结合我的情况看哪款更值得跟）。',
         none='我看完了早鸟看板，还没选具体的 App。请从我关注的方向里挑最值得看的 1 到 2 款，帮我深入研究一下（起量路径、怎么收钱、竞品与隐患，结合我的情况看值不值得跟）。',
-        dirs='我关注的方向：', dir='%t「%s」（看板上有：%a）', note='补充：'),
+        dirs='我关注的方向：', dir='%t「%s」（看板上有：%a）'),
     'en': dict(
-        copied='Copied. Paste it to your agent', failed='Could not copy. Select the instruction above by hand', remove='Remove %s', shown='%n of %a shown', comma=', ', semi='; ',
+        copied='Copied — paste to your agent', failed='Could not copy. Please copy this by hand', first='Press “Pick” on a card first', shown='%n of %a shown', comma=', ', semi='; ',
         one='I picked %s from the early-bird board. Please research it deeply — how it grew, how it earns, competitors and risks, and whether it is worth pursuing for me.',
         many='I picked these %n apps from the early-bird board: %s. Please research and compare them — how each grew, earns, and where the risks are, and which is most worth pursuing for me.',
         none='I went through the early-bird board and have not picked an app yet. Please take the 1 or 2 most worth a look in the directions I follow and research them deeply — how they grew, how they earn, competitors and risks, and whether they are worth pursuing for me.',
-        dirs='Directions I follow: ', dir='%t “%s” (on the board: %a)', note='Note: '),
+        dirs='Directions I follow: ', dir='%t “%s” (on the board: %a)'),
 }
 LOGO = ('<svg class="logo" viewBox="0 0 200 200" aria-hidden="true"><rect width="200" height="200" rx="45" fill="#0A0A0B"/><g transform="translate(89.93,146.1) scale(1.12)"><path fill="#fff" d="M1.15 1.44Q-9.19 1.44 -15.85 -1.36Q-22.51 -4.15 -25.91 -9.05Q-29.3 -13.94 -29.78 -20.26L-11.52 -20.9'
         'Q-10.7 -16.3 -7.79 -13.81Q-4.87 -11.33 1.22 -11.33Q6.05 -11.33 8.58 -12.92Q11.11 -14.52 11.11 -17.76Q11.11 -19.78 10.15 -21.1Q9.19 -22.42 6.44 -23.42Q3.7 -24.43 -1.63 -25.34Q-11.74 -27.1 -17.46 -29.54Q-23.18 -31.99 -25.51 -35.77Q-27.84 -39.55 -27.84 -45.17'
@@ -82,7 +80,6 @@ LOGO = ('<svg class="logo" viewBox="0 0 200 200" aria-hidden="true"><rect width=
 ICONS = {
     'check': '<path stroke-width="2" d="m3.2 8.4 3.1 3.1 6.5-7"/>', 'x': '<path stroke-width="1.7" d="m4 4 8 8m0-8-8 8"/>',
     'copy': '<rect stroke-width="1.5" x="5.600" y="5.600" width="8" height="8" rx="2.200"/><path stroke-width="1.5" d="M10.400 5.400V4.600a2.200 2.200 0 0 0-2.200-2.200H4.600a2.200 2.200 0 0 0-2.200 2.200v3.600a2.200 2.200 0 0 0 2.200 2.200h.8"/>',
-    'eye': '<path stroke-width="1.4" d="M1.600 8S4 3.700 8 3.700 14.400 8 14.400 8 12 12.300 8 12.300 1.600 8 1.600 8Z"/><circle stroke-width="1.4" cx="8" cy="8" r="1.900"/>',
     'next': '<path stroke-width="1.6" d="m6 3.500 4.500 4.500L6 12.500"/>', 'prev': '<path stroke-width="1.6" d="M10 3.500 5.500 8l4.500 4.500"/>',
     'grid': '<rect stroke-width="1.4" x="1.800" y="2.800" width="3.200" height="10.400" rx="1"/><rect stroke-width="1.4" x="6.400" y="2.800" width="3.200" height="10.400" rx="1"/><rect stroke-width="1.4" x="11" y="2.800" width="3.200" height="10.400" rx="1"/>',
     'search': '<circle stroke-width="1.5" cx="7" cy="7" r="4.500"/><path stroke-width="1.5" d="m10.500 10.500 3 3"/>',
@@ -93,20 +90,23 @@ CSS = """
 --pri:#121211;--pri-ink:#ffffff;--up:#0d7a53;--up-bg:rgba(13,122,83,.09);--glass-line:rgba(18,18,17,.09);--fill:rgba(18,18,17,.045);--fill-2:rgba(18,18,17,.085);--field:rgba(255,255,255,.86);
 --sh:0 1px 2px rgba(18,18,17,.04),0 10px 26px -18px rgba(18,18,17,.22);
 --sans:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Inter","Segoe UI","PingFang SC","Hiragino Sans GB","Noto Sans CJK SC","Source Han Sans SC",sans-serif;
---mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;--ease:cubic-bezier(.2,.7,.2,1)}
+--mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;--ease:cubic-bezier(.2,.7,.2,1);--top:56px}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;overflow-x:clip;-webkit-text-size-adjust:100%}
-html{scroll-behavior:smooth}html.lock{overflow:hidden}
+html{scroll-behavior:smooth;scroll-padding-top:var(--top)}html.lock{overflow:hidden}
 a{color:inherit;text-decoration:none}button,input{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none;-webkit-tap-highlight-color:transparent}
 svg{width:14px;height:14px;flex:none;display:block;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
 [hidden]{display:none!important}:focus-visible{outline:2px solid var(--up);outline-offset:2px}
 
-.wrap{max-width:1320px;margin:0 auto;padding:16px 32px 190px}
-.top{display:flex;align-items:center;justify-content:space-between;gap:16px;height:40px}
-.brand{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;white-space:nowrap}
+.wrap{max-width:1320px;margin:0 auto;padding:8px 32px 40px}
+.top{position:sticky;top:0;z-index:80;background:rgba(250,249,245,.96);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.top>div{max-width:1320px;height:calc(var(--top) - 1px);margin:0 auto;padding:0 32px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{min-width:0;overflow:hidden;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;white-space:nowrap}
 .logo{width:26px;height:26px;stroke:none}.brand em{font-style:normal;color:var(--ink3);font-weight:400}.brand span{font-weight:500;color:var(--ink2)}.brand:hover span{color:var(--ink)}
-.asof{font-size:12.5px;color:var(--ink3);white-space:nowrap;font-variant-numeric:tabular-nums}
+.act{flex:none;display:flex;align-items:center;gap:8px}
+#copy{color:var(--ink2)}#copy.on{background:var(--pri);color:var(--pri-ink);box-shadow:none}#copy.on:hover{background:#2c2b29}#copy:active{transform:scale(.97)}
+.mini{height:36px;padding:0 8px;border-radius:999px;font-size:13px;font-weight:500;color:var(--ink3);white-space:nowrap}.mini:hover{background:var(--fill-2);color:var(--ink)}
 
 .hd{display:flex;align-items:center;gap:16px;padding:12px 0 20px}.hd-t{flex:1;min-width:0}
 .hd h1{font-size:28px;line-height:1.25;font-weight:750;letter-spacing:-.02em;overflow-wrap:anywhere}
@@ -173,7 +173,7 @@ svg{width:14px;height:14px;flex:none;display:block;fill:none;stroke:currentColor
 .app.hide{display:none}
 .only .set.rest:not(.has){display:block}.only.nothing .set.rest{display:none}
 .set.rest{overflow:visible}.rest .apps{gap:8px;padding:10px;border-radius:0 0 17px 17px}
-.flt{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 14px;background:var(--card);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.flt{position:sticky;top:var(--top);z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 14px;background:var(--card);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .find{flex:1 1 230px;display:flex;align-items:center;gap:8px;min-width:0;height:36px;padding:0 13px;border-radius:999px;background:var(--fill);color:var(--ink3);transition:box-shadow .15s,background .15s}.find:focus-within{background:var(--card);box-shadow:inset 0 0 0 1.5px var(--up)}
 .find input{flex:1;min-width:0;height:100%;border:0;background:none;outline:none;font-size:13.5px;color:var(--ink);-webkit-appearance:none;appearance:none}.find input::placeholder{color:var(--ink3)}
 .flt .seg button{height:30px;font-size:12.5px}.flt .hbtn{font-size:12.5px}.cnt{min-width:92px;font-size:12.5px;color:var(--ink3);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -190,26 +190,9 @@ svg{width:14px;height:14px;flex:none;display:block;fill:none;stroke:currentColor
 .only.nothing .empty{display:flex}
 .ft{margin-top:36px;padding-top:16px;border-top:1px solid var(--line);font-size:12.5px;line-height:1.7;color:var(--ink3)}.ft p{text-wrap:pretty}
 
-.bar{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));z-index:80;width:min(800px,calc(100vw - 32px));transform:translateX(-50%);border-radius:24px;background:rgba(255,255,255,.97);-webkit-backdrop-filter:blur(22px) saturate(160%);backdrop-filter:blur(22px) saturate(160%);border:1px solid var(--glass-line);box-shadow:0 26px 64px -20px rgba(18,18,17,.42),0 2px 10px -2px rgba(18,18,17,.1);transition:width .3s var(--ease)}
-.bar.idle{width:min(640px,calc(100vw - 32px))}
-.fold{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .3s var(--ease),visibility 0s .3s}.fold>*{min-height:0;overflow:hidden}
-.bar.idle .f-idle,.bar:not(.idle) .f-main,.bar.pre:not(.idle) .f-pre{grid-template-rows:1fr;visibility:visible;transition:grid-template-rows .3s var(--ease)}
-.b-idle{padding:15px 20px;font-size:13px;line-height:1.55;color:var(--ink2);text-align:center;text-wrap:balance}.b-idle b{font-weight:600;color:var(--ink);white-space:nowrap}
-.b-main{display:grid;grid-template-columns:minmax(0,1fr);gap:9px;padding:11px 11px 11px 18px}
-.b-sel{display:flex;align-items:center;gap:8px;min-width:0;font-size:13px}.b-lb{flex:none;font-size:13px;color:var(--ink3);white-space:nowrap}
-.chips{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:6px;max-height:66px;overflow:auto;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
-.chip{display:inline-flex;align-items:center;gap:6px;height:30px;max-width:260px;padding:0 5px 0 11px;border-radius:999px;background:var(--fill);box-shadow:inset 0 0 0 1px var(--line);font-size:13px;font-weight:600;white-space:nowrap}
-.chip.d{background:var(--up-bg);color:var(--up);box-shadow:none}.chip span{overflow:hidden;text-overflow:ellipsis}
-.chip button{flex:none;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;color:var(--ink3)}.chip button:hover{background:var(--fill-2);color:var(--ink)}.chip button svg{width:11px;height:11px}
-.mini{flex:none;height:28px;padding:0 9px;border-radius:8px;font-size:12px;font-weight:600;color:var(--ink2);white-space:nowrap}.mini:hover{background:var(--fill-2);color:var(--ink)}
 .seg{flex:none;display:inline-flex;padding:3px;border-radius:999px;background:var(--fill-2)}
 .seg button{height:32px;padding:0 13px;border-radius:999px;font-size:13px;font-weight:500;color:var(--ink2);white-space:nowrap;transition:background .15s}
 .seg button[aria-pressed="true"]{background:var(--card);color:var(--ink);font-weight:600;box-shadow:0 1px 4px rgba(18,18,17,.14)}
-.go{display:flex;align-items:center;gap:8px}
-.go input{flex:1;min-width:0;height:40px;padding:0 14px;border:0;border-radius:999px;background:var(--fill);box-shadow:inset 0 0 0 1px transparent;outline:none;font-size:13.5px;transition:box-shadow .15s,background .15s}
-.go input::placeholder{color:var(--ink3)}.go input:placeholder-shown{text-overflow:ellipsis}.go input:focus{background:var(--card);box-shadow:inset 0 0 0 1.5px var(--up)}.go .btn{height:40px;padding:0 18px}
-.eye{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;color:var(--ink2);box-shadow:inset 0 0 0 1px var(--line);transition:.18s}.eye:hover,.eye[aria-expanded="true"]{color:var(--ink);background:var(--fill);box-shadow:inset 0 0 0 1px var(--line-hi)}.eye svg{width:17px;height:17px}
-.f-pre pre{max-height:min(40vh,340px);overflow:auto;padding:16px 18px 14px;border-bottom:1px solid var(--line);font:400 13px/1.7 var(--sans);color:var(--body);white-space:pre-wrap;overflow-wrap:anywhere}
 
 dialog{border:0;color:inherit;max-width:none;max-height:none}
 .ib{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--fill);color:var(--ink)}.ib:hover{background:var(--fill-2)}.ib svg{width:15px;height:15px}
@@ -237,17 +220,18 @@ td .btn{height:30px;padding:0 12px;font-size:12.5px}
 .nav{position:absolute;top:50%;z-index:2;display:grid;place-items:center;width:44px;height:44px;margin-top:-22px;border-radius:50%;background:var(--card);box-shadow:0 0 0 1px var(--line),0 8px 22px -8px rgba(18,18,17,.35)}
 .nav svg{width:17px;height:17px}.nav:disabled{opacity:0;pointer-events:none}.nav.p{left:calc(50% - var(--hw,190px) - 70px)}.nav.n{right:calc(50% - var(--hw,190px) - 70px)}
 .lb-cnt{flex:none;padding:8px 20px calc(16px + env(safe-area-inset-bottom));text-align:center;font:500 12px/1.4 var(--mono);color:var(--ink3)}
-.toast{position:fixed;left:50%;bottom:var(--tb,142px);z-index:200;display:flex;align-items:center;gap:10px;width:max-content;max-width:calc(100vw - 32px);padding:9px 16px 9px 10px;border-radius:999px;background:rgba(18,18,17,.94);color:#fff;font-size:13px;font-weight:600;line-height:1.45;box-shadow:0 24px 60px -16px rgba(0,0,0,.55);transform:translate(-50%,24px) scale(.96);opacity:0;pointer-events:none;transition:transform .3s var(--ease),opacity .2s}
-.toast.on{transform:translate(-50%,0);opacity:1}.toast i{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#fff;color:#121211}.toast svg{width:12px;height:12px}
+.toast{position:fixed;right:max(32px,calc(50vw - 628px));top:calc(var(--top) + 10px);z-index:200;display:flex;align-items:center;gap:10px;width:max-content;max-width:calc(100vw - 32px);min-height:42px;padding:9px 16px 9px 10px;border-radius:999px;background:var(--pri);color:var(--pri-ink);font-size:13px;font-weight:600;line-height:1.45;box-shadow:0 12px 28px -12px rgba(18,18,17,.45);transform:translateY(-10px) scale(.96);opacity:0;pointer-events:none;transition:transform .3s var(--ease),opacity .2s}
+.toast.on{transform:none;opacity:1}.toast.tip{padding-left:16px}.toast.tip i{display:none}.toast i{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#fff;color:#121211}.toast svg{width:12px;height:12px}
 
 @media(max-width:1100px){.tx{grid-template-columns:minmax(0,1fr)}.app.mini-app{grid-template-columns:minmax(0,1fr) auto}.m-r{grid-column:1/-1;grid-row:2}}
 @media(max-width:860px){
-  .wrap{padding:10px 16px 230px}.hd{flex-wrap:wrap;gap:12px;padding:8px 0 16px}.hd-t{flex-basis:100%}.hd-r{width:100%;flex-wrap:wrap}.hbtn{flex:1 1 auto;padding:0 10px}
+  .wrap{padding:6px 16px 32px}.top>div{padding:0 16px}.toast{right:16px}.hd{flex-wrap:wrap;gap:12px;padding:8px 0 16px}.hd-t{flex-basis:100%}.hd-r{width:100%;flex-wrap:wrap}.hd-r .hbtn{flex:1 1 auto;padding:0 10px}
   .cp{grid-template-columns:minmax(0,1fr);gap:16px}
   .app{grid-template-columns:minmax(0,1fr)}.shots{grid-template-columns:repeat(3,minmax(0,98px))}
   .big .shots{display:flex;gap:10px;margin:0 -14px;padding:2px 14px 10px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding-left:14px;scrollbar-width:none}.big .shot{flex:none;width:210px;scroll-snap-align:start}
 }
 @media(max-width:620px){
+  :root{--top:52px}.top>div{gap:10px}.brand em,.brand span{display:none}.act{gap:6px}#overview{width:36px;padding:0}#overview span{display:none}#copy{font-size:13px}
   .hd h1{font-size:23px}.hd p{font-size:12.5px}.hbtn{gap:5px;font-size:12.5px}.cp{padding:14px}
   .set-h{flex-wrap:wrap;gap:8px 12px;padding:14px}.set-t{display:contents}.set-t h2{flex:1;min-width:0;line-height:1.45;margin-top:3px}.set-t p{flex-basis:100%}.set-h .btn{width:100%}
   .apps{padding:8px;gap:8px}.app{padding:14px;gap:12px}
@@ -257,14 +241,12 @@ td .btn{height:30px;padding:0 12px;font-size:12.5px}
   .rest .apps{padding:8px}.app.mini-app{grid-template-columns:40px minmax(0,1fr) auto;gap:0 10px;padding:11px 12px}.m-l,.m-t{display:contents}
   .m-l .ico{grid-row:1/3;width:40px;height:40px}.m-t .nm{grid-column:2;align-self:end}.m-t p{grid-column:2}.mini-app .btn{grid-area:1/3/3/4;align-self:center;height:32px;padding:0 11px 0 9px}
   .m-s{grid-column:1/-1;grid-row:3;gap:0 10px;margin-top:6px}.m-r{grid-row:4;margin-top:5px;font-size:12px;line-height:1.55}.m-r .note{font-size:12.5px}
-  .bar,.bar.idle{width:calc(100vw - 20px);bottom:calc(10px + env(safe-area-inset-bottom));border-radius:22px}
-  .b-idle{padding:12px 16px}.b-main{gap:8px;padding:10px 12px 12px}.chips{flex-wrap:nowrap}.chip{flex:none;height:28px;max-width:200px;font-size:12.5px;padding-left:9px}
   .seg button{flex:1;padding:0 4px;height:30px}
-  .go input{font-size:16px;height:44px}.go .btn{height:44px;padding:0 14px}.eye{width:36px;height:36px}
   .pv{width:100vw;max-height:none;height:calc(100dvh - 28px);margin:28px 0 0;border-radius:24px 24px 0 0}.pv-h{padding-left:16px}.pv-b{padding:0 14px 16px}
   .x{display:none}td{padding-left:10px}td .btn{width:30px;padding:0;font-size:0;gap:0}
   .lb-top{padding:10px 12px 6px}.lb-track{--g:12px}.lb-it{border-radius:18px}.nav{display:none}
 }
+@media(max-width:360px){.brand b{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
 """
 # an image that does not load shows the text of its box instead; this has to run before the first image
@@ -273,7 +255,7 @@ JS = r"""
 (function () {
   'use strict';
   var doc = document, root = doc.documentElement, D = JSON.parse(doc.getElementById('board-data').textContent), T = D.words;
-  var KEY = 'stringers-early-birds:' + D.key, S = { apps: [], dirs: [], note: '' }, only = false, L = null, tm, F = doc.querySelector('.flt'), Q = { os: '', sc: 0 };
+  var KEY = 'stringers-early-birds:' + D.key, S = { apps: [], dirs: [] }, only = false, L = null, tm, F = doc.querySelector('.flt'), Q = { os: '', sc: 0 };
   function $(id) { return doc.getElementById(id); }
   function all(q, el) { return Array.prototype.slice.call((el || doc).querySelectorAll(q)); }
   function fill(text, map) { return text.replace(/%([a-z])/g, function (m, k) { return k in map ? map[k] : m; }); }
@@ -281,7 +263,6 @@ JS = r"""
   try {
     var old = JSON.parse(localStorage.getItem(KEY) || '{}');
     S.apps = list(old.apps, D.apps); S.dirs = list(old.dirs, D.dirs);
-    if (typeof old.note === 'string') S.note = old.note;
   } catch (e) {}
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 
@@ -292,20 +273,18 @@ JS = r"""
     if (S.dirs.length) out.push(T.dirs + S.dirs.map(function (k) {
       var d = D.dirs[k]; return fill(T.dir, { t: d.tag, s: d.title, a: d.ids.map(named).join(T.comma) });
     }).join(T.semi));
-    if (S.note.trim()) out.push(T.note + S.note.trim());
     return out.join('\n');
+  }
+  function face() {                                              // the copy button: how many are picked, and which
+    var names = S.dirs.map(function (k) { return D.dirs[k].tag + ' ' + D.dirs[k].title; }).concat(S.apps.map(function (id) { return D.apps[id].name; }));
+    return { count: names.length ? ' (' + names.length + ')' : '', title: names.length ? names.join(T.comma) : T.first };
   }
 
   /* ---- show the state */
-  function chip(kind, key, text) {
-    var c = doc.createElement('span'), t = doc.createElement('span'), b = doc.createElement('button');
-    c.className = 'chip' + (kind === 'dir' ? ' d' : ''); t.textContent = text; t.dir = 'auto'; b.type = 'button'; b.setAttribute('data-' + kind, key); b.setAttribute('data-off', '');
-    b.setAttribute('aria-label', T.remove.replace('%s', function () { return text; })); b.innerHTML = '<svg><use href="#i-x"/></svg>'; c.append(t, b); return c;
-  }
   function sync() {
-    var n = S.apps.length + S.dirs.length;
-    all('[data-app]:not([data-off])').forEach(function (b) { b.setAttribute('aria-pressed', S.apps.indexOf(b.dataset.app) >= 0); });
-    all('[data-dir]:not([data-off])').forEach(function (b) { b.setAttribute('aria-pressed', S.dirs.indexOf(b.dataset.dir) >= 0); });
+    var n = S.apps.length + S.dirs.length, f = face();
+    all('[data-app]').forEach(function (b) { b.setAttribute('aria-pressed', S.apps.indexOf(b.dataset.app) >= 0); });
+    all('[data-dir]').forEach(function (b) { b.setAttribute('aria-pressed', S.dirs.indexOf(b.dataset.dir) >= 0); });
     all('.app').forEach(function (c) { c.classList.toggle('on', S.apps.indexOf(c.dataset.id) >= 0); });
     all('.set,.sets>.apps').forEach(function (s) {
       var some = !!s.querySelector('.app.on'), on = S.dirs.indexOf(s.dataset.key) >= 0;
@@ -313,10 +292,7 @@ JS = r"""
     });
     root.classList.toggle('only', only); root.classList.toggle('nothing', !n);
     all('#only,[data-only]').forEach(function (b) { b.setAttribute('aria-pressed', only); }); $('count').textContent = n ? ' ' + n : '';
-    if (n) $('chips').replaceChildren.apply($('chips'), S.dirs.map(function (k) { return chip('dir', k, D.dirs[k].tag + ' ' + D.dirs[k].title); }).concat(S.apps.map(function (id) { return chip('app', id, D.apps[id].name); })));
-    if (!n) see(false);
-    $('bar').classList.toggle('idle', !n);
-    $('pre').textContent = n ? prompt() : '';
+    $('copy').classList.toggle('on', !!n); $('n').textContent = f.count; $('copy').title = $('clear').title = f.title; $('clear').hidden = !n;
     filter();
   }
 
@@ -337,11 +313,10 @@ JS = r"""
     F.querySelector('.cnt').textContent = fill(T.shown, { n: n, a: minis.length }); F.parentNode.classList.toggle('zero', !n);
   }
   function unfilter() { if (F) { F.querySelector('input').value = ''; Q = { os: '', sc: 0 }; } }
-  function see(on) { $('bar').classList.toggle('pre', on); $('eye').setAttribute('aria-expanded', on); }
   function flip(arr, x) { var i = arr.indexOf(x); if (i < 0) arr.push(x); else arr.splice(i, 1); save(); sync(); }
   function showAll() { only = false; unfilter(); sync(); }
-  function toast(text) {
-    root.style.setProperty('--tb', $('bar').offsetHeight + 28 + 'px'); $('toast-t').textContent = text; $('toast').classList.add('on');
+  function toast(text, tip) {
+    $('toast-t').textContent = text; $('toast').classList.toggle('tip', !!tip); $('toast').classList.add('on');
     clearTimeout(tm); tm = setTimeout(function () { $('toast').classList.remove('on'); }, 2600);
   }
   function copy(text) {
@@ -403,18 +378,18 @@ JS = r"""
     else if ('all' in d) showAll();
     else if (t.id === 'size') { var big = root.classList.toggle('big'); t.setAttribute('aria-pressed', big); $('size-t').textContent = big ? D.small : D.big; }
     else if (d.jump) { if (t.closest('dialog')) t.closest('dialog').close(); showAll(); $(d.jump).scrollIntoView({ block: 'start' }); e.preventDefault(); }
-    else if (t.id === 'clear') { S.apps = []; S.dirs = []; save(); sync(); }
-    else if (t.id === 'eye') see(!$('bar').classList.contains('pre'));
-    else if (t.id === 'copy') copy(prompt()).then(function () { toast(T.copied); }, function () { see(true); toast(T.failed); });
+    else if (t.id === 'clear') { S.apps = []; S.dirs = []; save(); sync(); $('copy').focus({ preventScroll: true }); }
+    else if (t.id === 'copy') {
+      if (!S.apps.length && !S.dirs.length) toast(T.first, true);
+      else copy(prompt()).then(function () { toast(T.copied); }, function () { window.prompt(T.failed, prompt()); });
+    }
   });
   doc.addEventListener('keydown', function (e) {
     if (!L) return;
     if (e.key === 'ArrowRight') { e.preventDefault(); go(L.at + 1); } else if (e.key === 'ArrowLeft') { e.preventDefault(); go(L.at - 1); }
   });
   if (F) F.querySelector('input').addEventListener('input', filter);
-  $('note').value = S.note;
-  $('note').addEventListener('input', function () { S.note = this.value; save(); $('pre').textContent = prompt(); });
-  $('bar').hidden = false; sync();
+  sync();
 })();
 """
 
@@ -699,9 +674,9 @@ def build(picks, facts, catalog=None):
     size = {k: sum(len(g['picks']) for g in groups(picks) if g.get('kind') == k) for k in TRIO}
     young, proven = size['early'], n - sum(size.values())
     facts_line = [w['dirs'] % count['direction']] if grouped and count['direction'] else []
-    facts_line += [' + '.join(w[k] % v for k, v in (('fit_n', size['fit']), ('cross_n', size['cross']), ('proven', proven), ('early_n', young)) if v) if grouped else w['apps_n'] % n, asof]
+    facts_line += [' + '.join(w[k] % v for k, v in (('fit_n', size['fit']), ('cross_n', size['cross']), ('proven', proven), ('early_n', young)) if v) if grouped else w['apps_n'] % n, w['asof'] % asof]
     if layers:
-        facts_line = [w['all_n'] % (n + len(rest), low), w['read_n'] % n] + ([w['rest_n'] % len(rest)] if rest else [])
+        facts_line = [w['all_n'] % (n + len(rest), low), w['read_n'] % n] + ([w['rest_n'] % len(rest)] if rest else []) + [w['asof'] % asof]
     you = [x for x in picks.get('you') or [] if str(x).strip()]
     data.update(words=SCRIPT_WORDS[lang], big=w['big'], small=w['small'],
                 key=hashlib.sha256('|'.join([asof, picks['title']] + list(data['apps'])).encode('utf-8')).hexdigest()[:12])
@@ -712,19 +687,17 @@ def build(picks, facts, catalog=None):
             LOGO.replace('<svg class="logo"', '<svg xmlns="http://www.w3.org/2000/svg"').replace('#', '%23').replace('"', "'")),
         '<style>%s</style><script>%s</script></head><body>' % (CSS, GUARD),
         '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>%s</defs></svg>' % ''.join('<symbol id="i-%s" viewBox="0 0 16 16">%s</symbol>' % i for i in ICONS.items()),
-        '<main class="wrap"><div class="top"><a class="brand" href="%s" target="_blank" rel="noopener">%s<b>Stringers</b><em>·</em><span>%s</span></a><span class="asof">%s</span></div>' % (w['home'], LOGO, e(w['board']), e(w['asof'] % asof)),
-        '<header class="hd"><div class="hd-t"><h1>%s</h1><p>%s</p></div><div class="hd-r"><button type="button" class="hbtn" id="overview" aria-haspopup="dialog">%s%s</button>' % (
-            e(picks['title']), ''.join('<span>%s</span>' % e(single(x)) for x in facts_line), icon('list'), e(w['overview'])),
+        '<div class="top"><div><a class="brand" href="%s" target="_blank" rel="noopener">%s<b>Stringers</b><em>·</em><span>%s</span></a><div class="act">' % (w['home'], LOGO, e(w['board'])),
+        '<button type="button" class="hbtn" id="overview" aria-haspopup="dialog" aria-label="%s" title="%s">%s<span>%s</span></button><button type="button" class="mini" id="clear" hidden>%s</button>' % (
+            e(w['overview']), e(w['overview']), icon('list'), e(w['overview']), e(w['clear'])),
+        '<button type="button" class="hbtn" id="copy">%s<span>%s<span id="n"></span></span></button></div></div></div>' % (icon('copy'), e(w['copy'])),
+        '<main class="wrap"><header class="hd"><div class="hd-t"><h1>%s</h1><p>%s</p></div><div class="hd-r">' % (e(picks['title']), ''.join('<span>%s</span>' % e(single(x)) for x in facts_line)),
         '<button type="button" class="hbtn" id="only" aria-pressed="false">%s<span>%s<span id="count"></span></span></button><button type="button" class="hbtn" id="size" aria-pressed="false">%s<span id="size-t">%s</span></button></div></header>' % (
             icon('check'), e(w['only']), icon('grid'), e(w['big'])),
         '<section class="cp%s">%s<div><h2>%s</h2><p>%s</p>%s</div></section>' % (
             '' if you else ' one', '<div><h2>%s</h2><ul>%s</ul></div>' % (e(w['you']), ''.join('<li>%s</li>' % e(x) for x in you)) if you else '', e(w['first']), e(picks['summary']), '<div class="jump">%s</div>' % ''.join(jumps) if jumps else ''),
         '<div class="sets" id="sets">%s<div class="empty"><span>%s</span><button type="button" class="btn line" data-all>%s</button></div></div>' % (''.join(sets), e(w['empty']), e(w['all'])),
         '<footer class="ft"><p>%s</p><p>%s</p></footer></main>' % (e(w['foot'] % asof), e(w['rights'])),
-        '<div class="bar idle" id="bar" role="region" aria-label="%s" hidden><div class="fold f-idle"><div><p class="b-idle">%s</p></div></div><div class="fold f-pre"><div><pre id="pre" tabindex="0"></pre></div></div>' % (e(w['copy']), w['idle' if follow else 'idle_trio']),
-        '<div class="fold f-main"><div><div class="b-main"><div class="b-sel"><span class="b-lb">%s</span><div class="chips" id="chips"></div><button type="button" class="mini" id="clear">%s</button></div>' % (e(w['chosen']), e(w['clear'])),
-        '<div class="go"><input id="note" type="text" maxlength="300" autocomplete="off" placeholder="%s" aria-label="%s"><button type="button" class="eye" id="eye" aria-expanded="false" aria-label="%s" title="%s">%s</button><button type="button" class="btn pri" id="copy">%s%s</button></div></div></div></div></div>' % (
-            e(w['note']), e(w['note']), e(w['see']), e(w['see']), icon('eye'), icon('copy'), e(w['copy'])),
         '<dialog class="pv" id="table" aria-label="%s"><div class="pv-h"><h2>%s</h2>%s</div><div class="pv-b"><table><thead><tr><th>%s</th><th>%s</th><th>%s</th><th class="x">%s</th><th class="x">%s</th><th></th></tr></thead><tbody>%s</tbody></table></div></dialog>' % (
             e(w['overview']), e(w['overview']), close, e(w['app']), e(w['score']), e(w['money']), e(w['ratings']), e(w['age']), ''.join(rows)),
         '<dialog class="lb" id="lb" aria-labelledby="lb-n"><div class="lb-top"><span id="lb-ico"></span><div class="lb-n" id="lb-n" dir="auto"></div>%s%s</div>' % (toggle('app', '', w['pick'], w['picked']).replace('<button ', '<button id="lb-pick" ', 1), close),

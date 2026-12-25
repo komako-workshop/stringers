@@ -575,7 +575,7 @@ class TestEarlyBirdsReport(unittest.TestCase):
         page = self.kit.build(self.picks, self.facts)
         self.assertEqual((page.count('<article class="app"'), page.count('<section class="set"')), (3, 2))
         for words in ('1 个机会方向', '2 款已验证 + 1 款极早期', '<span class="no">#1</span>', '<span class="no">雷达</span>', 'Dir &lt;A&gt;', '88 分', '$12K', '5,301', '近 30 天 +3,323',
-                      '同赛道 4 家月入过 $1K', '目前有什么信号', '为什么真有机会', '核心巧思', '你来做怎么切', '跨圈高潜力', '关注这个方向', '选这款', '复制给我的 Agent', '一眼总览表', '只看已选', '展开全部截图'):
+                      '同赛道 4 家月入过 $1K', '目前有什么信号', '为什么真有机会', '核心巧思', '你来做怎么切', '跨圈高潜力', '关注这个方向', '选这款', '复制给 Agent', '一眼总览表', '<span>数据截至 2026-12-22</span>', '只看已选', '展开全部截图'):
             self.assertIn(words, page)
         self.assertIn('未上畅销榜', page)
         self.assertNotIn('评分太少', page)
@@ -661,7 +661,7 @@ class TestEarlyBirdsReport(unittest.TestCase):
         self.facts['apps']['1']['shots'] = ['https://x/0.jpg']
         page = self.kit.build(self.picks, self.facts)
         self.assertIn('<html lang="en">', page)
-        for words in ('Early Bird Board', '<span>1 direction</span>', '88/100', 'Not charting', 'Enlarge screenshot 1 of Capped', 'Copy for my agent'):
+        for words in ('Early Bird Board', '<span>1 direction</span>', '88/100', 'Not charting', 'Enlarge screenshot 1 of Capped', 'Copy for Agent'):
             self.assertIn(words, page)
         self.assertNotRegex(re.sub(r'<style>.*?</style>|/\*.*?\*/', '', page, flags=re.S), r'[\u4e00-\u9fff]')
         self.trio()
@@ -777,47 +777,74 @@ class TestEarlyBirdsReport(unittest.TestCase):
             self.trio()
             yield lang, self.kit.build(self.picks, self.facts)
 
-    def test_the_bar_is_two_rows_and_asks_for_one_thing(self):
+    def test_nothing_is_docked_at_the_bottom(self):
         for lang, page in self.boards():
-            for gone in ('/teardown', '/validate', 'data-next', 'class="acts"', '细拆竞品', '验证方向', '读完整调研', '再换一批', '下一步', 'Take apart', 'Another batch', 'Next step'):
+            for gone in ('id="bar"', 'id="note"', 'id="eye"', 'id="pre"', 'id="chips"', 'class="go"', 'maxlength', '/teardown', '/validate', 'data-next', '补充', 'Optional note', 'Note: '):
                 self.assertNotIn(gone, page)
-            rows = page[page.index('<div class="b-main">'):page.index('<dialog')]
-            self.assertEqual(re.findall(r'<(?:button|input)[^>]* id="(\w+)"', rows), ['clear', 'note', 'eye', 'copy'])
-            for words in {'zh': ('已选：', '清空', '补充一句（可不填），比如：重点看变现和获客 / 对比哪款更适合我', '复制给我的 Agent'),
-                          'en': ('Picked:', 'Clear', 'Optional note, e.g. focus on monetization or compare for me', 'Copy for my agent')}[lang]:
-                self.assertIn(words, rows)
+            fields = re.findall(r'<(?:input|textarea|select)[^>]*>', page.split('<script type="application/json"')[0])
+            self.assertTrue(all('type="search"' in f for f in fields), fields)            # the search of the full list is the only field
+        for rule in re.findall(r'[^{}]+\{[^{}]*position:fixed[^{}]*\}', self.kit.CSS):
+            self.assertRegex(rule, r'^\s*\.toast\{')
+            self.assertNotIn('bottom:', rule)
+        self.assertNotIn('S.note', self.kit.JS)
 
-    def request(self, page, apps=(), dirs=(), note=''):
-        """What the button copies, written by the script of the page itself."""
+    def test_the_actions_stay_at_the_top_right(self):
+        self.assertRegex(self.kit.CSS, r'\.top\{position:sticky;top:0;')
+        self.assertIn('scroll-padding-top:var(--top)', self.kit.CSS)                      # a jump never ends below the header
+        for lang, page in self.boards():
+            top = page[page.index('<div class="top">'):page.index('<main')]               # outside main, so it stays for the whole page
+            self.assertEqual(re.findall(r'<button[^>]* id="(\w+)"', top), ['overview', 'clear', 'copy'])
+            self.assertRegex(top, r'id="clear" hidden>%s</button>' % {'zh': '清空', 'en': 'Clear'}[lang])
+            self.assertIn('<span>%s<span id="n"></span></span></button>' % {'zh': '复制给 Agent', 'en': 'Copy for Agent'}[lang], top)
+
+    def in_page(self, page, call, apps=(), dirs=()):
+        """What a function of the page's own script returns for these picks."""
         js = self.kit.JS
-        code = 'var D = %s, T = D.words, S = %s;\n%s\n%s\nprocess.stdout.write(prompt());' % (
-            json.dumps(self.data(page)), json.dumps({'apps': apps, 'dirs': dirs, 'note': note}), re.search(r'  function fill\(.*', js).group(0),
-            js[js.index('  function named('):js.index('  /* ---- show the state */')])
-        return subprocess.run(['node', '-e', code], capture_output=True, check=True, encoding='utf-8').stdout
+        code = 'var D = %s, T = D.words, S = %s;\n%s\n%s\nprocess.stdout.write(JSON.stringify(%s()));' % (
+            json.dumps(self.data(page)), json.dumps({'apps': apps, 'dirs': dirs}), re.search(r'  function fill\(.*', js).group(0),
+            js[js.index('  function named('):js.index('  /* ---- show the state */')], call)
+        return json.loads(subprocess.run(['node', '-e', code], capture_output=True, check=True, encoding='utf-8').stdout)
+
+    def request(self, page, apps=(), dirs=()):
+        return self.in_page(page, 'prompt', apps, dirs)
+
+    @unittest.skipUnless(shutil.which('node'), 'node is not installed')
+    def test_the_copy_button_counts_and_names_the_picks(self):
+        catalog = self.whole_list()
+        for lang, first, comma in (('zh', '先点卡片上的「选这款」', '、'), ('en', 'Press “Pick” on a card first', ', ')):
+            self.picks['lang'] = lang
+            page = self.kit.build(self.picks, self.facts, catalog)
+            self.assertEqual(self.in_page(page, 'face'), {'count': '', 'title': first})
+            self.assertEqual(self.in_page(page, 'face', ['1']), {'count': ' (1)', 'title': 'Best'})
+            self.assertEqual(self.in_page(page, 'face', ['1', 'play_com.a.b']), {'count': ' (2)', 'title': 'Best%sRobot' % comma})
+            self.assertEqual(self.data(page)['words']['copied'], {'zh': '已复制，粘贴给你的 Agent 即可', 'en': 'Copied — paste to your agent'}[lang])
+        self.picks.pop('top')
+        self.grouped()                                              # a direction followed on an earlier board counts too
+        page = self.kit.build(dict(self.picks, lang='zh'), self.facts)
+        self.assertEqual(self.in_page(page, 'face', ['2'], ['d1']), {'count': ' (2)', 'title': '#1 Dir <A>、Paid'})
 
     @unittest.skipUnless(shutil.which('node'), 'node is not installed')
     def test_the_request_names_the_picks(self):
         catalog = self.whole_list()
         page = self.kit.build(self.picks, self.facts, catalog)
-        one = '我从早鸟看板里选了 Best (ios_1)，帮我深入研究一下这款（起量路径、怎么收钱、竞品与隐患，结合我的情况看值不值得跟）。'
-        self.assertEqual(self.request(page, ['1']), one)
-        self.assertEqual(self.request(page, ['1'], note='  重点看 %s 变现 '), one + '\n补充：重点看 %s 变现')
-        self.assertEqual(self.request(page, ['1', 'play_com.a.b', '4']), '我从早鸟看板里选了这 3 款：Best (ios_1)、Robot (play_com.a.b)、<i>Last</i> (ios_4)。'
-                         '帮我深入研究并对比一下（各自的起量路径、怎么收钱与隐患，结合我的情况看哪款更值得跟）。')
+        self.assertEqual(self.request(page, ['1']), '我从早鸟看板里选了 Best (ios_1)，帮我深入研究这款（起量路径、怎么收钱、竞品与隐患，结合我的情况看值不值得跟）。')
+        self.assertEqual(self.request(page, ['1', 'play_com.a.b']), '我从早鸟看板里选了这 2 款：Best (ios_1)、Robot (play_com.a.b)。'
+                         '帮我深入研究并对比这 2 款（各自的起量路径、怎么收钱与隐患，结合我的情况看哪款更值得跟）。')
+        self.assertIn('、<i>Last</i> (ios_4)。帮我深入研究并对比这 3 款（', self.request(page, ['1', 'play_com.a.b', '4']))
         self.picks['lang'] = 'en'
         page = self.kit.build(self.picks, self.facts, catalog)
         self.assertEqual(self.request(page, ['1']), 'I picked Best (ios_1) from the early-bird board. Please research it deeply — how it grew, how it earns, competitors and risks, and whether it is worth pursuing for me.')
-        self.assertEqual(self.request(page, ['1', 'play_com.a.b'], note='money'), 'I picked these 2 apps from the early-bird board: Best (ios_1), Robot (play_com.a.b). '
-                         'Please research and compare them — how each grew, earns, and where the risks are, and which is most worth pursuing for me.\nNote: money')
+        self.assertEqual(self.request(page, ['1', 'play_com.a.b']), 'I picked these 2 apps from the early-bird board: Best (ios_1), Robot (play_com.a.b). '
+                         'Please research and compare them — how each grew, earns, and where the risks are, and which is most worth pursuing for me.')
 
     @unittest.skipUnless(shutil.which('node'), 'node is not installed')
-    def test_a_direction_of_an_earlier_board_goes_before_the_note(self):
+    def test_a_direction_of_an_earlier_board_is_in_the_request(self):
         self.grouped()
         page = self.kit.build(self.picks, self.facts)
         followed = '我关注的方向：#1「Dir <A>」（看板上有：Paid (ios_2)、Follower (ios_3)）'
-        lines = self.request(page, ['2'], ['d1'], 'n').split('\n')
+        lines = self.request(page, ['2'], ['d1']).split('\n')
         self.assertTrue(lines[0].startswith('我从早鸟看板里选了 Paid (ios_2)，'))
-        self.assertEqual(lines[1:], [followed, '补充：n'])
+        self.assertEqual(lines[1:], [followed])
         lines = self.request(page, [], ['d1']).split('\n')        # a direction and no app
         self.assertIn('还没选具体的 App', lines[0])
         self.assertEqual(lines[1:], [followed])
