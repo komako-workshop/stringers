@@ -31,7 +31,7 @@ TOOLS = os.path.join(SKILL, 'tools')
 SCANNER = os.path.join(SKILL, 'scripts', 'stringer-preflight')
 
 MIN_LINES, MAX_LINES = 60, 110       # one tool file: enough for a contract, too short to restate a track
-LEAN = {'early-birds': 40}           # a sheet that is shorter on purpose: the scripts carry the rules
+LEAN = {'early-birds': 40, 'aso': 35} # a sheet that is shorter on purpose: the scripts carry the rules
 MAX_TOOL_BYTES = 8000
 MAX_ROUTING_LINES = 15               # the whole Tool Commands block in SKILL.md: one line per stage, not per tool
 MAX_ROUTING_BYTES_PER_TOOL = 90      # one entry: `[/name](tools/name.md) a few words`
@@ -76,7 +76,7 @@ class TestToolRouting(unittest.TestCase):
 
     def test_first_tools_exist(self):
         for name in ('preflight', 'paywall', 'onboarding', 'pricing', 'validate',
-                     'brand-style', 'screenshots', 'de-slop', 'icon', 'motion', 'appeal', 'privacy',
+                     'brand-style', 'aso', 'screenshots', 'de-slop', 'icon', 'motion', 'appeal', 'privacy',
                      'early-birds'):
             self.assertIn(name, tool_names())
         for folded in ('review-notes', 'security-audit'):
@@ -171,7 +171,7 @@ class TestToolLinks(unittest.TestCase):
 
     def test_finalized_tools_fetch_stringers_data_through_the_cli(self):
         # The other tools still carry raw URLs while they are being iterated on; move them here as they switch.
-        for name in ('screenshots', 'brand-style', 'preflight', 'privacy', 'appeal', 'paywall', 'onboarding', 'early-birds', 'pricing'):
+        for name in ('aso', 'screenshots', 'brand-style', 'preflight', 'privacy', 'appeal', 'paywall', 'onboarding', 'early-birds', 'pricing'):
             text = read(os.path.join(TOOLS, name + '.md'))
             self.assertNotRegex(text, r'curl[^\n]*stringers\.io', name)
             self.assertNotRegex(text, r'stringers\.io/mcp', name)
@@ -1762,6 +1762,31 @@ class TestBrandStyleToolContract(unittest.TestCase):
         self.assertGreaterEqual(contrast(light, '#F2F2F7'), 4.5)
         self.assertGreaterEqual(contrast(dark, '#1C1C1E'), 4.5)
 
+class TestAsoToolContract(unittest.TestCase):
+    def setUp(self):
+        self.text = read(os.path.join(TOOLS, 'aso.md'))
+
+    def test_reuses_cli_local_helper_and_decision_board_without_raw_urls(self):
+        self.assertIn(route('aso'), routing_block())
+        self.assertIn('(../references/data-layer.md)', self.text)
+        self.assertIn('(../references/aso.md)', self.text)
+        self.assertIn('python3 <skill-dir>/scripts/aso-copy.py rank', self.text)
+        self.assertIn('--name "App Name"', self.text)
+        self.assertIn('python3 <skill-dir>/scripts/aso-copy.py check', self.text)
+        self.assertIn('python3 <skill-dir>/scripts/stringers.py aso keywords', self.text)
+        self.assertIn('python3 <skill-dir>/scripts/stringers.py aso search', self.text)
+        self.assertIn('python3 <skill-dir>/scripts/build-aso-copy-board.py', self.text)
+
+    def test_keeps_light_two_round_boundaries_and_11_stores(self):
+        order = ['## Tools and data', '## App Store ASO context', '## Round 1: research and open the decision board', '## Round 2: finalize and write']
+        positions = [self.text.index(h) for h in order]
+        self.assertEqual(positions, sorted(positions))
+        self.assertIn('US/GB/JP/DE/CN/TW/HK/KR/FR/CA/AU', self.text)
+        self.assertIn('without touching project files', self.text)
+        self.assertIn('393:852', self.text)
+        self.assertIn('app-store-copy.md', self.text)
+
+
 class TestScreenshotsToolContract(unittest.TestCase):
     def setUp(self):
         self.text = read(os.path.join(TOOLS, 'screenshots.md'))
@@ -1790,7 +1815,7 @@ class TestScreenshotsToolContract(unittest.TestCase):
         self.assertNotIn('"ref":', r1)
 
     def test_keeps_copy_out_and_checks_real_captures_and_apple_sizes(self):
-        self.assertIn('belong to `/aso-copy`', self.text)
+        self.assertIn('belongs to `/aso`', self.text)
         self.assertIn('simctl io booted screenshot', self.text)
         r2 = self.text[self.text.index('## Round 2'):]
         self.assertIn('option-N/before/', r2)

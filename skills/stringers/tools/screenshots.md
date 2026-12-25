@@ -2,7 +2,7 @@
 
 Two rounds. **Round 1**: build six distinct five-slide screenshot directions (`1290×2796` RGB PNG) in parallel and put them on a clean interactive picker board (`app-store-listing/board/index.html`) so the user can inspect each set, preview how it looks on an iPhone App Store page, and pick one. **Round 2**: apply any slide notes from the board and export upload-ready files.
 
-This command focuses strictly on **screenshots** — titles, subtitles, keywords, and descriptions belong to `/aso-copy`. Read [../references/aso.md](../references/aso.md) for the storefront library details; this command replaces its Step 4 with six parallel directions and the interactive picker board. Everything lands inside `app-store-listing/` at the project root (scratch files in `/tmp/stringers-aso/`), leaving existing project files untouched. `S` below is `<skill-dir>/scripts`.
+This command focuses strictly on **screenshots** — App Store ASO (titles, subtitles, keywords, and descriptions) belongs to `/aso`. Read [../references/aso.md](../references/aso.md) for the storefront library details; this command replaces its Step 4 with six parallel directions and the interactive picker board. Everything lands inside `app-store-listing/` at the project root (scratch files in `/tmp/stringers-aso/`), leaving existing project files untouched. `S` below is `<skill-dir>/scripts`.
 
 ## Tools you have
 
