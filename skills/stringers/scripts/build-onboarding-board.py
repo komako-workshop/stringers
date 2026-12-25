@@ -155,7 +155,7 @@ html[lang="en"] .gate{width:auto;writing-mode:horizontal-tb;padding:10px 14px;wh
 .fit{width:calc(404px*var(--s));height:calc(858px*var(--s))}
 .dev{width:404px;height:858px;padding:7px;border-radius:57px;background:#161617;box-shadow:0 0 0 1px rgba(71,71,75,.85),0 3px 6px rgba(46,38,24,.14),0 18px 30px -10px rgba(46,38,24,.2),0 52px 68px -28px rgba(46,38,24,.28);transform:scale(var(--s));transform-origin:0 0}
 .scr-wrap{position:relative;width:390px;height:844px;border-radius:50px;overflow:hidden;background:#000}
-.scr-wrap::before{content:"";position:absolute;left:50%;top:11px;z-index:4;width:114px;height:32px;margin-left:-57px;border-radius:16px;background:#000;pointer-events:none}
+.scr-wrap::before{content:"";position:absolute;left:50%;top:11px;z-index:4;width:114px;height:32px;margin-left:-57px;border-radius:16px;background:#000;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);pointer-events:none}
 .scr-wrap::after{content:"";position:absolute;left:50%;bottom:8px;z-index:4;width:136px;height:5px;margin-left:-68px;border-radius:3px;background:rgba(128,128,128,.45);pointer-events:none}
 .scr-frame{display:block;width:390px;height:844px;border:0;background:transparent}
 
@@ -231,7 +231,9 @@ def build_board(manifest_path, out_dir=None):
         raise ValueError('board.json must contain a non-empty "options" array')
 
     total = len(options)
-    if app_sub:
+    if data.get('subtitle'):
+        subtitle = str(data['subtitle']).strip()
+    elif app_sub:
         subtitle = S['subtitle_tpl'].format(app=app_name, sub=app_sub, count=total)
     else:
         subtitle = S['subtitle_no_sub'].format(app=app_name, count=total)
@@ -252,7 +254,8 @@ def build_board(manifest_path, out_dir=None):
             raise ValueError(f'Option {n} must contain a non-empty "screens" array')
 
         specs = opt.get('specs') or {}
-        spec_steps = str(specs.get('steps') or f'{len(screens)} 屏' if lang == 'zh' else f'{len(screens)} screens').strip()
+        default_steps = f'{len(screens)} 屏' if lang == 'zh' else f'{len(screens)} screens'
+        spec_steps = str(specs.get('steps') or default_steps).strip()
         spec_value = str(specs.get('first_value') or '').strip()
         spec_perm = str(specs.get('perm_account') or specs.get('permissions') or '').strip()
 
