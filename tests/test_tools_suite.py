@@ -515,6 +515,11 @@ class TestEarlyBirdsToolContract(unittest.TestCase):
         for label in ('pick', 'copy'):                   # the reply names the buttons as the page does
             self.assertIn('%s / %s' % (kit.WORDS['zh'][label], kit.WORDS['en'][label]), reply)
 
+    def test_the_example_names_the_columns_in_the_order_of_the_card(self):
+        example = self.text[self.text.index('```json'):]
+        places = [example.index('"%s": "<' % k) for k in ('idea', 'worth', 'why')]
+        self.assertEqual(places, sorted(places))
+
     def test_the_example_has_every_field_the_report_needs(self):
         for field in load_script('early-birds-report.py').FIELDS + ('title', 'summary', 'you', 'top', 'rest', 'note'):
             self.assertIn('"%s"' % field, self.text)
@@ -731,6 +736,63 @@ class TestEarlyBirdsReport(unittest.TestCase):
         self.assertEqual(page.count('class="who"'), 4)              # the table has them all too
         del self.picks['rest']                                      # an agent that wrote no order still gets the whole list, by score
         self.assertEqual([k for k, _, _ in self.kit.arrange(self.picks, catalog)[0]], ['2', 'play_com.a.b', '4'])
+
+    def columns(self, page, css):
+        """[(heading, text)] of the columns of every card of this kind, by app."""
+        cards = re.findall(r'<article class="%s" id="app-([^"]+)"(.*?)</article>' % css, page, re.S)
+        return {key: re.findall(r'<h4>(.*?)</h4><p[^>]*>(.*?)</p>', card) for key, card in cards}
+
+    def test_a_card_read_closely_tells_the_idea_then_the_worth_then_why_for_you(self):
+        catalog = self.whole_list()
+        heads = {'zh': ['介绍这个点子', '为什么值得做', '为什么推荐给你'], 'en': ['The idea', 'Why it is worth doing', 'Why for you']}
+        flat = {k: v for k, v in self.picks.items() if k not in ('top', 'rest')}
+        for lang in ('zh', 'en'):
+            for given, said in (({'fun': 'as before'}, 'as before'), ({'idea': 'as now'}, 'as now'), ({'idea': 'as now', 'fun': 'as before'}, 'as now'), ({'idea': ' ', 'fun': 'as before'}, 'as before')):
+                pick = dict({k: v for k, v in self.picks['top'][0].items() if k != 'fun'}, **given)
+                for picks, more in ((dict(self.picks, lang=lang, top=[pick]), catalog), (dict(flat, lang=lang, picks=[pick]), None)):
+                    self.kit.check(picks, self.facts, more)
+                    page = self.kit.build(picks, self.facts, more)
+                    self.assertEqual(self.columns(page, 'app')['1'], list(zip(heads[lang], (said, 'text worth', 'text why'))))
+                    self.assertIn('<div class="me"><h4>%s</h4>' % heads[lang][2], page)
+                    self.assertEqual(page.count('class="me"'), 1)
+
+    def test_a_missing_idea_is_named_as_the_file_names_it(self):
+        catalog = self.whole_list()
+        self.picks['top'][0].pop('fun')
+        for given, words in (({}, '"idea" is missing'), ({'idea': ''}, '"idea" is missing'), ({'fun': ''}, '"fun" is missing')):
+            err = io.StringIO()
+            with contextlib.redirect_stderr(err), self.assertRaises(SystemExit):
+                self.kit.check(dict(self.picks, top=[dict(self.picks['top'][0], **given)]), self.facts, catalog)
+            self.assertIn('pick 1: ' + words, err.getvalue())
+
+    def test_a_card_of_the_full_list_has_the_same_columns_but_why_for_you(self):
+        catalog = self.whole_list()
+        items = {a['key']: a for a in catalog['items']}
+        items['ios_2'].update(zh='植物管理。', hook='把时长算进学校的名次里')
+        items['play_com.a.b'].update(zh='', hook='听得完吗？')
+        page = self.kit.build(self.picks, self.facts, catalog)
+        cards = self.columns(page, 'app mini-app')
+        self.assertEqual(cards['2'], [('介绍这个点子', '植物管理。把时长算进学校的名次里。'), ('为什么值得做', '评语Forgotten')])
+        self.assertEqual(cards['play_com.a.b'][0], ('介绍这个点子', '听得完吗？'))
+        self.assertEqual(cards['4'][0], ('介绍这个点子', '说明。'))                     # a catalog made before there was a hook
+        self.assertEqual(page.count('为什么推荐给你'), 1)                             # the one read closely
+        items['ios_4'].update(zh='', review='')
+        self.assertEqual(self.columns(self.kit.build(self.picks, self.facts, catalog), 'app mini-app')['4'], [('介绍这个点子', '简介&lt;i&gt;Last&lt;/i&gt;。')])
+        self.picks['lang'] = 'en'
+        items['ios_2']['about'] = '**Grow** with friends.'
+        items['play_com.a.b'].update(hook='Hours count for the school.')
+        items['ios_4']['about'] = ''
+        cards = self.columns(self.kit.build(self.picks, self.facts, catalog), 'app mini-app')
+        self.assertEqual(cards['2'][0], ('The idea', 'Grow with friends.'))
+        self.assertEqual(cards['2'][1], ('Why it is worth doing', 'Review Forgotten'))
+        self.assertEqual(cards['play_com.a.b'][0], ('The idea', 'Hours count for the school.'))
+        self.assertEqual([h for h, _ in cards['4']], ['Why it is worth doing'])           # only its category is known: that is no idea
+        items['ios_2']['about'] = ('One sentence. ' * 20)[:160]
+        self.assertRegex(self.columns(self.kit.build(self.picks, self.facts, catalog), 'app mini-app')['2'][0][1], r'[a-z]…$')
+
+    def test_sentences_are_joined_with_one_full_stop(self):
+        for parts, said in ((('一。', '二。'), '一。二。'), (('一', '二'), '一。二。'), (('一，', None), '一。'), (('真的？', '“好。”'), '真的？“好。”'), (('同一句', '同一句。'), '同一句。'), (('', ''), '')):
+            self.assertEqual(self.kit.sentences(*parts), said)
 
     def test_a_card_of_the_full_list_has_what_one_scans(self):
         catalog = self.whole_list()
@@ -1041,7 +1103,7 @@ class TestEarlyBirdsScript(unittest.TestCase):
         self.assertIn('early birds scored 60 or more: 161 (0 left out', out)
 
     def test_all_writes_the_catalog_for_the_board(self):
-        self.add(1, 'Known', sc=90, rs='评语。', rse='REVIEW', rn=20, dl=8100, revenue=3623)
+        self.add(1, 'Known', sc=90, rs='评语。', rse='REVIEW', rn=20, dl=8100, revenue=3623, hook='一句话点子。')
         self.solo[-1]['name'] = '中文简介'
         self.store[-1]['artworkUrl512'] = 'https://is1-ssl.mzstatic.com/image/thumb/a/512x512bb.jpg'
         self.add(2, 'Capped', sc=80, fl=1, revenue=2414)
@@ -1058,6 +1120,8 @@ class TestEarlyBirdsScript(unittest.TestCase):
             'store': 'ios', 'name': 'Known', 'tagline': '中文简介', 'score': 90, 'launched': '2026-10-01', 'days': 82, 'revenue': 3623, 'cap': None, 'ratings': 300, 'rn': 20, 'dl': 8100, 'review': '评语。',
             'review_en': 'REVIEW', 'icon': 'https://is1-ssl.mzstatic.com/image/thumb/a/512x512bb.jpg', 'url': 'https://apps.apple.com/us/app/id1'})
         self.assertEqual([(items[k]['revenue'], items[k]['cap'], items[k]['thin']) for k in ('ios_2', 'ios_3')], [(None, 2414, False), (None, None, True)])
+        self.assertEqual((items['ios_1']['hook'], items['ios_2']['hook']), ('一句话点子。', ''))
+        self.assertIn(' | 中文简介 | 一句话点子。 | 评语。\n', read(os.path.join(self.cache, 'birds-1.txt')))
         self.assertEqual(items['ios_4']['url'], 'https://apps.apple.com/us/app/id4')
         robot = items['play_com.a.b']
         self.assertEqual((robot['store'], robot['url'], robot['icon'], robot['ratings'], robot['rn']), ('play', 'https://play.google.com/store/apps/details?id=com.a.b', None, 50, 50))

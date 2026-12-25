@@ -8,7 +8,7 @@ The page is a single file: styles, script and logo are inside it, so it opens wi
 as it is. Only icons and store screenshots come from Apple's and Google's servers, with a placeholder when they do not
 load. The reader picks apps there and copies one request for their agent: research these. Names, figures, icons and
 screenshots come from facts.json and catalog.json only; picks.json holds the judgement: "top", the apps recommended with
-reasons, and "rest", all the others in the order that suits this reader, each with a "note" or without. An early bird
+reasons ("idea", "worth", "why"; "fun" is the older name of "idea"), and "rest", all the others in the order that suits this reader, each with a "note" or without. An early bird
 of the catalog that is in neither is added at the end by score, so none is ever missing from the board. Boards made
 earlier still work: "sections" ("fit", "cross", "early" or "direction"), and a flat "picks" list.
 Standard library only; writes nothing but DIR/report.html.
@@ -22,7 +22,7 @@ import sys
 
 APP_PAGE = 'https://stringers.io/appdb/#app/'
 TRIO = ('fit', 'cross', 'early')
-FIELDS = ('id', 'hook', 'what', 'fun', 'worth', 'why')
+FIELDS = ('id', 'hook', 'what', 'fun', 'worth', 'why')          # "fun" is the older name of "idea": either will do
 MOST = 40
 TIERS = (70, 80)         # the score filters offered next to "all"
 STORES = {'ios': ('iOS', 'App Store'), 'play': ('Android', 'Google Play')}
@@ -33,7 +33,7 @@ WORDS = {
         pick='选这款', picked='已选', points='%s 分', points_tip='值得关注分，满分 100', paid='同赛道 %d 家月入过 $1K', cross='跨圈高潜力',
         money='估算月入', range='第三方估算，区间 %s 到 %s', off='未上畅销榜', thin='评分太少', rated='人打分', fresh='近 30 天 +%s', days='%d 天', months='%d 个月', launched='%s 上架',
         plays='视频播放', stars='%s 均分', installs='累计安装', none='暂无', hard='为什么真有机会', soft='目前有什么信号', craft='核心巧思', cut='你来做怎么切',
-        worth='为什么值得做', fun='这个点子有趣在哪', why='为什么推荐给你', shot='放大看 %s 的第 %d 张截图', broken='图没加载出来', close='关闭', prev='上一张', next='下一张',
+        idea='介绍这个点子', worth='为什么值得做', why='为什么推荐给你', shot='放大看 %s 的第 %d 张截图', broken='图没加载出来', close='关闭', prev='上一张', next='下一张',
         app='App', score='分数', ratings='打分人数', age='上架', empty='还没有选。点卡片上的「选这款」，选中的会留在这里。', all='看全部',
         clear='清空', copy='复制给 Agent',
         foot='数据截至 %s。月收入是第三方估算，只看数量级；「未上畅销榜」指没有可用的估算，不等于没有收入。分数是 Stringers 给的值得关注程度，满分 100。',
@@ -48,7 +48,7 @@ WORDS = {
         pick='Pick', picked='Picked', points='%s/100', points_tip='Worth-a-look score out of 100', paid='%d apps in this niche earn over $1K', cross='Outside your circle, high potential',
         money='Est. revenue / month', range='Third-party estimate, %s to %s', off='Not charting', thin='Too few ratings', rated='ratings', fresh='+%s in 30 days', days='%d days', months='%d months', launched='Launched %s',
         plays='video plays', stars='%s average', installs='installs so far', none='None yet', hard='Why the opportunity is real', soft='What there is to go on so far', craft='The clever part', cut='How you would cut it',
-        worth='Why it is worth doing', fun='What makes the idea interesting', why='Why it is here for you', shot='Enlarge screenshot %2$d of %1$s', broken='Image did not load', close='Close', prev='Previous', next='Next',
+        idea='The idea', worth='Why it is worth doing', why='Why for you', shot='Enlarge screenshot %2$d of %1$s', broken='Image did not load', close='Close', prev='Previous', next='Next',
         app='App', score='Score', ratings='Ratings', age='Age', empty='Nothing picked yet. Press “Pick” on a card and it stays here.', all='Show all',
         clear='Clear', copy='Copy for Agent',
         foot='Data as of %s. Revenue is a third-party estimate: read the order of magnitude only. “Not charting” means there is no usable estimate, not that the app earns nothing. The score is how much Stringers thinks an app deserves a look, out of 100.',
@@ -178,13 +178,14 @@ svg{width:14px;height:14px;flex:none;display:block;fill:none;stroke:currentColor
 .find input{flex:1;min-width:0;height:100%;border:0;background:none;outline:none;font-size:13.5px;color:var(--ink);-webkit-appearance:none;appearance:none}.find input::placeholder{color:var(--ink3)}
 .flt .seg button{height:30px;font-size:12.5px}.flt .hbtn{font-size:12.5px}.cnt{min-width:92px;font-size:12.5px;color:var(--ink3);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .none-left{display:none;flex-direction:column;align-items:center;gap:12px;padding:44px 20px;background:var(--stage);border-radius:0 0 17px 17px;font-size:13.5px;color:var(--ink2)}.rest.zero .none-left{display:flex}.rest.zero .apps{display:none}
-.app.mini-app{grid-template-columns:minmax(0,4fr) minmax(0,7fr) auto;gap:8px 22px;padding:12px 14px;border-radius:12px;scroll-margin-top:72px}
+.app.mini-app{grid-template-columns:minmax(0,4fr) minmax(0,8fr) auto;gap:8px 22px;padding:12px 14px;border-radius:12px;scroll-margin-top:72px}
 .m-l{display:flex;gap:12px;min-width:0}.m-l .ico{width:44px;height:44px}.m-l .ico.bad::after{font-size:17px}.m-t{flex:1;min-width:0}
 .m-t .nm{gap:2px 7px}.m-t .nm h3{font-size:14.5px}.m-t .tag{padding:0 6px;font-size:11.5px;line-height:19px}
 .m-t p{font-size:12.5px;line-height:1.55;color:var(--ink2);overflow-wrap:anywhere}
 .m-s{display:flex;flex-wrap:wrap;gap:0 12px;margin-top:3px;font-size:12px;line-height:1.65;color:var(--ink3);font-variant-numeric:tabular-nums}.m-s b{font-weight:650;color:var(--ink)}.m-s em{font-style:normal;font-weight:600;color:var(--up)}.m-s span,.m-s a{white-space:nowrap}
 .m-s a{text-decoration:underline;text-decoration-color:var(--line-hi);text-underline-offset:3px}.m-s a:hover{color:var(--ink)}
-.m-r{min-width:0;font-size:12.5px;line-height:1.65;color:var(--ink2);text-wrap:pretty;overflow-wrap:anywhere}.m-r .note{margin-bottom:2px;font-size:13px;font-weight:600;color:var(--up)}.m-r .rv b{margin-right:7px;font-weight:600;color:var(--ink3)}
+.m-r{min-width:0;font-size:12.5px;line-height:1.65;color:var(--ink2);text-wrap:pretty;overflow-wrap:anywhere}.m-r .note{margin-bottom:5px;font-size:12px;line-height:1.6;color:var(--ink3)}
+.m-r .tx{grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:8px 22px;margin:0}.m-r .tx>:only-child{grid-column:1/-1}.m-r h4{margin-bottom:1px;font-size:12px}.m-r .tx p{font-size:12.5px;line-height:1.65}
 .mini-app .btn{height:32px;padding:0 13px;font-size:12.5px}
 .empty{display:none;flex-direction:column;align-items:center;gap:14px;padding:56px 20px;border:1px dashed var(--line-hi);border-radius:18px;font-size:13.5px;line-height:1.6;color:var(--ink2);text-align:center}
 .only.nothing .empty{display:flex}
@@ -240,7 +241,7 @@ td .btn{height:30px;padding:0 12px;font-size:12.5px}
   .flt{position:static;gap:8px;padding:10px}.find{flex-basis:100%;height:40px}.find input{font-size:16px}.flt .seg{flex:1 1 auto}.flt .seg button{padding:0 7px}.flt .hbtn{flex:0 1 auto;height:34px}.cnt{flex:1}
   .rest .apps{padding:8px}.app.mini-app{grid-template-columns:40px minmax(0,1fr) auto;gap:0 10px;padding:11px 12px}.m-l,.m-t{display:contents}
   .m-l .ico{grid-row:1/3;width:40px;height:40px}.m-t .nm{grid-column:2;align-self:end}.m-t p{grid-column:2}.mini-app .btn{grid-area:1/3/3/4;align-self:center;height:32px;padding:0 11px 0 9px}
-  .m-s{grid-column:1/-1;grid-row:3;gap:0 10px;margin-top:6px}.m-r{grid-row:4;margin-top:5px;font-size:12px;line-height:1.55}.m-r .note{font-size:12.5px}
+  .m-s{grid-column:1/-1;grid-row:3;gap:0 10px;margin-top:6px}.m-r{grid-row:4;margin-top:7px}.m-r .tx{grid-template-columns:minmax(0,1fr)}
   .seg button{flex:1;padding:0 4px;height:30px}
   .pv{width:100vw;max-height:none;height:calc(100dvh - 28px);margin:28px 0 0;border-radius:24px 24px 0 0}.pv-h{padding-left:16px}.pv-b{padding:0 14px 16px}
   .x{display:none}td{padding-left:10px}td .btn{width:30px;padding:0;font-size:0;gap:0}
@@ -439,6 +440,11 @@ def arrange(picks, catalog):
     return rest + [(k, '', apps[k]) for k in forgotten], len(forgotten)
 
 
+def idea(p):
+    """What the idea is: "idea", or "fun" as earlier boards call it."""
+    return p.get('idea') if str(p.get('idea') or '').strip() else p.get('fun')
+
+
 def groups(picks):
     """The sections, or the older flat list as one section without a name."""
     if layered(picks):
@@ -468,7 +474,8 @@ def check(picks, facts, catalog=None):
         if not isinstance(picks.get(key), str) or not picks[key].strip():
             wrong.append('%s: missing text' % key)
     for i, p in enumerate(chosen, 1):
-        wrong += ['pick %d: "%s" is missing' % (i, k) for k in FIELDS if not str(p.get(k) or '').strip()]
+        named = 'fun' if 'fun' in p and 'idea' not in p else 'idea'                                     # say it in the words of the file
+        wrong += ['pick %d: "%s" is missing' % (i, named if k == 'fun' else k) for k in FIELDS if not str((idea(p) if k == 'fun' else p.get(k)) or '').strip()]
         app_id = store_id(p.get('id'))
         if app_id not in facts['apps']:
             wrong.append('pick %d: id %s is not in facts.json, run early-birds.py --check with it' % (i, p.get('id')))
@@ -497,6 +504,16 @@ def short(name):
 
 def single(text):
     return re.sub(r'^1 (\w+)s$', r'1 \1', text)
+
+
+def sentences(*parts):
+    """Chinese sentences in a row, each with one full stop and none said twice."""
+    out = ''
+    for x in parts:
+        x = re.sub(r'[\s。.，,；;]+$', '', x or '').strip()
+        if x and x not in out:
+            out += x + ('' if re.search(r'[。！？!?…][”’」』）)"]*$', x) else '。')
+    return out
 
 
 def icon(name):
@@ -578,7 +595,7 @@ def build(picks, facts, catalog=None):
 
     def card(n, p, a, early):
         name, key = short(a['name']), store_id(p['id'])
-        parts = ((w['soft' if early else 'hard'], p['worth']), (w['craft'], p['fun']), (w['cut'], p['why'])) if grouped else ((w['worth'], p['worth']), (w['fun'], p['fun']), (w['why'], p['why']))
+        parts = ((w['soft' if early else 'hard'], p['worth']), (w['craft'], idea(p)), (w['cut'], p['why'])) if grouped else ((w['idea'], idea(p)), (w['worth'], p['worth']), (w['why'], p['why']))
         shots = ''.join('<button type="button" class="shot" data-shot="%d" aria-label="%s">%s</button>' % (
             i, e(w['shot'].replace('%2$d', str(i + 1)).replace('%1$s', name) if '%1$s' in w['shot'] else w['shot'] % (name, i + 1)), image(url, 'im', w['broken']))
             for i, url in enumerate(u for u in (a.get('shots') or [])[:3] if safe(u)))
@@ -596,24 +613,37 @@ def build(picks, facts, catalog=None):
             format(a.get('ratings') or 0, ','), ' <small>+%s</small>' % format(a['rn'], ',') if a.get('rn') else '', e(age(a)), toggle('app', key, w['pick'], w['picked'])))
 
     def mini(n, key, note, a):
-        """A card of the full list: everything there is to scan, without a second look at the store."""
+        """A card of the full list: as one read closely, but for the reasons for this reader."""
         name, (platform, shop), link = short(a['name']), store(key, a), safe(a.get('url') or '')
         says = a.get('review') if lang == 'zh' else a.get('review_en') or a.get('review')
+        few, point = label(a), intro(a)
+        few = a.get('genre') or '' if lang == 'en' and few == a.get('about') else few               # the maker's own text is in the column: once is enough
+        parts = [(w['idea'], point, ''), (w['worth'], says, ' title="%s"' % e(w['review']))]
         figure = '<b>%s</b>' % e(w['month'] % money(a['revenue'])) if a.get('revenue') else e(w['most'] % money(a['cap']) if a.get('cap') else w['no_money'])
         strip = [figure, e(w['dl'] % amount(a['dl'])) if a.get('dl') else '',
                  e(w['rat'] % format(a['ratings'], ',')) + (' <em>%s</em>' % e(w['fresh'] % format(a['rn'], ',')) if a.get('rn') else '') if a.get('ratings') else e(w['no_rat']), e(w['launched'] % a['launched'])]
         links = '<a href="%s" target="_blank" rel="noopener">%s ↗</a>' % (e(page(key)), e(w['page'])) + ('<a href="%s" target="_blank" rel="noopener">%s ↗</a>' % (link, shop) if link else '')
         return ('<article class="app mini-app" id="app-%s" data-id="%s" data-os="%s" data-sc="%d"><div class="m-l">%s<div class="m-t"><div class="nm"><i>#%d</i><h3><a href="%s" target="_blank" rel="noopener" title="%s"><bdi>%s</bdi></a></h3><span class="tag os">%s</span>%s</div>'
                 '<p data-q>%s</p><div class="m-s">%s%s</div></div></div><div class="m-r">%s%s</div>%s</article>') % (
-            e(key), e(key), 'play' if platform == 'Android' else 'ios', a.get('score') or 0, face(dict(a, icon=thumb(a.get('icon')))), n, e(page(key)), e(a['name']), e(name), platform, badge(a), e(label(a)),
+            e(key), e(key), 'play' if platform == 'Android' else 'ios', a.get('score') or 0, face(dict(a, icon=thumb(a.get('icon')))), n, e(page(key)), e(a['name']), e(name), platform, badge(a), e(few),
             ''.join('<span>%s</span>' % x for x in strip if x), links, '<p class="note" data-q>%s</p>' % e(note) if note else '',
-            '<p class="rv"><b>%s</b><span data-q>%s</span></p>' % (e(w['review']), e(says)) if says else '', toggle('app', key, w['pick'], w['picked']))
+            '<div class="tx">%s</div>' % ''.join('<div%s><h4>%s</h4><p data-q>%s</p></div>' % (tip, e(h), e(t)) for h, t, tip in parts if t), toggle('app', key, w['pick'], w['picked']))
 
     def label(a):
         """What it is, in a few words and in the language of the page."""
         if lang == 'zh':
             return a.get('tagline') or a.get('zh') or a.get('genre') or ''
         return next((x for x in (a.get('about'), a.get('zh'), a.get('genre')) if x and not re.search(r'[\u4e00-\u9fff]', x)), '')
+
+    def intro(a):
+        """The idea behind it: what it does and the point of it, or what is known in the language of the page."""
+        hook = a.get('hook') or ''
+        if lang == 'zh':
+            return sentences(a.get('zh'), hook) if hook else sentences(a.get('zh') or a.get('tagline') or a['name'])
+        text = hook if hook and not re.search(r'[\u4e00-\u9fff]', hook) else label(a)
+        if text == a.get('about') and len(text) >= 160:                                             # catalog.json keeps the first 160 characters
+            text = re.sub(r'[\s.,;:!?–—-]*\s\S*$', '', text) + '…'
+        return '' if text == a.get('genre') else text.replace('**', '')                             # a category is no idea
 
     def bar(low):
         """Search and filters over the full list."""

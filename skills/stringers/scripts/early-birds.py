@@ -434,7 +434,7 @@ def catalog_entry(app, fact, filler, today):
     launched, estimate = (fact.get('releaseDate') or app['rel_day'])[:10], bool(v and not app.get('fl') and v not in filler)
     known = estimate and ratings(app, fact) >= MIN_RATINGS
     about = re.sub(r'\s+', ' ', fact.get('description') or '').strip()
-    return {'key': app['k'], 'store': 'play' if play else 'ios', 'name': fact.get('trackName') or app['n'], 'tagline': tagline(app), 'zh': app.get('zh') or '',
+    return {'key': app['k'], 'store': 'play' if play else 'ios', 'name': fact.get('trackName') or app['n'], 'tagline': tagline(app), 'zh': app.get('zh') or '', 'hook': app.get('hook') or '',
             'about': about[:160], 'score': app.get('sc'), 'launched': launched, 'days': days_since(launched, today), 'genre': fact.get('primaryGenreName') or app.get('cat') or '',
             'revenue': v if known else None, 'cap': v if v and app.get('fl') else None, 'thin': estimate and not known,
             'ratings': ratings(app, fact), 'rn': app.get('rn') or 0, 'stars': fact.get('averageUserRating') or None, 'dl': app.get('dl'),
@@ -451,7 +451,7 @@ def bird_line(app, c):
         'launched again: the library has it from %s' % app['rel_day'] if c['days'] > BIRD_AGE else '',
         'about %s a month' % money(c['revenue']) if c['revenue'] else 'at most %s a month' % money(c['cap']) if c['cap'] else 'revenue unknown',
         '%d ratings%s' % (c['ratings'], ' (+%d/30d)' % c['rn'] if c['rn'] else '') if c['ratings'] else 'no ratings yet',
-        'dl %s/mo' % thousands(c['dl']) if c['dl'] else '', '%.1f stars' % c['stars'] if c['stars'] else '', c['tagline'], review) if x)
+        'dl %s/mo' % thousands(c['dl']) if c['dl'] else '', '%.1f stars' % c['stars'] if c['stars'] else '', c['tagline'], c['hook'], review) if x)
 
 
 def write_all(data, pool, facts, filler, today, folder, min_score):
