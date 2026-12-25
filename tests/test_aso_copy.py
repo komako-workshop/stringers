@@ -164,7 +164,7 @@ class TestBuildAsoCopyBoard(unittest.TestCase):
                         {'name': 'Splitwise', 'ratings': 30482, 'released': '2011-08-24', 'category': 'Finance', 'icon': '', 'shots': []},
                     ],
                 }], f)
-            for lang, expected_title in (('zh', 'App Store ASO'), ('en', 'App Store ASO')):
+            for lang, expected_title in (('zh', 'ASO 关键词掘金'), ('en', 'App Store ASO')):
                 manifest = os.path.join(d, f'board-{lang}.json')
                 with open(manifest, 'w', encoding='utf-8') as f:
                     json.dump({

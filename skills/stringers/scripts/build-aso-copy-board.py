@@ -43,8 +43,8 @@ BRAND_SVG = (
 
 STRINGS = {
     'zh': {
-        'page_title': 'App Store ASO · {app} · Stringers',
-        'brand_sub': 'App Store ASO',
+        'page_title': 'ASO 关键词掘金 · {app} · Stringers',
+        'brand_sub': 'ASO 关键词掘金',
         'light': '浅色',
         'dark': '深色',
         'cancel': '取消',
@@ -114,8 +114,8 @@ STRINGS = {
         'ratings_unit': '评',
     },
     'en': {
-        'page_title': 'App Store ASO · {app} · Stringers',
-        'brand_sub': 'App Store ASO',
+        'page_title': 'ASO 关键词掘金 · {app} · Stringers',
+        'brand_sub': 'ASO 关键词掘金',
         'light': 'Light',
         'dark': 'Dark',
         'cancel': 'Cancel',
