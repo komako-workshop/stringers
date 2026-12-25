@@ -13,11 +13,12 @@ Apple is the default. **Pinned mobile design systems** (read the matching spec n
 
 Commit fully to the chosen system's navigation bar, surfaces, primary action, type weight and color discipline — never mix Apple's floating glass tab bar into Material 3, Uber Base or Wise. [../references/craft-floor.md](../references/craft-floor.md) and the one matching section of [../references/mobile-stacks.md](../references/mobile-stacks.md) come in at step 4. Skip the style picker in `design.md`: the user has already chosen.
 
-**Another brand named** (Linear, Craft, Notion, Aesop, Spotify, Airbnb … from the 300+ library): find its slug at `https://stringers.io/brands/index.md`, then
+**Another brand named** (Linear, Craft, Notion, Aesop, Spotify, Airbnb … from the 300+ library): find its slug and fetch its spec (`--lang en` for an English user):
 
 ```bash
-curl -fsS https://stringers.io/brands/md/<slug>.md -o /tmp/stringers-brand.md
-curl -fsS https://stringers.io/brands/refs-zh/<slug>.jpg -o /tmp/stringers-brand.jpg   # 4 example phone screens; Read it
+python3 <skill-dir>/scripts/stringers.py brands search "linear"
+python3 <skill-dir>/scripts/stringers.py brands get <slug> -o /tmp/stringers-brand.md
+python3 <skill-dir>/scripts/stringers.py brands ref <slug> -o /tmp/stringers-brand.jpg   # 4 example phone screens; Read it
 ```
 
 Take color, type, density, shape and signature parts from that file, and screen patterns, platform behavior and tap sizes from `apple-ios.md` §2 and §5. Borrow none of the example product's content. If the brand is not listed, say so and offer the nearest one. The library's `apple` card describes one particular app, so always use the pinned specs above when they match.

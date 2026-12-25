@@ -6,8 +6,13 @@ This command focuses strictly on **screenshots** — titles, subtitles, keywords
 
 ## Tools you have
 
-- **1,000-app Storefront Library** (`https://stringers.io/aso/aso_1000_slim.json`, `/en/aso/` in English; teardowns at `reports/<id>.md`; reference links at `https://stringers.io/aso/?app=<id>` or `/en/aso/?app=<id>`) — real high-revenue store pages and their Slide 1–3 images.
-- **`check_aso_keywords`** (optional, via `POST https://stringers.io/mcp/trial/call` or `/mcp/call` with `STRINGERS_API_KEY`, up to 5 terms/call) — returns Slide #1 thumbnails of the live top-3 search rivals so your cover stands out next to search neighbors.
+- **1,000-app Storefront Library** — real high-revenue store pages and their Slide 1–3 images (add `--lang en` when working in English):
+  ```bash
+  python3 <skill-dir>/scripts/stringers.py aso search "sleep" --cat health --limit 15   # id, revenue, tone, title, verdict
+  python3 <skill-dir>/scripts/stringers.py aso get <id>       # full teardown + reference link for the board
+  python3 <skill-dir>/scripts/stringers.py aso images <id>    # Slides 1–3 → /tmp/stringers-aso/refs/<id>/
+  ```
+- **`stringers.py aso keywords "term one,term two"`** (optional, up to 5 terms, one live call) — returns Slide #1 thumbnails of the live top-3 search rivals so your cover stands out next to search neighbors.
 - **`S/render-aso.py`** — renders `1290×2796` HTML slides to alpha-free 24-bit RGB PNGs and scales approved sets to `1206×2622` when needed.
 - **`S/build-aso-board.py`** — turns `app-store-listing/board.json` into a browsable offline board (`app-store-listing/board/index.html`) with an iPhone App Store preview modal, single-slide note capture, and copy-back Agent prompt.
 
@@ -18,7 +23,7 @@ This command focuses strictly on **screenshots** — titles, subtitles, keywords
    Read the project's theme and style files (`Theme.swift`, CSS tokens, app icon) and note its light/dark palette and heading font in `/tmp/stringers-aso/theme.md`. If the app is already live on the App Store, save its current store screenshots to `app-store-listing/current/` for preview comparison.
 
 2. **Pick six relevant references.**
-   Filter `aso_1000_slim.json` by category, job, and audience relevance first, then choose six visually distinct high-revenue storefronts, read their teardowns, and open their Slide 1–3 images:
+   Search by category, job, and audience relevance first (`aso search`), then choose six visually distinct high-revenue storefronts, read their teardowns (`aso get`), and open their Slide 1–3 images (`aso images`):
    - Aim for **4 closely relevant peers** (same category or audience) plus up to **2 tone-compatible cross-category inspirations**, so every set feels right at home for this app.
    - **2 on-brand sets + 4 reference-led styles:** `option-1` (the app's dark palette) and `option-2` (the app's light palette) use the colours and typography from `theme.md`, borrowing only layout craft from their references; `option-3` through `option-6` follow their reference's visual style.
 

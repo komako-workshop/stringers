@@ -27,8 +27,9 @@ SCANNER = os.path.join(SKILL, 'scripts', 'stringer-preflight')
 
 MIN_LINES, MAX_LINES = 60, 110       # one tool file: enough for a contract, too short to restate a track
 MAX_TOOL_BYTES = 8000
-MAX_ROUTING_LINES = 40               # the whole Tool Commands block in SKILL.md, heading and table included
-MAX_ROUTING_BYTES_PER_TOOL = 300     # one table row
+MAX_ROUTING_LINES = 15               # the whole Tool Commands block in SKILL.md: one line per stage, not per tool
+MAX_ROUTING_BYTES_PER_TOOL = 90      # one entry: `[/name](tools/name.md) a few words`
+MAX_SKILL_BYTES = 5500               # read in full on every trigger; 33 tools at ~70 bytes still fit
 LINK_RE = re.compile(r'\]\(([^)#\s]+)(?:#[^)]*)?\)')
 
 
@@ -46,6 +47,10 @@ def routing_block():
     return m.group(0) if m else ''
 
 
+def route(name):
+    return '[/%s](tools/%s.md)' % (name, name)
+
+
 def relative_links(path):
     return [t for t in LINK_RE.findall(read(path)) if not re.match(r'[a-z]+:', t)]
 
@@ -57,8 +62,11 @@ class TestToolRouting(unittest.TestCase):
 
     def test_skill_has_a_tool_commands_section_before_the_restraint_rules(self):
         self.assertTrue(self.block, 'SKILL.md has no "## Tool Commands" section')
-        self.assertLess(self.skill.index('## Routing'), self.skill.index('## Tool Commands'))
-        self.assertLess(self.skill.index('## Tool Commands'), self.skill.index('## Non-negotiable restraint'))
+        order = ['## Tool Commands', '## Data Warehouse & Live API', '## Non-negotiable restraint']
+        self.assertEqual(re.findall(r'^## .*$', self.skill, re.M), order)      # two layers and the restraint, nothing else
+
+    def test_skill_stays_small(self):
+        self.assertLessEqual(len(self.skill.encode('utf-8')), MAX_SKILL_BYTES)
 
     def test_first_tools_exist(self):
         for name in ('preflight', 'paywall', 'onboarding', 'pricing', 'validate',
@@ -71,12 +79,12 @@ class TestToolRouting(unittest.TestCase):
         routed = set(re.findall(r'\]\(tools/([a-z0-9-]+)\.md\)', self.block)) - {'README'}
         self.assertEqual(set(tool_names()), routed)
         for name in tool_names():
-            row = next((line for line in self.block.splitlines() if '(tools/%s.md)' % name in line), '')
-            self.assertIn('`/%s`' % name, row, 'the routing row for %s does not name its slash command' % name)
-            self.assertTrue(row.startswith('|'), 'route %s with a table row' % name)
+            self.assertIn(route(name), self.block, 'the entry for %s does not name its slash command' % name)
+            row = next(line for line in self.block.splitlines() if route(name) in line)
+            self.assertRegex(row, r'^- \*\*[^*]+:\*\* ', 'list %s under a stage' % name)
 
     def test_routing_covers_slash_commands_and_website_short_instructions(self):
-        for trigger in ('用 Stringers 的 /preflight', 'Use Stringers /paywall', '`/stringers paywall`', 'a command from the table below'):
+        for trigger in ('用 Stringers 的 /preflight', 'Use Stringers /paywall', '`/stringers paywall`', 'in their own words'):
             self.assertIn(trigger, self.block)
         self.assertIn('(tools/README.md)', self.block)
         self.assertRegex(self.block, r'read that one file')      # load one tool on demand, not the whole folder
@@ -84,10 +92,10 @@ class TestToolRouting(unittest.TestCase):
     def test_routing_block_stays_a_few_lines(self):
         lines = [line for line in self.block.splitlines() if line.strip()]
         self.assertLessEqual(len(lines), MAX_ROUTING_LINES)
-        rows = [line for line in lines if re.match(r'\| `/', line)]
-        self.assertEqual(len(rows), len(tool_names()))
-        for row in rows:
-            self.assertLessEqual(len(row.encode('utf-8')), MAX_ROUTING_BYTES_PER_TOOL, row[:60])
+        entries = [e for line in lines if line.startswith('- **') for e in line.split(':** ', 1)[1].split(' · ')]
+        self.assertEqual(len(entries), len(tool_names()))
+        for entry in entries:
+            self.assertLessEqual(len(entry.encode('utf-8')), MAX_ROUTING_BYTES_PER_TOOL, entry)
 
     def test_readme_index_lists_every_tool(self):
         index = read(os.path.join(TOOLS, 'README.md'))
@@ -153,6 +161,13 @@ class TestToolLinks(unittest.TestCase):
         for name in tool_names():
             refs = [t for t in relative_links(os.path.join(TOOLS, name + '.md')) if t.startswith('../references/')]
             self.assertTrue(refs, '%s.md does not point at a references/ track' % name)
+
+    def test_finalized_tools_fetch_stringers_data_through_the_cli(self):
+        # The other tools still carry raw URLs while they are being iterated on; move them here as they switch.
+        for name in ('screenshots', 'brand-style', 'preflight', 'privacy', 'appeal'):
+            text = read(os.path.join(TOOLS, name + '.md'))
+            self.assertNotRegex(text, r'curl[^\n]*stringers\.io', name)
+            self.assertNotRegex(text, r'stringers\.io/mcp', name)
 
     def test_skill_dir_paths_named_in_tools_exist(self):
         for name in tool_names():
@@ -270,7 +285,7 @@ class TestOnboardingToolContract(unittest.TestCase):
         self.text = read(os.path.join(TOOLS, 'onboarding.md'))
 
     def test_is_routed_by_slash_command_and_stringers_prefix(self):
-        self.assertIn('| `/onboarding` |', routing_block())
+        self.assertIn(route('onboarding'), routing_block())
 
     def test_reuses_the_flows_library_and_the_bundled_playbook_reader(self):
         self.assertIn('(../references/flows.md)', self.text)
@@ -536,16 +551,15 @@ class TestBrandStyleToolContract(unittest.TestCase):
         self.apple = read(os.path.join(SKILL, 'references', 'apple-ios.md'))
 
     def test_apple_is_the_default_and_its_spec_stays_in_the_reference(self):
-        self.assertIn('| `/brand-style` |', routing_block())
+        self.assertIn(route('brand-style'), routing_block())
         for link in ('(../references/apple-ios.md)', '(../references/craft-floor.md)', '(../references/mobile-stacks.md)'):
             self.assertIn(link, self.text)
         self.assertIn('Apple is the default', self.text)
         self.assertNotRegex(self.text, r'#[0-9A-Fa-f]{6}')      # values have one home: the reference or the brand's file
 
     def test_other_brands_come_from_the_public_library(self):
-        for url in ('https://stringers.io/brands/index.md', 'https://stringers.io/brands/md/<slug>.md',
-                    'https://stringers.io/brands/refs-zh/<slug>.jpg'):
-            self.assertIn(url, self.text)
+        for call in ('brands search "linear"', 'brands get <slug> -o', 'brands ref <slug> -o'):
+            self.assertIn('python3 <skill-dir>/scripts/stringers.py ' + call, self.text)
         self.assertIn('describes one particular app', self.text)      # the library's own apple card is not this spec
 
     def test_steps_come_in_contract_order(self):
@@ -619,6 +633,9 @@ class TestScreenshotsToolContract(unittest.TestCase):
     def test_reuses_the_aso_track_and_both_bundled_scripts(self):
         self.assertIn('(../references/aso.md)', self.text)
         self.assertIn('replaces its Step 4', self.text)
+        for call in ('aso search', 'aso get <id>', 'aso images <id>'):
+            self.assertIn('python3 <skill-dir>/scripts/stringers.py ' + call, self.text)
+        self.assertIn('stringers.py aso keywords', self.text)
         self.assertIn('<skill-dir>/scripts/render-aso.py', self.text)
         self.assertIn('<skill-dir>/scripts/build-aso-board.py', self.text)
         self.assertIn('--size 1206x2622', self.text)

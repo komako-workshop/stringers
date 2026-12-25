@@ -350,7 +350,9 @@ stringer plays
 
 This repository is the public access layer (docs, Claude Code plugin, Agent Skill, and CLIs). Data pipelines and backend services live privately.
 
-- [`skills/stringers/SKILL.md`](skills/stringers/SKILL.md) — unified 9-track routing skill:
+- [`skills/stringers/SKILL.md`](skills/stringers/SKILL.md) — the one Skill: tool commands first, then the data layer
+  - [`tools/`](skills/stringers/tools/README.md) — one file per tool command
+  - [`scripts/stringers.py`](skills/stringers/scripts/stringers.py) — zero-dependency CLI for every library and the live API ([`references/data-layer.md`](skills/stringers/references/data-layer.md))
   - [`references/design.md`](skills/stringers/references/design.md), [`craft-floor.md`](skills/stringers/references/craft-floor.md), [`mobile-stacks.md`](skills/stringers/references/mobile-stacks.md) — mobile UI design
   - [`references/motion.md`](skills/stringers/references/motion.md) — 100 on-device 60fps SwiftUI & Expo motions
   - [`references/flows.md`](skills/stringers/references/flows.md) — 160 real onboarding & paywall teardowns
