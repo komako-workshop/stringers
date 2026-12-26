@@ -2,17 +2,11 @@
 import json
 import os
 import re
-import subprocess
-import sys
-import tempfile
 import unittest
-import urllib.parse
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SKILL = os.path.join(ROOT, 'skills', 'stringers')
-TRACK = os.path.join(SKILL, 'references', 'design-skills.md')
 
-CARDS_URL = 'https://stringers.io/skills/data/skills-cards.tar.gz'
 BASE_ZH = 'https://stringers.io/skills/'
 BASE_EN = 'https://stringers.io/en/skills/'
 
@@ -22,35 +16,15 @@ def read(*parts):
         return f.read()
 
 
-def link_script():
-    """The python3 heredoc in design-skills.md that verifies slugs and prints the ?pick= link."""
-    return re.search(r"python3 - <<'PY'\n(.*?)\nPY\n", read('skills', 'stringers', 'references', 'design-skills.md'), re.S).group(1)
-
-
-def run_link_script(script, cards=('alpha', 'beta')):
-    with tempfile.TemporaryDirectory() as d:
-        os.mkdir(os.path.join(d, 'cards'))
-        for slug in cards:
-            with open(os.path.join(d, 'cards', slug + '.md'), 'w', encoding='utf-8') as f:
-                f.write('# ' + slug + '\n')
-        return subprocess.run([sys.executable, '-'], input=script, capture_output=True, text=True, cwd=d)
-
-
-def fill(script, lang='zh', pick='alpha,beta', reasons=('理由 A：「引号」& 100% #1', 'reason B / with spaces?'), tags='Next.js 15,React 19'):
-    script = re.sub(r'^LANG = .*$', lambda m: 'LANG = %r' % lang, script, flags=re.M)
-    script = re.sub(r'^P = .*$', lambda m: 'P = %r' % pick, script, flags=re.M)
-    script = re.sub(r'^W = \[.*?^\]', lambda m: 'W = %r' % list(reasons), script, flags=re.M | re.S)
-    return re.sub(r'^TAGS = .*$', lambda m: 'TAGS = %r' % tags, script, flags=re.M)
-
-
 class TestDesignSkillsTrackDoc(unittest.TestCase):
     def setUp(self):
         self.text = read('skills', 'stringers', 'references', 'design-skills.md')
 
-    def test_uses_the_production_data_and_board_urls(self):
-        self.assertIn('curl -fsSL ' + CARDS_URL, self.text)
-        self.assertIn('"%s"' % BASE_ZH, self.text)
-        self.assertIn('"%s"' % BASE_EN, self.text)
+    def test_reads_the_library_through_the_cli_only(self):
+        for raw in ('curl', 'skills-cards.tar.gz', '/tmp/stringers-skills', "<<'PY'", 'awk'):
+            self.assertNotIn(raw, self.text)
+        self.assertIn('python3 <skill-dir>/scripts/stringers.py', self.text)
+        self.assertIn('(../tools/pick-skill.md)', self.text)
 
     def test_no_temporary_demo_paths_ship_in_the_skill_or_readmes(self):
         files = [os.path.join(dp, n) for dp, _d, names in os.walk(SKILL) for n in names if n.endswith('.md')]
@@ -61,74 +35,19 @@ class TestDesignSkillsTrackDoc(unittest.TestCase):
             self.assertNotIn('/demo/', text, path)
             self.assertNotIn('beta-skills', text, path)
 
-    def test_every_stringers_url_in_the_track_is_a_production_skills_url(self):
-        urls = set(re.findall(r'https://stringers\.io[^\s`"<>)]*', self.text))
-        self.assertTrue(urls)
-        for url in urls:
-            self.assertTrue(url.startswith((BASE_ZH, BASE_EN)), url)
-
-    def test_keeps_the_verified_behaviors(self):
-        for needle in (
-            'Reply in the language the user wrote in',       # language follows the user
-            "'^- Keywords:.*(",                              # recall greps the Keywords line only
-            'index.tsv',                                     # joined against the tier-sorted master table
-            'with the Read tool',                            # 10-15 cards read in full
-            '`Stack`', '`License`', '`Flags`', '`## Avoid`',  # the four checks
-            'never pad',                                     # no hard-coded count
-            'os.path.isfile(f"cards/{x}.md")',               # slug existence check before the link
-            'excluded.md',
-            '**Do not run** `npx skills add`',               # advisor only
-            '**do not modify** any file in the user\'s project',
-        ):
+    def test_explains_every_card_field_flag_and_option(self):
+        for needle in ('`Tier`', '`Compare`', '`Stack`', '`License`', '`Flags`', '`Summary`', '`Best for` / `Avoid`',
+                       '需自备 API', '需付费生成素材', '需本地 Blender/GPU', '限 macOS', '需点名调用', '非商用/需授权',
+                       '`--stack`', '`--commercial`', '`--free`', '`--without`', 'excluded list'):
             self.assertIn(needle, self.text, needle)
-        self.assertRegex(self.text, r'10–15 Read calls')
-        self.assertNotRegex(self.text, r'(?i)\b(pick|recommend|shortlist)\s+(exactly\s+)?6–8\b')
 
-
-class TestDesignSkillsLinkScript(unittest.TestCase):
-    def setUp(self):
-        self.script = link_script()
-
-    def parse(self, out):
-        self.assertEqual(out.returncode, 0, out.stderr)
-        url = out.stdout.strip()
-        self.assertEqual(len(url.splitlines()), 1)
-        return url, urllib.parse.parse_qs(urllib.parse.urlsplit(url).query, strict_parsing=True)
-
-    def test_chinese_link_round_trips_every_field(self):
-        reasons = ('理由 A：「引号」& 100% #1', 'reason B / with spaces?')
-        url, qs = self.parse(run_link_script(fill(self.script, reasons=reasons)))
-        self.assertTrue(url.startswith(BASE_ZH + '?pick=alpha,beta&q='), url)
-        self.assertEqual(qs['pick'], ['alpha,beta'])
-        self.assertEqual(qs['w'][0].split('|'), list(reasons))
-        self.assertEqual(qs['tags'], ['Next.js 15,React 19'])
-        self.assertTrue(qs['q'][0] and qs['s'][0])
-        self.assertRegex(url.split('?', 1)[1], r'^[A-Za-z0-9%&=,._~-]+$')  # everything else is percent-encoded
-        self.assertNotIn('lang=', url)
-
-    def test_english_link_uses_the_en_board(self):
-        url, _qs = self.parse(run_link_script(fill(self.script, lang='en')))
-        self.assertTrue(url.startswith(BASE_EN + '?pick=alpha,beta&q='), url)
-
-    def test_empty_tags_are_omitted(self):
-        url, qs = self.parse(run_link_script(fill(self.script, tags='')))
-        self.assertNotIn('tags', qs)
-
-    def test_unknown_slug_prints_no_link(self):
-        out = run_link_script(fill(self.script, pick='alpha,made-up-skill'))
-        self.assertNotEqual(out.returncode, 0)
-        self.assertIn("MISSING: ['made-up-skill']", out.stderr)
-        self.assertEqual(out.stdout, '')
-
-    def test_reason_count_must_match_slug_count(self):
-        out = run_link_script(fill(self.script, reasons=('only one',)))
-        self.assertNotEqual(out.returncode, 0)
-        self.assertEqual(out.stdout, '')
-
-    def test_pipe_in_a_reason_is_rejected(self):
-        out = run_link_script(fill(self.script, reasons=('a | b', 'c')))
-        self.assertNotEqual(out.returncode, 0)
-        self.assertEqual(out.stdout, '')
+    def test_no_exact_library_size_is_written_down(self):
+        # The library grows every few days; an exact number is stale by the next release.
+        for path in ('README.md', 'README.zh-CN.md', '.claude-plugin/plugin.json', '.claude-plugin/marketplace.json',
+                     'skills/stringers/SKILL.md', 'skills/stringers/references/design-skills.md', 'skills/stringers/tools/pick-skill.md'):
+            text = read(*path.split('/'))
+            self.assertIn('1,000+', text, path)
+            self.assertNotRegex(text, r'\b(807|855|780|1031|1070)\b', path)
 
 
 class TestSkillRouting(unittest.TestCase):
@@ -156,7 +75,7 @@ class TestSkillRouting(unittest.TestCase):
     def test_description_triggers_the_design_skills_track(self):
         # The description stays lean (see test_audit_fixes): one English phrase and one Chinese anchor per track.
         self.assertIn('finding/comparing open-source design Skills', self.desc)
-        self.assertIn('807 tested', self.desc)
+        self.assertIn('1,000+ tested', self.desc)
         self.assertIn('挑设计 Skill', self.desc)
 
     def test_description_triggers_the_research_track(self):

@@ -10,7 +10,7 @@
     stringers.py playbooks grep "paywall pricing"         how-to guides with real figures: list | grep | read
     stringers.py motion search "confetti"                 60fps SwiftUI / Expo motions: search | get
     stringers.py ads search "sleep" --platform tiktok     promo-video teardowns: search | get (live)
-    stringers.py skills search "landing page"             tested open-source design Skills: search | get
+    stringers.py skills search "landing page"             tested open-source design Skills: search | get | excluded | board
     stringers.py market search "sleep sounds"             live data on ~520k apps: search | app | waves | feed | plays | sql | call ...
 
 Libraries are free static files: indexes are cached for 24 h in /tmp/stringers-cache (STRINGERS_CACHE_DIR overrides,
@@ -36,6 +36,7 @@ import tarfile
 import tempfile
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 
 BASE = (os.environ.get('STRINGERS_BASE_URL') or 'https://stringers.io').rstrip('/')
@@ -246,10 +247,11 @@ def compile_term(term):
         return re.compile(re.escape(term), re.I)
 
 
-def rank(rows, query, fields, repeat=0.0):
+def rank(rows, query, fields, repeat=0.0, boost=None):
     """Rows matching any term, best first; equal scores keep the index order (revenue, tier, ...).
 
-    `fields` = [(weight, row -> text)]. Rare terms count more; `repeat` adds a little for every further mention.
+    `fields` = [(weight, row -> text)]. Rare terms count more; `repeat` adds a little for every further mention;
+    `boost` (row -> factor) favours some rows among close matches.
     An unbroken Chinese phrase that matches nothing whole is cut into the longest pieces the index knows.
     """
     if not (query or '').strip():
@@ -272,6 +274,8 @@ def rank(rows, query, fields, repeat=0.0):
             scores = [s + share * idf * w for s, w in zip(scores, weights)]
         elif share == 1.0 and re.search('[%s]{3,}' % CJK, term):
             queue += [(piece, 0.4) for piece in cjk_pieces(term, texts)]
+    if boost:
+        scores = [s and s * boost(row) for s, row in zip(scores, rows)]
     order = sorted((i for i, s in enumerate(scores) if s > 0), key=lambda i: (-scores[i], i))
     return [rows[i] for i in order]
 
@@ -1121,32 +1125,217 @@ def card_line(card, label):
     return found.group(1).strip() if found else ''
 
 
+def card_section(card, heading):
+    found = re.search(r'^## %s\n(.*?)(?=^## |\Z)' % heading, card, re.M | re.S)
+    return [re.sub(r'^- ', '', line).strip() for line in found.group(1).splitlines() if line.strip()] if found else []
+
+
+STACK_ALIASES = {'nextjs': 'next.js', 'next': 'next.js', 'threejs': 'three.js', 'three': 'three.js', 'tailwindcss': 'tailwind',
+                 'reactnative': 'react-native', 'rn': 'react-native', 'swift': 'swiftui', 'uikit': 'swiftui', 'vue.js': 'vue',
+                 'vuejs': 'vue', 'react.js': 'react', 'reactjs': 'react', 'sveltekit': 'svelte'}
+STACK_ALSO = {'next.js': ('react',), 'nuxt': ('vue',), 'expo': ('react-native',), 'react-native': ('expo',)}
+WEB_FRAMEWORKS = {'react', 'next.js', 'vue', 'nuxt', 'svelte', 'astro'}
+APP_FRAMEWORKS = {'swiftui', 'react-native', 'expo', 'flutter'}
+WEB_NEUTRAL = {'web-any', 'html', 'css'}
+COMMERCIAL_OK = re.compile(r'(MIT|Apache-2\.0|ISC|BSD-[23]-Clause|0BSD|CC0-1\.0|CC-BY-\d\.\d|Unlicense)\b', re.I)
+
+
+def csv(value):
+    return [part.strip() for part in re.split('[,，]', value or '') if part.strip()]
+
+
+def fits_stack(tags, wanted):
+    """Can a project on `wanted` use a Skill tagged `tags`? One tied to other frameworks is out; a neutral one is in."""
+    wanted = {STACK_ALIASES.get(w, w) for w in wanted}
+    wanted |= {also for w in wanted for also in STACK_ALSO.get(w, ())}
+    frameworks = WEB_FRAMEWORKS | APP_FRAMEWORKS
+    mine, theirs = wanted & frameworks, tags & frameworks
+    if mine and theirs:
+        return bool(mine & theirs)
+    neutral = set()
+    if mine & WEB_FRAMEWORKS or wanted & WEB_NEUTRAL:
+        neutral |= WEB_NEUTRAL
+    if mine & APP_FRAMEWORKS:
+        neutral.add('mobile-any')
+    if 'swiftui' in mine:
+        neutral.add('ios')
+    return bool(tags & (wanted | neutral))
+
+
+def skills_filter(rows, args):
+    """The hard limits of a brief, applied before ranking."""
+    stack = {w.lower() for w in csv(args.stack)}
+    tiers = {w.upper() for w in csv(args.tier)}
+    drop = [w.lower() for w in csv(args.without)]
+    if tiers - {'S', 'A', 'B'}:
+        raise Failure('--tier takes S, A or B, e.g. --tier S,A')
+    kept = []
+    for row in rows:
+        if row['slug'] == 'stringers':         # this very Skill: whoever runs the search already has it
+            continue
+        tags, flags = {t.lower() for t in csv(row['stack'])}, card_line(row['card'], 'Flags')
+        if stack and not fits_stack(tags, stack):
+            continue
+        if tiers and row['tier'] not in tiers:
+            continue
+        if args.commercial and (not COMMERCIAL_OK.match(card_line(row['card'], 'License')) or '非商用' in flags):
+            continue
+        if args.free and (re.search('自备 API|付费', flags) or any(t.endswith('-gen-api') for t in tags)):
+            continue
+        if args.gpu60 and row['compare'] != 'gpu60':
+            continue
+        if any(d in tags or d in flags.lower() for d in drop):
+            continue
+        kept.append(row)
+    return kept
+
+
+def excluded_entries(text):
+    """[(slug, name, reason, whole entry)] of the Skills that were tested and turned down."""
+    entries = []
+    for entry in re.findall(r'^## .*?(?=^## |\Z)', text, re.M | re.S):
+        head = re.match(r'## (.*?)\s*\(`([^`]+)`\)', entry)
+        if head:
+            entries.append((head.group(2), head.group(1), card_line(entry, '为什么被排除'), entry.strip()))
+    return entries
+
+
+def squash(text):
+    return re.sub(r'[^a-z0-9%s]' % CJK, '', text.lower())
+
+
+def named_excluded(entries, query):
+    """Excluded Skills the query calls by name, however it is spaced ("super design" is superdesign)."""
+    words = re.findall(r'[a-z0-9%s]+' % CJK, query.lower())
+    runs = {''.join(words[i:j]) for i in range(len(words)) for j in range(i + 1, min(len(words), i + 7) + 1)}
+    return [e for e in entries if {squash(e[0]), squash(re.sub(r'\(.*?\)', '', e[1]))} & runs]
+
+
+REJECTED = '实测后不推荐安装 / Tested and NOT recommended:'
+
+
 def skills_search(args):
-    index, _excluded = skills_library(args.refresh)
-    rows = by_category(index, args.cat, 'cat')
+    index, excluded = skills_library(args.refresh)
+    named = named_excluded(excluded_entries(excluded), args.query)
+    for slug, _name, reason, _entry in named:
+        say('! %s: %s\n  %s\n  Full verdict and replacements: skills get %s\n' % (slug, REJECTED.rstrip(':'), reason, slug))
+    rows = skills_filter(by_category(index, args.cat, 'cat'), args)
     hits = rank(rows, args.query, [(3, lambda r: r['slug'].replace('-', ' ') + ' ' + r['card'].split('\n', 1)[0]),
-                                   (3, lambda r: card_line(r['card'], 'Keywords')), (1, lambda r: r['summary'] + ' ' + r['stack']),
-                                   (1, lambda r: r['cat'].replace('-', ' '))])
-    code = show(hits, len(index), args, 'Skill', lambda r: '%s  [%s · Tier %s · %s★ · %s]  %s\n   %s\n   避坑 / caveat: %s' % (
-        r['slug'], r['cat'], r['tier'], r['stars'], card_line(r['card'], 'License') or 'license unknown', r['stack'],
-        cut(r['summary'], 140), cut(r['caveat'], 140)))
+                                   (3, lambda r: card_line(r['card'], 'Keywords')),
+                                   (2, lambda r: ' '.join(card_section(r['card'], 'Best for'))),
+                                   (1, lambda r: r['summary'] + ' ' + r['stack']),
+                                   (1, lambda r: r['cat'].replace('-', ' '))],
+                boost=lambda r: {'S': 1.25, 'A': 1.12}.get(r['tier'], 1.0))
+    if named and not hits:
+        return 0
+
+    def line(row):
+        card, flags = row['card'], card_line(row['card'], 'Flags')
+        return '%s  [%s · Tier %s · %s★ · %s]  %s%s%s\n   %s\n   避坑 / avoid: %s' % (
+            row['slug'], row['cat'], row['tier'], row['stars'], card_line(card, 'License') or 'license unknown', row['stack'],
+            '' if flags in ('', 'none') else '  ⚑ ' + flags, '  · 60fps recording' if row['compare'] == 'gpu60' else '',
+            cut(' '.join(card_section(card, 'Summary')) or row['summary'], 100),
+            cut('；'.join(card_section(card, 'Avoid')) or row['caveat'], 80))
+    code = show(hits, len(index), args, 'Skill', line)
     if not code:
-        say('\nNext: skills get <slug> (test verdict, best for, avoid)')
+        say('\nNext: skills get <slug1,slug2,...> (test verdict, best for, avoid)')
     return code
 
 
 def skills_get(args):
-    slug = clean_slug(args.slug)
     rows, excluded = skills_library(args.refresh)
-    card = next((r['card'] for r in rows if r['slug'] == slug and r['card']), '')
-    if card:
-        say(card.strip())
+    cards = {r['slug']: r['card'] for r in rows if r['card']}
+    rejected = {e[0]: e[3] for e in excluded_entries(excluded)}
+    slugs = list(dict.fromkeys(clean_slug(s) for item in args.slugs for s in csv(item)))
+    if not slugs:
+        raise Failure('Give at least one slug from `skills search`.')
+    found = [cards[s].strip() if s in cards else REJECTED + '\n\n' + rejected[s] for s in slugs if s in cards or s in rejected]
+    if found:
+        say('\n\n---\n\n'.join(found))
+    unknown = [s for s in slugs if s not in cards and s not in rejected]
+    if unknown:
+        raise Failure('\n'.join(str(missing('Skill', s, list(cards) + list(rejected))) for s in unknown))
+    return 0
+
+
+def skills_excluded(args):
+    _rows, excluded = skills_library(args.refresh)
+    entries = excluded_entries(excluded)
+    hits = named_excluded(entries, args.query) or rank(entries, args.query, [(3, lambda e: e[0] + ' ' + e[1]), (1, lambda e: e[3])])
+    if not hits:
+        say('"%s" is not on the excluded list (%d entries).' % (args.query, len(entries)))
+        return 1
+    if len(hits) == 1:
+        say(REJECTED + '\n\n' + hits[0][3])
         return 0
-    entry = re.search(r'^## [^\n]*\(`%s`\).*?(?=^## |\Z)' % re.escape(slug), excluded, re.M | re.S)
-    if entry:
-        say('实测后不推荐安装 / Tested and NOT recommended:\n\n' + entry.group(0).strip())
-        return 0
-    raise missing('Skill', slug, [r['slug'] for r in rows])
+    say('%d of %d excluded Skills. %s' % (len(hits), len(entries), REJECTED))
+    for slug, _name, reason, _entry in hits:
+        say('- %s: %s' % (slug, reason))
+    return 0
+
+
+FACTS_EN = (('需自备 API', 'bring your own API key'), ('需付费生成素材', 'paid asset generation'), ('需本地 Blender/GPU', 'needs local Blender or a GPU'),
+            ('非商用/需授权', 'non-commercial, or ask for a license'), ('限 macOS', 'macOS only'), ('需点名调用', 'must be called by name'),
+            ('需要 GPU 加速', 'needs a GPU'), ('未检出', 'no license file found'), ('自定义协议', 'custom license, read it first'), ('、', ', '))
+
+
+def in_english(text):
+    """A License or Flags value for an English reader; the Chinese notes in brackets are left out."""
+    for zh, en in FACTS_EN:
+        text = text.replace(zh, en)
+    return re.sub(r'\([^)]*[%s][^)]*\)' % CJK, '', text).strip()
+
+
+BOARD_MAX = 12                                 # the page shows 12 cards and drops the rest without a word
+BOARD_TEXT = {'--title': 60, '--summary': 180, 'a reason': 140, 'a tag': 24}      # longer text is cut off on the page
+
+
+def board_text(value, label):
+    text = ' '.join((value or '').split())
+    if len(text) > BOARD_TEXT[label]:
+        raise Failure('%s is %d characters; the page shows %d. Shorten: %s' % (label, len(text), BOARD_TEXT[label], cut(text, 60)))
+    return text
+
+
+def skills_board(args):
+    """Check every pick against the library, then print the link and the facts to quote beside it."""
+    rows, excluded = skills_library(args.refresh)
+    known = {r['slug']: r for r in rows if r['card']}
+    rejected = {e[0]: e[2] for e in excluded_entries(excluded)}
+    picks, problems = {}, []
+    for item in args.pick:
+        slug, _, reason = item.partition('=')
+        slug, reason = slug.strip(), board_text(reason, 'a reason')
+        if slug in rejected:
+            problems.append('%s was tested and excluded (%s); pick a replacement from `skills get %s`.' % (slug, rejected[slug], slug))
+        elif slug not in known:
+            problems.append(str(missing('Skill', slug, list(known))))
+        elif slug in picks:
+            problems.append('%s is picked twice.' % slug)
+        elif not reason or '|' in reason:
+            problems.append('%s needs a reason without "|": --pick \'%s=why it fits this user\'' % (slug, slug))
+        else:
+            picks[slug] = reason
+    if len(args.pick) > BOARD_MAX:
+        problems.append('%d picks; the page shows at most %d.' % (len(args.pick), BOARD_MAX))
+    if problems:
+        raise Failure('No link made:\n' + '\n'.join('- ' + p for p in problems))
+    title, summary = board_text(args.title, '--title'), board_text(args.summary, '--summary')
+    tags = [board_text(t, 'a tag') for t in csv(args.tags)]
+    if not title or not summary:
+        raise Failure('--title and --summary need text.')
+    if len(tags) > 6:
+        raise Failure('%d tags; the page shows at most 6.' % len(tags))
+    fields = [('q', title), ('s', summary), ('w', '|'.join(picks.values()))] + ([('tags', ','.join(tags))] if tags else [])
+    say('%s%s/skills/?pick=%s&%s' % (BASE, prefix(args.lang), ','.join(picks),
+                                    '&'.join('%s=%s' % (k, urllib.parse.quote(v, safe='')) for k, v in fields)))
+    say('')
+    for n, slug in enumerate(picks, 1):
+        row, told = known[slug], in_english if args.lang == 'en' else str
+        flags, terms = told(card_line(row['card'], 'Flags')), told(card_line(row['card'], 'License'))
+        say('#%d %s · Tier %s · %s★ · %s%s' % (n, slug, row['tier'], row['stars'], terms or 'license unknown',
+                                              '' if flags in ('', 'none') else ' · ⚑ ' + flags))
+    return 0
 
 
 # ---------------------------------------------------------------- market (live)
@@ -1312,9 +1501,23 @@ def build_parser():
     command(ads, 'get', ads_get, 'print one teardown (one live call)', ('ad_id', {'help': 'ad_id from `ads search`'}), lang=True)
 
     skills = group('skills', 'open-source design Skills, each tested with and without')
-    command(skills, 'search', skills_search, 'search tested Skills, best tier first among equal matches', query, cat,
+    command(skills, 'search', skills_search, 'search tested Skills by the job; hard limits go in the options', query, cat,
+            ('--stack', {'metavar': 'A,B', 'help': "the project's stack, e.g. next.js,tailwind or swiftui: leaves out Skills tied to another framework"}),
+            ('--tier', {'metavar': 'S,A', 'help': 'only these test tiers (S, A, B)'}),
+            ('--commercial', {'action': 'store_true', 'help': 'only licenses that allow commercial use (MIT, Apache, BSD, ISC, CC0, CC-BY)'}),
+            ('--free', {'action': 'store_true', 'help': 'leave out Skills that need your own API key or paid generation'}),
+            ('--gpu60', {'action': 'store_true', 'help': 'only Skills with a 60fps recording on the site'}),
+            ('--without', {'metavar': 'A,B', 'help': 'leave out Skills whose stack or flags name these, e.g. blender,mcp'}),
             limit=10, refresh=True)
-    command(skills, 'get', skills_get, 'print one test card, or why a Skill was rejected', slug, refresh=True)
+    command(skills, 'get', skills_get, 'print test cards, or why a Skill was rejected',
+            ('slugs', {'nargs': '+', 'metavar': 'slug', 'help': 'one or more slugs, comma or space separated'}), refresh=True)
+    command(skills, 'excluded', skills_excluded, 'Skills tested and turned down, with the reason', query, refresh=True)
+    command(skills, 'board', skills_board, 'check the picks and print a stringers.io comparison link',
+            ('--title', {'required': True, 'help': 'the brief in one line (60 characters at most)'}),
+            ('--summary', {'required': True, 'help': 'which to install first and how to choose among the rest (180 at most)'}),
+            ('--pick', {'required': True, 'action': 'append', 'metavar': 'SLUG=REASON',
+                        'help': 'one per Skill, best first, up to 12; the reason is 140 characters at most'}),
+            ('--tags', {'default': '', 'help': 'up to 6 short comma-separated labels, e.g. "Next.js 15,Tailwind"'}), lang=True, refresh=True)
 
     market = group('market', 'live data on ~520k apps; each command is one live call')
     command(market, 'call', market_call, 'call any live tool by name', ('tool', {'help': 'e.g. search_apps, get_app, list_waves'}),

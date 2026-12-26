@@ -27,7 +27,7 @@ mkdir -p ~/.config/stringers && chmod 700 ~/.config/stringers && (umask 077; rea
 | Playbooks | `playbooks grep "付费墙 paywall"` · `playbooks read <slug> [--section "…"]` · `playbooks list` | [research.md](research.md) |
 | Motion | `motion search "confetti"` · `motion get <slug>` (saves SwiftUI / Expo source and a still) | [motion.md](motion.md) |
 | Promo videos | `ads search "sleep" --platform tiktok --boost-only` · `ads get <ad_id>` (live) | [ads.md](ads.md) |
-| Design Skills | `skills search "landing page" --cat ui-web` · `skills get <slug>` | [design-skills.md](design-skills.md) |
+| Design Skills | `skills search "landing page" --stack next.js --commercial --free` · `skills get <slug1,slug2>` · `skills excluded [name]` · `skills board --title … --summary … --pick slug=reason` | [design-skills.md](design-skills.md) · [/pick-skill](../tools/pick-skill.md) |
 | App market | `market search "sleep sounds" --rev-min 10000` · `market app <key or store link>` · `market waves` · `market wave <key>` · `market early` · `market feed` · `market plays` (live) | [market.md](market.md) |
 | App market, key needed | `market reviews <key> …` · `market compare <key> <key>` · `market sql "select …"` | [market.md](market.md) |
 | Any live tool | `market call <tool> '{"arg": "value"}'` | [market.md](market.md) |

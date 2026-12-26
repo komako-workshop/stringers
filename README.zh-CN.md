@@ -67,7 +67,7 @@ AI 写代码已经足够快，它真正缺的是**真实移动端的审美品味
        ▼
   05 商店页 & ASO      06 过审提审          07 视频起量          + 设计 Skill 库
 ┌──────────────┐    ┌──────────────┐    ┌──────────────┐    ┌──────────────┐
-│ 1,000 款美区 │    │   26 条规则  │    │  817 条常青  │    │  807 个同题  │
+│ 1,000 款美区 │    │   26 条规则  │    │  817 条常青  │    │ 1,000+ 同题  │
 │  商店页 ASO  │───▶│  离线扫描器  │───▶│  推广视频 +  │  + │ 实测开源设计 │
 │ 1290×2796 图 │    │ + 提交拦截钩 │    │  26 张打法卡 │    │ Skill 对比页 │
 └──────────────┘    └──────────────┘    └──────────────┘    └──────────────┘
@@ -86,7 +86,7 @@ AI 写代码已经足够快，它真正缺的是**真实移动端的审美品味
 | **视频推广（社媒 + 广告）** | 1,140 条近一年赚钱新品 TikTok / Reels 社媒爆款（964 视频 + 176 图文轮播）+ 817 条连投 60–865 天常青 Meta 广告，全附深度逐秒/逐张 `.md` 拆解与原片 | Skill 全量免费 | [研究 1,957 条素材](https://stringers.io/ads/) |
 | **商店页设计 & ASO** | 1,000 款美国高收入非游戏 iOS 商店页（24 品类）：真实 30 字标题/副标题、6.5"–6.9" 完整截图、逐屏 `.md` 拆解、22 张打法卡、`?pick=` 截图方向对比板与 `1290×2796` 出图 | Skill 全量免费 | [浏览 1,000 款商店页](https://stringers.io/aso/) |
 | **App Store 过审预检** | 零依赖 Python 单文件确定性扫描器（`stringer-preflight`）：26 条拒审规则、`文件:行号` + 苹果条款 + PreToolUse 提交拦截钩子 | 100% 免费 & 离线 | [了解过审预检](https://stringers.io/preflight/) |
-| **开源设计 Skill 库** | 807 个开源设计 Skill（UI、动效、视频、PPT、架构图）同题实测「装 vs 不装」：780 张实测卡片、27 个踩雷排除项，按需求筛出带专属推荐理由的 `?pick=` 对比页（[GitHub 每日榜单](https://github.com/komako-workshop/awesome-tested-design-skills)） | Skill 全量免费 | [对比 807 个设计 Skill](https://stringers.io/skills/) |
+| **开源设计 Skill 库** | 1,000+ 个开源设计 Skill（UI、动效、视频、PPT、架构图）同题实测「装 vs 不装」：实测卡片加踩雷排除清单，按需求筛出带专属推荐理由的 `?pick=` 对比页（[GitHub 每日榜单](https://github.com/komako-workshop/awesome-tested-design-skills)） | Skill 全量免费 | [对比 1,000+ 个设计 Skill](https://stringers.io/skills/) |
 | **实战指南** | 54 篇中英双语实战指南，分 6 大板块：选品与竞品拆解、产品设计、变现与付费墙、获客与增长、过审合规与运营、热门赛道切入指南（16 条赛道）；每篇基于 Stringers 真实数据给出可照做的步骤，并附可直接交给 AI 助手代跑的指令；自带零依赖 `research.py grep` / `read` 脚本，按 7 列 `index.tsv` 索引检索 | Skill 全量免费，免 API Key | [阅读 54 篇指南](https://stringers.io/playbooks/) |
 | **52 万 App 商业情报** | 收入、下载、7 日增速、430+ 热门赛道、300+ 早鸟独苗、1,241 万评论、四平台买量、DuckDB SQL 与可分享清单板 | 免登录实时试查 → 30 秒免费领 API Key | [免费领 API Key](https://stringers.io/start.html#key) |
 
@@ -361,7 +361,7 @@ stringer plays
   - [`references/research.md`](skills/stringers/references/research.md) — 54 篇实战指南 + [`scripts/research.py`](skills/stringers/scripts/research.py)（`grep` 检索 7 列索引、`read` 读单篇）
   - [`references/market.md`](skills/stringers/references/market.md) — 52 万 App 商业情报与免登录试查
   - [`references/preflight.md`](skills/stringers/references/preflight.md) — App Store 过审预检、Review Notes 与拒审申诉
-  - [`references/design-skills.md`](skills/stringers/references/design-skills.md) — 807 个同题实测开源设计 Skill 与 `?pick=` 顾问对比页
+  - [`references/design-skills.md`](skills/stringers/references/design-skills.md) — 1,000+ 个同题实测开源设计 Skill 与 `?pick=` 顾问对比页
 - [`cli/stringer-preflight`](cli/stringer-preflight) — 离线过审预检扫描器与拦截钩子；[`tests/test_preflight.py`](tests/test_preflight.py) 回归测试（`python3 -m unittest discover -s tests -v`）
 - [`cli/stringer`](cli/stringer) — 商业情报单文件命令行（`STRINGERS_API_KEY`）
 

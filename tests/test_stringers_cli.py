@@ -14,6 +14,7 @@ import tempfile
 import threading
 import time
 import unittest
+import urllib.parse
 from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -52,7 +53,7 @@ def skills_archive():
                          ('slide-maker', 'A', 'print', '1k', 'image', 'web-any', 'Makes slides', 'none')),
         'excluded.md': '# list\n\n## Old Kit (`old-kit`)\n- 为什么被排除: archived\n\n## Other (`other`)\n- x\n',
         'cards/paper-shaders.md': card,
-        'cards/slide-maker.md': '# Slide Maker (`slide-maker`)\n- Keywords: slides, PPT\n',
+        'cards/slide-maker.md': '# Slide Maker (`slide-maker`)\n- Flags: 需自备 API\n- Keywords: slides, PPT\n',
     }
     out = io.BytesIO()
     with tarfile.open(fileobj=out, mode='w:gz') as tar:
@@ -484,6 +485,83 @@ class TestLibraries(CliCase):
         self.assertIn('NOT recommended', rejected)
         self.assertNotIn('Other', rejected)
         self.run_cli('skills', 'get', 'made-up-skill', code=2)
+
+    def test_skills_search_names_an_excluded_skill_however_it_is_spaced(self):
+        for query in ('old-kit', 'is Old Kit any good', 'oldkit'):
+            self.assertIn('! old-kit: ', self.run_cli('skills', 'search', query), query)
+        self.assertNotIn('!', self.run_cli('skills', 'search', 'slides'))
+        self.run_cli('skills', 'search', 'kitten', code=1)
+
+    def test_skills_hard_limits(self):
+        self.assertNotIn('paper-shaders', self.run_cli('skills', 'search', '--stack', 'vue'))         # a React Skill
+        self.assertIn('slide-maker', self.run_cli('skills', 'search', '--stack', 'vue'))              # web-any fits any web stack
+        self.assertIn('paper-shaders', self.run_cli('skills', 'search', '--stack', 'NextJS,tailwind'))
+        self.run_cli('skills', 'search', '--stack', 'swiftui', code=1)
+        self.assertNotIn('slide-maker', self.run_cli('skills', 'search', '--commercial'))             # no license on its card
+        self.assertNotIn('slide-maker', self.run_cli('skills', 'search', '--free'))                   # needs an API key
+        self.assertNotIn('slide-maker', self.run_cli('skills', 'search', '--gpu60'))
+        self.assertNotIn('paper-shaders', self.run_cli('skills', 'search', '--tier', 'a'))
+        self.assertNotIn('paper-shaders', self.run_cli('skills', 'search', '--without', 'react'))
+        self.run_cli('skills', 'search', '--tier', 'Z', code=2)
+
+    def test_skills_stack_and_license_rules(self):
+        fits = lambda tags, stack: self.cli.fits_stack(set(tags.split()), set(stack.split()))
+        for tags, stack in (('react tailwind', 'next.js'), ('web-any', 'react'), ('html css', 'svelte'), ('ios', 'swiftui'),
+                            ('mobile-any', 'flutter'), ('expo', 'react-native'), ('react remotion', 'remotion'), ('pptx', 'pptx')):
+            self.assertTrue(fits(tags, stack), (tags, stack))
+        for tags, stack in (('vue tailwind', 'react tailwind'), ('react', 'swiftui'), ('swiftui ios', 'expo'), ('web-any', 'swiftui'),
+                            ('react', 'react-native'), ('pptx', 'react')):
+            self.assertFalse(fits(tags, stack), (tags, stack))
+        for name in ('MIT', 'Apache-2.0', 'BSD-3-Clause', 'CC-BY-4.0', 'CC0-1.0'):
+            self.assertTrue(self.cli.COMMERCIAL_OK.match(name), name)
+        for name in ('AGPL-3.0', 'GPL-3.0', 'CC-BY-NC-4.0', 'CC-BY-SA-4.0', '未检出', '自定义协议(实测报告记为 MIT)', ''):
+            self.assertFalse(self.cli.COMMERCIAL_OK.match(name), name)
+
+    def test_skills_get_takes_several_and_reports_the_unknown_one(self):
+        out = self.run_cli('skills', 'get', 'paper-shaders,slide-maker', 'old-kit')
+        for part in ('# Paper Shaders', '# Slide Maker', 'NOT recommended', 'archived'):
+            self.assertIn(part, out)
+        out = self.run_cli('skills', 'get', 'paper-shaders,slide-makr', code=2)
+        self.assertIn('# Paper Shaders', out)
+        self.assertIn('Did you mean: slide-maker?', out)
+
+    def test_skills_excluded_lists_and_looks_up(self):
+        out = self.run_cli('skills', 'excluded')
+        self.assertIn('2 of 2 excluded', out)
+        self.assertIn('- old-kit: archived', out)
+        self.assertIn('为什么被排除: archived', self.run_cli('skills', 'excluded', 'old kit'))
+        self.run_cli('skills', 'excluded', 'paper-shaders', code=1)
+
+    def board(self, *argv, code=0):
+        return self.run_cli('skills', 'board', '--title', '给 SaaS 做落地页', '--summary', '先装 #1，再叠 #2。', *argv, code=code)
+
+    def test_skills_board_link_round_trips_every_field(self):
+        reasons = ('理由 A：「引号」& 100% #1 a=b', 'reason B / with spaces?')
+        out = self.board('--pick', 'slide-maker=' + reasons[0], '--pick', 'paper-shaders=' + reasons[1], '--tags', 'Next.js 15,React 19')
+        url = out.splitlines()[0]
+        self.assertTrue(url.startswith(self.cli.BASE + '/skills/?pick=slide-maker,paper-shaders&q='), url)
+        self.assertRegex(url.split('?', 1)[1], r'^[A-Za-z0-9%&=,._~-]+$')
+        fields = urllib.parse.parse_qs(urllib.parse.urlsplit(url).query, strict_parsing=True)
+        self.assertEqual(fields['w'][0].split('|'), list(reasons))
+        self.assertEqual((fields['q'], fields['s'], fields['tags']), (['给 SaaS 做落地页'], ['先装 #1，再叠 #2。'], ['Next.js 15,React 19']))
+        self.assertIn('#2 paper-shaders · Tier S · 2k★ · MIT', out)
+        english = self.board('--pick', 'slide-maker=x', '--lang', 'en').splitlines()[0]
+        self.assertTrue(english.startswith(self.cli.BASE + '/en/skills/?pick=slide-maker&q='), english)
+        self.assertNotIn('tags=', english)
+        facts = self.board('--pick', 'slide-maker=x', '--lang', 'en').split('\n\n', 1)[1]
+        self.assertIn('bring your own API key', facts)
+        self.assertEqual(self.cli.in_english('未检出(仓库根目录无标准 LICENSE,商用前须自查)'), 'no license file found')
+        self.assertEqual(self.cli.in_english('AGPL-3.0(copyleft,商用须开源衍生作)'), 'AGPL-3.0')
+
+    def test_skills_board_refuses_what_the_page_would_drop_or_cut(self):
+        for picks, why in ((['old-kit=x'], 'was tested and excluded (archived)'), (['made-up=x'], 'No Skill "made-up"'),
+                           (['slide-maker'], 'needs a reason'), (['slide-maker=a|b'], 'needs a reason'),
+                           (['slide-maker=a', 'slide-maker=b'], 'picked twice'), (['slide-maker=' + 'x' * 141], '141 characters'),
+                           (['slide-maker=x'] * 13, 'at most 12')):
+            out = self.board(*[a for p in picks for a in ('--pick', p)], code=2)
+            self.assertIn(why, out)
+            self.assertNotIn('?pick=', out)
+        self.assertIn('at most 6', self.board('--pick', 'slide-maker=x', '--tags', 'a,b,c,d,e,f,g', code=2))
 
     def test_pricing_search_benchmarks_and_categories(self):
         out = self.run_cli('pricing', 'search', 'fitness')

@@ -77,7 +77,7 @@ class TestToolRouting(unittest.TestCase):
     def test_first_tools_exist(self):
         for name in ('preflight', 'paywall', 'onboarding', 'pricing', 'validate',
                      'ui-inspire', 'brand-style', 'aso', 'screenshots', 'icon', 'motion', 'appeal', 'privacy',
-                     'early-birds'):
+                     'early-birds', 'pick-skill'):
             self.assertIn(name, tool_names())
         for folded in ('review-notes', 'security-audit', 'de-slop'):
             self.assertNotIn(folded, tool_names())
@@ -171,7 +171,8 @@ class TestToolLinks(unittest.TestCase):
 
     def test_finalized_tools_fetch_stringers_data_through_the_cli(self):
         # The other tools still carry raw URLs while they are being iterated on; move them here as they switch.
-        for name in ('aso', 'screenshots', 'brand-style', 'ui-inspire', 'preflight', 'privacy', 'appeal', 'paywall', 'onboarding', 'early-birds', 'pricing'):
+        for name in ('aso', 'screenshots', 'brand-style', 'ui-inspire', 'preflight', 'privacy', 'appeal', 'paywall', 'onboarding', 'early-birds', 'pricing',
+                     'pick-skill'):
             text = read(os.path.join(TOOLS, name + '.md'))
             self.assertNotRegex(text, r'curl[^\n]*stringers\.io', name)
             self.assertNotRegex(text, r'stringers\.io/mcp', name)
@@ -245,6 +246,31 @@ class TestPreflightToolContract(unittest.TestCase):
 
     def test_never_rewrites_ui_or_payment_architecture(self):
         self.assertRegex(self.text, r'redesign, a new navigation structure, or a payment-provider migration plan is not')
+
+
+class TestPickSkillToolContract(unittest.TestCase):
+    def setUp(self):
+        self.text = read(os.path.join(TOOLS, 'pick-skill.md'))
+
+    def test_reuses_the_track_and_the_cli(self):
+        self.assertIn('(../references/design-skills.md)', self.text)
+        for command in ('S skills search', 'S skills get', 'S skills excluded', 'S skills board'):
+            self.assertIn(command, self.text)
+
+    def test_every_option_shown_is_one_the_cli_has(self):
+        cli = read(os.path.join(SKILL, 'scripts', 'stringers.py'))
+        ours = self.text.split('## Round 2', 1)[0]             # Round 2 also shows the `npx skills` installer
+        options = set(re.findall(r'(?<![\w-])--[a-z0-9]+', ours))
+        self.assertTrue({'--stack', '--commercial', '--free', '--gpu60', '--pick', '--title', '--summary', '--tags'} <= options)
+        for option in options:
+            self.assertIn("'%s'" % option, cli)
+
+    def test_compares_first_and_installs_only_the_choice(self):
+        first, second = self.text.split('## Round 1', 1)[1].split('## Round 2', 1)
+        self.assertIn('Nothing is installed and no project file changes', first)
+        self.assertIn('Install', second)
+        for case in ('**Excluded:**', '**In the library:**', '**Neither:**'):
+            self.assertIn(case, first)
 
 
 class TestPaywallToolContract(unittest.TestCase):
