@@ -90,6 +90,39 @@ STRINGS = {
     },
 }
 
+TOOL_OVERRIDES = {
+    'de-slop': {
+        'zh': {
+            'page_title': '/de-slop 原创视觉方案看板 · Stringers',
+            'brand_sub': '/de-slop 原创视觉方案看板',
+            'heading': '挑一套原创视觉方向',
+            'subtitle_tpl': '{app} · {sub} · {count} 套围绕产品原创的视觉方向，每套按你的真实界面做出 {screens} 屏可交互预览，点中一套直接复制发回给 Agent 一次改好',
+            'subtitle_no_sub': '{app} · {count} 套围绕产品原创的视觉方向，每套按你的真实界面做出 {screens} 屏可交互预览，点中一套直接复制发回给 Agent 一次改好',
+            'source': '核心母题与气质',
+            'toast_tpl': '已复制方案 {n}，粘给你的 Agent 即可写进 DESIGN.md 并一次改好',
+            'default_cmd_noslug_tpl': '用方案 {n}（{name}）写进 DESIGN.md 并一次性重构当前项目的全部界面',
+            'more_heading': '这 {count} 套原创还没戳中？',
+            'more_desc_all': '也可以直接逛 Stringers 452 套实拍 iOS 风格库（或切到 /ui-inspire），看中哪套把 slug 发回来就行。',
+            'more_btn_all': '逛 452 套实拍风格库 →',
+            'default_footnote': '以上仅为隔离试穿预览，原项目未改动；选定后将把这套原创规范写进 DESIGN.md，再重构视觉层并完整保留原有功能与数据。',
+        },
+        'en': {
+            'page_title': '/de-slop Original Look Board · Stringers',
+            'brand_sub': '/de-slop original look board',
+            'heading': 'Pick an original look',
+            'subtitle_tpl': '{app} · {sub} · {count} original visual directions crafted for this app, each shown across {screens} real interactive screens — copy one to rebuild in one shot',
+            'subtitle_no_sub': '{app} · {count} original visual directions crafted for this app, each shown across {screens} real interactive screens — copy one to rebuild in one shot',
+            'source': 'Signature motif & craft',
+            'toast_tpl': 'Copied Option {n} — paste back to your Agent to write DESIGN.md and rebuild',
+            'default_cmd_noslug_tpl': 'Use Option {n} ({name}) to write DESIGN.md and rebuild this app\'s UI in one shot.',
+            'more_heading': 'None of these {count} original directions quite right?',
+            'more_desc_all': 'Prefer a proven ready-made look? Browse all 452 iOS Simulator-rendered styles on stringers.io (or switch to /ui-inspire) and reply with any slug.',
+            'more_btn_all': 'Browse 452 iOS styles →',
+            'default_footnote': 'These are isolated previews built from your app — project files stay untouched until you pick one.',
+        },
+    },
+}
+
 BRAND_SVG = (
     '<svg width="26" height="26" viewBox="0 0 200 200" stroke="none" aria-hidden="true">'
     '<rect width="200" height="200" rx="45" fill="#0A0A0B"/>'
@@ -179,6 +212,7 @@ svg{display:block;flex:none;fill:none;stroke:currentColor;stroke-linecap:round;s
 .sw code{font-family:var(--mono);font-size:11.5px;color:var(--ink)}
 .src-box{padding-top:16px;border-top:1px solid var(--line)}
 .src-slug{margin-top:6px;font-family:var(--mono);font-size:13.5px;font-weight:600;color:var(--ink)}
+.src-motif{margin-top:6px;font-size:14.5px;line-height:1.45;font-weight:650;color:var(--ink)}
 .src-traits{font-size:13px;color:var(--ink2);margin-top:3px;line-height:1.5}
 .src-link{display:inline-block;margin-top:6px;font-size:13px;font-weight:550;color:var(--up)}
 .src-link:hover{text-decoration:underline}
@@ -324,12 +358,16 @@ def build_board(manifest_path, out_dir=None):
         data = json.load(f)
 
     lang = 'en' if str(data.get('lang', 'zh')).lower().startswith('en') else 'zh'
-    S = STRINGS[lang]
+    tool = str(data.get('tool') or 'ui-inspire').strip().lower()
+    S = dict(STRINGS[lang])
+    if tool in TOOL_OVERRIDES and lang in TOOL_OVERRIDES[tool]:
+        S.update(TOOL_OVERRIDES[tool][lang])
     html_lang = 'en' if lang == 'en' else 'zh-CN'
 
     app = data.get('app') or {}
     app_name = str(app.get('name') or 'App').strip()
     app_sub = str(app.get('subtitle') or '').strip()
+    heading = str(data.get('heading') or S['heading']).strip()
     options = data.get('options') or []
     if not options:
         raise ValueError('board.json must contain a non-empty "options" array')
@@ -448,14 +486,22 @@ def build_board(manifest_path, out_dir=None):
         num_label = f'<b>{n:02d}</b> / {total:02d}'
 
         palette_html = render_swatches(opt.get('palette') or opt.get('colors') or [])
+        motif = str(opt.get('motif') or opt.get('concept') or '').strip()
         source_bits = []
         if slug:
             source_bits.append(f'<div class="src-slug">{html_mod.escape(slug)}</div>')
+        elif motif:
+            source_bits.append(f'<div class="src-motif">{html_mod.escape(motif)}</div>')
         if traits:
             source_bits.append(f'<div class="src-traits">{html_mod.escape(traits)}</div>')
         if slug:
             ref_url = f'{gallery_base}?s={html_mod.escape(slug)}'
             source_bits.append(f'<a class="src-link" href="{ref_url}" target="_blank" rel="noopener">{html_mod.escape(S["view_ref"])}</a>')
+
+        src_box_html = (
+            f'<div class="src-box"><div class="nh">{html_mod.escape(S["source"])}</div>{"".join(source_bits)}</div>'
+            if source_bits else ''
+        )
 
         articles.append(
             f'<article class="set" data-n="{n}" aria-labelledby="h{n}">'
@@ -470,7 +516,7 @@ def build_board(manifest_path, out_dir=None):
             f'<div class="notes">'
             f'<div class="mt-block">'
             f'<div><div class="nh">{html_mod.escape(S["palette"])}</div>{palette_html}</div>'
-            f'<div class="src-box"><div class="nh">{html_mod.escape(S["source"])}</div>{"".join(source_bits)}</div>'
+            f'{src_box_html}'
             f'</div>'
             f'<div><h3 class="nh">{html_mod.escape(S["reasons"])}</h3><ol class="why">{"".join(reasons_html)}</ol></div>'
             f'</div>'
@@ -523,11 +569,11 @@ def build_board(manifest_path, out_dir=None):
 <main class="wrap">
   <div class="brand"><a href="https://stringers.io/" target="_blank" rel="noopener">{BRAND_SVG}<b>Stringers</b></a><em>·</em><span>{html_mod.escape(S['brand_sub'])}</span></div>
   <header class="hd">
-    <h1>{html_mod.escape(S['heading'])}</h1>
+    <h1>{html_mod.escape(heading)}</h1>
     <p>{html_mod.escape(subtitle)}</p>
   </header>
   {before_html}
-  <section class="sets" aria-label="{html_mod.escape(S['heading'])}">
+  <section class="sets" aria-label="{html_mod.escape(heading)}">
     {"".join(articles)}
   </section>
   <aside class="more" aria-label="{html_mod.escape(S['more_heading'].format(count=total))}">

@@ -77,10 +77,10 @@ class TestToolRouting(unittest.TestCase):
 
     def test_first_tools_exist(self):
         for name in ('preflight', 'paywall', 'onboarding', 'pricing', 'validate',
-                     'ui-inspire', 'brand-style', 'aso', 'screenshots', 'icon', 'motion', 'appeal', 'privacy',
+                     'de-slop', 'ui-inspire', 'brand-style', 'aso', 'screenshots', 'icon', 'motion', 'appeal', 'privacy',
                      'early-birds', 'waves', 'pick-skill'):
             self.assertIn(name, tool_names())
-        for folded in ('review-notes', 'security-audit', 'de-slop'):
+        for folded in ('review-notes', 'security-audit'):
             self.assertNotIn(folded, tool_names())
 
     def test_every_tool_file_is_routed_and_every_route_resolves(self):
@@ -172,7 +172,7 @@ class TestToolLinks(unittest.TestCase):
 
     def test_finalized_tools_fetch_stringers_data_through_the_cli(self):
         # The other tools still carry raw URLs while they are being iterated on; move them here as they switch.
-        for name in ('aso', 'screenshots', 'brand-style', 'ui-inspire', 'preflight', 'privacy', 'appeal', 'paywall', 'onboarding', 'early-birds', 'waves', 'pricing',
+        for name in ('aso', 'screenshots', 'brand-style', 'de-slop', 'ui-inspire', 'preflight', 'privacy', 'appeal', 'paywall', 'onboarding', 'early-birds', 'waves', 'pricing',
                      'pick-skill'):
             text = read(os.path.join(TOOLS, name + '.md'))
             self.assertNotRegex(text, r'curl[^\n]*stringers\.io', name)
@@ -2748,6 +2748,82 @@ class TestBuildUiInspireBoard(unittest.TestCase):
             self.assertIn('Copy this direction', html)
             self.assertIn('https://stringers.io/en/styles/?pick=spine-still', html)
 
+    def test_de_slop_mode_builds_three_by_four_original_board(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self._make_png_1x1(os.path.join(tmp, 'before.png'))
+            options = []
+            for i, (name, motif) in enumerate((
+                ('纸质账页', '撕页式账单抬头 + 等宽金额列'),
+                ('黑曜台秤', '深色仪表盘 + 荧光支出刻尺'),
+                ('活页票夹', '彩色索引标签 + 发票回执感'),
+            ), 1):
+                screens = []
+                for s, label in enumerate(('首页', '账单', '统计', '记一笔'), 1):
+                    fn = f'opt{i}_{s}.html'
+                    with open(os.path.join(tmp, fn), 'w', encoding='utf-8') as f:
+                        f.write(f'<!doctype html><html><body><h1>{name} {label}</h1></body></html>')
+                    screens.append({'label': label, 'html': fn})
+                options.append({
+                    'n': i,
+                    'name': name,
+                    'motif': motif,
+                    'traits': '衬线标题 · 等宽数字 · 零浮卡',
+                    'recommended': i == 1,
+                    'mode': 'dark' if i == 2 else 'light',
+                    'palette': [['画布', '#F8F5EE'], ['墨色', '#141413'], ['点睛', '#C84B2A']],
+                    'one_liner': f'原创方向一句话 {i}',
+                    'reasons': [['去模板感', '直接从产品对象长出视觉母题']],
+                    'screens': screens,
+                })
+            manifest = os.path.join(tmp, 'board.json')
+            with open(manifest, 'w', encoding='utf-8') as f:
+                json.dump({
+                    'tool': 'de-slop',
+                    'lang': 'zh',
+                    'app': {'name': 'SplitBox', 'subtitle': '工具类分账 App'},
+                    'before': {'title': '改造前', 'screens': [{'label': '首页', 'image': 'before.png'}]},
+                    'options': options,
+                }, f)
+            out_dir = os.path.join(tmp, 'board')
+            res = subprocess.run([sys.executable, self.SCRIPT, manifest, '-o', out_dir], capture_output=True, text=True)
+            self.assertEqual(res.returncode, 0, res.stderr)
+            html = read(os.path.join(out_dir, 'index.html'))
+            self.assertEqual(html.count('<article class="set"'), 3)
+            self.assertEqual(html.count('<iframe class="scr-frame"'), 12)
+            self.assertIn('/de-slop 原创视觉方案看板', html)
+            self.assertIn('挑一套原创视觉方向', html)
+            self.assertIn('核心母题与气质', html)
+            self.assertIn('撕页式账单抬头 + 等宽金额列', html)
+            self.assertNotIn('?s=', html)
+            self.assertIn('https://stringers.io/styles/', html)
+            self.assertIn('逛 452 套实拍风格库', html)
+
+
+class TestDeSlopToolContract(unittest.TestCase):
+    def setUp(self):
+        self.text = read(os.path.join(TOOLS, 'de-slop.md'))
+
+    def test_reuses_craft_floor_mobile_stacks_and_board_builder(self):
+        self.assertIn(route('de-slop'), routing_block())
+        for link in ('(../references/craft-floor.md)', '(../references/mobile-stacks.md)',
+                     '(ui-inspire.md)', '(brand-style.md)'):
+            self.assertIn(link, self.text)
+        self.assertIn('<skill-dir>/scripts/build-ui-inspire-board.py', self.text)
+
+    def test_two_round_three_by_four_original_board_then_one_shot_build(self):
+        order = ['## Tools you have',
+                 '## Round 1: invent 3 original directions, render up to 4 real screens each, and open the board',
+                 '## Round 2: write `DESIGN.md` and rebuild in one shot']
+        positions = [self.text.index(h) for h in order]
+        self.assertEqual(positions, sorted(positions))
+        self.assertIn('"tool": "de-slop"', self.text)
+        self.assertIn('390×844', self.text)
+        self.assertIn('three parallel subagents', self.text)
+        self.assertIn('/tmp/stringers-de-slop/board/index.html', self.text)
+        self.assertIn('Leave all project files untouched in Round 1', self.text)
+        self.assertIn('DESIGN.md', self.text)
+        self.assertIn('## Project overrides', self.text)
+
 
 class TestBoardFirstStandard(unittest.TestCase):
     BOARD_SCRIPTS = (
@@ -2758,7 +2834,7 @@ class TestBoardFirstStandard(unittest.TestCase):
         'build-pricing-board.py',
         'build-ui-inspire-board.py',
     )
-    BOARD_TOOLS = ('screenshots', 'aso', 'paywall', 'onboarding', 'pricing', 'ui-inspire', 'pick-skill')
+    BOARD_TOOLS = ('screenshots', 'aso', 'paywall', 'onboarding', 'pricing', 'de-slop', 'ui-inspire', 'pick-skill')
 
     def test_all_board_builders_support_no_open_and_delegate_to_open_page(self):
         for name in self.BOARD_SCRIPTS:
