@@ -252,16 +252,19 @@ class TestPickSkillToolContract(unittest.TestCase):
     def setUp(self):
         self.text = read(os.path.join(TOOLS, 'pick-skill.md'))
 
-    def test_reuses_the_track_and_the_cli(self):
+    def test_reuses_the_track_cli_and_board_builder(self):
         self.assertIn('(../references/design-skills.md)', self.text)
-        for command in ('S skills search', 'S skills get', 'S skills excluded', 'S skills board'):
+        for command in ('S skills search', 'S skills get', 'S skills excluded'):
             self.assertIn(command, self.text)
+        self.assertIn('<skill-dir>/scripts/build-pick-skill-board.py', self.text)
+        self.assertIn('/tmp/stringers-pick-skill/board/index.html', self.text)
 
     def test_every_option_shown_is_one_the_cli_has(self):
         cli = read(os.path.join(SKILL, 'scripts', 'stringers.py'))
         ours = self.text.split('## Round 2', 1)[0]             # Round 2 also shows the `npx skills` installer
+        # Exclude options passed to build-pick-skill-board.py (none currently)
         options = set(re.findall(r'(?<![\w-])--[a-z0-9]+', ours))
-        self.assertTrue({'--stack', '--commercial', '--free', '--gpu60', '--pick', '--title', '--summary', '--tags'} <= options)
+        self.assertTrue({'--stack', '--commercial', '--free', '--gpu60', '--cat', '--without'} <= options)
         for option in options:
             self.assertIn("'%s'" % option, cli)
 
@@ -271,6 +274,173 @@ class TestPickSkillToolContract(unittest.TestCase):
         self.assertIn('Install', second)
         for case in ('**Excluded:**', '**In the library:**', '**Neither:**'):
             self.assertIn(case, first)
+
+
+class TestBuildPickSkillBoard(unittest.TestCase):
+    SCRIPT = os.path.join(SKILL, 'scripts', 'build-pick-skill-board.py')
+
+    def _make_library_tar(self, path):
+        import tarfile
+        index = (
+            'slug\ttier\tcat\tstars\tcompare\tstack\tsummary\tcaveat\n'
+            'oil-ui\tA\tui-web\t4.6k\timage\tweb-any\tEditorial landing pages\tAvoid neon tech themes\n'
+            'gsap-skills\tS\tmotion\t19.8k\tgpu60\tweb-any,gsap\tOfficial GSAP motion skill\tMust invoke by name\n'
+            'generate-icons\tA\tprint\t900\timage\tweb-any\tIcon generator\t\n'
+            'speaker\tB\tprint\t300\tnone\tweb-any\tPresentation speaking script\t\n'
+            'plain-skill\tB\tui-web\t120\tnone\tweb-any\tNo media card\t\n'
+        )
+        cards = {
+            'oil-ui': '# Oil UI (`oil-ui`)\n- Stars: 4.6k | Compare: image | License: MIT\n- Flags: none\n- Repo: https://github.com/oil-oil/oil-ui\n- Install: npx skills add oil-oil/oil-ui --skill oil-ui\n\n## Avoid\n- Avoid neon tech themes\n',
+            'gsap-skills': '# GSAP Official AI Skills (`gsap-skills`)\n- Stars: 19.8k | Compare: gpu60 | License: MIT\n- Flags: 需点名调用\n- Repo: https://github.com/greensock/gsap-skills\n- Install: npx skills add https://github.com/greensock/gsap-skills\n\n## Avoid\n- Must be invoked by name\n',
+            'generate-icons': '# Generate Icons (`generate-icons`)\n- Stars: 900 | Compare: image | License: MIT\n- Flags: none\n- Repo: https://github.com/example/icons\n- Install: npx skills add example/icons\n',
+            'speaker': '# Speaker (`speaker`)\n- Stars: 300 | Compare: none | License: MIT\n- Flags: none\n- Repo: https://github.com/example/speaker\n- Install: npx skills add example/speaker\n',
+            'plain-skill': '# Plain Skill (`plain-skill`)\n- Stars: 120 | Compare: none | License: Apache-2.0\n- Flags: none\n- Repo: https://github.com/example/plain\n- Install: npx skills add example/plain\n',
+        }
+        excluded = (
+            '# 实测排除黑名单\n\n'
+            '## Superdesign (`superdesign`)\n'
+            '- Stars: 7.7k | Category: ui | Repo: https://github.com/superdesigndev/superdesign\n'
+            '- 为什么被排除: 仓库已归档不再维护；Claude Code 中成品与裸模型几乎撞脸。\n'
+        )
+        with tarfile.open(path, 'w:gz') as tar:
+            def add_text(name, content):
+                raw = content.encode('utf-8')
+                info = tarfile.TarInfo(name=name)
+                info.size = len(raw)
+                tar.addfile(info, io.BytesIO(raw))
+            add_text('index.tsv', index)
+            add_text('excluded.md', excluded)
+            for slug, text in cards.items():
+                add_text(f'cards/{slug}.md', text)
+
+    def _make_pairs_json(self, path):
+        pairs = {
+            'oil-ui': {
+                'variant': 'PAIR', 'format': 'img', 'shape': 'wide',
+                'labels': ['用 Oil UI', '未用 Skill'],
+                'on': 'https://stringers.io/skills/reports/oil-ui/img/a-skill-hero.jpg',
+                'off': 'https://stringers.io/skills/reports/oil-ui/img/a-base-hero.jpg',
+                'angle': ['二手书官网首屏', '纸本批注统一版面', '普通左右分栏', '比较整体气质', '同模型一次生成'],
+            },
+            'gsap-skills': {
+                'variant': 'PAIR', 'format': 'vid', 'shape': 'wide',
+                'labels': ['点名调用 Skill', '未用 Skill'],
+                'onClip': './clips-gpu/gsap-on.mp4',
+                'offClip': './clips-gpu/gsap-off.mp4',
+                'on': './thumbs/gsap-on.webp',
+                'off': './thumbs/gsap-off.webp',
+                'angle': ['页面转场', '丝滑色块扫屏', '略显卡顿', '比较转场流畅度', '1 倍速录屏'],
+            },
+            'generate-icons': {
+                'variant': 'JOIN', 'format': 'img',
+                'joined': 'https://stringers.io/skills/reports/generate-icons/img/compare-a.jpg',
+                'angle': ['物流后台图标', '上下对照 12 枚图标', '同模型一次生成'],
+            },
+            'speaker': {
+                'variant': 'PAIR', 'format': 'text',
+                'labels': ['用 Speaker', '未用 Speaker'],
+                'on': '点出两条线单位不同，提醒听众只看趋势。',
+                'off': '直接复述数字升降。',
+                'angle': ['答辩讲稿对比', '先给结论', '平铺直叙'],
+            },
+        }
+        with open(path, 'w', encoding='utf-8') as f:
+            json.dump(pairs, f, ensure_ascii=False)
+
+    def test_builds_board_with_all_media_modes_and_rejected_section(self):
+        with tempfile.TemporaryDirectory() as td:
+            tar_path = os.path.join(td, 'lib.tar.gz')
+            pairs_path = os.path.join(td, 'pairs.json')
+            self._make_library_tar(tar_path)
+            self._make_pairs_json(pairs_path)
+            manifest = {
+                'lang': 'zh',
+                'project': 'Ledgerly SaaS',
+                'title': '挑一个 SaaS 落地页设计 Skill',
+                'summary': '先装 #1 Oil UI 定版式，需要转场动效再叠 #2 GSAP。',
+                'tags': ['Next.js 15', 'Tailwind', 'MIT'],
+                'rejected': [{'slug': 'superdesign', 'note': '实测偏原型草稿，不建议装。'}],
+                'options': [
+                    {
+                        'slug': 'oil-ui',
+                        'recommended': True,
+                        'headline': '去掉通用 SaaS 蓝紫模板味',
+                        'reasons': [
+                            {'title': '命中首屏痛点', 'body': '把居中 Hero 升级成杂志留白排版。'},
+                            '纯排版驱动：无付费 API 依赖。',
+                        ],
+                        'pitfall': '想要冷色科技风时需明确锁死品牌色。',
+                    },
+                    {'slug': 'gsap-skills', 'reasons': [{'title': '滚动转场稳', 'body': '官方写法不卡顿。'}]},
+                    {'slug': 'generate-icons', 'reasons': [{'title': '图标统一', 'body': '匹配线性图标风格。'}]},
+                    {'slug': 'speaker', 'reasons': [{'title': '讲稿更聚焦', 'body': '先说趋势再说数字。'}]},
+                    {'slug': 'plain-skill', 'reasons': [{'title': '备选', 'body': '无对比素材时优雅降级。'}]},
+                ],
+            }
+            mpath = os.path.join(td, 'board.json')
+            out_dir = os.path.join(td, 'out')
+            with open(mpath, 'w', encoding='utf-8') as f:
+                json.dump(manifest, f, ensure_ascii=False)
+            res = subprocess.run(
+                [sys.executable, self.SCRIPT, mpath, '-o', out_dir, '--library-tar', tar_path, '--pairs-json', pairs_path],
+                capture_output=True, text=True, check=True,
+            )
+            html_path = os.path.join(out_dir, 'index.html')
+            self.assertEqual(res.stdout.strip(), html_path)
+            page = read(html_path)
+            # Warm-paper unified tokens & brand
+            self.assertIn('--bg:#faf9f5', page)
+            self.assertIn('/pick-skill 推荐看板', page)
+            # Rejected warning rendered
+            self.assertIn('Superdesign', page)
+            self.assertIn('实测偏原型草稿，不建议装。', page)
+            # Hydrated metadata & media modes
+            self.assertIn('Tier S', page)
+            self.assertIn('★ 19.8k', page)
+            self.assertIn('60fps 实录', page)
+            self.assertIn('https://stringers.io/skills/clips-gpu/gsap-on.mp4', page)
+            self.assertIn('sync-btn', page)
+            self.assertIn('compare-a.jpg', page)
+            self.assertIn('点出两条线单位不同', page)
+            self.assertIn('暂无装前/装后可视化对比素材', page)
+            # Short fallback link (slugs only, no long text query)
+            self.assertIn('https://stringers.io/skills/?pick=oil-ui,gsap-skills,generate-icons,speaker,plain-skill', page)
+
+    def test_rejects_excluded_or_unknown_slug_in_options(self):
+        with tempfile.TemporaryDirectory() as td:
+            tar_path = os.path.join(td, 'lib.tar.gz')
+            self._make_library_tar(tar_path)
+            for bad_slug, needle in (('superdesign', 'excluded'), ('no-such-skill', 'Unknown')):
+                mpath = os.path.join(td, f'{bad_slug}.json')
+                with open(mpath, 'w', encoding='utf-8') as f:
+                    json.dump({'options': [{'slug': bad_slug}]}, f)
+                res = subprocess.run(
+                    [sys.executable, self.SCRIPT, mpath, '--library-tar', tar_path, '--no-media'],
+                    capture_output=True, text=True,
+                )
+                self.assertNotEqual(res.returncode, 0)
+                self.assertIn(needle, res.stderr)
+
+    def test_english_board_escapes_html(self):
+        with tempfile.TemporaryDirectory() as td:
+            tar_path = os.path.join(td, 'lib.tar.gz')
+            self._make_library_tar(tar_path)
+            mpath = os.path.join(td, 'en.json')
+            with open(mpath, 'w', encoding='utf-8') as f:
+                json.dump({
+                    'lang': 'en',
+                    'project': '<script>alert(1)</script>',
+                    'options': [{'slug': 'oil-ui', 'headline': '<b>bold</b>', 'reasons': [{'title': 'Clean', 'body': 'Fits SaaS.'}]}],
+                }, f)
+            res = subprocess.run(
+                [sys.executable, self.SCRIPT, mpath, '--library-tar', tar_path, '--no-media'],
+                capture_output=True, text=True, check=True,
+            )
+            page = read(res.stdout.strip())
+            self.assertIn('lang="en"', page)
+            self.assertIn('Copy install command', page)
+            self.assertNotIn('<script>alert(1)</script>', page)
+            self.assertIn('&lt;script&gt;alert(1)&lt;/script&gt;', page)
 
 
 class TestPaywallToolContract(unittest.TestCase):

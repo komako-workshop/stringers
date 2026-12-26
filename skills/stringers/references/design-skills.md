@@ -46,6 +46,6 @@ Keywords on the cards are bilingual. Mix both languages, plain words and technic
 
 Few hits: use broader words, or drop an option and check that limit on the cards. A brief with several needs ("voiceover and sound effects") gets one search each, and a need nothing covers is said plainly.
 
-## The comparison board
+## The shortlist board
 
-`S skills board` builds the `?pick=` link. The page shows up to 12 picks in the given order, each with its reason, one tested pitfall and the with/without comparison. It drops excluded and unknown names without a word and cuts long text, so the command refuses those instead and says what to change. Reasons of 25–45 Chinese characters or 12–25 English words read best on a card.
+Use `scripts/build-pick-skill-board.py` to generate a self-contained offline board (`/tmp/stringers-pick-skill/board/index.html`) matching Stringers' other tool boards. It validates every picked slug against the tested library, embeds the with/without comparison screenshots or 60fps videos, and lets you write full project-specific rationales without URL-length truncation. Keep any online fallback link short (`https://stringers.io/skills/?pick=slug1,slug2,...`). `S skills board` remains available when a standalone web URL is specifically requested.
