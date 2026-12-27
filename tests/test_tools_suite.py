@@ -29,6 +29,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SKILL = os.path.join(ROOT, 'skills', 'stringers')
 TOOLS = os.path.join(SKILL, 'tools')
 SCANNER = os.path.join(SKILL, 'scripts', 'stringer-preflight')
+os.environ['STRINGERS_NO_OPEN'] = '1'      # no test, and no script a test starts, opens a browser
 
 MIN_LINES, MAX_LINES = 60, 110       # one tool file: enough for a contract, too short to restate a track
 LEAN = {'early-birds': 40, 'waves': 35, 'aso': 35} # a sheet that is shorter on purpose: the scripts carry the rules
@@ -938,6 +939,11 @@ class TestEarlyBirdsToolContract(unittest.TestCase):
         self.assertIn('%s / %s' % (kit.WORDS['zh']['copy'], kit.WORDS['en']['copy']), reply)      # the button is named as on the page
         self.assertNotRegex(reply, r'选这款|\bPick\b')
 
+    def test_the_board_comes_first_and_the_chat_stays_short(self):
+        reply = self.text[self.text.index('The board is what they came for'):]
+        for words in ('`opened: yes|no`', '3–5 lines in all', 'do not retell the board', 'First line, in bold', 'full path of `report.html`', 'first 2–3 names of the board, in its order', 'Last line: press 复制给 Agent / Copy for Agent'):
+            self.assertIn(words, reply)
+
     def test_the_example_names_the_columns_in_the_order_of_the_card(self):
         example = self.text[self.text.index('```json'):]
         places = [example.index('"%s": "<' % k) for k in ('idea', 'worth', 'why')]
@@ -1075,7 +1081,7 @@ class TestEarlyBirdsReport(unittest.TestCase):
             self.assertIn(token, page)
         self.assertLess(page.index(self.kit.GUARD), page.index('<img '))       # the placeholder for dead images is set up first
         source = read(os.path.join(SKILL, 'scripts', 'early-birds-report.py'))
-        for gone in ('subprocess', 'headless', 'print-to-pdf', 'report.pdf'):
+        for gone in ('headless', 'print-to-pdf', 'report.pdf'):
             self.assertNotIn(gone, source)
 
     def test_every_id_the_script_uses_is_in_the_page(self):
@@ -1114,7 +1120,43 @@ class TestEarlyBirdsReport(unittest.TestCase):
         with contextlib.redirect_stdout(out), unittest.mock.patch.object(sys, 'argv', ['early-birds-report.py', folder]):
             self.kit.main()
         self.assertEqual(sorted(os.listdir(folder)), ['facts.json', 'picks.json', 'report.html'])
-        self.assertIn(os.path.join(folder, 'report.html'), out.getvalue())
+        end = 'report.html: %s\nopened: %%s\n' % os.path.join(folder, 'report.html')
+        self.assertTrue(out.getvalue().endswith(end % 'no'), out.getvalue())
+        with unittest.mock.patch.object(self.kit, 'open_page', return_value=True) as opener:
+            for flags, said, calls in (([], 'yes', 1), (['--no-open'], 'no', 1)):
+                out = io.StringIO()
+                with contextlib.redirect_stdout(out), unittest.mock.patch.object(sys, 'argv', ['early-birds-report.py', *flags, folder]):
+                    self.kit.main()
+                self.assertTrue(out.getvalue().endswith(end % said), out.getvalue())
+                self.assertEqual(opener.call_count, calls)
+
+    def opened(self, platform, env, code=0, **popen):
+        """(what open_page says, the command it started or None) on a made-up machine; nothing is really started."""
+        started = unittest.mock.Mock(**{'return_value.wait.return_value': code, **popen})
+        with unittest.mock.patch.object(self.kit.sys, 'platform', platform), unittest.mock.patch.dict(os.environ, env, clear=True), \
+                unittest.mock.patch.object(self.kit.subprocess, 'Popen', started):
+            result = self.kit.open_page('/x/report.html')
+        return result, started.call_args.args[0] if started.called else None
+
+    def test_opens_only_on_a_desktop(self):
+        mac, linux = ['open', '/x/report.html'], ['xdg-open', '/x/report.html']
+        for platform, env, want in (('darwin', {}, (True, mac)), ('linux', {'DISPLAY': ':0'}, (True, linux)), ('linux', {'WAYLAND_DISPLAY': 'wayland-0'}, (True, linux)), ('linux', {}, (False, None)),
+                                    ('darwin', {'STRINGERS_NO_OPEN': '1'}, (False, None)), ('linux', {'DISPLAY': ':0', 'CI': 'true'}, (False, None))):
+            with self.subTest(platform=platform, env=env):
+                self.assertEqual(self.opened(platform, env), want)
+
+    def test_a_browser_that_does_not_open_is_no_error(self):
+        self.assertEqual(self.opened('darwin', {}, code=1)[0], False)
+        self.assertEqual(self.opened('linux', {'DISPLAY': ':0'}, side_effect=FileNotFoundError('xdg-open'))[0], False)
+        self.assertEqual(self.opened('linux', {'DISPLAY': ':0'}, **{'return_value.wait.side_effect': subprocess.TimeoutExpired('xdg-open', 3)})[0], True)      # still running: the browser is up
+
+    def test_windows_uses_the_default_program(self):
+        with unittest.mock.patch.object(self.kit.os, 'name', 'nt'), unittest.mock.patch.dict(os.environ, {}, clear=True), \
+                unittest.mock.patch.object(self.kit.os, 'startfile', create=True) as start:
+            self.assertTrue(self.kit.open_page('report.html'))
+            start.assert_called_once_with('report.html')
+            start.side_effect = OSError('no program')
+            self.assertFalse(self.kit.open_page('report.html'))
 
     def test_a_video_that_does_not_show_the_app_can_be_left_out(self):
         pick = self.grouped()

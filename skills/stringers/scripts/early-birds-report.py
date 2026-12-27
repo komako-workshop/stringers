@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Turn the picks of /early-birds into the early bird board: one interactive page, report.html.
 
-    python3 early-birds-report.py DIR        # reads DIR/picks.json (written by the agent), DIR/facts.json (by early-birds.py --check)
+    python3 early-birds-report.py DIR [--no-open]
+                                             # reads DIR/picks.json (written by the agent), DIR/facts.json (by early-birds.py --check)
                                              # and DIR/data/catalog.json (by early-birds.py --all --out DIR/data)
 
 The page is a single file: styles, script and logo are inside it, so it opens with a double click and can be passed on
@@ -11,12 +12,14 @@ screenshots come from facts.json and catalog.json only; picks.json holds the jud
 reasons ("idea", "worth", "why"; "fun" is the older name of "idea"), and "rest", all the others in the order that suits this reader, each with a "note" or without. An early bird
 of the catalog that is in neither is added at the end by score, so none is ever missing from the board. Boards made
 earlier still work: "sections" ("fit", "cross", "early" or "direction"), and a flat "picks" list.
-Standard library only; writes nothing but DIR/report.html.
+Standard library only; writes nothing but DIR/report.html, and opens it in the browser when there is a desktop
+(not with --no-open, STRINGERS_NO_OPEN=1 or CI).
 """
 import html
 import json
 import os
 import re
+import subprocess
 import sys
 
 APP_PAGE = 'https://stringers.io/appdb/#app/'
@@ -699,10 +702,42 @@ def build(picks, facts, catalog=None):
     return ''.join(out)
 
 
+def arguments(argv, usage, fail):
+    """DIR and whether the page may be opened, from the command line of either board."""
+    rest = [a for a in argv if a != '--no-open']
+    if len(rest) != 1 or rest[0].startswith('-'):
+        fail(usage)
+    return os.path.abspath(rest[0]), len(rest) == len(argv)
+
+
+def open_page(path):
+    """Show the page in the default browser if there is a desktop. True when it was handed over; never raises, never waits long."""
+    if os.environ.get('STRINGERS_NO_OPEN') or os.environ.get('CI'):
+        return False
+    try:
+        if os.name == 'nt':
+            os.startfile(path)
+            return True
+        if sys.platform != 'darwin' and not (os.environ.get('DISPLAY') or os.environ.get('WAYLAND_DISPLAY')):
+            return False
+        quiet = subprocess.DEVNULL
+        opener = subprocess.Popen(['open' if sys.platform == 'darwin' else 'xdg-open', path], stdin=quiet, stdout=quiet, stderr=quiet, start_new_session=True)
+        try:
+            return opener.wait(timeout=3) == 0
+        except subprocess.TimeoutExpired:       # xdg-open may stay for as long as the browser it started
+            return True
+    except Exception:
+        return False
+
+
+def hand_over(target, may_open):
+    """The last two lines of either board: where the page is, and whether the reader already has it in front of them."""
+    print('report.html: ' + target)
+    print('opened: ' + ('yes' if may_open and open_page(target) else 'no'))
+
+
 def main():
-    if len(sys.argv) != 2 or sys.argv[1].startswith('-'):
-        die('usage: early-birds-report.py DIR')
-    folder = os.path.abspath(sys.argv[1])
+    folder, may_open = arguments(sys.argv[1:], 'usage: early-birds-report.py DIR [--no-open]', die)
     picks, facts = load(folder, 'picks.json'), load(folder, 'facts.json')
     catalog = load_catalog(folder)
     check(picks, facts, catalog)
@@ -712,12 +747,12 @@ def main():
     chosen = sum(len(g['picks']) for g in groups(picks))
     if layered(picks):
         rest, forgotten = arrange(picks, catalog)
-        print('%d early birds, %d recommended and %d below them: %s' % (chosen + len(rest), chosen, len(rest), target))
+        print('%d early birds, %d recommended and %d below them' % (chosen + len(rest), chosen, len(rest)))
         if forgotten:
             print('%d of them were not in picks.json and are at the end, by score' % forgotten)
     else:
-        print('%d apps: %s' % (chosen, target))
-    print('open it in a browser: ' + ('open' if sys.platform == 'darwin' else 'start ""' if os.name == 'nt' else 'xdg-open') + ' "%s"' % target)
+        print('%d apps' % chosen)
+    hand_over(target, may_open)
 
 
 if __name__ == '__main__':

@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
 """Turn the picks of /waves into the niche board: one interactive page, report.html.
 
-    python3 waves-report.py DIR        # reads DIR/picks.json (written by the agent) and DIR/data/raw.json (by waves.py --all --out DIR/data)
+    python3 waves-report.py DIR [--no-open]        # reads DIR/picks.json (written by the agent) and DIR/data/raw.json (by waves.py --all --out DIR/data)
 
 The page is a single file: styles, script and logo are inside it, only icons come from Apple's and Google's servers, and an
 icon that is missing is a letter. Names, figures and analyses come from raw.json, word for word; picks.json holds the
 judgement: "top", the niches recommended, each with a "hook" and a "why" for this person, and "rest", the keys of all the
 others in order. A niche that is in neither is added at the end by score, so none is ever missing. All of them are on the
 page from the start: nothing to unfold, and the browser's own search finds everything.
-Standard library only; writes nothing but DIR/report.html.
+Standard library only; writes nothing but DIR/report.html, and opens it in the browser when there is a desktop
+(not with --no-open, STRINGERS_NO_OPEN=1 or CI).
 """
 import importlib.util
 import json
@@ -474,9 +475,7 @@ def build(picks, raw):
 
 
 def main():
-    if len(sys.argv) != 2 or sys.argv[1].startswith('-'):
-        die('usage: waves-report.py DIR')
-    folder = os.path.abspath(sys.argv[1])
+    folder, may_open = base.arguments(sys.argv[1:], 'usage: waves-report.py DIR [--no-open]', die)
     raw, _ = kit.load_raw(folder)
     picks = base.load(folder, 'picks.json')
     check(picks, raw)
@@ -484,10 +483,10 @@ def main():
     with open(target, 'w', encoding='utf-8') as f:
         f.write(build(picks, raw))
     rest, forgotten = arrange(picks, raw)
-    print('%d niches, %d recommended and %d below them: %s' % (len(raw['items']), len(picks['top']), len(rest), target))
+    print('%d niches, %d recommended and %d below them' % (len(raw['items']), len(picks['top']), len(rest)))
     if forgotten:
         print('%d of them were not in picks.json and are at the end, by score' % forgotten)
-    print('open it in a browser: ' + ('open' if sys.platform == 'darwin' else 'start ""' if os.name == 'nt' else 'xdg-open') + ' "%s"' % target)
+    base.hand_over(target, may_open)
 
 
 if __name__ == '__main__':

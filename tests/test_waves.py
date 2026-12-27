@@ -17,6 +17,7 @@ import urllib.error
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SKILL = os.path.join(ROOT, 'skills', 'stringers')
 ICON = 'https://play-lh.googleusercontent.com/icon'
+os.environ['STRINGERS_NO_OPEN'] = '1'      # no test, and no script a test starts, opens a browser
 
 
 def read(*path):
@@ -316,12 +317,12 @@ class TestReport(Harness):
         picks = {'lang': lang, 'title': 'Board', 'you': ['one', 'two'], 'summary': 'Sum.', 'top': [{k: '%s of %s' % (k, w['k']) if k != 'id' else w['k'] for k in ('id', 'hook', 'why')} for w in self.waves[:top]]}
         return self.build(dict(picks, **more))
 
-    def build(self, picks):
+    def build(self, picks, *flags):
         with open(os.path.join(self.out, 'picks.json'), 'w', encoding='utf-8') as f:
             json.dump(picks, f)
         out, err = io.StringIO(), io.StringIO()
         self.code = 0
-        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err), unittest.mock.patch.object(sys, 'argv', ['waves-report.py', self.out]):
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err), unittest.mock.patch.object(sys, 'argv', ['waves-report.py', self.out, *flags]):
             try:
                 self.report.main()
             except SystemExit as exc:
@@ -332,6 +333,23 @@ class TestReport(Harness):
     def cards(self, page):
         found = [m.group(0) for m in re.finditer(r'<article class="app.*?</article>', page, re.S)]
         return [c for c in found if 'mini-app' not in c[:40]], [c for c in found if 'mini-app' in c[:40]]
+
+    def test_says_where_the_page_is_and_whether_it_was_opened(self):
+        self.board(count=3, top=1)
+        end = 'report.html: %s\nopened: %%s\n' % os.path.join(self.out, 'report.html')
+        self.assertTrue(self.said.endswith(end % 'no'), self.said)
+        with open(os.path.join(self.out, 'picks.json'), encoding='utf-8') as f:
+            picks = json.load(f)
+        with unittest.mock.patch.object(self.report.base, 'open_page', return_value=True) as opener:
+            self.build(picks)
+            self.assertTrue(self.said.endswith(end % 'yes'), self.said)
+            opener.assert_called_once_with(os.path.join(self.out, 'report.html'))
+            self.build(picks, '--no-open')
+            self.assertTrue(self.said.endswith(end % 'no'), self.said)
+            opener.assert_called_once()
+        self.build(picks, '--other')
+        self.assertEqual(self.code, 2)
+        self.assertIn('usage: waves-report.py DIR [--no-open]', self.said)
 
     def test_all_148_are_on_the_page_from_the_start(self):
         page = self.board()
@@ -466,6 +484,11 @@ class TestToolContract(unittest.TestCase):
             self.assertIn(words, self.text)
         for gone in ('three columns', 'catalog.json', 'facts.json', '"worth"', '"what"'):
             self.assertNotIn(gone, self.text)
+
+    def test_the_board_comes_first_and_the_chat_stays_short(self):
+        reply = self.text[self.text.index('The board is what they came for'):]
+        for words in ('`opened: yes|no`', '3–5 lines in all', 'do not retell the board', 'First line, in bold', 'full path of `report.html`', 'first 2–3 names of the board, in its order', 'Last line: press 复制给 Agent / Copy for Agent'):
+            self.assertIn(words, reply)
 
     def test_routed_as_proven_niches(self):
         self.assertIn('[/waves](tools/waves.md) proven niches where followers also earn', read(SKILL, 'SKILL.md'))
