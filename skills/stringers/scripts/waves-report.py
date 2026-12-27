@@ -361,7 +361,7 @@ def build(picks, facts, catalog):
         figures = ['<b>%s</b>' % e(w['m_earn'] % (a['earning'], a['all'])), e(w['capped'] % a['capped']) if a['capped'] else '',
                    e(w['m_entered'] % a['recent']) + (zh and '，' or ', ') * bool(a['recent_earning']) + ('<em>%s</em>' % e(w['m_lately'] % a['recent_earning']) if a['recent_earning'] else ''),
                    e(w['m_best'] % best(a)) if best(a) else '', e(w['m_since'] % (a['since'], w['months'] % a['months']))]
-        columns = ((w['what'], said(r, 'what') or base.sentences(native(a['what']), native(a['twist'])), ''), (w['worth'], a['review'] if zh else a['review_en'] or native(a['review']), ' title="%s"' % e(w['review'])))
+        columns = ((w['what'], said(r, 'what') or base.sentences(native(a['what']) or native(a['twist'])), ''), (w['worth'], a['review'] if zh else a['review_en'] or native(a['review']), ' title="%s"' % e(w['review'])))
         return ('<article class="app mini-app" id="wave-%s" data-id="%s" data-sc="%d" data-dir="%s"%s><div class="app-h">%s<div class="app-t"><div class="nm"><i>#%d</i><h3><a href="%s" target="_blank" rel="noopener"><bdi>%s</bdi></a></h3>%s%s</div>%s</div>%s</div>'
                 '<div class="ms">%s</div><div class="tr">%s%s</div><div class="tx">%s</div></article>') % (
             e(a['key']), e(a['key']), a['score'], e(native(a['direction'])), ' data-hot' if a['recent_earning'] else '', face(a), n, e(WAVE_PAGE + a['key']), e(name), direction(a), badge(a),

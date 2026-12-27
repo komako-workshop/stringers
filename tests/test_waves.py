@@ -318,7 +318,7 @@ class TestReport(Harness):
     def test_an_ordinary_card_has_players_and_two_columns(self):
         card = self.cards(self.board(count=3, top=1))[1][0]
         self.assertEqual(re.findall(r'<h4>([^<]+)</h4>', card), ['是什么', '为什么值得跟'])
-        for words in ('3 / 4 家确认赚钱', '近 3 月新进 2 家', '定位 2。巧思 2。', '评估 2。', 'Lead 2', '$90K', '最强跟进', '最新赚钱', '2026-11', '方向 2'):
+        for words in ('3 / 4 家确认赚钱', '近 3 月新进 2 家', '<p data-q>定位 2。</p>', '评估 2。', 'Lead 2', '$90K', '最强跟进', '最新赚钱', '2026-11', '方向 2'):
             self.assertIn(words, card)
         self.assertNotIn('空白', card)
 
