@@ -10,6 +10,7 @@ import unittest
 from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+os.environ['STRINGERS_NO_OPEN'] = '1'      # never open a browser during tests
 PATH = os.path.join(ROOT, 'skills', 'stringers', 'scripts', 'aso-copy.py')
 spec = importlib.util.spec_from_file_location('aso_copy', PATH)
 aso = importlib.util.module_from_spec(spec)

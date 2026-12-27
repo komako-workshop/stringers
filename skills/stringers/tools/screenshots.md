@@ -28,10 +28,10 @@ This command focuses strictly on **screenshots** — App Store ASO (titles, subt
    - **2 on-brand sets + 4 reference-led styles:** `option-1` (the app's dark palette) and `option-2` (the app's light palette) use the colours and typography from `theme.md`, borrowing only layout craft from their references; `option-3` through `option-6` follow their reference's visual style.
 
 3. **Build six sets in parallel.**
-   Create `app-store-listing/option-{1..6}` and `/tmp/stringers-aso/option-{1..6}`, run one quick test render with `render-aso.py` to confirm Chrome and fonts are ready, then launch **six parallel subagents** (if subagents aren't available, build three sets yourself: own dark, own light, and one peer-inspired direction):
-   - Give each subagent one reference, one audience/value angle, the app's real screenshots and facts, and its own folders — let each choose its own opening hook, slide order, and visual craft.
-   - Each subagent builds five `1290×2796` HTML slides from real captures, renders them with `render-aso.py`, opens every PNG (checking readability at search-thumbnail size) to polish clipping, overlaps, stray platform words, or unsupported claims, keeps scratch files in `/tmp/stringers-aso/option-N/`, and **keeps each set's final HTML next to its PNGs in `option-N/`** so Round 2 edits work reliably later.
-   - Keep headlines punchy and backed by the visible UI; for data or curation apps, keep the subject clear when quoting third-party product numbers.
+   Create `app-store-listing/option-{1..6}` and `/tmp/stringers-aso/option-{1..6}`, run one quick test render with `render-aso.py` to confirm Chrome and fonts work, then launch **six parallel subagents** (or build three sets yourself if subagents aren't available: own dark, own light, one peer direction):
+   - Give each subagent one reference, one value angle, the app's real screenshots and facts, and its own folders.
+   - Each subagent builds five `1290×2796` HTML slides from real captures, renders them with `render-aso.py`, opens every PNG to fix clipping, overlaps, or stray words, puts scratch files in `/tmp/stringers-aso/option-N/`, and **keeps each set's final HTML next to its PNGs in `option-N/`** for Round 2 edits.
+   - Keep headlines punchy and backed by the visible UI; keep subjects clear when quoting third-party product numbers.
 
 4. **Review and build the board.**
    Skim all 30 PNGs (redo any set that collides in hook, misses the app's palette on options 1–2, or has rough edges). Write `app-store-listing/board.json`:
@@ -56,8 +56,8 @@ This command focuses strictly on **screenshots** — App Store ASO (titles, subt
    python3 <skill-dir>/scripts/build-aso-board.py app-store-listing/board.json          # local offline board
    python3 <skill-dir>/scripts/build-aso-board.py app-store-listing/board.json --upload # hosted 7-day link (ask first)
    ```
-   By default the board stays local (`app-store-listing/board/index.html`). Only pass `--upload` after letting the user know that compressed preview images will be uploaded to `stringers.io`, anyone with the link can view them, and the board auto-deletes after 7 days (if upload fails, fall back cleanly to the local board).
-   Reply in the user's language with the board link/path, a one-line summary of each of the six directions, your top pick, and the reference apps used. Then stop and wait for the user to pick a set from the board.
+   By default the board stays local (`app-store-listing/board/index.html`). Only pass `--upload` after noting that compressed previews upload to `stringers.io`, anyone with the link can view them, and the link expires in 7 days (fall back locally if upload fails).
+   The board is the delivery — the script opens it on a desktop and prints `opened: yes|no`. Reply briefly (3–5 lines, without retelling all six sets): **bold** first line noting the 6-set screenshot board is ready and open (`opened: yes`) or where to open it (`opened: no`) + one line on what's inside (iPhone preview and slide notes); highlight `#1` and 1–2 contrasts; last line, invite them to pick a set and paste the copied prompt back. Then stop and wait.
 
 ## Round 2: polish and export finals
 

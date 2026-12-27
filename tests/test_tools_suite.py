@@ -2742,5 +2742,37 @@ class TestBuildUiInspireBoard(unittest.TestCase):
             self.assertIn('https://stringers.io/en/styles/?pick=spine-still', html)
 
 
+class TestBoardFirstStandard(unittest.TestCase):
+    BOARD_SCRIPTS = (
+        'build-aso-board.py',
+        'build-aso-copy-board.py',
+        'build-paywall-board.py',
+        'build-onboarding-board.py',
+        'build-pricing-board.py',
+        'build-ui-inspire-board.py',
+    )
+    BOARD_TOOLS = ('screenshots', 'aso', 'paywall', 'onboarding', 'pricing', 'ui-inspire', 'pick-skill')
+
+    def test_all_board_builders_support_no_open_and_delegate_to_open_page(self):
+        for name in self.BOARD_SCRIPTS:
+            path = os.path.join(SKILL, 'scripts', name)
+            with self.subTest(script=name):
+                res = subprocess.run([sys.executable, path, '--help'], capture_output=True, text=True, check=True)
+                self.assertIn('--no-open', res.stdout)
+                spec = importlib.util.spec_from_file_location('b_' + name[:-3].replace('-', '_'), path)
+                mod = importlib.util.module_from_spec(spec)
+                spec.loader.exec_module(mod)
+                self.assertEqual(mod._open_board('/tmp/board.html', True), 'no')
+                self.assertEqual(mod._open_board('/tmp/board.html', False), 'no')   # STRINGERS_NO_OPEN=1
+
+    def test_all_board_tools_put_the_board_first_and_keep_chat_short(self):
+        for name in self.BOARD_TOOLS:
+            text = read(os.path.join(TOOLS, name + '.md'))
+            with self.subTest(tool=name):
+                self.assertIn('`opened: yes|no`', text)
+                self.assertIn('3–5 lines', text)
+                self.assertRegex(text, r'(?i)bold')
+
+
 if __name__ == '__main__':
     unittest.main()

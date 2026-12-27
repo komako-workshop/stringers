@@ -408,17 +408,29 @@ document.addEventListener('click',function(e){{
     return out_path
 
 
+def _open_board(target, no_open):
+    if no_open:
+        return 'no'
+    import importlib.util
+    spec = importlib.util.spec_from_file_location('_ebr', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'early-birds-report.py'))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return 'yes' if mod.open_page(target) else 'no'
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description='Build an offline 5-option onboarding flow picker board.')
     ap.add_argument('manifest', help='Path to board.json')
     ap.add_argument('-o', '--out', help='Output directory (default: <manifest_dir>/board)')
+    ap.add_argument('--no-open', action='store_true', help='Do not open the board in the default browser')
     args = ap.parse_args(argv)
     try:
-        out_path = build_board(args.manifest, args.out)
+        out_path = os.path.abspath(build_board(args.manifest, args.out))
     except Exception as exc:
         print(f'error: {exc}', file=sys.stderr)
         return 1
     print(out_path)
+    print('opened: ' + _open_board(out_path, args.no_open))
     return 0
 
 

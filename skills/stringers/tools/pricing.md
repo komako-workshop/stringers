@@ -50,7 +50,7 @@ Read [../references/flows.md](../references/flows.md) and [../references/researc
    - `economics`: `{metrics: [{label, value, sub}], warning}` and `ppp` directly from `pricing-calc.py --json`
    - `wall`, `fit`, and 3 crisp `reasons` (`[[Title, Detail], ...]`) citing the peers and playbooks
 
-   Run `build-pricing-board.py` and keep the board local (`/tmp/stringers-pricing/board/index.html`) unless the user asks to publish it online. Reply concisely in the user's language with the local path, a 3-line summary of the three ladders (highlighting your top pick and any big gap vs. current pricing), and invite them to paste back their choice or price tweak. Leave project files untouched in Round 1.
+   Run `build-pricing-board.py` and keep the board local (`/tmp/stringers-pricing/board/index.html`) unless the user asks to publish it online. The board is the delivery — the script opens it on a desktop and prints its full path and `opened: yes|no`. Reply briefly in the user's language (3–5 lines total, without retelling every table): first line in **bold** noting the 3-ladder pricing board is ready and already open (`opened: yes`) or where to open it (`opened: no`), plus one sentence on what is inside (peer percentiles, net margins after store cut & AI cost, and 11-market PPP tiers); next, highlight your top pick and any big gap vs. current pricing in a line or two; last line, invite them to click copy on their chosen ladder and paste it back. Leave project files untouched in Round 1.
 
 ## Round 2: deliver the App Store Connect sheet and wire approved IAP config
 

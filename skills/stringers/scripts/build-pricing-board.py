@@ -557,13 +557,25 @@ def build_board(manifest_path, out_dir=None):
     return out_path
 
 
+def _open_board(target, no_open):
+    if no_open:
+        return 'no'
+    import importlib.util
+    spec = importlib.util.spec_from_file_location('_ebr', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'early-birds-report.py'))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return 'yes' if mod.open_page(target) else 'no'
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description='Build an offline pricing options picker board from board.json.')
     ap.add_argument('manifest', help='Path to board.json')
     ap.add_argument('-o', '--output', help='Output directory (default: <manifest-dir>/board)')
+    ap.add_argument('--no-open', action='store_true', help='Do not open the board in the default browser')
     args = ap.parse_args(argv)
-    out_path = build_board(args.manifest, args.output)
+    out_path = os.path.abspath(build_board(args.manifest, args.output))
     print(out_path)
+    print('opened: ' + _open_board(out_path, args.no_open))
     return 0
 
 

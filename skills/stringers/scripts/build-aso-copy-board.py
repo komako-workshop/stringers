@@ -1122,12 +1122,23 @@ def render_html(payload):
             .replace('__PAYLOAD_JSON__', safe_json))
 
 
+def _open_board(target, no_open):
+    if no_open:
+        return 'no'
+    import importlib.util
+    spec = importlib.util.spec_from_file_location('_ebr', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'early-birds-report.py'))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return 'yes' if mod.open_page(target) else 'no'
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument('manifest', help='path to board.json')
     p.add_argument('-o', '--out', help='output folder (default: <manifest-dir>/board)')
     p.add_argument('--rank', nargs='*', default=[], help='optional rank.json files saved by aso-copy.py rank --save')
     p.add_argument('--no-embed', action='store_true', help='skip downloading/embedding external image URLs (for fast offline tests)')
+    p.add_argument('--no-open', action='store_true', help='do not open the board in the default browser')
     args = p.parse_args(argv)
 
     manifest_path = os.path.abspath(args.manifest)
@@ -1138,10 +1149,11 @@ def main(argv=None):
     os.makedirs(out_dir, exist_ok=True)
 
     payload = prepare_payload(manifest, base_dir, rank_paths=args.rank, embed=not args.no_embed)
-    out_html = os.path.join(out_dir, 'index.html')
+    out_html = os.path.abspath(os.path.join(out_dir, 'index.html'))
     with open(out_html, 'w', encoding='utf-8') as f:
         f.write(render_html(payload))
     print(out_html)
+    print('opened: ' + _open_board(out_html, args.no_open))
     return 0
 
 

@@ -29,12 +29,12 @@ The compliance floor, anti-backlash lessons, and StoreKit 2 / RevenueCat build r
    Run `S flows search` for the app's real job (not just broad category label), pull 4–6 strong comparables (low-backlash earners plus at least one high-backlash warning so you see what triggers 1★ reviews), read their cards (`S flows get`), and open their paywall screenshots (`S flows img` + Read) to study visual hierarchy, price anchoring, and trial framing. Keep the library research behind the scenes: the board presents *this app's* five tailored options and the reasoning behind them, without cluttering the page with third-party reference screenshots.
 
 3. **Design 5 genuinely distinct `390×844` interactive HTML options.**
-   Save five standalone HTML screens in `/tmp/stringers-paywall/option-{1..5}.html` (each fills a `390×844` viewport cleanly with no scrollbars, leaves ~52 px top safe area for the status bar / Dynamic Island so controls never collide, includes real plan-selection interactivity in JS, and uses this app's authentic features, tone, and language). Vary both the top hero **and** the lower pricing/CTA layout, palette, and typography across the five options so they feel like five truly different visual directions with balanced vertical rhythm (no hollow mid-screen gaps) — for example:
-   - **Option 1 (Recommended)**: Value-anchor dual-plan (lead with the app's real output or result card, warm/on-brand palette, stacked annual-with-trial + secondary tier).
-   - **Option 2**: Trial-timeline trust layout (Today $0 → reminder day → billing day, paired with clean explicit plan cards — avoid free-trial toggle switches, which trigger App Review rejections).
-   - **Option 3**: Dark high-craft multi-tier (premium dark surface, bold visual focal graphic, 3-column horizontal Monthly / Annual / Lifetime ladder for subscription-averse buyers).
-   - **Option 4**: Visual-hero or live-demo sheet (top half shows the product in action, crisp rounded bottom sheet holds side-by-side plan tiles such as annual trial + low-friction intro offer).
-   - **Option 5**: Free-vs-Pro comparison table (crisp single-screen matrix with segmented billing switcher for utility-minded users, listing only features that actually exist in the project).
+   Save five standalone HTML screens in `/tmp/stringers-paywall/option-{1..5}.html` (`390×844`, no scrollbars, ~52 px top safe area for the Dynamic Island, working JS plan selection, authentic copy/language). Vary hero, pricing/CTA layout, palette, and typography across all five with balanced vertical rhythm:
+   - **Option 1 (Recommended)**: Value-anchor dual-plan (lead with the app's real output or result card, on-brand palette, stacked annual-with-trial + secondary tier).
+   - **Option 2**: Trial-timeline trust layout (Today $0 → reminder → billing, paired with explicit plan cards — avoid free-trial toggle switches, which trigger App Review rejections).
+   - **Option 3**: Dark high-craft multi-tier (dark surface, bold visual focal graphic, 3-column Monthly / Annual / Lifetime ladder for subscription-averse buyers).
+   - **Option 4**: Visual-hero or live-demo sheet (product in action on top, rounded bottom sheet with side-by-side plan tiles).
+   - **Option 5**: Free-vs-Pro comparison table (crisp matrix with billing switcher, listing only features built in the project).
 
    Every option fixes the compliance floor right inside the screen: visible Close and Restore controls, legible full-price and auto-renewal disclosure directly above the CTA, Terms & Privacy links, honest product claims only, and no fake urgency. If a Chromium binary is available, render a quick screenshot check so none of the five screens clips or overflows `390×844`.
 
@@ -43,7 +43,7 @@ The compliance floor, anti-backlash lessons, and StoreKit 2 / RevenueCat build r
    ```bash
    python3 <skill-dir>/scripts/build-paywall-board.py /tmp/stringers-paywall/board.json -o /tmp/stringers-paywall/board
    ```
-   Keep the board local (`/tmp/stringers-paywall/board/index.html`) unless the user asks to publish it online. Reply concisely in the user's language with the local path, a 5-line summary (noting your top pick), and invite them to paste back their choice. Leave project files untouched in Round 1.
+   Keep the board local (`/tmp/stringers-paywall/board/index.html`) unless asked to publish. The board is the delivery — the script opens it on a desktop and prints its full path and `opened: yes|no`. Reply briefly (3–5 lines, without retelling every card): **bold** first line noting the 5-option board is ready and open (`opened: yes`) or where to open it (`opened: no`) + one line on what's inside; name `#1` and 1–2 contrasts; last line, invite them to click copy and paste back. Leave project files untouched in Round 1.
 
 ## Round 2: implement the chosen option in one shot
 
