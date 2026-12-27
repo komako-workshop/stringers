@@ -31,7 +31,7 @@ TOOLS = os.path.join(SKILL, 'tools')
 SCANNER = os.path.join(SKILL, 'scripts', 'stringer-preflight')
 
 MIN_LINES, MAX_LINES = 60, 110       # one tool file: enough for a contract, too short to restate a track
-LEAN = {'early-birds': 40, 'waves': 40, 'aso': 35} # a sheet that is shorter on purpose: the scripts carry the rules
+LEAN = {'early-birds': 40, 'waves': 35, 'aso': 35} # a sheet that is shorter on purpose: the scripts carry the rules
 MAX_TOOL_BYTES = 8000
 MAX_ROUTING_LINES = 15               # the whole Tool Commands block in SKILL.md: one line per stage, not per tool
 MAX_ROUTING_BYTES_PER_TOOL = 90      # one entry: `[/name](tools/name.md) a few words`

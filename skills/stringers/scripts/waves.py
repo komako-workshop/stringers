@@ -1,26 +1,26 @@
 #!/usr/bin/env python3
 """Read every proven niche ("wave"): who entered when, what each of them earns now, and whether followers earn too.
 
-    python3 waves.py --all --out DIR/data              # every niche scored 40 or more: files to read, and catalog.json for the board
+    python3 waves.py --all --out DIR/data              # every niche scored 40 or more: files to read, and raw.json for the board
     python3 waves.py --deep KEY,KEY --out DIR          # the close look at up to 20 of them: the analysis of each niche, and its players month by month
 
-Source: the Stringers API. --all is list_waves, 100 niches to a call (2 calls), kept for 6 hours; --deep is one call of
-get_briefs(kind="wave") for the whole batch, joined with the players in DIR/data/catalog.json. With a key
-(STRINGERS_API_KEY, else ~/.config/stringers/key, read the way stringers.py next to this file does) the calls count
-against its quota; without one they go to the zero-login trial, 20 calls a day. Icons come from Apple and Google Play.
-Revenue is a third-party estimate. "Earning" is an estimate of $1K a month or more. Where an app is not on the grossing
-charts only a ceiling is known, written "≤$1.4K": never revenue.
-Reads only, writes nothing but its cache in ~/.cache/stringers/ and the files in DIR. Standard library only.
+Source: the Stringers API. --all is list_waves with the analyses in it, 100 niches to a call (2 calls), kept for 6 hours in
+DIR/data/raw.json; --deep reads that file and costs nothing, unless an analysis is missing there: then one call of
+get_briefs(kind="wave") for all that are. With a key (STRINGERS_API_KEY, else ~/.config/stringers/key, read the way
+stringers.py next to this file does) the calls count against its quota; without one they go to the zero-login trial, 20 calls
+a day. Icons come from Apple and Google Play. Revenue is a third-party estimate. "Earning" is an estimate of $1K a month or
+more. Where an app is not on the grossing charts only a ceiling is known, written "≤$1.4K": never revenue.
+Reads only, writes nothing but the files in DIR and its cache of icons in ~/.cache/stringers/. Standard library only.
 Exit codes, as in stringers.py: 0 ok, 2 bad input or network, 3 a key is needed or the quota is used up.
 """
 import argparse
 import concurrent.futures
-import hashlib
 import importlib.util
 import json
 import os
 import re
 import sys
+import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -38,7 +38,8 @@ EARNS = 1000             # estimated US$ a month from which the service counts a
 RECENT = 3               # months that count as "lately", this one included, as the service counts them
 MAX_DEEP = 20            # --deep: niches per run
 STORY = 5                # --all: players named per niche
-PART = 40000             # characters per file
+TOP_FACES, FACES = 5, 4  # players shown on a card of the board: recommended, all others
+PART = 44000             # characters per file
 PLATFORMS = {'安卓': 'Android', '网页': 'Web', '其他': 'Other'}
 
 
@@ -53,13 +54,14 @@ birds.die = die                       # and what goes wrong is said in this scri
 
 # ---------------------------------------------------------------- the list
 
-def list_waves(min_score):
-    """Every niche with at least this score, best first, 100 to a call."""
-    data = {'items': []}
-    while data.get('has_more', True):
-        page = json.loads(birds.call_api('list_waves', {'all_ages': True, 'sort': 'score', 'min_score': min_score, 'limit': 100, 'offset': len(data['items']), 'format': 'json'}))
-        data = dict(page, items=data['items'] + page['items'], has_more=bool(page['has_more'] and page['items']))
-    return data
+def list_waves(min_score, lang):
+    """Every niche with at least this score and its analysis, best first, 100 to a call."""
+    data, offset = {'items': []}, 0
+    while offset is not None:
+        page = json.loads(birds.call_api('list_waves', {'all_ages': True, 'sort': 'score', 'min_score': min_score, 'limit': 100, 'offset': offset, 'format': 'json', 'include_brief': True, 'lang': lang}))
+        data = {'asof': page['asof'], 'items': data['items'] + page['items']}
+        offset = (page.get('next_offset') or len(data['items'])) if page['has_more'] and page['items'] else None
+    return {'asof': data['asof'], 'lang': lang, 'min_score': min_score, 'items': list({w['k']: w for w in data['items']}.values()), 'icons': {}}
 
 
 def months_back(asof, n):
@@ -77,13 +79,18 @@ def player(m):
             'platform': platform, 'role': m.get('role') or 'follower', 'removed': bool(m.get('removed'))}
 
 
-def catalog_entry(w, icon=None):
-    """One niche for the board, with everyone in it in the order they entered."""
+def niche(w, icons=None):
+    """One niche for the texts and the board, with everyone in it in the order they entered."""
     players = sorted((player(m) for m in w['members']), key=lambda p: (p['since'] or '9999', p['role'] != 'leader', -(p['revenue'] or 0), -(p['cap'] or 0)))
-    return {'key': w['k'], 'name': w.get('name') or w['n'], 'name_en': w.get('name_en') or '', 'leader': w['n'], 'developer': w.get('dev') or '', 'direction': w.get('dir_name') or '', 'score': w['wsc'],
-            'since': w['rel'][:7], 'months': w['span'], 'what': w.get('pos') or '', 'twist': w.get('twist') or '', 'review': w.get('wrs') or '', 'review_en': w.get('wrse') or '',
-            'all': w['all'], 'earning': w['ne'], 'capped': w['nc'], 'ios_earning': w.get('ios_e') or 0, 'play_earning': w.get('play_e') or 0, 'recent': w['r3'], 'recent_earning': w['r3e'], 'top': int(w.get('toprv') or 0) or None, 'top_cap': int(w.get('captop') or 0) or None,
-            'omitted': w.get('members_omitted') or 0, 'by_month': [m for m in w.get('months') or [] if m[1]], 'icon': icon, 'players': players}
+    return {'key': w['k'], 'name': w.get('name') or w['n'], 'name_en': w.get('name_en') or '', 'leader': w['n'], 'direction': w.get('dir_name') or '', 'score': w['wsc'],
+            'since': w['rel'][:7], 'months': w['span'], 'what': w.get('pos') or '', 'review': w.get('wrs') or '', 'review_en': w.get('wrse') or '', 'brief': brief_of(w),
+            'all': w['all'], 'earning': w['ne'], 'capped': w['nc'], 'ios_earning': w.get('ios_e') or 0, 'play_earning': w.get('play_e') or 0, 'recent': w['r3'], 'recent_earning': w['r3e'],
+            'top': int(w.get('toprv') or 0) or None, 'top_cap': int(w.get('captop') or 0) or None, 'icon': (icons or {}).get(w['k']), 'players': players}
+
+
+def brief_of(w):
+    """The analysis of a niche, empty while there is none."""
+    return (w.get('brief') or '').strip() if w.get('brief_status', w.get('status')) == 'ok' else ''
 
 
 def core_players(players, room, since):
@@ -96,6 +103,15 @@ def core_players(players, room, since):
     news = [p for p in lately if p in earn]
     ranked = [p for p in players if p['role'] == 'leader'] + earn[:1] + late[:1] + first + earn[1:2] + news[:1] + earn[2:3] + news[1:3] + earn + lately[:1] + others
     chosen = {id(p) for p in list({id(p): p for p in ranked}.values())[:room]}
+    return [p for p in players if id(p) in chosen]
+
+
+def faces(players, room):
+    """The players shown on a card of the board, in the order they entered: confirmed to earn, the leader, the strongest and the newest first."""
+    earn = [p for p in players if (p['revenue'] or 0) >= EARNS]
+    best = sorted(earn, key=lambda p: (p['role'] != 'leader', -p['revenue']))
+    newest = max(earn, key=lambda p: p['since'], default=None)
+    chosen = {id(p) for p in list({id(p): p for p in best[:room - 1] + [newest] + best if p}.values())[:room]}
     return [p for p in players if id(p) in chosen]
 
 
@@ -140,28 +156,73 @@ def wave_lines(w, since, lang):
     return '\n'.join(x for x in (head(w), numbers(w), 'entered: ' + story, 'what: ' + w['what'] if w['what'] else '', 'review: ' + review(w, lang)) if x) + '\n'
 
 
-def leader_icons(keys):
-    """The icon of every leader. One that cannot be read is simply missing: the board shows a letter."""
-    icons = {'ios_' + i: f.get('artworkUrl512') for i, f in birds.store_facts([k[4:] for k in keys if k.startswith('ios_')]).items()}
+def play_icon(package):
+    """The icon on the Google Play page, None when there is no such page any more."""
+    try:
+        found = re.search(r'<meta property="og:image" content="(https://play-lh\.googleusercontent\.com/[^"=]+)', birds.download(birds.PLAY + package + '&hl=en&gl=us', 20))
+    except (OSError, ValueError):
+        return None
+    return found and found.group(1)
+
+
+def read_icons(keys):
+    """The icon of each app, from its own store. One that cannot be read is simply missing: the board shows a letter."""
     android = [k for k in keys if k.startswith('play_')]
-    with concurrent.futures.ThreadPoolExecutor(8) as ex:
-        icons.update(zip(android, ex.map(lambda k: birds.play_page(k[5:])[0], android)))
+    with concurrent.futures.ThreadPoolExecutor(16) as ex:
+        apple = ex.submit(birds.store_facts, [k[4:] for k in keys if k.startswith('ios_')])
+        icons = dict(zip(android, ex.map(lambda k: play_icon(k[5:]), android)))
+        icons.update(('ios_' + i, f.get('artworkUrl512')) for i, f in apple.result().items())
     return {k: v for k, v in icons.items() if v}
 
 
+def shown_apps(rows):
+    """Every app whose icon the board needs: the leaders, and the players on the cards."""
+    keys = [w['k'] for w in rows]
+    for w in rows:
+        keys += [p['key'] for room in (TOP_FACES, FACES) for p in faces(niche(w)['players'], room)]
+    return list(dict.fromkeys(keys))
+
+
+def save(path, raw):
+    with open(path + '.tmp', 'w', encoding='utf-8') as f:
+        json.dump(raw, f, ensure_ascii=False)
+    os.replace(path + '.tmp', path)
+
+
+def kept(path, min_score, lang):
+    """raw.json of an earlier run, if it answers the same question and is not too old."""
+    try:
+        if time.time() - os.path.getmtime(path) < birds.CACHE_TTL:
+            with open(path, encoding='utf-8') as f:
+                raw = json.load(f)
+            return raw if (raw['min_score'], raw['lang']) == (min_score, lang) else None
+    except (OSError, ValueError, KeyError, TypeError):
+        pass
+    return None
+
+
+def recent_since(raw):
+    return months_back(raw['asof'], RECENT - 1)
+
+
 def write_all(folder, min_score, lang):
-    data = birds.cached('waves-api-v2-%d.json' % min_score, lambda: list_waves(min_score))
-    rows = list({w['k']: w for w in data['items']}.values())
-    icons = birds.cached('waves-icons-%s-%d.json' % (data['asof'], min_score), lambda: leader_icons([w['k'] for w in rows]))
-    waves = [catalog_entry(w, icons.get(w['k'])) for w in rows]
-    since = months_back(data['asof'], RECENT - 1)
-    os.makedirs(folder, exist_ok=True)
-    paths = write_parts(folder, 'waves', legend(data['asof']), [wave_lines(w, since, lang) for w in waves])
-    with open(os.path.join(folder, 'catalog.json'), 'w', encoding='utf-8') as f:
-        json.dump({'asof': data['asof'], 'min_score': min_score, 'recent_since': since, 'items': waves}, f, ensure_ascii=False, indent=1)
-    print('data date: %s | niches scored %d or more: %d (60+: %d, 50-59: %d), with %d apps in them' % (
-        data['asof'], min_score, len(waves), sum(w['score'] >= 60 for w in waves), sum(50 <= w['score'] < 60 for w in waves), sum(w['all'] for w in waves)))
-    print('for the board: ' + os.path.join(folder, 'catalog.json'))
+    path = os.path.join(folder, 'raw.json')
+    raw = kept(path, min_score, lang)
+    if not raw:
+        raw = list_waves(min_score, lang)
+        os.makedirs(folder, exist_ok=True)
+        save(path, raw)                                  # first of all: what follows can be repeated for free
+    since = recent_since(raw)
+    if not raw['icons']:
+        raw['icons'] = birds.cached('waves-icons-v2-%s-%d.json' % (raw['asof'], min_score), lambda: read_icons(shown_apps(raw['items'])))
+        written = os.path.getmtime(path)
+        save(path, raw)
+        os.utime(path, (written, written))               # the 6 hours count from the API calls
+    waves = [niche(w) for w in raw['items']]
+    paths = write_parts(folder, 'waves', legend(raw['asof']), [wave_lines(w, since, lang) for w in waves])
+    print('data date: %s | niches scored %d or more: %d (60+: %d, 50-59: %d), with %d apps in them, %d with an analysis' % (
+        raw['asof'], min_score, len(waves), sum(w['score'] >= 60 for w in waves), sum(50 <= w['score'] < 60 for w in waves), sum(w['all'] for w in waves), sum(bool(w['brief']) for w in waves)))
+    print('for --deep and the board: ' + path)
     print('read every one of these files to the end:\n' + '\n'.join(paths))
 
 
@@ -184,27 +245,17 @@ def write_parts(folder, name, top, blocks):
 
 # ---------------------------------------------------------------- the close look
 
-def load_catalog(folder):
-    for path in (os.path.join(folder, 'data', 'catalog.json'), os.path.join(folder, 'catalog.json')):
+def load_raw(folder):
+    """(raw.json, its path): in DIR/data, or in DIR itself."""
+    for path in (os.path.join(folder, 'data', 'raw.json'), os.path.join(folder, 'raw.json')):
         try:
             with open(path, encoding='utf-8') as f:
-                return json.load(f)
+                return json.load(f), path
         except FileNotFoundError:
             continue
         except (OSError, ValueError) as exc:
             die('cannot read %s: %s' % (path, exc))
-    die('no catalog.json in %s: run waves.py --all --out %s first' % (folder, os.path.join(folder, 'data')))
-
-
-def read_briefs(keys, lang):
-    """The analysis of each niche, about 500 characters, all of them in one call."""
-    name = 'waves-briefs-v2-%s-%s.json' % (lang, hashlib.sha1(','.join(keys).encode('utf-8')).hexdigest()[:16])
-    rows = birds.cached(name, lambda: json.loads(birds.call_api('get_briefs', {'keys': ','.join(keys), 'kind': 'wave', 'lang': lang, 'format': 'json'}))['rows'])
-    return {r['key']: r for r in rows}
-
-
-def has_brief(row):
-    return bool(row and row.get('status') == 'ok' and (row.get('brief') or '').strip())
+    die('no raw.json in %s: run waves.py --all --out %s first' % (folder, os.path.join(folder, 'data')))
 
 
 def timeline(w, since):
@@ -218,13 +269,10 @@ def timeline(w, since):
     return lines + (['and %d more, %s' % (left, 'none confirmed earning' if everyone_earning_is_listed(w) else 'not listed one by one')] if left > 0 else [])
 
 
-def deep_text(w, brief, since, lang):
+def deep_text(w, since, lang):
     """The analysis of a niche, then who entered when and what each of them earns now."""
-    if has_brief(brief):
-        analysis = ['analysis: ' + (brief.get('title') or '').strip(), re.sub(r'\n\s*\n', '\n', brief['brief'].replace('**', '')).strip()]
-    else:
-        analysis = ['analysis: none for this niche yet (%s), judge by the review and the players' % ((brief or {}).get('status') or 'not returned'), 'review: ' + review(w, lang)]
-    return '\n'.join(['## ' + head(w), numbers(w), ''] + analysis + ['', 'players by month of entry:'] + timeline(w, since)) + '\n'
+    analysis = 'analysis:\n' + re.sub(r'\n\s*\n', '\n', w['brief'].replace('**', '')) if w['brief'] else 'analysis: none for this niche yet, judge by the review and the players\nreview: ' + review(w, lang)
+    return '\n'.join(['## ' + head(w), numbers(w), '', analysis, '', 'players by month of entry:'] + timeline(w, since)) + '\n'
 
 
 def everyone_earning_is_listed(w):
@@ -232,39 +280,40 @@ def everyone_earning_is_listed(w):
 
 
 def deep(keys, folder, lang):
-    catalog = load_catalog(folder)
-    known = {w['key']: w for w in catalog['items']}
+    raw, path = load_raw(folder)
+    known = {w['k']: w for w in raw['items']}
     wrong = [k for k in keys if k not in known]
     if wrong or not 1 <= len(keys) <= MAX_DEEP:
-        die('not in catalog.json, copy the key from waves-*.txt: ' + ', '.join(wrong) if wrong else '--deep takes 1 to %d niche keys, comma separated' % MAX_DEEP)
-    waves = [known[k] for k in keys]
-    briefs = read_briefs(keys, lang)
-    icons = leader_icons([w['key'] for w in waves if not w.get('icon')])
-    data = os.path.join(folder, 'data')
-    os.makedirs(data, exist_ok=True)
-    paths = write_parts(data, 'deep', legend(catalog['asof']) + 'Counts in an analysis can be a few days older than the line above it: quote the line.\n', [deep_text(w, briefs.get(w['key']), catalog['recent_since'], lang) for w in waves])
-    saved = {w['key']: {'icon': w.get('icon') or icons.get(w['key']), 'brief': briefs[w['key']]['brief'] if has_brief(briefs.get(w['key'])) else ''} for w in waves}
-    with open(os.path.join(folder, 'facts.json'), 'w', encoding='utf-8') as f:
-        json.dump({'asof': catalog['asof'], 'waves': saved}, f, ensure_ascii=False, indent=1)
-    missing = [k for k in keys if not saved[k]['brief']]
-    print('%d niches, %d with an analysis%s' % (len(waves), len(waves) - len(missing), ', none yet for: ' + ', '.join(missing) if missing else ''))
-    print('for the board: ' + os.path.join(folder, 'facts.json'))
+        die('not in raw.json, copy the key from waves-*.txt: ' + ', '.join(wrong) if wrong else '--deep takes 1 to %d niche keys, comma separated' % MAX_DEEP)
+    if lang and lang != raw['lang']:
+        die('%s is in "%s": run waves.py --all --lang %s first' % (path, raw['lang'], lang))
+    missing = [k for k in keys if not brief_of(known[k])]
+    if missing:
+        rows = json.loads(birds.call_api('get_briefs', {'keys': ','.join(missing), 'kind': 'wave', 'lang': raw['lang'], 'format': 'json'}))['rows']
+        for r in rows:
+            if r['key'] in known and brief_of(r):
+                known[r['key']].update(brief=r['brief'], brief_status='ok')
+        save(path, raw)                                  # the board shows them too
+    waves = [niche(known[k]) for k in keys]
+    paths = write_parts(os.path.dirname(path), 'deep', legend(raw['asof']) + 'Counts in an analysis can be a few days older than the line above it: quote the line.\n', [deep_text(w, recent_since(raw), raw['lang']) for w in waves])
+    without = [w['key'] for w in waves if not w['brief']]
+    print('%d niches, %d with an analysis%s' % (len(waves), len(waves) - len(without), ', none yet for: ' + ', '.join(without) if without else ''))
     print('read every one of these files to the end:\n' + '\n'.join(paths))
 
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument('--all', action='store_true', help='write every niche to --out, to be read in full, and catalog.json for the board')
-    p.add_argument('--deep', metavar='KEYS', help='a close look at up to %d niches, comma separated: the analysis of each and its players; also writes facts.json to --out' % MAX_DEEP)
+    p.add_argument('--all', action='store_true', help='write every niche to --out, to be read in full, and raw.json for --deep and the board')
+    p.add_argument('--deep', metavar='KEYS', help='a close look at up to %d niches, comma separated: the analysis of each and its players' % MAX_DEEP)
     p.add_argument('--min-score', type=int, default=MIN_SCORE, help='lowest "worth following" score to ask for (default %(default)s)')
-    p.add_argument('--lang', choices=('zh', 'en'), default='zh', help='language of the analyses and reviews (default %(default)s)')
+    p.add_argument('--lang', choices=('zh', 'en'), help='language of the analyses and reviews (default zh, for --deep that of raw.json)')
     p.add_argument('--out', help='folder: DIR/data for --all, DIR for --deep')
     a = p.parse_args()
     if bool(a.all) == (a.deep is not None) or not a.out:
         die('use --all --out DIR/data, or --deep KEYS --out DIR')
     try:
         if a.all:
-            write_all(a.out, a.min_score, a.lang)
+            write_all(a.out, a.min_score, a.lang or 'zh')
         else:
             deep(list(dict.fromkeys(k for k in re.split(r'[,\s]+', a.deep) if k)), a.out, a.lang)
     except (OSError, ValueError, KeyError, TypeError) as exc:
