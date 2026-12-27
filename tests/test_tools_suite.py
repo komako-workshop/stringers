@@ -276,6 +276,11 @@ class TestPickSkillToolContract(unittest.TestCase):
         for case in ('**Excluded:**', '**In the library:**', '**Neither:**'):
             self.assertIn(case, first)
 
+    def test_the_board_comes_first_and_the_chat_stays_short(self):
+        reply = self.text[self.text.index('The board is what they came for'):]
+        for words in ('`opened: yes|no`', '3–5 lines in all', 'do not retell the board', 'First line, in bold', 'full path of `index.html`', 'top 2–3 picks', '「复制安装指令」 / "Copy install command"'):
+            self.assertIn(words, reply)
+
 
 class TestBuildPickSkillBoard(unittest.TestCase):
     SCRIPT = os.path.join(SKILL, 'scripts', 'build-pick-skill-board.py')
@@ -386,8 +391,8 @@ class TestBuildPickSkillBoard(unittest.TestCase):
                 [sys.executable, self.SCRIPT, mpath, '-o', out_dir, '--library-tar', tar_path, '--pairs-json', pairs_path],
                 capture_output=True, text=True, check=True,
             )
-            html_path = os.path.join(out_dir, 'index.html')
-            self.assertEqual(res.stdout.strip(), html_path)
+            html_path = os.path.abspath(os.path.join(out_dir, 'index.html'))
+            self.assertEqual(res.stdout.strip().splitlines(), [html_path, 'opened: no'])
             page = read(html_path)
             # Warm-paper unified tokens & brand
             self.assertIn('--bg:#faf9f5', page)
@@ -437,11 +442,32 @@ class TestBuildPickSkillBoard(unittest.TestCase):
                 [sys.executable, self.SCRIPT, mpath, '--library-tar', tar_path, '--no-media'],
                 capture_output=True, text=True, check=True,
             )
-            page = read(res.stdout.strip())
+            page = read(res.stdout.strip().splitlines()[0])
             self.assertIn('lang="en"', page)
             self.assertIn('Copy install command', page)
             self.assertNotIn('<script>alert(1)</script>', page)
             self.assertIn('&lt;script&gt;alert(1)&lt;/script&gt;', page)
+
+    def test_main_opens_browser_unless_disabled(self):
+        spec = importlib.util.spec_from_file_location('build_pick_skill_board', self.SCRIPT)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        with tempfile.TemporaryDirectory() as td:
+            tar_path = os.path.join(td, 'lib.tar.gz')
+            self._make_library_tar(tar_path)
+            mpath = os.path.join(td, 'board.json')
+            out_dir = os.path.join(td, 'out')
+            with open(mpath, 'w', encoding='utf-8') as f:
+                json.dump({'options': [{'slug': 'oil-ui'}]}, f)
+            html_path = os.path.abspath(os.path.join(out_dir, 'index.html'))
+            with unittest.mock.patch.object(mod, 'open_page', return_value=True) as opener:
+                for extra, expected, calls in (([], 'yes', 1), (['--no-open'], 'no', 1)):
+                    out = io.StringIO()
+                    with contextlib.redirect_stdout(out):
+                        rc = mod.main([mpath, '-o', out_dir, '--library-tar', tar_path, '--no-media', *extra])
+                    self.assertEqual(rc, 0)
+                    self.assertEqual(out.getvalue().strip().splitlines(), [html_path, f'opened: {expected}'])
+                    self.assertEqual(opener.call_count, calls)
 
 
 class TestPaywallToolContract(unittest.TestCase):

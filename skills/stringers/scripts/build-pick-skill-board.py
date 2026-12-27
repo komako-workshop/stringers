@@ -14,10 +14,12 @@ Zero external Python dependencies; opens directly via `file://` in any browser.
 import argparse
 import hashlib
 import html as html_mod
+import importlib.util
 import io
 import json
 import os
 import re
+import subprocess
 import sys
 import tarfile
 import time
@@ -1093,6 +1095,38 @@ def render_board(manifest, library, excluded, pairs):
 """
 
 
+def open_page(path):
+    """Reuse early-birds-report.py's open_page when present; never raises and skips headless/CI/no-open."""
+    sibling = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'early-birds-report.py')
+    if os.path.isfile(sibling):
+        try:
+            spec = importlib.util.spec_from_file_location('_stringers_early_birds_report', sibling)
+            mod = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(mod)
+            return bool(mod.open_page(path))
+        except Exception:
+            pass
+    if os.environ.get('STRINGERS_NO_OPEN') or os.environ.get('CI'):
+        return False
+    try:
+        if os.name == 'nt':
+            os.startfile(path)
+            return True
+        if sys.platform != 'darwin' and not (os.environ.get('DISPLAY') or os.environ.get('WAYLAND_DISPLAY')):
+            return False
+        quiet = subprocess.DEVNULL
+        opener = subprocess.Popen(
+            ['open' if sys.platform == 'darwin' else 'xdg-open', path],
+            stdin=quiet, stdout=quiet, stderr=quiet, start_new_session=True,
+        )
+        try:
+            return opener.wait(timeout=3) == 0
+        except subprocess.TimeoutExpired:
+            return True
+    except Exception:
+        return False
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description='Build an offline Stringers /pick-skill shortlist board.')
     ap.add_argument('manifest', help='Path to board.json')
@@ -1100,6 +1134,7 @@ def main(argv=None):
     ap.add_argument('--library-tar', default='', help='Optional local skills-cards.tar.gz path (for offline tests)')
     ap.add_argument('--pairs-json', default='', help='Optional local PAIRS JSON path (for offline tests)')
     ap.add_argument('--no-media', action='store_true', help='Skip fetching online comparison media catalog')
+    ap.add_argument('--no-open', action='store_true', help='Do not open the generated board in the default browser')
     ap.add_argument('--refresh', action='store_true', help='Force refresh cached Stringers data')
     args = ap.parse_args(argv)
 
@@ -1111,12 +1146,14 @@ def main(argv=None):
     pairs = load_pairs_catalog(lang=lang, pairs_path=args.pairs_json or None, refresh=args.refresh, no_media=args.no_media)
     page = render_board(manifest, library, excluded, pairs)
 
-    out_dir = args.out or os.path.join(os.path.dirname(os.path.abspath(args.manifest)), 'board')
+    out_dir = os.path.abspath(args.out or os.path.join(os.path.dirname(os.path.abspath(args.manifest)), 'board'))
     os.makedirs(out_dir, exist_ok=True)
     out_path = os.path.join(out_dir, 'index.html')
     with open(out_path, 'w', encoding='utf-8') as f:
         f.write(page)
+    opened = (not args.no_open) and open_page(out_path)
     print(out_path)
+    print('opened: ' + ('yes' if opened else 'no'))
     return 0
 
 

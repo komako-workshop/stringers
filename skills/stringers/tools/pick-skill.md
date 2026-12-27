@@ -42,13 +42,12 @@ How to read a card, useful search words, and what the flags mean are in [../refe
    ```bash
    python3 <skill-dir>/scripts/build-pick-skill-board.py /tmp/stringers-pick-skill/board.json -o /tmp/stringers-pick-skill/board
    ```
-   Reply concisely in the user's language with:
-   - the local board path (`/tmp/stringers-pick-skill/board/index.html`) and a short fallback `stringers.io/skills/?pick=slug1,slug2,...` link (slugs only, never a huge query string);
-   - one sentence on which Skill to install first and why;
-   - a compact numbered summary matching the board order;
-   - how to continue: open the board to inspect the with/without diffs, then click 「复制安装指令」 ("Copy install command") or reply with a number.
+   The board is what they came for. The script opens it on a desktop and prints its full path and `opened: yes|no`. Reply briefly, 3–5 lines in all, and do not retell the board:
+   - First line, in bold: their shortlist board is ready, and already open in the browser (`opened: yes`) or to be opened at the full path of `index.html` (`opened: no`). Then one sentence on what is inside, with the real count (shortlisted from 1,000+ tested Skills, with side-by-side with/without diffs and tailored project reasons).
+   - Then highlight only the top 2–3 picks in board order (a few words each, plus a one-line warning if a named Skill was excluded, or a mention of `/ui-inspire` when an iOS app's whole look is the issue) and the short fallback `stringers.io/skills/?pick=slug1,slug2,...` link.
+   - Last line: click 「复制安装指令」 / "Copy install command" on any card and paste it back here to install and verify on one real slice.
 
-   For an iOS app whose look is the whole problem, mention that `/ui-inspire` previews new styles on their real screens with nothing to install. Nothing is installed and no project file changes in Round 1.
+   Nothing is installed and no project file changes in Round 1.
 
 ## When the user names a Skill
 
