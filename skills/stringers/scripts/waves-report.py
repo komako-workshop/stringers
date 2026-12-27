@@ -207,7 +207,7 @@ body{text-autospace:normal}
   .band .pills{margin-right:-16px;padding-right:16px}}
 @media(max-width:620px){:root{--pad:18px}.band{margin-top:16px;padding:12px 14px 14px}.band .pills{margin-right:-14px;padding-right:14px}.rd{margin-top:18px}.br p,.mini-app .br p{font-size:15px;line-height:1.85}.me{margin-top:20px;padding:16px}.mini-app .ico{width:46px;height:46px}}
 .me p{margin-top:8px;font-size:15px;line-height:1.85;color:var(--body);text-wrap:pretty;overflow-wrap:break-word}.me p+p{margin-top:12px}
-html[lang="en"] .br p{text-align:start;hyphens:auto}html[lang="en"] .app-t p,html[lang="en"] .cp li{word-break:normal}
+html[lang="en"] .br p{text-align:start}html[lang="en"] .app-t p,html[lang="en"] .cp li{word-break:normal}
 @media(min-width:861px){.cp.alone{grid-template-columns:minmax(0,1fr)}}
 """
 JS = r"""
@@ -344,7 +344,7 @@ def prose(text, lang):
     heading = [bool(re.fullmatch(r'\*\*[^*]+\*\*', x)) for x in parts]
     leads = {heading.index(False) if False in heading else -1, len(parts) - 1}
     for i, x in enumerate(parts):
-        x = x.replace('**', '')
+        x = re.sub(r'(\*+)(\S[^*]*)\1', r'\2', x)                 # emphasis: the words, without its marks
         first = FIRST[lang].match(x) if i in leads else None
         if heading[i]:
             out.append('<p class="ti"><b>%s</b></p>' % e(x))

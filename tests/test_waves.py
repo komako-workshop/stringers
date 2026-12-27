@@ -371,6 +371,7 @@ class TestReport(Harness):
         self.assertEqual(prose('**标题**\n\n有人问“是吗？”，然后走了。第二句。\n\n中段 **重点**。', 'zh'), '<p class="ti"><b>标题</b></p><p><span class="ld">有人问“是吗？”，然后走了。</span>第二句。</p><p><span class="ld">中段 重点。</span></p>')
         self.assertEqual(prose('The U.S. App Store pays $9.99 a month. Next.', 'en'), '<p><span class="ld">The U.S. App Store pays $9.99 a month.</span> Next.</p>')
         self.assertEqual(prose('没有句号', 'zh'), '<p>没有句号</p>')
+        self.assertEqual(prose('After they say *that*', 'en'), '<p>After they say that</p>')
 
     def test_every_card_has_the_two_buttons(self):
         for card in sum(self.cards(self.board(count=30, top=3)), []):
