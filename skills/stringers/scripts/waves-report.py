@@ -36,7 +36,7 @@ e, icon = base.e, base.icon
 WAVE_PAGE = 'https://stringers.io/appdb/#wave/'
 FIELDS = ('id', 'hook', 'what', 'worth', 'why')
 MOST = 40
-TIERS = (60, 70)         # the score filters offered next to "all"
+HIGH, GOOD = 60, 50      # the tiers of the site: 60+ high, 50-59 selected, 40-49 worth a look
 TOP_PLAYERS, MINI_PLAYERS = 12, 4
 CJK = re.compile(r'[\u3400-\u9fff]')
 WORDS = {
@@ -51,8 +51,8 @@ WORDS = {
         niche='赛道', score='分数', earning='赚钱 / 总数', recent='近 3 月赚钱 / 新进', top='最高月入', age='首发', app='App', platform='平台', month='进场', money='当前月入',
         top_t='为你精读的重点推荐', top_p='先看赛道本身好不好、后来的人赚没赚到，再看和你合不合。按顺序看就行。', rest_t='其余全部 %s 赛道', rest_p='赛道质量为主、和你的匹配度为辅排的序，一条不藏。', n='%d 条',
         all_n='共收录 %d 条 %s 赛道', read_n='精读推荐 %d 条', rest_n='其余 %d 条全部排在下方',
-        search='搜赛道、玩家、简介、评估', any_score='全部 %s', hot='近 3 月有新人赚钱', any_dir='全部方向', other='其他方向', none_left='没有符合筛选的赛道。', reset='清除筛选',
-        foot='数据截至 %s。收入全部是第三方估算，只看数量级。「确认赚钱」指估算月入 $1K 以上；「≤」是没上畅销榜的 App 的收入上限，不等于真有这么多。「近 3 个月」含当月。分数是 Stringers 给的值得跟进程度，满分 100。',
+        search='搜赛道、玩家、简介、评估', any_score='全部', high='60+ 高分', good='50+ 精选', hot='近 3 月有新人赚钱', any_dir='全部方向', other='其他方向', none_left='没有符合筛选的赛道。', reset='清除筛选',
+        foot='数据截至 %s。收入全部是第三方估算，只看数量级。「确认赚钱」指估算月入 $1K 以上；「≤」是没上畅销榜的 App 的收入上限，不等于真有这么多。「近 3 个月」含当月。分数是 Stringers 给的值得跟进程度，满分 100：60 以上高分，50–59 精选，40–49 可看。',
         rights='图标是各赛道领头 App 的图标，来自 App Store 和 Google Play，版权归各自开发者。'),
     'en': dict(
         lang='en', home='https://stringers.io/en/', board='Proven Niche Board', asof='Data as of %s', overview='At a glance', you='Your situation', first='Where to start', close='Close',
@@ -65,8 +65,8 @@ WORDS = {
         niche='Niche', score='Score', earning='Earning / all', recent='New earning / new', top='Best', age='First', app='App', platform='Platform', month='Entered', money='Revenue a month',
         top_t='Read closely for you', top_p='First whether the niche is good and latecomers earn, then whether it suits you. Start at the top.', rest_t='Every other %s niche', rest_p='Ordered by the quality of the niche first and the fit with you second. None is left out.', n='%d niches',
         all_n='%d niches scored %s', read_n='%d read closely for you', rest_n='the other %d below',
-        search='Search niches, players, reviews', any_score='All %s', hot='Newcomers earning lately', any_dir='All directions', other='Other', none_left='No niche matches.', reset='Clear filters',
-        foot='Data as of %s. All revenue is a third-party estimate: read the order of magnitude only. “Confirmed earning” means an estimate of $1K a month or more; “≤” is the ceiling for an app that is not on the grossing charts, not what it makes. “The last 3 months” includes this one. The score is how much Stringers thinks a niche is worth following, out of 100.',
+        search='Search niches, players, reviews', any_score='All', high='60+ high', good='50+ selected', hot='Newcomers earning lately', any_dir='All directions', other='Other', none_left='No niche matches.', reset='Clear filters',
+        foot='Data as of %s. All revenue is a third-party estimate: read the order of magnitude only. “Confirmed earning” means an estimate of $1K a month or more; “≤” is the ceiling for an app that is not on the grossing charts, not what it makes. “The last 3 months” includes this one. The score is how much Stringers thinks a niche is worth following, out of 100: 60 and up is high, 50–59 selected, 40–49 worth a look.',
         rights='The icon of a niche is that of its leading app, from the App Store or Google Play, and belongs to its developer.'),
 }
 PLATFORMS = {'zh': {'Web': '网页', 'Other': '其他'}, 'en': {}}
@@ -81,7 +81,7 @@ SCRIPT_WORDS = {
 }
 CSS = base.CSS + """
 .app{grid-template-columns:minmax(0,1fr)}
-.tag.t60{background:rgba(160,104,8,.1);color:#8a5a06;font-weight:700}.tag.t40{font-weight:700}
+.tag.t50{background:rgba(160,104,8,.1);color:#8a5a06;font-weight:700}.tag.t40{background:rgba(71,96,122,.1);color:#47607a;font-weight:700}
 .tl{margin-top:14px;padding:12px 14px 14px;border-radius:12px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--line)}
 .tl-h{display:flex;align-items:center;flex-wrap:wrap;gap:2px 12px;margin-bottom:12px}.tl-h h4{font-size:13px;line-height:1.6;font-weight:700}.tl-h span{flex:1;min-width:0;font-size:12px;line-height:1.6;color:var(--ink3)}
 .every{flex:none;display:inline-flex;align-items:center;gap:3px;height:28px;padding:0 9px 0 12px;border-radius:999px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);font-size:12px;font-weight:600;white-space:nowrap}.every:hover{box-shadow:inset 0 0 0 1px var(--line-hi)}.every svg{width:11px;height:11px;color:var(--ink3)}
@@ -254,10 +254,6 @@ def language(picks):
     return 'zh' if str(picks.get('lang', 'zh')).startswith('zh') else 'en'
 
 
-def money(v):
-    return '$' + re.sub(r'\.0M$', 'M', '%.1fM' % (v / 1e6)) if v >= 999500 else base.money(v)
-
-
 def build(picks, facts, catalog):
     """The whole page as text."""
     lang = language(picks)
@@ -285,17 +281,17 @@ def build(picks, facts, catalog):
         return '<div class="acts"><a class="btn line page" href="%s" target="_blank" rel="noopener" aria-label="%s: %s">%s%s</a>%s</div>' % (e(WAVE_PAGE + key), e(w['page']), e(name), e(w['page']), icon('out'), copier(key, name))
 
     def badge(a):
-        return '<span class="tag %s" title="%s">%s</span>' % ('pt' if a['score'] >= 70 else 't60' if a['score'] >= 60 else 't40', e(w['points_tip']), e(w['points'] % a['score']))
+        return '<span class="tag %s" title="%s">%s</span>' % ('pt' if a['score'] >= HIGH else 't50' if a['score'] >= GOOD else 't40', e(w['points_tip']), e(w['points'] % a['score']))
 
     def best(a):
-        return money(a['top']) if a['top'] else '≤' + money(a['top_cap']) if a['top_cap'] else ''
+        return kit.money(a['top']) if a['top'] else '≤' + kit.money(a['top_cap']) if a['top_cap'] else ''
 
     # ---- the players
     def sum_of(p):
         """(what it earns now, how sure that is)."""
         if p['revenue']:
-            return money(p['revenue']), 'on' if p['revenue'] >= kit.EARNS else 'low'
-        return ('≤' + money(p['cap']), 'cap') if p['cap'] else (w['no_money'], 'low')
+            return kit.money(p['revenue']), 'on' if p['revenue'] >= kit.EARNS else 'low'
+        return ('≤' + kit.money(p['cap']), 'cap') if p['cap'] else (w['no_money'], 'low')
 
     def link_of(p):
         return p['key'] if re.fullmatch(r'(ios|play)_[\w.]+', p['key']) else ''               # the few found on the web have no page
@@ -379,7 +375,7 @@ def build(picks, facts, catalog):
 
     def bar(rest):
         """Search and filters over the full list."""
-        tiers = ''.join('<button type="button" data-fsc="%d" aria-pressed="false">%s</button>' % (t, e(v)) for t, v in [(0, w['any_score'] % low)] + [(t, '%d+' % t) for t in TIERS if t > catalog['min_score']])
+        tiers = ''.join('<button type="button" data-fsc="%d" aria-pressed="false">%s</button>' % (t, e(v)) for t, v in [(0, w['any_score'])] + [(t, w[k]) for t, k in ((HIGH, 'high'), (GOOD, 'good')) if t > catalog['min_score']])
         counts = collections.Counter(a['direction'] for _, a in rest)
         options = [(d, d or w['other'], n) for d, n in sorted(counts.items(), key=lambda c: (not c[0], -c[1], c[0]))] if any(native(d) for d in counts if d) else []
         select = '<label class="pickd"><select aria-label="%s"><option value="*">%s</option>%s</select>%s</label>' % (

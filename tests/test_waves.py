@@ -84,7 +84,9 @@ class Harness(unittest.TestCase):
             seen['x-trial-used'] = '%d/20' % len(self.calls)
         if payload['tool'] == 'get_briefs':
             keys = args['keys'].split(',')
-            return json.dumps({'total': len(keys), 'not_read': 0, 'rows': [{'key': k, 'status': 'ok', 'brief': 'Brief of %s.' % k} if 'none' not in k else {'key': k, 'status': 'no_research'} for k in keys]})
+            rows = [{'key': k, 'kind': args['kind'], 'title': 'Title of ' + k, 'score': 66, 'status': 'ok', 'brief': '**Verdict %s of %s.**\n\nSecond part.' % (args['lang'], k)} if 'none' not in k
+                    else {'key': k, 'kind': args['kind'], 'title': '', 'score': None, 'status': 'not_found', 'brief': ''} for k in keys]
+            return json.dumps({'total': len(keys), 'not_read': 0, 'missing': [k for k in keys if 'none' in k], 'rows': rows})
         rows = [w for w in self.waves if w['wsc'] >= args['min_score']]
         end = args['offset'] + args['limit']
         return json.dumps({'asof': '2026-12-22', 'total': len(rows), 'offset': args['offset'], 'limit': args['limit'], 'has_more': end < len(rows), 'items': rows[args['offset']:end]})
@@ -117,14 +119,14 @@ class Harness(unittest.TestCase):
 class TestScript(Harness):
     def test_all_joins_the_pages_and_loses_nothing(self):
         out, err, _ = self.read_all([niche(n, 90 - n // 5) for n in range(224)])
-        self.assertEqual([c[1:3] for c in self.calls], [('list_waves', {'all_ages': True, 'min_score': 40, 'limit': 100, 'offset': n, 'format': 'json'}) for n in (0, 100, 200)])
+        self.assertEqual([c[1:3] for c in self.calls], [('list_waves', {'all_ages': True, 'sort': 'score', 'min_score': 40, 'limit': 100, 'offset': n, 'format': 'json'}) for n in (0, 100, 200)])
         self.assertEqual([w['key'] for w in self.catalog()['items']], [w['k'] for w in self.waves])
         text = ''.join(read(self.data, n) for n in os.listdir(self.data) if n.endswith('.txt'))
         for w in self.waves:
             self.assertEqual(text.count('[%s]' % w['k']), 1)
         for path in re.findall(r'^/.*waves-\d+\.txt$', out, re.M):
             self.assertTrue(os.path.exists(path))
-        self.assertIn('niches scored 40 or more: 224, with 896 apps', out)
+        self.assertIn('niches scored 40 or more: 224 (60+: 155, 50-59: 50), with 896 apps', out)
 
     def test_a_second_run_costs_no_call(self):
         self.read_all([niche(1)])
@@ -133,9 +135,9 @@ class TestScript(Harness):
 
     def test_a_shorter_run_leaves_nothing_of_a_longer_one(self):
         self.read_all([niche(1)])
-        shutil.copy(os.path.join(self.data, 'waves-1.txt'), os.path.join(self.data, 'waves-9.txt'))
+        shutil.copy(os.path.join(self.data, 'waves-01.txt'), os.path.join(self.data, 'waves-09.txt'))
         self.read_all()
-        self.assertEqual(sorted(os.listdir(self.data)), ['catalog.json', 'waves-1.txt'])
+        self.assertEqual(sorted(os.listdir(self.data)), ['catalog.json', 'waves-01.txt'])
 
     def test_without_a_key_the_trial_is_asked_and_its_counter_shown(self):
         _, err, _ = self.read_all([niche(1)])
@@ -165,9 +167,13 @@ class TestScript(Harness):
         players = {p['name']: p for p in self.catalog()['items'][0]['players']}
         self.assertEqual((players['Capped 1']['revenue'], players['Capped 1']['cap']), (None, 1400))
         self.assertEqual((players['Follow 1']['revenue'], players['Follow 1']['cap']), (35000, None))
-        text = read(self.data, 'waves-1.txt')
-        self.assertIn('at most $1,400', text)
-        self.assertIn('2025-06 Follow 1 $35,000', text)
+        text = read(self.data, 'waves-01.txt')
+        self.assertIn('2026-12 Capped 1 ≤$1.4K', text)
+        self.assertIn('2025-06 Follow 1 $35K', text)
+
+    def test_the_short_story_leaves_out_followers_nothing_is_known_about(self):
+        self.read_all([niche(1, members=[member('ios_1', 'Lead', '2025-03', 0, 'leader'), member('ios_2', 'Blank', '', 0), member('ios_3', 'Newer', '2026-11', 9000)])])
+        self.assertIn('entered: 2025-03 Lead ? (leader) > 2026-11 Newer $9K\n', read(self.data, 'waves-01.txt'))
 
     def test_players_stand_in_the_order_they_entered(self):
         self.read_all([niche(1, members=[member('ios_1', 'Lead', '2025-03', 5000, 'leader'), member('ios_2', 'Undated', '', 0), member('ios_3', 'Newer', '2026-11', 9000), member('ios_4', 'Older', '2025-05', 2000)])])
@@ -181,28 +187,67 @@ class TestScript(Harness):
         self.assertEqual(len(picked), 4)
         self.assertEqual([n for n in picked if n in ('Lead', 'Strong', 'Newest')], ['Lead', 'Strong', 'Newest'])
 
-    def test_deep_asks_for_briefs_twenty_to_a_call(self):
-        self.read_all([niche(n) for n in range(1, 16)])
+    def test_twenty_niches_are_one_call_for_their_analyses(self):
+        self.read_all([niche(n) for n in range(1, 21)])
         keys = [w['k'] for w in self.waves]
         out, err, code = self.run_script('--deep', ','.join(keys), '--out', self.out)
         self.assertEqual(code, 0, err)
-        asked = [c[2]['keys'].split(',') for c in self.calls if c[1] == 'get_briefs']
-        self.assertEqual([len(a) for a in asked], [20, 20])
-        self.assertEqual((asked[0] + asked[1])[:15], keys)                          # every leader comes before any second follower
+        self.assertEqual([c[1:3] for c in self.calls[1:]], [('get_briefs', {'keys': ','.join(keys), 'kind': 'wave', 'lang': 'zh', 'format': 'json'})])
         facts = json.loads(read(self.out, 'facts.json'))
         self.assertEqual(list(facts['waves']), keys)
         self.assertEqual(facts['waves'][keys[0]]['icon'], ICON)
-        text = read(self.data, 'deep-1.txt')
-        for words in ('2025-06 | Follow 1 | iOS | $35,000', '2026-12 | Capped 1 | Android | at most $1,400', 'Brief of play_com.w1.lead.'):
+        self.assertIn('Verdict zh of ' + keys[0], facts['waves'][keys[0]]['brief'])
+        text = read(self.data, 'deep-01.txt')
+        for words in ('analysis: Title of play_com.w1.lead\nVerdict zh of play_com.w1.lead.\nSecond part.', '2025-06  Follow 1 $35K', '2026-12  Capped 1 ≤$1.4K', '2025-01  Lead 1 $90K (leader)'):
             self.assertIn(words, text)
         self.run_script('--deep', ','.join(keys), '--out', self.out)
-        self.assertEqual(len(self.calls), 3)                                        # kept: the same question costs nothing
+        self.assertEqual(len(self.calls), 2)                                        # kept: the same question costs nothing
 
-    def test_deep_leaves_web_apps_out_of_the_briefs_and_says_what_is_missing(self):
-        self.read_all([niche(1, members=[member('ios_1', 'Lead', '2025-01', 5000, 'leader'), member('https://a.example', 'Site', '', 0), member('play_none.x', 'Quiet', '2025-02', 3000)])])
+    def test_more_than_twenty_niches_are_refused_before_any_call(self):
+        self.read_all([niche(n) for n in range(1, 22)])
+        _, err, code = self.run_script('--deep', ','.join(w['k'] for w in self.waves), '--out', self.out)
+        self.assertEqual((code, len(self.calls)), (2, 1))
+        self.assertIn('1 to 20', err)
+
+    def test_english_is_asked_for_and_kept_apart(self):
+        self.read_all([niche(1)])
+        for lang in ('zh', 'en'):
+            self.assertEqual(self.run_script('--deep', 'play_com.w1.lead', '--lang', lang, '--out', self.out)[2], 0)
+            self.assertIn('Verdict %s of' % lang, read(self.data, 'deep-01.txt'))
+        self.assertEqual([c[2]['lang'] for c in self.calls[1:]], ['zh', 'en'])
+        self.run_script('--all', '--lang', 'en', '--out', self.data)
+        self.assertIn('review: Review 1.', read(self.data, 'waves-01.txt'))
+
+    def test_a_niche_without_an_analysis_still_shows_its_players(self):
+        self.read_all([niche(1, members=[member('play_none.x', 'Quiet', '2025-02', 3000, 'leader'), member('ios_9', 'Second', '2025-04', 2000)]), niche(2)])
+        out, err, code = self.run_script('--deep', 'play_none.x,play_com.w2.lead', '--out', self.out)
+        self.assertEqual(code, 0, err)
+        self.assertIn('2 niches, 1 with an analysis, none yet for: play_none.x', out)
+        text = read(self.data, 'deep-01.txt')
+        for words in ('none for this niche yet (not_found)', 'review: 评估 1。', '2025-04  Second $2K', 'Verdict zh of play_com.w2.lead.'):
+            self.assertIn(words, text)
+        self.assertEqual(json.loads(read(self.out, 'facts.json'))['waves']['play_none.x']['brief'], '')
+
+    def test_the_timeline_names_who_earns_and_who_is_new_and_counts_the_rest(self):
+        self.read_all([niche(1, members=[member('ios_1', 'Lead', '2025-01', 500, 'leader'), member('ios_2', 'Small', '2025-03', 200), member('ios_3', 'Old cap', '2025-03', 9000, capped=True),
+                                         member('ios_4', 'Earner', '2025-03', 4000), member('ios_5', 'New small', '2026-11', 50), member('ios_6', 'New cap', '2026-11', 7000, capped=True)])])
         self.run_script('--deep', 'ios_1', '--out', self.out)
-        self.assertEqual(self.calls[-1][2]['keys'], 'ios_1,play_none.x')
-        self.assertIn('no brief (no_research)', read(self.data, 'deep-1.txt'))
+        self.assertEqual(read(self.data, 'deep-01.txt').split('players by month of entry:\n')[1],
+                         '2025-01  Lead $500 (leader)\n2025-03  Earner $4K\n2026-11  New small $50 · New cap ≤$7K\nand 2 more, none confirmed earning\n')
+
+    def test_a_spent_trial_in_the_close_look_is_code_3_too(self):
+        self.read_all([niche(1)])
+        self.refuse = (429, 'The trial is used up for today.')
+        _, err, code = self.run_script('--deep', 'play_com.w1.lead', '--out', self.out)
+        self.assertEqual(code, 3)
+        self.assertIn('start.html#key', err)
+        self.assertFalse(os.path.exists(os.path.join(self.out, 'facts.json')))
+
+    def test_a_name_never_carries_the_separator_of_the_timeline(self):
+        self.assertEqual([self.kit.named({'name': n, 'revenue': 2000, 'cap': None, 'role': 'follower'}, 24) for n in ('Pet · Wattie', 'Quit: Now', ': x')], ['Pet $2K', 'Quit $2K', ': x $2K'])
+
+    def test_amounts_are_short(self):
+        self.assertEqual([self.kit.money(v) for v in (0, 842, 1000, 1449, 9949, 9950, 35000, 999499, 999500, 3468699)], ['$0', '$842', '$1K', '$1.4K', '$9.9K', '$10K', '$35K', '$999K', '$1M', '$3.5M'])
 
     def test_a_missing_icon_does_not_stop_the_run(self):
         self.no_icon = ('com.w1.lead',)
@@ -265,7 +310,7 @@ class TestReport(Harness):
     def test_a_top_card_has_the_timeline_and_three_columns(self):
         card = self.cards(self.board(count=3, top=1))[0][0]
         times = re.findall(r'<li class="(\w+)"><span class="m">([\d-]+)(?:<em[^>]*>([^<]+)</em>)?</span><a class="n"[^>]*><bdi>([^<]+)</bdi></a><b class="sum">([^<]+)</b>', card)
-        self.assertEqual(times, [('on', '2025-01', '领头', 'Lead 1', '$90K'), ('on', '2025-06', '最强跟进', 'Follow 1', '$35K'), ('on', '2026-11', '近 3 月新人', 'Late 1', '$2.0K'), ('cap', '2026-12', '近 3 月新人', 'Capped 1', '≤$1.4K')])
+        self.assertEqual(times, [('on', '2025-01', '领头', 'Lead 1', '$90K'), ('on', '2025-06', '最强跟进', 'Follow 1', '$35K'), ('on', '2026-11', '近 3 月新人', 'Late 1', '$2K'), ('cap', '2026-12', '近 3 月新人', 'Capped 1', '≤$1.4K')])
         self.assertEqual(re.findall(r'<div( class="me")?><h4>([^<]+)</h4>', card), [('', '是什么'), ('', '为什么值得跟'), (' class="me"', '为什么推荐给你')])
         for words in ('3 / 4', '+2', '$90K', '23 个月', '玩家进场与当前收入', '全部 4 家'):
             self.assertIn(words, card)
@@ -294,9 +339,18 @@ class TestReport(Harness):
     def test_the_request_and_the_filters(self):
         page = self.board(count=30, top=3)
         self.assertIn('我从跟进赚钱赛道看板看到 %s，帮我深入研究一下这条赛道（领头和赚钱跟进者怎么起量、怎么收钱、还有什么切口和风险，结合我的情况看值不值得跟）。', page)
-        self.assertEqual(re.findall(r'data-fsc="(\d+)"[^>]*>([^<]+)<', page), [('0', '全部 40+'), ('60', '60+'), ('70', '70+')])
+        self.assertEqual(re.findall(r'data-fsc="(\d+)"[^>]*>([^<]+)<', page), [('0', '全部'), ('60', '60+ 高分'), ('50', '50+ 精选')])
         for words in ('type="search"', 'data-hot aria-pressed', '全部方向', '方向 1 (9)', '一眼总览表'):
             self.assertIn(words, page)
+
+    def test_the_tiers_have_the_colours_of_the_site(self):
+        self.waves = [niche(n, score) for n, score in enumerate((74, 60, 59, 50, 49, 40), 1)]
+        self.read_all()
+        self.run_script('--deep', 'play_com.w1.lead', '--out', self.out)
+        page = self.build({'title': 'T', 'summary': 'S', 'top': [dict({k: 'x' for k in ('hook', 'what', 'worth', 'why')}, id='play_com.w1.lead')]})
+        self.assertEqual(re.findall(r'<span class="tag (pt|t50|t40)"[^>]*>(\d+) 分<', page), [('pt', '74'), ('pt', '60'), ('t50', '59'), ('t50', '50'), ('t40', '49'), ('t40', '40')])
+        for css in ('.tag.pt{', '.tag.t50{', '.tag.t40{'):
+            self.assertIn(css, page)
 
     def test_the_english_board_is_english(self):
         page = self.board(count=5, top=2, lang='en', rest=[{'id': 'play_com.w3.lead', 'name': 'Third niche', 'what': 'What it does.'}])
@@ -332,17 +386,18 @@ class TestToolContract(unittest.TestCase):
         self.text = read(SKILL, 'tools', 'waves.md')
 
     def test_short_sheet_with_four_steps(self):
-        self.assertTrue(40 <= len(self.text.splitlines()) <= 48)
+        self.assertTrue(38 <= len(self.text.splitlines()) <= 46)
         self.assertEqual(re.findall(r'^## (\d)\.', self.text, re.M), ['1', '2', '3', '4'])
 
     def test_quality_and_timeline_lead_and_fit_only_helps(self):
-        for words in ('when each player entered and what it earns now', 'not the main one', 'never lifts a weak niche over a strong one', 'Nothing is hidden'):
+        for words in ('correct it with the timeline', 'not the main one', 'never lifts a weak niche over a strong one', 'Nothing is hidden'):
             self.assertIn(words, self.text)
 
     def test_numbers_and_names_match_the_scripts(self):
         kit, report = load_script('waves.py'), load_script('waves-report.py')
         self.assertIn('scored %d or more' % kit.MIN_SCORE, self.text)
-        self.assertIn('up to %d in one run' % kit.MAX_DEEP, self.text)
+        self.assertIn('top 15–%d' % kit.MAX_DEEP, self.text)
+        self.assertIn('%d+ is high, %d–59 selected' % (report.HIGH, report.GOOD), self.text)
         example = json.loads(re.search(r'```json\n(.*?)```', self.text, re.S).group(1))
         self.assertEqual(tuple(example['top'][0]), report.FIELDS)
         for words in ('复制给 Agent', 'Copy for Agent', '跟进赚钱赛道', 'exit code 3'):
