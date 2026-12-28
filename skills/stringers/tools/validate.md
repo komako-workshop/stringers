@@ -15,7 +15,7 @@ curl -sX POST https://stringers.io/mcp/call -H "Authorization: Bearer $(cat ~/.c
 curl -sX POST https://stringers.io/mcp/trial/call -H 'Content-Type: application/json' -d '<body>'   # without
 ```
 
-Without a key: 20 calls a day, 10 rows per search. Spend at most 6 per answer, retries included, one command each.
+Without a key: 50 calls a day, 10 rows per search. Spend at most 6 per answer, retries included, one command each.
 
 | # | `<body>` | What it settles |
 |---|---|---|

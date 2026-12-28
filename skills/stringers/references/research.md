@@ -15,7 +15,7 @@ The library is **54 bilingual (中文 + English) hands-on playbooks**. Each one 
 
 ## Two steps: `grep` the index → `read` the playbook
 
-The bundled `scripts/research.py` (Python 3 standard library only; the file keeps its earlier name) reads the public index `https://stringers.io/playbooks/index.tsv` (`--lang en`: `https://stringers.io/en/playbooks/index.tsv`) — 7 columns, `slug / published_date / category / title / description / url / md_url` — caches it at `~/.cache/stringers/` for 6 hours and falls back to the cache when offline. `<skill-dir>` is the directory that holds this skill's `SKILL.md`.
+The bundled `scripts/research.py` (Python 3 standard library only; the file keeps its earlier name) queries the unified Stringers API (`search_playbooks` / `read_playbook`, matching `stringers.py playbooks`) — zero login via the 50/day trial or full quota with `STRINGERS_API_KEY`. `<skill-dir>` is the directory that holds this skill's `SKILL.md`.
 
 **Step 1 — find the playbook.** Every playbook has a `description` written for search (who it is for + what it walks through + the Chinese and English words people actually type). Pass **2–5 short keywords, Chinese and English mixed**, separated by spaces or `|` — not a full sentence:
 

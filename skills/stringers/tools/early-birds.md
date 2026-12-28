@@ -12,7 +12,7 @@ Look, do not interview: this conversation, your memory of them, their instructio
 python3 <skill-dir>/scripts/early-birds.py --all --out <folder>/data
 ```
 
-Use a new folder, `early-birds-<date>`. This takes about 2 API calls, kept for 6 hours. With no key in `STRINGERS_API_KEY` or `~/.config/stringers/key` it uses the zero-login trial, 20 calls a day; when that is spent (exit code 3), pass on what the script says about the free key and stop. Read every `birds-*.txt` it writes to the end.
+Use a new folder, `early-birds-<date>`. This takes about 2 API calls, kept for 6 hours. With no key in `STRINGERS_API_KEY` or `~/.config/stringers/key` it uses the zero-login trial, 50 calls a day; when that is spent (exit code 3), pass on what the script says about the free key and stop. Read every `birds-*.txt` it writes to the end.
 
 ## 3. Put all of them in order, then read the best closely
 

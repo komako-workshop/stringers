@@ -30,9 +30,9 @@ Before pulling benchmarks, lock down:
 
 **No workspace clutter:** never create `.dl/`, `tmp/`, or download folders inside the user's repo. Stream `.md` files straight from `curl -s` stdout; if caching the JSON index or inspecting a raw `.mp4`, write only to `/tmp/stringers-ads/`.
 
-### Option A — Via Stringers MCP or zero-login Trial API (fastest, cleanest)
+### Via Stringers CLI (`stringers.py ads`) or Stringers MCP API
 
-If Stringers MCP is connected (or via `POST https://stringers.io/mcp/trial/call` with zero login):
+Use `python3 <skill-dir>/scripts/stringers.py ads search` and `ads get` (or Stringers MCP `search_ad_plays` / `get_ad_teardown`):
 1. Call **`search_ad_plays`** with orthogonal filters:
    - `platform`: `"all"` | `"meta"` | `"tiktok"` | `"instagram"`
    - `track`: `"all"` | `"ads"` | `"social"` (`"ads"` covers Meta evergreen ads + global TikTok/Reels boosted & `paid_creator` posts unless narrowed by `platform="meta"` or `min_days`)
@@ -44,35 +44,12 @@ If Stringers MCP is connected (or via `POST https://stringers.io/mcp/trial/call`
    - `min_plays` / `min_days` (Meta) / `min_rev` · `sort`: `"smart"` | `"plays"` | `"like_rate"` | `"days"` | `"rev"`
 2. Fetch **2–4 full teardowns** using **`get_ad_teardown(ad_id="...")`** (`o_...` social video, `c_...` social carousel, `p_...` Meta ad).
 
-### Option B — Direct static JSON + Markdown fetch (zero API calls, works anywhere)
-
-Download the compact dual-track index to `/tmp/stringers-ads/` once and filter locally (never dump the whole JSON to stdout):
-
-```bash
-mkdir -p /tmp/stringers-ads && curl -s https://stringers.io/en/ads/ads_v2_index.json -o /tmp/stringers-ads/index_v2.json
-```
-
-Filter **Social Viral (`organic`)** — e.g., faceless top picks or photo carousels:
-```bash
-python3 -c "import json; O=json.load(open('/tmp/stringers-ads/index_v2.json'))['organic']; [print(x['rid'], x['kind'], x['plays'], f\"{x['lr']}%\", x['cat'], x['app'], x['label'], x['vr'], sep=' | ') for x in O if x['tier']=='faceless' and x['verdict']=='worth'][:15]"
-```
-
-Filter **Evergreen Paid (`paid`)** — e.g., faceless, clean IP, running 120+ days:
-```bash
-python3 -c "import json; P=json.load(open('/tmp/stringers-ads/index_v2.json'))['paid']; [print(a['rid'], f\"{a['days']}d\", a['cat'], a['app'], a['vr'], sep=' | ') for a in P if a['tier']=='faceless' and not a['ip'] and a['days']>=120][:15]"
-```
-
-Then read **2–4 matching full teardowns** directly via `curl -s`:
-```bash
-curl -s https://stringers.io/en/ads/reports/<rid>.md
-```
-
 **Raw media (only if visual pacing/framing needs inspection — save to `/tmp/stringers-ads/`):**
 - Social video: `https://stringers.io/ads-media/om/<id>.mp4`
 - Social carousel slides: `https://stringers.io/ads-media/oc/<id>/slide_01.jpg` ...
 - Paid Meta video: `https://stringers.io/media/mv/<id>.mp4`
 
-**Mandatory Step 2 rule:** Always read **at least 2–4 actual `reports/<rid>.md` teardowns** before writing scripts or growth recommendations. Never fabricate benchmark metrics, hooks, or frame timings from memory.
+**Mandatory Step 2 rule:** Always read **at least 2–4 actual teardowns** via `get_ad_teardown` before writing scripts or growth recommendations. Never fabricate benchmark metrics, hooks, or frame timings from memory.
 
 ---
 

@@ -13,9 +13,9 @@
 
 Source: the Stringers API, tool list_early_apps: every early bird scored 60 or more, about 2 calls, kept for 6 hours.
 With a key (STRINGERS_API_KEY, else ~/.config/stringers/key, read the way stringers.py next to this file does) the
-calls count against its quota; without one they go to the zero-login trial, 20 calls a day. Each iOS app is then checked at Apple (itunes.apple.com/lookup): exact launch
+calls count against its quota; without one they go to the zero-login trial, 50 calls a day. Each iOS app is then checked at Apple (itunes.apple.com/lookup): exact launch
 date, ratings, and everything else the same developer sells. Android apps get their icon, stars and screenshots from
-Google Play. Promo videos and long-running ads come from the public index of https://stringers.io/ads/ and are the
+Google Play. Promo videos and long-running ads come from the Stringers API (`lookup_app_ads`) and are the
 evidence for why an app took off. Reads only, writes nothing but its cache in ~/.cache/stringers/ and the files in DIR.
 Standard library only. Rules and thresholds are the constants below.
 Exit codes, as in stringers.py: 0 ok, 2 bad input or network, 3 a key is needed or the quota is used up.
@@ -42,8 +42,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import stringers  # noqa: E402  the same key rules and the same help as the CLI
 
 API = 'https://stringers.io/mcp/call'
-TRIAL = 'https://stringers.io/mcp/trial/call'       # no key: 20 calls a day
-PROMOS = 'https://stringers.io/ads/ads_v2_index.json'
+TRIAL = 'https://stringers.io/mcp/trial/call'       # no key: 50 calls a day
 LOOKUP = 'https://itunes.apple.com/lookup?'
 PLAY = 'https://play.google.com/store/apps/details?id='
 APP_PAGE = 'https://stringers.io/appdb/#app/'
@@ -174,26 +173,33 @@ POSTED_BY = {'official': "the developer's own account", 'matrix': 'an account ru
              'undisclosed_creator_or_user': 'a creator or user, paid or not is unknown'}
 
 
-def promos():
-    """app key (or name, for ads) -> its most played video and its longest-running ad. Missing index = no evidence, not an error."""
-    def fetch():
-        index, found = json.loads(download(PROMOS)), {}
-        for v in sorted(index['organic'], key=lambda v: v['plays'] or 0):
-            found.setdefault(v['app_key'], {}).update(video={k: v.get(k) for k in ('plays', 'time', 'plat', 'label', 'boost', 'url', 'one')})
-        for a in sorted(index['paid'], key=lambda a: a['days'] or 0):
-            found.setdefault('name:' + stem(a['app']), {}).update(ad={'days': a['days']})     # ads carry no app key
-        for v in index['organic']:
-            found[v['app_key']]['videos'] = found[v['app_key']].get('videos', 0) + 1
-        return found
-    try:
-        return cached('early-birds-promos.json', fetch)
-    except (OSError, ValueError):
+def promos_for(targets):
+    """Look up promo videos & long-running Meta ads via the Stringers API (`lookup_app_ads`), batched up to 200 per call."""
+    pairs = []
+    seen = set()
+    for key, name in targets:
+        if key and key not in seen:
+            seen.add(key)
+            pairs.append((key, name or ''))
+    if not pairs:
         return {}
+    found = {}
+    for i in range(0, len(pairs), 200):
+        batch = pairs[i:i + 200]
+        try:
+            res = json.loads(call_api('lookup_app_ads', {
+                'keys': [k for k, _ in batch],
+                'names': [n for _, n in batch],
+                'format': 'json',
+            }))
+            found.update(res.get('results') or {})
+        except (OSError, ValueError, KeyError, TypeError):
+            pass
+    return found
 
 
 def proof(evidence, key, name):
-    name = stem(name)
-    return dict(evidence.get('name:' + name, {}) if len(name) >= 5 else {}, **evidence.get(key, {}))
+    return dict(evidence.get(key) or {})
 
 
 def lookup(params):
@@ -581,9 +587,6 @@ def main():
     facts = cached('early-birds-apple4-%s-%d.json' % (data['asof'], a.min_score), lambda: store_facts([k[4:] for k in pool if k.startswith('ios_')]))
     if a.all:
         return write_all(data, pool, facts, filler, today, a.out, a.min_score)
-    evidence = promos()
-    for app_id, app in wanted.items():
-        app['promo'] = proof(evidence, 'ios_' + app_id, (facts.get(app_id) or {}).get('trackName') or app['n'])
     if a.check:
         keys = app_keys(a.check)
         ids = [k[4:] for k in keys if k.startswith('ios_')]
@@ -593,8 +596,22 @@ def main():
         with concurrent.futures.ThreadPoolExecutor(6) as ex:
             for key, found in zip(android, ex.map(lambda k: play_app(k, pool[k]), android)):
                 extra[key], facts[key] = found
-                extra[key]['promo'] = proof(evidence, key, extra[key]['n'])
-        return close_look(keys, dict(extra, **wanted), facts, filler, older, today, a.out, data['asof'])
+        all_apps = dict(extra, **wanted)
+        targets = []
+        for k in keys:
+            aid = k if k.startswith('play_') else k[4:]
+            app = all_apps.get(aid)
+            if app:
+                nm = (facts.get(aid) or {}).get('trackName') or app.get('n') or ''
+                targets.append((k, nm))
+        evidence = promos_for(targets)
+        for k, nm in targets:
+            aid = k if k.startswith('play_') else k[4:]
+            all_apps[aid]['promo'] = proof(evidence, k, nm)
+        return close_look(keys, all_apps, facts, filler, older, today, a.out, data['asof'])
+    evidence = promos_for([('ios_' + aid, (facts.get(aid) or {}).get('trackName') or app['n']) for aid, app in wanted.items()])
+    for app_id, app in wanted.items():
+        app['promo'] = proof(evidence, 'ios_' + app_id, (facts.get(app_id) or {}).get('trackName') or app['n'])
     genres = {g.strip().lower() for g in (a.genre or '').split(',') if g.strip()}
     skip = set(app_keys(a.skip))
     dropped, passed, in_scope = [], [], 0

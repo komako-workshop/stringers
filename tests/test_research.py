@@ -1,20 +1,18 @@
 """Regression tests for the Stringers Playbooks track (references/research.md + scripts/research.py).
 
-The track and the script keep the name `research` for existing callers; since v1.13 they serve the 54
-playbooks at stringers.io/playbooks/ (the research reports they replaced redirect there).
-
-Standard library only and fully offline: most runs point the script at an unreachable base URL and a
-temporary cache directory seeded with fixture indexes and a playbook; `TestDownloads` serves the same
-fixtures from a local HTTP server to check the URLs and the User-Agent the script really sends.
+The track and the script keep the name `research` for existing callers; they serve the 54 playbooks
+via the unified Stringers API (`search_playbooks` / `read_playbook` on POST /mcp/call or /mcp/trial/call).
+Standard library only and fully offline against a local mock API server.
 """
+import difflib
 import http.server
+import json
 import os
 import re
 import subprocess
 import sys
 import tempfile
 import threading
-import time
 import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -22,10 +20,7 @@ SKILL = os.path.join(ROOT, 'skills', 'stringers')
 SCRIPT = os.path.join(SKILL, 'scripts', 'research.py')
 UNREACHABLE = 'http://127.0.0.1:9'
 
-# the live header of https://stringers.io/playbooks/index.tsv and /en/playbooks/index.tsv
-HEADER = ['slug', 'published_date', 'category', 'title', 'description', 'url', 'md_url']
 PREFIX = {'zh': '/playbooks/', 'en': '/en/playbooks/'}
-# slug, (zh category, zh title, zh summary, zh keywords), (en category, en title, en summary, en keywords)
 PLAYBOOKS = [
     ('subscription-app-pricing-tiers',
      ('变现与付费墙', '订阅 App 怎么定价：周卡、月卡、年卡和买断怎么搭',
@@ -114,46 +109,94 @@ publisher: Stringers
 PLAYBOOK_EN = PLAYBOOK_ZH.replace('## 02 · 硬墙还是软墙？先答 5 题定位', '## 02 · Hard or Soft Paywall? Answer 5 Questions')
 
 
-def index_text(lang, header=HEADER):
-    """A 7-column index.tsv shaped like the live one: summary + bilingual keywords in `description`."""
-    lines = ['\t'.join(header)]
+def build_playbook_items(lang, include_alt=True):
+    items = []
     for slug, zh, en in PLAYBOOKS:
         cat, title, summary, keywords = zh if lang == 'zh' else en
-        other = (en if lang == 'zh' else zh)[3]
-        description = ('%s 关键词：%s；%s' if lang == 'zh' else '%s Keywords: %s; %s') % (summary, keywords, other)
-        url = 'https://stringers.io%s%s/' % (PREFIX[lang], slug)
-        row = dict(zip(HEADER, [slug, '2026-12-17', cat, title, description, url, url + 'index.md']), extra='x')
-        lines.append('\t'.join(row[col] for col in header))
-    return '\n'.join(lines) + '\n'
+        alt_cat, alt_title, alt_summary, alt_keywords = en if lang == 'zh' else zh
+        desc = ('%s 关键词：%s；%s' if lang == 'zh' else '%s Keywords: %s; %s') % (summary, keywords, alt_keywords)
+        alt_desc = ('%s Keywords: %s; %s' if lang == 'zh' else '%s 关键词：%s；%s') % (alt_summary, alt_keywords, keywords)
+        items.append({
+            'slug': slug,
+            'published_date': '2026-12-17',
+            'category': cat,
+            'alt_category': alt_cat if include_alt else '',
+            'title': title,
+            'alt_title': alt_title if include_alt else '',
+            'description': desc,
+            'alt_description': alt_desc if include_alt else '',
+            'url': 'https://stringers.io%s%s/' % (PREFIX[lang], slug),
+        })
+    return items
 
 
 class ResearchCase(unittest.TestCase):
-    base = UNREACHABLE
-
     def setUp(self):
         self._tmp = tempfile.TemporaryDirectory()
-        self.cache = self._tmp.name
-        self.seed('playbooks-index-zh.tsv', index_text('zh'))
-        self.seed('playbooks-index-en.tsv', index_text('en'))
-        self.seed(os.path.join('playbooks', 'zh', SLUG + '.md'), PLAYBOOK_ZH)
-        self.seed(os.path.join('playbooks', 'en', SLUG + '.md'), PLAYBOOK_EN)
+        self.home = self._tmp.name
+        self.requests = requests = []
+        self.include_alt = True
+        self.contents = {('zh', SLUG): PLAYBOOK_ZH, ('en', SLUG): PLAYBOOK_EN}
+        case = self
+
+        class Handler(http.server.BaseHTTPRequestHandler):
+            def do_GET(self):
+                requests.append(('GET', self.path, self.headers.get('User-Agent', ''), self.headers.get('Authorization'), None))
+                self.send_response(404)
+                self.end_headers()
+
+            def do_POST(self):
+                body = json.loads(self.rfile.read(int(self.headers['Content-Length'])))
+                requests.append(('POST', self.path, self.headers.get('User-Agent', ''), self.headers.get('Authorization'), body))
+                tool = body.get('tool')
+                args = body.get('args') or {}
+                lang = args.get('lang') or 'zh'
+                if tool == 'search_playbooks':
+                    items = build_playbook_items(lang, include_alt=case.include_alt)
+                    out = {'total': len(items), 'matched': len(items), 'items': items}
+                elif tool == 'read_playbook':
+                    slug = args.get('slug') or ''
+                    md = case.contents.get((lang, slug))
+                    if md is not None:
+                        out = {'slug': slug, 'lang': lang, 'url': 'https://stringers.io%s%s/' % (PREFIX[lang], slug), 'content': md}
+                    else:
+                        known = [p[0] for p in PLAYBOOKS]
+                        close = difflib.get_close_matches(slug, known, n=3, cutoff=0.5)
+                        for p in PLAYBOOKS:
+                            if len(close) >= 3:
+                                break
+                            words = [w for w in slug.split('-') if len(w) >= 4]
+                            if any(w in p[0] for w in words) and p[0] not in close:
+                                close.append(p[0])
+                        out = {'error': 'playbook not found: %s' % slug, 'total': len(PLAYBOOKS), 'suggestions': close}
+                else:
+                    out = {'error': 'unknown tool'}
+                raw = json.dumps(out, ensure_ascii=False).encode('utf-8')
+                self.send_response(200)
+                self.send_header('Content-Type', 'application/json; charset=utf-8')
+                self.send_header('Content-Length', str(len(raw)))
+                self.end_headers()
+                self.wfile.write(raw)
+
+            def log_message(self, *args):
+                pass
+
+        self.server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), Handler)
+        threading.Thread(target=self.server.serve_forever, daemon=True).start()
+        self.base = 'http://127.0.0.1:%d' % self.server.server_address[1]
 
     def tearDown(self):
+        self.server.shutdown()
+        self.server.server_close()
         self._tmp.cleanup()
 
-    def seed(self, rel, text, age=0):
-        path = os.path.join(self.cache, rel)
-        os.makedirs(os.path.dirname(path), exist_ok=True)
-        with open(path, 'w', encoding='utf-8') as f:
-            f.write(text)
-        if age:
-            os.utime(path, (time.time() - age,) * 2)
-
     def run_script(self, *argv, **env):
-        env = dict({k: v for k, v in os.environ.items() if k != 'STRINGERS_PLAYBOOKS_BASE'},
-                   **dict(dict(STRINGERS_CACHE_DIR=self.cache, STRINGERS_RESEARCH_BASE=self.base, PYTHONUTF8='1'), **env))
+        clean = {k: v for k, v in os.environ.items()
+                 if k not in ('STRINGERS_PLAYBOOKS_BASE', 'STRINGERS_RESEARCH_BASE', 'STRINGERS_BASE_URL', 'STRINGERS_API_KEY', 'STRINGER_KEY')}
+        clean.update(HOME=self.home, STRINGERS_RESEARCH_BASE=self.base, PYTHONUTF8='1')
+        clean.update(env)
         return subprocess.run([sys.executable, SCRIPT] + list(argv), capture_output=True, text=True,
-                              encoding='utf-8', env=env)
+                              encoding='utf-8', env=clean)
 
     def ranked(self, *argv):
         out = self.run_script('grep', *argv)
@@ -176,15 +219,17 @@ class TestResearchScript(ResearchCase):
     def test_imports_only_the_standard_library(self):
         with open(SCRIPT, encoding='utf-8') as f:
             modules = set(re.findall(r'^(?:import|from) ([a-z_]+)', f.read(), re.M))
-        self.assertLessEqual(modules, {'argparse', 'difflib', 'math', 'os', 're', 'shutil', 'ssl', 'subprocess',
-                                       'sys', 'tempfile', 'time', 'urllib'})
+        self.assertLessEqual(modules, {'argparse', 'difflib', 'json', 'math', 'os', 're', 'shutil', 'ssl',
+                                       'subprocess', 'sys', 'urllib'})
 
-    def test_points_at_the_playbooks_index_with_a_non_default_user_agent(self):
+    def test_uses_unified_api_with_non_default_user_agent(self):
         with open(SCRIPT, encoding='utf-8') as f:
             source = f.read()
-        self.assertIn("{'zh': '/playbooks/', 'en': '/en/playbooks/'}", source)
-        self.assertRegex(source, r"USER_AGENT = 'stringers-skill/\d+\.\d+ ")   # default Python-urllib gets a 403
+        self.assertIn('/mcp/call', source)
+        self.assertIn('/mcp/trial/call', source)
+        self.assertRegex(source, r"USER_AGENT = 'stringers-skill/\d+\.\d+ ")
         self.assertNotIn('/research/index.tsv', source)
+        self.assertNotIn('index.tsv', source)
 
 
 class TestGrep(ResearchCase):
@@ -201,7 +246,6 @@ class TestGrep(ResearchCase):
                     self.assertEqual(self.ranked(query, '--lang', lang)[0], slug)
 
     def test_title_and_slug_hits_outrank_description_hits(self):
-        # "quiz" is in the quiz playbook's slug and English title; "funnel" only in its description
         self.assertEqual(self.ranked('quiz')[0], 'quiz-onboarding-length-guide')
         self.assertEqual(self.ranked('hard paywall')[:2], [SLUG, 'quiz-onboarding-length-guide'])
 
@@ -210,8 +254,8 @@ class TestGrep(ResearchCase):
         self.assertIn('1. %s  [变现与付费墙 / Monetization & Paywalls]' % SLUG, out)
         self.assertIn('付费墙放第几步、硬墙还是软墙怎么选 | Hard vs. Soft Paywalls—and Which Step to Put Yours On', out)
         self.assertIn('关键词：付费墙 硬墙 软墙 付费墙位置 第几步 转化；paywall, hard paywall', out)
-        self.assertIn('zh: %s/playbooks/%s/\n' % (UNREACHABLE, SLUG), out)
-        self.assertIn('en: %s/en/playbooks/%s/\n' % (UNREACHABLE, SLUG), out)
+        self.assertIn('zh: %s/playbooks/%s/\n' % (self.base, SLUG), out)
+        self.assertIn('en: %s/en/playbooks/%s/\n' % (self.base, SLUG), out)
         self.assertNotIn('/research/', out)
 
     def test_lang_en_prints_the_english_index_first(self):
@@ -221,7 +265,7 @@ class TestGrep(ResearchCase):
         self.assertIn('Keywords: paywall, hard paywall', out)
 
     def test_plain_words_match_from_their_start_and_plurals_match_singular(self):
-        self.assertEqual(self.ranked('ads'), ['evergreen-meta-video-ads-guide'])  # not "downloads"
+        self.assertEqual(self.ranked('ads'), ['evergreen-meta-video-ads-guide'])
         self.assertEqual(self.ranked('paywalls')[0], SLUG)
 
     def test_cat_and_limit(self):
@@ -249,20 +293,12 @@ class TestGrep(ResearchCase):
         self.assertEqual(self.ranked('8× More')[0], SLUG)
 
     def test_one_language_index_is_enough(self):
-        os.remove(os.path.join(self.cache, 'playbooks-index-en.tsv'))   # offline and never fetched
+        self.include_alt = False
         out = self.run_script('grep', '硬墙 paywall')
         self.assertEqual(out.returncode, 0, out.stderr)
         self.assertEqual(out.stderr, '')
         self.assertIn('1. %s  [变现与付费墙]' % SLUG, out.stdout)
         self.assertIn('\n   付费墙放第几步、硬墙还是软墙怎么选\n', out.stdout)
-
-    def test_columns_are_read_by_header_name_not_position(self):
-        self.seed('playbooks-index-zh.tsv', index_text('zh', ['extra'] + HEADER[::-1]))
-        self.assertEqual(self.ranked('硬墙 软墙')[0], SLUG)
-        self.seed('playbooks-index-zh.tsv', 'rank\tname\n1\tx\n')
-        out = self.run_script('grep', '硬墙')
-        self.assertEqual(out.returncode, 2)
-        self.assertIn('unexpected index format', out.stderr)
 
 
 class TestList(ResearchCase):
@@ -287,13 +323,13 @@ class TestRead(ResearchCase):
         self.assertTrue(out.stdout.startswith('Stringers Playbook | 变现与付费墙 | 2026-12-17 | %s\n' % SLUG))
         self.assertIn('## 核心要点', out.stdout)
         self.assertIn('44.8%', out.stdout)
-        self.assertNotIn('导语正文', out.stdout)                         # later sections: outline only
+        self.assertNotIn('导语正文', out.stdout)
         self.assertNotIn('三种墙正文', out.stdout)
         self.assertIn('02 · 硬墙还是软墙？先答 5 题定位\n  5 题快速选型', out.stdout)
-        self.assertNotIn('图 01', out.stdout)                           # exhibit captions stay out of the outline
-        self.assertNotIn('title:', out.stdout)                          # frontmatter stripped
-        self.assertIn('link this in your answer): %s/playbooks/%s/\n' % (UNREACHABLE, SLUG), out.stdout)
-        self.assertIn('English: %s/en/playbooks/%s/\n' % (UNREACHABLE, SLUG), out.stdout)
+        self.assertNotIn('图 01', out.stdout)
+        self.assertNotIn('title:', out.stdout)
+        self.assertIn('link this in your answer): %s/playbooks/%s/\n' % (self.base, SLUG), out.stdout)
+        self.assertIn('English: %s/en/playbooks/%s/\n' % (self.base, SLUG), out.stdout)
 
     def test_section_prefers_chapter_headings_and_includes_subsections(self):
         out = self.run_script('read', SLUG, '--section', '硬墙')
@@ -301,7 +337,7 @@ class TestRead(ResearchCase):
         self.assertIn('## 02 · 硬墙还是软墙？先答 5 题定位', out.stdout)
         self.assertIn('$1.34 对 $1.30', out.stdout)
         self.assertIn('子章节正文', out.stdout)
-        self.assertNotIn('图表说明', out.stdout)                         # the exhibit caption that also says 硬墙
+        self.assertNotIn('图表说明', out.stdout)
         self.assertNotIn('## 03', out.stdout)
 
     def test_section_falls_back_to_body_text_then_to_the_outline(self):
@@ -318,8 +354,8 @@ class TestRead(ResearchCase):
         out = self.run_script('read', SLUG, '--lang', 'en', '--section', 'hard or soft')
         self.assertEqual(out.returncode, 0, out.stderr)
         self.assertIn('## 02 · Hard or Soft Paywall?', out.stdout)
-        self.assertIn('link this in your answer): %s/en/playbooks/%s/\n' % (UNREACHABLE, SLUG), out.stdout)
-        self.assertIn('中文版: %s/playbooks/%s/\n' % (UNREACHABLE, SLUG), out.stdout)
+        self.assertIn('link this in your answer): %s/en/playbooks/%s/\n' % (self.base, SLUG), out.stdout)
+        self.assertIn('中文版: %s/playbooks/%s/\n' % (self.base, SLUG), out.stdout)
 
     def test_full_outline_and_pasted_urls(self):
         full = self.run_script('read', SLUG, '--full').stdout
@@ -345,109 +381,26 @@ class TestRead(ResearchCase):
         self.assertIn('Did you mean: subscription-app-pricing-tiers', out.stderr)
 
 
-class TestCache(ResearchCase):
-    def test_fresh_cache_needs_no_network(self):
-        out = self.run_script('grep', '周卡')
-        self.assertEqual(out.returncode, 0)
-        self.assertEqual(out.stderr, '')
+class TestApiTransport(ResearchCase):
+    def test_uses_trial_without_key_and_bearer_with_key_and_zero_static_gets(self):
+        self.assertEqual(self.ranked('硬墙 软墙')[0], SLUG)
+        self.assertEqual(len(self.requests), 1)
+        method, path, agent, auth, body = self.requests[0]
+        self.assertEqual((method, path, auth), ('POST', '/mcp/trial/call', None))
+        self.assertRegex(agent, r'^stringers-skill/\d+\.\d+')
+        self.assertEqual(body['tool'], 'search_playbooks')
 
-    def test_stale_cache_is_used_when_offline(self):
-        self.seed('playbooks-index-zh.tsv', index_text('zh'), age=7 * 3600)       # past the 6 h TTL
-        out = self.run_script('grep', '周卡')
+        out = self.run_script('read', SLUG, STRINGERS_API_KEY='wt_test_1234567890')
         self.assertEqual(out.returncode, 0, out.stderr)
-        self.assertEqual(out.stderr.count('offline'), 1)
-        self.assertIn('1. subscription-app-pricing-tiers', out.stdout)
+        method2, path2, _agent2, auth2, body2 = self.requests[-1]
+        self.assertEqual((method2, path2, auth2), ('POST', '/mcp/call', 'Bearer wt_test_1234567890'))
+        self.assertEqual(body2['tool'], 'read_playbook')
+        self.assertEqual([r for r in self.requests if r[0] == 'GET'], [])
 
-    def test_refresh_falls_back_to_the_cache_when_offline(self):
-        out = self.run_script('grep', '周卡', '--refresh')
-        self.assertEqual(out.returncode, 0, out.stderr)
-        self.assertIn('offline', out.stderr)
-
-    def test_no_cache_and_no_network_is_a_clear_error(self):
-        os.remove(os.path.join(self.cache, 'playbooks-index-zh.tsv'))
-        out = self.run_script('grep', '周卡')
+    def test_unreachable_api_is_a_clear_error(self):
+        out = self.run_script('grep', '周卡', STRINGERS_RESEARCH_BASE=UNREACHABLE)
         self.assertEqual(out.returncode, 2)
-        self.assertIn('no cached copy', out.stderr)
-        self.assertNotIn('Traceback', out.stderr)
-
-    def test_a_leftover_research_index_from_an_older_version_is_ignored(self):
-        self.seed('research-index.tsv', 'rank\tslug\tcard_title\n1\told-report\tOld\n')
-        self.assertEqual(self.ranked('硬墙 软墙')[0], SLUG)
-
-
-class TestDownloads(ResearchCase):
-    """An empty cache and a local server that mirrors the live layout of stringers.io."""
-
-    def setUp(self):
-        self._tmp = tempfile.TemporaryDirectory()
-        self.cache = self._tmp.name
-        self.requests = requests = []
-        self.files = files = {
-            '/playbooks/index.tsv': index_text('zh'),
-            '/en/playbooks/index.tsv': index_text('en'),
-            '/playbooks/%s/index.md' % SLUG: PLAYBOOK_ZH,
-            '/en/playbooks/%s/index.md' % SLUG: PLAYBOOK_EN,
-        }
-
-        class Handler(http.server.BaseHTTPRequestHandler):
-            def do_GET(self):
-                requests.append((self.path, self.headers.get('User-Agent', '')))
-                body = files.get(self.path)
-                self.send_response(200 if body is not None else 404)
-                self.send_header('Content-Type', 'text/plain; charset=utf-8')
-                self.end_headers()
-                self.wfile.write((body or 'not found').encode('utf-8'))
-
-            def log_message(self, *args):
-                pass
-
-        self.server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), Handler)
-        threading.Thread(target=self.server.serve_forever, daemon=True).start()
-        self.base = 'http://127.0.0.1:%d' % self.server.server_address[1]
-
-    def tearDown(self):
-        self.server.shutdown()
-        self.server.server_close()
-        self._tmp.cleanup()
-
-    def paths(self):
-        return [path for path, _agent in self.requests]
-
-    def test_grep_downloads_both_playbook_indexes_and_caches_them(self):
-        self.assertEqual(self.ranked('硬墙 软墙')[0], SLUG)
-        self.assertEqual(self.paths(), ['/playbooks/index.tsv', '/en/playbooks/index.tsv'])
-        for _path, agent in self.requests:
-            self.assertRegex(agent, r'^stringers-skill/\d+\.\d+')
-            self.assertNotIn('urllib', agent)
-        self.assertEqual(sorted(os.listdir(self.cache)), ['playbooks-index-en.tsv', 'playbooks-index-zh.tsv'])
-        self.assertEqual(self.ranked('硬墙 软墙')[0], SLUG)
-        self.assertEqual(len(self.requests), 2)                        # second run: cache only
-
-    def test_lang_en_makes_the_english_index_the_primary_one(self):
-        out = self.run_script('list', '--lang', 'en')
-        self.assertEqual(out.returncode, 0, out.stderr)
-        self.assertEqual(self.paths()[0], '/en/playbooks/index.tsv')
-
-    def test_read_fetches_the_playbook_markdown_for_the_language(self):
-        out = self.run_script('read', SLUG)
-        self.assertEqual(out.returncode, 0, out.stderr)
-        self.assertIn('/playbooks/%s/index.md' % SLUG, self.paths())
-        self.assertIn('link this in your answer): %s/playbooks/%s/\n' % (self.base, SLUG), out.stdout)
-        out = self.run_script('read', SLUG, '--lang', 'en', '--section', 'hard or soft')
-        self.assertEqual(out.returncode, 0, out.stderr)
-        self.assertIn('/en/playbooks/%s/index.md' % SLUG, self.paths())
-        self.assertIn('## 02 · Hard or Soft Paywall?', out.stdout)
-        before = len(self.requests)
-        self.assertEqual(self.run_script('read', SLUG, '--full').returncode, 0)
-        self.assertEqual(len(self.requests), before)                   # index and playbook both cached
-        self.assertFalse([path for path in self.paths() if '/research/' in path])
-
-    def test_missing_other_language_index_and_missing_playbook(self):
-        del self.files['/en/playbooks/index.tsv']
-        self.assertEqual(self.ranked('硬墙 软墙')[0], SLUG)
-        out = self.run_script('read', 'quiz-onboarding-length-guide')   # in the index, markdown is a 404
-        self.assertEqual(out.returncode, 2)
-        self.assertIn('not found: %s/playbooks/quiz-onboarding-length-guide/index.md' % self.base, out.stderr)
+        self.assertIn('cannot reach', out.stderr)
         self.assertNotIn('Traceback', out.stderr)
 
     def test_the_new_base_variable_wins_over_the_legacy_one(self):
@@ -467,10 +420,8 @@ class TestResearchTrackDoc(unittest.TestCase):
                        '--section', '--lang en',
                        'https://stringers.io/playbooks/<slug>/',
                        'https://stringers.io/en/playbooks/<slug>/',
-                       'https://stringers.io/playbooks/index.tsv',
-                       'https://stringers.io/en/playbooks/index.tsv',
-                       '`slug / published_date / category / title / description / url / md_url`',
-                       '54 bilingual', 'zero login, no API key'):
+                       'search_playbooks',
+                       '54 bilingual'):
             self.assertIn(needle, self.text, needle)
         self.assertNotIn('stringers.io/research/', self.text.replace('`https://stringers.io/research/` now redirects', ''))
         self.assertNotIn('84', self.text)
@@ -486,7 +437,6 @@ class TestResearchTrackDoc(unittest.TestCase):
         self.assertEqual(sum(counts), 54)
 
     def test_example_slugs_are_real_playbooks(self):
-        # every slug used in a `read` example must exist in the live index (snapshot of 2026-12-17)
         for slug in re.findall(r'research\.py read ([a-z0-9-]+)', self.text):
             self.assertIn(slug, ('hard-vs-soft-paywall-placement', 'app-store-screenshots-conversion',
                                  'find-app-opportunities-from-reviews', 'subscription-app-pricing-tiers'), slug)

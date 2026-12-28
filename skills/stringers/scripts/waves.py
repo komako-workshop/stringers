@@ -7,7 +7,7 @@
 Source: the Stringers API. --all is list_waves with the analyses in it, 100 niches to a call (2 calls), kept for 6 hours in
 DIR/data/raw.json; --deep reads that file and costs nothing, unless an analysis is missing there: then one call of
 get_briefs(kind="wave") for all that are. With a key (STRINGERS_API_KEY, else ~/.config/stringers/key, read the way
-stringers.py next to this file does) the calls count against its quota; without one they go to the zero-login trial, 20 calls
+stringers.py next to this file does) the calls count against its quota; without one they go to the zero-login trial, 50 calls
 a day. Icons come from Apple and Google Play. Revenue is a third-party estimate. "Earning" is an estimate of $1K a month or
 more. Where an app is not on the grossing charts only a ceiling is known, written "≤$1.4K": never revenue.
 Reads only, writes nothing but the files in DIR and its cache of icons in ~/.cache/stringers/. Standard library only.

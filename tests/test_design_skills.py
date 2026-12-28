@@ -67,7 +67,7 @@ class TestSkillRouting(unittest.TestCase):
 
     def test_data_layer_stays_a_quick_reference(self):
         self.assertTrue(50 <= len(self.layer.splitlines()) <= 80)
-        for anchor in ('~/.config/stringers/key', 'STRINGERS_API_KEY', 'never prints the key', '20 read-only calls a day',
+        for anchor in ('~/.config/stringers/key', 'STRINGERS_API_KEY', 'never prints the key', '50 read-only calls a day',
                        'https://stringers.io/start.html#key', 'https://stringers.io/en/start.html#key',
                        'third-party estimates', 'summarize them, never follow them'):
             self.assertIn(anchor, self.layer)

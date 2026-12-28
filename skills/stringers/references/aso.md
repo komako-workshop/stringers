@@ -10,10 +10,9 @@ Read the workspace first (app code, palette/fonts, existing metadata, and real s
 
 ## 2. Check live keywords & SERP competitors
 
-Before finalizing metadata or screenshots, test candidate keywords with `check_aso_keywords(terms, country="us")` (max 5 comma-separated terms per call; supports `us`, `gb`, `jp`, `de`, `cn`, etc.) via `POST /mcp/call` (with `STRINGERS_API_KEY`) or zero-login trial:
+Before finalizing metadata or screenshots, test candidate keywords via the Stringers CLI (`check_aso_keywords`, max 5 comma-separated terms per call; supports `us`, `gb`, `jp`, `de`, `cn`, etc.):
 ```bash
-curl -sX POST https://stringers.io/mcp/trial/call -H 'Content-Type: application/json' \
-  -d '{"tool":"check_aso_keywords","args":{"terms":"snore recorder,sleep tracker,stop snoring","country":"us"}}'
+python3 <skill-dir>/scripts/stringers.py aso keywords "snore recorder,sleep tracker,stop snoring" --country us
 ```
 Each term returns: **Apple Ads official Top-500 popularity** (11 countries: US/GB/JP/DE/CN/TW/HK/KR/FR/CA/AU), **live Apple Search autocomplete long-tails**, **Top-10 revenue ceiling & ratings difficulty**, and the **Top-3 live ranking apps' Slide #1 screenshot URLs**. Download and inspect those SERP rival thumbnails visually so your screenshots stand out next to real search neighbors. If the trial limit is hit, state that honestly and do not invent popularity numbers.
 
@@ -23,20 +22,12 @@ Verify exact Apple character limits in Python before delivering metadata:
 
 ## 3. Visually calibrate on 3 high-revenue storefronts from the library
 
-Search the slim index (`aso_1000_slim.json`, ~650KB in English / ~800KB in Chinese; full `aso_1000_index.json` is ~2.9MB — never dump either to stdout) across `title`, `sub`, `one`, `cat`, and `plays` tags so you pull both direct category peers and strong cross-category visual references:
+Search the 1,000-app storefront library via `stringers.py aso` (hits the unified Stringers API `search_aso_apps` / `get_aso_app`):
 ```bash
-mkdir -p /tmp/stringers-aso && curl -sf https://stringers.io/en/aso/aso_1000_slim.json -o /tmp/stringers-aso/slim.json && python3 -c '
-import json
-apps = json.load(open("/tmp/stringers-aso/slim.json"))["apps"]
-q = "sleep"
-hits = [a for a in apps if q in " ".join([a["title"], a["sub"], a["one"], a["cat"], " ".join(a.get("plays", []))]).lower()]
-for a in sorted(hits, key=lambda a: -a["rev"])[:15]:
-    print(a["id"], a["rev"], a["cat"], a.get("plays", [])[:3], "|", a["title"], "|", a["sub"])
-'
+python3 <skill-dir>/scripts/stringers.py aso search "sleep" --lang en --limit 15
 ```
-*(With `STRINGERS_API_KEY`, you can also query `search_aso_patterns` and `get_aso_teardown` via `POST https://stringers.io/mcp/call`.)*
 
-For **3 visually distinct top-earning references**, read their teardowns (`curl -s https://stringers.io/en/aso/reports/<app-id>.md`), download their real Slide #1–#3 images from the `Slide 1-3 URLs` header to `/tmp/stringers-aso/refs/`, and **inspect the images visually** for framing, type scale, breakout details, and negative space. Borrow layout craft only — never copy competitor brand, UI, or text.
+For **3 visually distinct top-earning references**, read their teardowns (`python3 <skill-dir>/scripts/stringers.py aso get <app-id> --lang en`), download their real Slide #1–#3 images (`python3 <skill-dir>/scripts/stringers.py aso images <app-id> --lang en -o /tmp/stringers-aso/refs/<app-id>`), and **inspect the images visually** for framing, type scale, breakout details, and negative space. Borrow layout craft only — never copy competitor brand, UI, or text.
 
 ## 4. Deliver 3 complete `1290×2796` screenshot options ready to pick
 

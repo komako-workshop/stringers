@@ -31,9 +31,11 @@ from concurrent.futures import ThreadPoolExecutor
 SVG = 'http://www.w3.org/2000/svg'
 ET.register_namespace('', SVG)
 ET.register_namespace('xlink', 'http://www.w3.org/1999/xlink')
-SLIM = 'https://stringers.io/en/aso/aso_1000_slim.json'
 LOOKUP = 'https://itunes.apple.com/lookup?country=us&id='
 SEARCH = 'https://itunes.apple.com/search?country=us&entity=software&limit=%d&term=%s'
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import stringers  # noqa: E402  unified Stringers API client
 
 
 def find_chrome():
@@ -207,11 +209,13 @@ def neighbors(args):
     elif args.ids:
         ids = args.ids.split(',')
     else:
-        apps = json.loads(get(SLIM))['apps']
-        cats = sorted({a['cat'] for a in apps})
+        cats_data = stringers.live_json('search_aso_apps', {'lang': 'en', 'categories_only': True})
+        cats = sorted(c['category'] for c in (cats_data.get('categories') or []))
         if args.category not in cats:
             sys.exit('error: category must be one of: ' + ', '.join(cats))
-        ids = [a['id'] for a in sorted((a for a in apps if a['cat'] == args.category), key=lambda a: -a['rev'])][:args.n + 4]
+        res = stringers.live_json('search_aso_apps', {'cat': args.category, 'lang': 'en', 'limit': args.n + 4})
+        apps = [a for a in (res.get('items') or []) if a.get('cat') == args.category]
+        ids = [str(a['id']) for a in sorted(apps, key=lambda a: -(a.get('rev') or 0))][:args.n + 4]
     os.makedirs(args.out, exist_ok=True)
     found = {str(r['trackId']): r for r in results or json.loads(get(LOOKUP + ','.join(ids)))['results'] if r.get('artworkUrl512')}
     if len(found) < 5:

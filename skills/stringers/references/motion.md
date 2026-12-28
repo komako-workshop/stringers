@@ -4,15 +4,15 @@ Use this track when the user wants to add, upgrade, or prototype **on-device 60f
 
 All 100 motions in this library are brand-neutral, single-file, on-device 60fps implementations (**82 signature + 18 essential**; **100 SwiftUI + 97 Expo**; **66 interactive playable**), verified on real devices and available **100% free with zero login**.
 
-## Step 1 — Fetch the compact Motion Index (zero login)
+## Step 1 — Search the Motion Catalog via the Stringers CLI
 
-Download the full 100-motion catalog (~21KB TSV) to a temp file so terminal output is never truncated:
+Use `stringers.py motion` (which calls the unified Stringers API `query_motions` / `get_motion`):
 
 ```bash
-curl -fsS https://stringers.io/motion/index.tsv -o /tmp/stringers-motion-index.tsv
+python3 <skill-dir>/scripts/stringers.py motion search "<keyword>" --limit 10
 ```
 
-*Columns: `slug`, `tier` (`signature` | `essential`), `category`, `interactive` (`1` | `0`), `gesture` (`tap` | `drag` | `hold` | `ambient`), `title` (ZH), `en` (EN), `stacks` (`swiftui,expo` | `swiftui`), `swiftui_code`, `expo_code`.*
+*Fields: `slug`, `tier` (`signature` | `essential`), `category`, `interactive` (`1` | `0`), `gesture` (`tap` | `drag` | `hold` | `ambient`), `title` (ZH), `en` (EN), `stacks` (`swiftui,expo` | `swiftui`).*
 
 ### 13 Categories in `index.tsv`
 - `card_3d_physics` (13) — 3D tilts, flips, stacked decks, tactile physical cards
@@ -37,15 +37,11 @@ curl -fsS https://stringers.io/motion/index.tsv -o /tmp/stringers-motion-index.t
      - English: `https://stringers.io/en/motion/?m=<slug>`
      - Chinese: `https://stringers.io/motion/?m=<slug>`
      - Full gallery: `https://stringers.io/en/motion/` (ZH: `https://stringers.io/motion/`)
-2. Once the user picks a motion — or immediately if they asked you to implement a specific effect right now — fetch the exact single-file source:
-   - **SwiftUI:**
-     ```bash
-     curl -fsS https://stringers.io/motion/code/swiftui/<slug>.swift -o /tmp/stringers-motion-<slug>.swift
-     ```
-   - **Expo / React Native:**
-     ```bash
-     curl -fsS https://stringers.io/motion/code/expo/<slug>.tsx -o /tmp/stringers-motion-<slug>.tsx
-     ```
+2. Once the user picks a motion — or immediately if they asked you to implement a specific effect right now — fetch the exact single-file source and poster via the CLI:
+   ```bash
+   python3 <skill-dir>/scripts/stringers.py motion get <slug> --stack swiftui -o /tmp/stringers-motion
+   python3 <skill-dir>/scripts/stringers.py motion get <slug> --stack expo -o /tmp/stringers-motion
+   ```
    *(Verify the `stacks` column first — 97/100 motions have both `swiftui` and `expo`; 3 are SwiftUI-only, in which case port the spring parameters and animation curve cleanly to `react-native-reanimated` rather than failing.)*
 
 ## Step 3 — Integrate cleanly into the user's app

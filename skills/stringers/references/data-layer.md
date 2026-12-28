@@ -1,11 +1,11 @@
 # Stringers data layer: one CLI for every library and the live API
 
-`<skill-dir>/scripts/stringers.py` reads all of Stringers: free static libraries, searched on this machine, and live tools over ~520k apps. Python 3 standard library only. `S` below stands for `python3 <skill-dir>/scripts/stringers.py`; `--help` works at every level.
+`<skill-dir>/scripts/stringers.py` reads all of Stringers through one unified API: curated design, flow, pricing, ASO, brand, motion, playbook, and Skill libraries, plus live market tools over ~520k apps. Python 3 standard library only. `S` below stands for `python3 <skill-dir>/scripts/stringers.py`; `--help` works at every level.
 
 ## Key and access
 
-- **No key:** libraries work without limits. Live commands use the zero-login trial, 20 read-only calls a day.
-- **With a free key:** the same commands switch to the full API by themselves, with a higher quota and the key-only tools (`market reviews`, `compare`, `sql`).
+- **No key:** every library and read-only live command uses the zero-login trial, 50 read-only calls a day.
+- **With a free key:** the same commands switch to the full API by themselves (`POST /mcp/call`), with a higher quota and the key-only tools (`market reviews`, `compare`, `sql`).
 - **Where the key lives:** `STRINGERS_API_KEY`, or `~/.config/stringers/key`. A whole `https://stringers.io/mcp/<key>` address in that file works too.
 - **Getting one:** about 30 seconds at `https://stringers.io/start.html#key` (English: `https://stringers.io/en/start.html#key`). The user saves it in their own terminal, outside the chat:
 
@@ -36,12 +36,12 @@ App Review checks run offline with their own scanner: [preflight.md](preflight.m
 
 - Text comes in Chinese by default. Add `--lang en` (where `--help` lists it) when the user works in English, so quotes and links match.
 - Search takes a few short keywords, not a sentence; any of them may match and the best match comes first. `flows` is indexed in English.
-- Indexes are cached for 24 hours in `/tmp/stringers-cache/`. `--refresh` downloads again; `STRINGERS_CACHE_DIR` moves the folder. Images and source files go to `/tmp/stringers-*`, never into the user's project unless `-o` says so.
+- All queries hit the live Stringers API (always up to date with daily library updates; `--refresh` is accepted as a no-op). Downloaded images and motion source files go to `/tmp/stringers-*`, never into the user's project unless `-o` says so.
 - Exit codes: 0 fine, 1 nothing found, 2 bad input or network, 3 key needed or quota used up.
 
 ## Spending live calls well
 
-- Libraries first. A playbook or a `flows` search often answers the question and costs nothing.
+- Libraries first. A playbook or a `flows` search often answers the question in one focused call instead of a chain of market lookups.
 - On the trial, one or two well-aimed calls beat five in parallel. A search returns at most 10 rows.
 - On exit code 3, stop calling. Share the key link that the command prints, answer with what is already there, and say which part is missing. "Too many calls this minute" only means waiting a minute.
 - An unknown argument is answered with the list of valid ones; that list is the current documentation of the tool.

@@ -173,7 +173,7 @@ class TestToolLinks(unittest.TestCase):
     def test_finalized_tools_fetch_stringers_data_through_the_cli(self):
         # The other tools still carry raw URLs while they are being iterated on; move them here as they switch.
         for name in ('aso', 'screenshots', 'brand-style', 'ui-inspire', 'preflight', 'privacy', 'appeal', 'paywall', 'onboarding', 'early-birds', 'waves', 'pricing',
-                     'pick-skill'):
+                     'pick-skill', 'motion'):
             text = read(os.path.join(TOOLS, name + '.md'))
             self.assertNotRegex(text, r'curl[^\n]*stringers\.io', name)
             self.assertNotRegex(text, r'stringers\.io/mcp', name)
@@ -941,11 +941,11 @@ class TestEarlyBirdsToolContract(unittest.TestCase):
             self.assertNotIn('niche', text.lower())
 
     def test_every_figure_comes_through_the_counted_api(self):
-        for anchor in ('`STRINGERS_API_KEY`', '`~/.config/stringers/key`', '20 calls a day', 'about 2 API calls', '6 hours', 'free key', 'up to 20 is still one call', '--article <key>'):
+        for anchor in ('`STRINGERS_API_KEY`', '`~/.config/stringers/key`', '50 calls a day', 'about 2 API calls', '6 hours', 'free key', 'up to 20 is still one call', '--article <key>'):
             self.assertIn(anchor, self.text)
         self.assertEqual(load_early_birds().BRIEFS_PER_CALL, 20)
         for text in (self.text, index_row('early-birds'), read(os.path.join(SKILL, 'scripts', 'early-birds.py'))):
-            self.assertNotRegex(text, r'[Nn]o key needed|No key[.,]|fm\.json|api/appdb2')
+            self.assertNotRegex(text, r'[Nn]o key needed|No key[.,]|fm\.json|api/appdb2|ads_v2_index\.json')
 
     def test_reads_everything_and_the_best_closely(self):
         self.assertIn('every app scored %d or more' % load_early_birds().MIN_SCORE, self.text)
@@ -1523,6 +1523,29 @@ class TestEarlyBirdsScript(unittest.TestCase):
             rows = [{'key': k, 'title': 'About ' + k, 'status': 'ok', 'brief': '· **产品与巧思**：%s。' % k, 'checked_at': '2026-12-23'} if 'none' not in k else {'key': k, 'title': '', 'status': 'no_research'}
                     for k in args['keys'].split(',')]
             text = json.dumps({'total': len(rows), 'not_read': 0, 'rows': rows})
+        elif tool == 'lookup_app_ads':
+            paid = [{'app': 'Quiet App: Notes', 'days': 90}, {'app': 'Quiet App', 'days': 120}]
+            keys_in = args.get('keys') or []
+            names_in = args.get('names') or []
+            if isinstance(keys_in, str):
+                keys_in = [x.strip() for x in keys_in.split(',') if x.strip()]
+            if isinstance(names_in, str):
+                names_in = [x.strip() for x in names_in.split(',') if x.strip()]
+            results = {}
+            for ak, nm in zip(keys_in, names_in + [''] * len(keys_in)):
+                rec = {}
+                vids = [v for v in self.videos if v.get('app_key') == ak]
+                if vids:
+                    top = max(vids, key=lambda v: v.get('plays') or 0)
+                    rec['videos'] = len(vids)
+                    rec['video'] = {k: top.get(k) for k in ('plays', 'time', 'plat', 'label', 'boost', 'url', 'one')}
+                st = self.kit.stem(nm)
+                phits = [a for a in paid if len(st) >= 5 and self.kit.stem(a['app']) == st]
+                if phits:
+                    rec['ad'] = {'days': max(a['days'] for a in phits)}
+                if rec:
+                    results[ak] = rec
+            text = json.dumps({'matched': len(results), 'results': results})
         else:
             rows = sorted((r for r in self.solo if (r['sc'] is None or r['sc'] >= args['min_score']) and r.get('cloneable') is not False), key=lambda r: -1 if r['sc'] is None else r['sc'], reverse=True)
             end = args['offset'] + args['limit']
@@ -1535,8 +1558,6 @@ class TestEarlyBirdsScript(unittest.TestCase):
         self.asked.append(url)
         if payload:
             return self.fake_api(url, payload['tool'], payload['args'], key, {} if seen is None else seen)
-        if url == self.kit.PROMOS:
-            return json.dumps({'organic': self.videos, 'paid': [{'app': 'Quiet App: Notes', 'days': 90}, {'app': 'Quiet App', 'days': 120}]})
         if url.startswith(self.kit.PLAY):
             if not self.play_page:
                 raise OSError('blocked')
@@ -1689,7 +1710,7 @@ class TestEarlyBirdsScript(unittest.TestCase):
         birds = ''.join(read(os.path.join(self.cache, n)) for n in os.listdir(self.cache) if n.startswith('birds-'))
         self.assertEqual(len(set(re.findall(r'^\[ios_(\d+)\]', birds, re.M))), 250)
         self.run_script('--check', '1', '--out', self.cache)
-        self.assertEqual(len(self.calls), 3)                 # from the cache
+        self.assertEqual([c[1] for c in self.calls], ['list_early_apps', 'list_early_apps', 'list_early_apps', 'lookup_app_ads'])  # list from cache + 1 ads API call
 
     def test_a_refused_call_ends_with_the_reason_and_the_key_link(self):
         for code, said in ((429, '今日试查次数已用完'), (401, 'Valid key required: https://stringers.io/start.html#key / https://stringers.io/en/start.html#key'), (403, '')):
@@ -1798,8 +1819,8 @@ class TestEarlyBirdsScript(unittest.TestCase):
         self.add(1000002, 'Bare Id', revenue=7200)
         self.robot()
         out, err, code = self.run_script('--check', 'ios_1000001,play_com.a.b,1000002', '--out', self.cache)
-        self.assertEqual((code, len(self.calls)), (0, 1))      # the list is all it takes
-        self.assertFalse([u for u in self.asked if 'appdb2' in u])
+        self.assertEqual((code, [c[1] for c in self.calls]), (0, ['list_early_apps', 'lookup_app_ads']))
+        self.assertFalse([u for u in self.asked if 'appdb2' in u or 'ads_v2_index' in u])
         apps = self.saved()
         self.assertEqual([(k, a['key'], a['store']) for k, a in apps.items()],
                          [('1000001', 'ios_1000001', 'ios'), ('play_com.a.b', 'play_com.a.b', 'play'), ('1000002', 'ios_1000002', 'ios')])
@@ -2381,9 +2402,9 @@ class TestMotionToolContract(unittest.TestCase):
 
     def test_reuses_the_motion_track_and_the_zero_login_library(self):
         self.assertIn('(../references/motion.md)', self.text)
-        for url in ('https://stringers.io/motion/index.tsv', 'https://stringers.io/motion/posters/<slug>.webp',
-                    'https://stringers.io/motion/code/expo/<slug>.tsx', 'https://stringers.io/motion/?m=<slug>'):
-            self.assertIn(url, self.text)
+        for anchor in ('S motion search', 'S motion get <slug>', 'https://stringers.io/motion/?m=<slug>'):
+            self.assertIn(anchor, self.text)
+        self.assertNotIn('curl', self.text)
 
     def test_steps_come_in_contract_order(self):
         order = ['## 1. Read the screens', '## 2. Match each one to the library', '## 3. Reply, then stop',

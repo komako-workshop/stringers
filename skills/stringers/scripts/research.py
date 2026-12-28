@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Search and read the 54 Stringers Playbooks - hands-on guides for indie app builders (zero login, no API key).
+"""Search and read the 54 Stringers Playbooks - hands-on guides for indie app builders via the Stringers API.
 
     python3 research.py grep "付费墙 硬墙 软墙"                # rank playbooks by title, slug, category and description
     python3 research.py grep "hard paywall|freemium" --cat monetization --limit 5
@@ -8,14 +8,14 @@
     python3 research.py read hard-vs-soft-paywall-placement --lang en --section "hard paywall"
     python3 research.py read hard-vs-soft-paywall-placement --full
 
-Index: https://stringers.io/playbooks/index.tsv (--lang en: https://stringers.io/en/playbooks/index.tsv), 7 columns
-`slug / published_date / category / title / description / url / md_url`, cached under ~/.cache/stringers/ for
-6 hours (playbooks for 24 hours). --refresh re-downloads; when offline the cached copy is used.
+Uses the unified Stringers API (`search_playbooks` / `read_playbook` via POST /mcp/call with STRINGERS_API_KEY
+or ~/.config/stringers/key, else zero-login trial POST /mcp/trial/call). Standard library only.
 The file keeps its historical name: this track used to serve the research reports that the playbooks replaced
-(https://stringers.io/research/ now redirects to /playbooks/). Standard library only.
+(https://stringers.io/research/ now redirects to /playbooks/).
 """
 import argparse
 import difflib
+import json
 import math
 import os
 import re
@@ -23,20 +23,16 @@ import shutil
 import ssl
 import subprocess
 import sys
-import tempfile
-import time
 import urllib.error
 import urllib.request
 
 BASE = (os.environ.get('STRINGERS_PLAYBOOKS_BASE') or os.environ.get('STRINGERS_RESEARCH_BASE')
-        or 'https://stringers.io').rstrip('/')
-CACHE_DIR = os.environ.get('STRINGERS_CACHE_DIR') or os.path.join(os.path.expanduser('~'), '.cache', 'stringers')
+        or os.environ.get('STRINGERS_BASE_URL') or 'https://stringers.io').rstrip('/')
 PREFIX = {'zh': '/playbooks/', 'en': '/en/playbooks/'}
-INDEX_TTL = 6 * 3600
-PLAYBOOK_TTL = 24 * 3600
-USER_AGENT = 'stringers-skill/1.13 (+https://stringers.io)'  # the CDN answers the default Python-urllib agent with 403
+USER_AGENT = 'stringers-skill/1.13 (+https://stringers.io)'
+KEY_ENV = ('STRINGERS_API_KEY', 'STRINGER_KEY')
+KEY_FILES = ('~/.config/stringers/key', '~/.config/stringer/key')
 
-# `alt_*` = the same playbook in the other language, merged in so a query matches Chinese and English wording
 TITLE_FIELDS = ('slug', 'title', 'alt_title')
 CAT_FIELDS = ('category', 'alt_category')
 DESC_FIELDS = ('description', 'alt_description')
@@ -54,47 +50,65 @@ def die(message, code=2):
     sys.exit(code)
 
 
-# ---------------------------------------------------------------- download + cache
+# ---------------------------------------------------------------- unified API
 
-def download(url):
-    req = urllib.request.Request(url, headers={'User-Agent': USER_AGENT})
+def find_key():
+    sources = [os.environ.get(name, '') for name in KEY_ENV]
+    for path in KEY_FILES:
+        try:
+            with open(os.path.expanduser(path), encoding='utf-8', errors='replace') as f:
+                sources.append(f.read())
+        except OSError:
+            pass
+    for raw in sources:
+        raw = raw.strip().strip('\'"')
+        if not raw:
+            continue
+        found = re.search(r'/mcp/([^/\s?#\'"]+)', raw) or re.search(r'\b(wt_[\w-]+)', raw)
+        key = found.group(1) if found else raw
+        if re.fullmatch(r'[\x21-\x7e]+', key):
+            return key
+    return ''
+
+
+def post_json(url, payload, key=''):
+    body = json.dumps(payload, ensure_ascii=False).encode('utf-8')
+    req = urllib.request.Request(url, data=body, headers={'User-Agent': USER_AGENT, 'Content-Type': 'application/json'})
+    if key:
+        req.add_unredirected_header('Authorization', 'Bearer ' + key)
     try:
-        with urllib.request.urlopen(req, timeout=20) as resp:
-            return resp.read().decode('utf-8')
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            return resp.read().decode('utf-8', 'replace')
+    except urllib.error.HTTPError as exc:
+        raise FetchError('HTTP %d from %s: %s' % (exc.code, url, exc.read().decode('utf-8', 'replace')[:240]))
     except urllib.error.URLError as exc:
         curl = shutil.which('curl')
         if not curl or not isinstance(getattr(exc, 'reason', None), ssl.SSLError):
-            raise
-        # a Python build without CA certificates (python.org macOS installers): let curl do TLS
-        out = subprocess.run([curl, '-fsSL', '--max-time', '20', '-A', USER_AGENT, url], capture_output=True)
+            raise FetchError('cannot reach %s (%s)' % (url, exc.reason))
+        def q(v):
+            return '"%s"' % v.replace('\\', '\\\\').replace('"', '\\"')
+        cfg = ['url = ' + q(url), 'user-agent = ' + q(USER_AGENT), 'header = "Content-Type: application/json"',
+               'data-raw = ' + q(body.decode('utf-8')), 'write-out = "\\n%{http_code}"']
+        if key:
+            cfg.append('header = ' + q('Authorization: Bearer ' + key))
+        out = subprocess.run([curl, '-sSL', '--max-time', '30', '-K', '-'],
+                             input='\n'.join(cfg).encode('utf-8'), capture_output=True)
         if out.returncode != 0:
-            raise
-        return out.stdout.decode('utf-8')
+            raise FetchError('cannot reach %s (%s)' % (url, out.stderr.decode('utf-8', 'replace').strip()))
+        text, _, status = out.stdout.rpartition(b'\n')
+        if int(status) >= 400:
+            raise FetchError('HTTP %s from %s' % (status.decode('ascii', 'replace'), url))
+        return text.decode('utf-8', 'replace')
 
 
-def cached_fetch(url, path, ttl, refresh=False, quiet=False):
-    """Fresh cache -> cache; otherwise download; if the download fails, fall back to a stale cache."""
-    age = time.time() - os.path.getmtime(path) if os.path.isfile(path) else None
-    if age is not None and age < ttl and not refresh:
-        with open(path, encoding='utf-8') as f:
-            return f.read()
+def api_call(tool, args):
+    key = find_key()
+    url = BASE + ('/mcp/call' if key else '/mcp/trial/call')
+    raw = post_json(url, {'tool': tool, 'args': dict(args, format='json')}, key)
     try:
-        text = download(url)
-    except Exception as exc:
-        if isinstance(exc, urllib.error.HTTPError) and exc.code == 404:
-            raise FetchError('not found: %s' % url)
-        if age is None:
-            raise FetchError('cannot download %s (%s) and there is no cached copy yet' % (url, exc))
-        if not quiet:
-            print('research.py: offline (%s) - using the copy cached %.1f h ago' % (exc, age / 3600), file=sys.stderr)
-        with open(path, encoding='utf-8') as f:
-            return f.read()
-    os.makedirs(os.path.dirname(path), exist_ok=True)
-    fd, tmp = tempfile.mkstemp(dir=os.path.dirname(path), suffix='.tmp')
-    with os.fdopen(fd, 'w', encoding='utf-8') as f:
-        f.write(text)
-    os.replace(tmp, path)
-    return text
+        return json.loads(raw)
+    except ValueError:
+        raise FetchError('unexpected non-JSON response from %s' % tool)
 
 
 def other(lang):
@@ -105,34 +119,16 @@ def page_url(slug, lang):
     return '%s%s%s/' % (BASE, PREFIX[lang], slug)
 
 
-def fetch_index(lang, refresh=False, quiet=False):
-    """One language's index.tsv as a list of dicts keyed by its header row (column order is not assumed)."""
-    path = os.path.join(CACHE_DIR, 'playbooks-index-%s.tsv' % lang)
-    text = cached_fetch(BASE + PREFIX[lang] + 'index.tsv', path, INDEX_TTL, refresh, quiet)
-    lines = [line.rstrip('\r') for line in text.split('\n') if line.strip()]
-    header = lines[0].lstrip('\ufeff').split('\t') if lines else []
-    if 'slug' not in header or 'title' not in header:
-        raise FetchError('unexpected index format (no slug / title column) - retry with --refresh')
-    rows = [dict(zip(header, line.split('\t'))) for line in lines[1:]]
-    return [row for row in rows if row.get('slug')]
-
-
 def load_index(lang='zh', refresh=False):
-    """The `lang` index, each row extended with the other language's title / category / description.
-
-    The other-language index only widens what `grep` and `--cat` can match, so it is best effort:
-    if it cannot be fetched the search runs on the `lang` index alone.
-    """
-    rows = fetch_index(lang, refresh)
-    try:
-        alt = {row['slug']: row for row in fetch_index(other(lang), refresh, quiet=True)}
-    except FetchError:
-        alt = {}
-    for row in rows:
-        twin = alt.get(row['slug'], {})
-        for field in ('title', 'category', 'description'):
-            row.setdefault(field, '')
-            row['alt_' + field] = twin.get(field, '')
+    data = api_call('search_playbooks', {'lang': lang, 'list_all': True})
+    if data.get('error'):
+        raise FetchError(data['error'])
+    rows = []
+    for row in data.get('items') or []:
+        r = dict(row)
+        for field in ('title', 'category', 'description', 'alt_title', 'alt_category', 'alt_description'):
+            r.setdefault(field, '')
+        rows.append(r)
     return rows
 
 
@@ -144,7 +140,7 @@ def filter_cat(rows, cat):
     if not cat:
         return rows
     needle = cat.lower()
-    for probe in (needle, needle.rstrip('s')):  # "verticals" still finds "Vertical Niches"
+    for probe in (needle, needle.rstrip('s')):
         hits = [r for r in rows if probe and any(probe in r.get(f, '').lower() for f in CAT_FIELDS)]
         if hits:
             return hits
@@ -158,7 +154,6 @@ def filter_cat(rows, cat):
 # ---------------------------------------------------------------- grep
 
 def split_terms(pattern):
-    """Whitespace and top-level `|` both separate terms; `(a|b)` and `[a|b]` stay intact."""
     terms, buf, depth, escaped = [], '', 0, False
     for ch in pattern:
         if escaped:
@@ -185,7 +180,6 @@ def split_terms(pattern):
 
 def compile_term(term):
     if re.fullmatch(r'[A-Za-z0-9]+', term):
-        # plain word: anchor its start ("ads" must not hit "downloads") and let a plural match the singular
         stem = term[:-1] + 's?' if len(term) > 3 and term[-1] in 'sS' else term
         return re.compile(r'(?<![A-Za-z0-9])' + stem, re.I)
     try:
@@ -202,13 +196,12 @@ def term_weight(rx, row):
         weight += W_DESC
     if any(rx.search(row.get(f, '')) for f in CAT_FIELDS):
         weight += W_CAT
-    if weight:  # tie-break: the playbook that says it more often wins
+    if weight:
         weight += 0.1 * min(5, sum(len(rx.findall(row.get(f, ''))) for f in SEARCH_FIELDS))
     return weight
 
 
 def cjk_pieces(term, rows):
-    """Segment an unbroken CJK phrase by greedy longest match against the index text."""
     corpus = '\n'.join(row.get(f, '') for row in rows for f in SEARCH_FIELDS)
     pieces = []
     for run in re.findall('[%s]+' % CJK, term):
@@ -225,11 +218,6 @@ def cjk_pieces(term, rows):
 
 
 def search(rows, pattern):
-    """Score = sum over terms of idf(term) x field weight (title/slug > description > category).
-
-    Returns ([(row, score)], pieces): `pieces` lists the fragments used when an unbroken CJK
-    phrase ("周卡年卡怎么定价") matched nothing as a whole and was segmented against the index.
-    """
     scores = [0.0] * len(rows)
     queue = [(term, False) for term in split_terms(pattern)]
     pieces = []
@@ -245,7 +233,6 @@ def search(rows, pattern):
             continue
         idf = math.log(1 + len(rows) / df)
         for i, w in enumerate(weights):
-            # a guessed fragment counts the same wherever it lands, and less than a real term
             scores[i] += idf * (W_PARTIAL * min(w, 1.0) if is_piece else w)
     ranked = sorted((i for i, s in enumerate(scores) if s > 0), key=lambda i: (-scores[i], i))
     return [(rows[i], scores[i]) for i in ranked], pieces
@@ -309,7 +296,6 @@ def split_frontmatter(text):
 
 
 def headings(body):
-    """[(line_no, level, title)] for ## .. #### headings (# is the playbook title)."""
     out = []
     for n, line in enumerate(body.split('\n')):
         match = re.match(r'(#{2,4}) +(.*)', line)
@@ -330,31 +316,18 @@ def outline(heads):
     return '\n'.join('%s%s' % ('  ' * (lvl - 2), title) for _n, lvl, title in heads if lvl <= 3)
 
 
-def suggest(slug, rows):
-    """Closest slugs for a mistyped or retired slug: spelling first, then the slug's words as a query."""
-    known = [r['slug'] for r in rows]
-    close = difflib.get_close_matches(slug, known, n=3, cutoff=0.5)
-    for row, _score in search(rows, slug.replace('-', ' '))[0]:
-        if len(close) >= 3:
-            break
-        if row['slug'] not in close:
-            close.append(row['slug'])
-    return close
-
-
 def cmd_read(args):
-    slug = re.sub(r'/?index\.md$', '', args.slug.strip()).rstrip('/').split('/')[-1]  # a pasted page URL works too
+    slug = re.sub(r'/?index\.md$', '', args.slug.strip()).rstrip('/').split('/')[-1]
     if not re.fullmatch(r'[a-z0-9][a-z0-9-]*', slug):
         die('invalid slug "%s" - run `grep` or `list --cat` to get one' % args.slug)
-    rows = load_index(args.lang)
-    if slug not in [r['slug'] for r in rows]:
-        close = suggest(slug, rows)
+    data = api_call('read_playbook', {'slug': slug, 'lang': args.lang, 'full': True})
+    if data.get('error'):
+        close = data.get('suggestions') or []
+        total = data.get('total') or 54
         die('unknown slug "%s" (the library is now the %d playbooks; earlier research-report slugs were retired).%s '
             'Run `grep "<keywords>"` to find the right one.' % (
-                slug, len(rows), ' Did you mean: %s?' % ', '.join(close) if close else ''))
-    path = os.path.join(CACHE_DIR, 'playbooks', args.lang, slug + '.md')
-    meta, body = split_frontmatter(cached_fetch('%s%s%s/index.md' % (BASE, PREFIX[args.lang], slug), path,
-                                                PLAYBOOK_TTL, args.refresh))
+                slug, total, ' Did you mean: %s?' % ', '.join(close) if close else ''))
+    meta, body = split_frontmatter(data.get('content') or '')
     lines = body.split('\n')
     heads = headings(body)
     page = page_url(slug, args.lang)
@@ -369,10 +342,9 @@ def cmd_read(args):
     elif args.section:
         rx = compile_term(args.section)
         matched = [i for i, h in enumerate(heads) if rx.search(h[2])]
-        # chapter headings (## / ###) win over the many `#### Exhibit` captions
         picked = [i for i in matched if heads[i][1] <= 3] or matched
         note = ''
-        if not picked:  # no heading matches: take the top-level section that mentions it most
+        if not picked:
             tops = [i for i, h in enumerate(heads) if h[1] == 2]
             counts = [(len(rx.findall('\n'.join(lines[slice(*section_span(heads, i, len(lines)))]))), -i) for i in tops]
             if counts and max(counts)[0] > 0:
@@ -387,11 +359,11 @@ def cmd_read(args):
             covered = -1
             for i in picked:
                 start, end = section_span(heads, i, len(lines))
-                if start < covered:  # already printed as part of a parent section
+                if start < covered:
                     continue
                 covered = end
                 print('\n'.join(lines[start:end]).strip() + '\n')
-    else:  # default digest: title, links and the key-takeaways section, then the outline
+    else:
         end = section_span(heads, 0, len(lines))[1] if heads else len(lines)
         print('\n'.join(lines[:end]).strip())
         rest = [h for h in heads[1:] if h[1] <= 3]
@@ -408,7 +380,7 @@ def main():
         if hasattr(stream, 'reconfigure'):
             stream.reconfigure(encoding='utf-8', errors='replace')
     ap = argparse.ArgumentParser(
-        description='Search and read the 54 Stringers Playbooks for indie app builders (zero login).',
+        description='Search and read the 54 Stringers Playbooks for indie app builders via the Stringers API.',
         epilog='Typical use: grep "<keywords>" -> read <slug> -> answer with its steps and figures, link the web page.')
     sub = ap.add_subparsers(dest='cmd')
 
@@ -432,7 +404,7 @@ def main():
     for p in (g, ls, r):
         p.add_argument('--lang', choices=('zh', 'en'), default='zh',
                        help='zh = /playbooks/ (default), en = /en/playbooks/: language of the index, text and links')
-        p.add_argument('--refresh', action='store_true', help='ignore the local cache and re-download')
+        p.add_argument('--refresh', action='store_true', help='accepted for compatibility (API responses are always live)')
     args = ap.parse_args()
     if not args.cmd:
         ap.print_help()
@@ -443,7 +415,7 @@ def main():
         return code
     except FetchError as exc:
         die(str(exc))
-    except BrokenPipeError:  # e.g. `research.py read <slug> --full | head`
+    except BrokenPipeError:
         os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
         return 0
 

@@ -21,13 +21,14 @@ Keep 1–3, normally two, and at most one celebration in the whole app. If nothi
 
 ## 2. Match each one to the library
 
+Use `S` (`python3 <skill-dir>/scripts/stringers.py`) to search and fetch the poster and runnable source through the Stringers API:
+
 ```bash
-curl -fsS https://stringers.io/motion/index.tsv -o /tmp/stringers-motion-index.tsv
-curl -fsS https://stringers.io/motion/posters/<slug>.webp -o /tmp/stringers-motion-<slug>.webp   # Read it: titles do not tell you what it looks like
-curl -fsS https://stringers.io/motion/code/expo/<slug>.tsx | cut -c1-200 > /tmp/stringers-motion-<slug>.tsx      # or code/swiftui/<slug>.swift
+S motion search "ring progress" --stack swiftui --limit 10
+S motion get <slug> --stack swiftui --max-line-len 200 -o /tmp/stringers-motion
 ```
 
-`cut` matters: the files carry baked letter outlines, thousands of characters per line.
+`--max-line-len 200` keeps baked letter outlines from flooding your context, and `motion get` saves both the poster image (open it to see what the motion actually looks like) and the source file.
 
 Choose by what the motion *does* (a digit rolls, a ring closes, a button collapses into a tick), not by subject. Look at two or three posters per moment, then open the source of the one you keep, and find the part worth taking. Every file is a full-screen showpiece, so one behaviour is usually enough: the digit roll out of a stock card, the closing ring out of a health score. If no entry fits, say that and describe a plain transition instead of forcing one in.
 

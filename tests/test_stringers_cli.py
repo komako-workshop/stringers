@@ -1,18 +1,17 @@
-"""Tests for skills/stringers/scripts/stringers.py against a local mock of stringers.io. Standard library only."""
+"""Tests for skills/stringers/scripts/stringers.py against a local mock of the unified Stringers API. Standard library only."""
 import ast
+import difflib
 import http.server
 import importlib.util
 import io
 import json
+import math
 import os
 import re
-import stat
 import subprocess
 import sys
-import tarfile
 import tempfile
 import threading
-import time
 import unittest
 import urllib.parse
 from unittest import mock
@@ -21,10 +20,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCRIPT = os.path.join(ROOT, 'skills', 'stringers', 'scripts', 'stringers.py')
 KEY = 'wt_TestKey0123456789abcdefg'
 JPG = b'\xff\xd8\xff\xe0fake-jpeg'
-
-
-def tsv(*rows):
-    return '\n'.join('\t'.join(row) for row in rows) + '\n'
+WEBP = b'RIFF0000WEBPVP8 '
 
 
 def app(app_id, title, sub, cat, rev, one='', plays=()):
@@ -32,100 +28,354 @@ def app(app_id, title, sub, cat, rev, one='', plays=()):
             'tone': 'dark', 'plays': list(plays)}
 
 
-def aso(cats):
-    return json.dumps({'patterns': [{'id': 'DO-NOT-PRINT'}], 'apps': [
-        app('111', 'Calm Nights', 'Relax and rest', cats[0], 900000, 'opens on a sleep score'),
-        app('222', 'Sleep Tracker', 'Sleep sounds', cats[0], 500000, 'one', ['outcome-first-hero']),
-        app('333', 'Budget Book', 'Money planner', cats[1], 100000)]})
-
-
-def report(base):
-    return ('<!-- Slide 1-3 URLs: %s | %s | %s -->\n\n# Sleep Tracker teardown\n'
-            % tuple('https://is1-ssl.mzstatic.com/s%d.jpg/600x1300bb.jpg' % n for n in (1, 2, 3)))
-
-
-def skills_archive():
-    card = ('# Paper Shaders (`paper-shaders`)\n- Tier: S\n- Category: motion\n- Stars: 2k | Compare: gpu60 | License: MIT\n'
-            '- Keywords: 液态玻璃, liquid glass\n\n## Avoid\n- plain pages\n')
-    files = {
-        'index.tsv': tsv(('slug', 'tier', 'cat', 'stars', 'compare', 'stack', 'summary', 'caveat'),
-                         ('paper-shaders', 'S', 'motion', '2k', 'gpu60', 'react', 'Shader kit', 'heavy'),
-                         ('slide-maker', 'A', 'print', '1k', 'image', 'web-any', 'Makes slides', 'none')),
-        'excluded.md': '# list\n\n## Old Kit (`old-kit`)\n- 为什么被排除: archived\n\n## Other (`other`)\n- x\n',
-        'cards/paper-shaders.md': card,
-        'cards/slide-maker.md': '# Slide Maker (`slide-maker`)\n- Flags: 需自备 API\n- Keywords: slides, PPT\n',
-    }
-    out = io.BytesIO()
-    with tarfile.open(fileobj=out, mode='w:gz') as tar:
-        for name, text in files.items():
-            info = tarfile.TarInfo(name)
-            info.size = len(text.encode())
-            tar.addfile(info, io.BytesIO(text.encode()))
-    return out.getvalue()
-
-
-PLAYBOOK = ('---\ntitle: "T"\n---\n# Hard or soft paywall\n\nIntro.\n\n## Key takeaways\n\nAsk at step 5.\n\n'
-            '## Steps\n\nDo this.\n\n### Pick the wall\n\nMeasure first.\n\n## Sources\n\nretention tables\n')
-PB_HEAD = ('slug', 'published_date', 'category', 'title', 'description', 'url', 'md_url')
-FILES = {
-    '/aso/aso_1000_slim.json': aso(('健康健美', '财务')),
-    '/en/aso/aso_1000_slim.json': aso(('Health & Fitness', 'Finance')),
-    '/aso/reports/222.md': report(''),
-    '/en/aso/reports/222.md': report(''),
-    '/aso/reports/333.md': '# no slides here\n',
-    '/flows/index.tsv': tsv(
-        ('slug', 'name', 'category_en', 'mrr_usd', 'ads', 'screens', 'main_paywall', 'backlash_pct', 'flags', 'pricing', 'card_url'),
-        ('bigfit', 'Big Fit', 'Fitness', '800000', '1', '9', '7', '61.0', 'free_trial', '$9.99/wk', 'u'),
-        ('kindfit', 'Kind Fit', 'Fitness', '200000', '0', '6', '5', '12.5', 'exit_offer', '$29.99/yr', 'u'),
-        ('nowall', 'No Wall Fit', 'Fitness', '100000', '0', '4', '', '', '', '', 'u'),
-        ('scanly', 'Scanly', 'Business & Scanner', '90000', '0', '4', '3', '20.0', '', '', 'u')),
-    '/flows/cards/kindfit.md': '# Kind Fit FLOW\n| 01 | Hook |\n',
-    '/pricing/index.tsv': tsv(
-        ('key', 'store', 'app_id', 'name', 'genre', 'category', 'rev_usd', 'confidence', 'sources',
-         'week', 'month', 'year', 'lifetime', 'iap_count', 'iap_min', 'iap_max', 'backlash_pct', 'flows_flags', 'flows_slug', 'raw_top3'),
-        ('ios:1', 'ios', '1', 'Big Fit', 'Health & Fitness', '健身', '800000', 'verified_flows', 'flows,store_iap',
-         '9.99', '14.99', '59.99', '', '4', '9.99', '59.99', '61.0', 'free_trial', 'bigfit', ''),
-        ('ios:2', 'ios', '2', 'Kind Fit', 'Health & Fitness', '健身', '200000', 'verified_appres', 'appres_v4',
-         '', '9.99', '39.99', '79.99', '0', '', '', '', '', '', ''),
-        ('ios:3', 'ios', '3', 'Steady Fit', 'Health & Fitness', '健身', '150000', 'explicit_iap_title', 'store_iap',
-         '4.99', '11.99', '49.99', '', '3', '4.99', '49.99', '', '', '', ''),
-        ('ios:4', 'ios', '4', 'Coin Fit', 'Health & Fitness', '健身', '50000', 'raw_iap_only', 'store_iap',
-         '', '', '', '', '2', '0.99', '9.99', '', '', '', '100 Coins=$0.99')),
-    '/flows/img/kindfit/05.jpg': JPG,
-    '/flows/img/kindfit/06.jpg': '<html>not an image</html>',
-    '/styles/index.tsv': tsv(
-        ('slug', 'tier', 'mode', 'variants', 'accent', 'skeleton', 'mood', 'material', 'typeface', 'reskin_fits'),
-        ('spine-still', 'S', 'light', 'light+dark', '#1C1C1C', 'editorial-list,timeline-tracker', 'editorial,bold', 'paper', 'condensed', 'poster still + condensed title + dated schedule list'),
-        ('cinder-wall', 'S', 'dark', 'light+dark', '#0B0C0E', 'atmosphere-media', 'bold,warm', 'photo-poster', 'condensed', 'dimmed cover-wall backdrop + shouted headline'),
-        ('honeyglass-rings', 'A', 'dark', 'dark', '#FDB751', 'data-console,hero-metric', 'warm,technical', 'glass', 'mono', 'spatial zone blobs with levels + preset switcher'),
-        ('native', 'S', 'light', 'light+dark', '#007AFF', 'editorial-list', 'calm', 'native', 'sans', 'stock ios')),
-    '/styles/cards/spine-still.md': '# Spine Still DESIGN.md\nCanvas `#FAF9F5`\n',
-    '/styles/refs/spine-still.jpg': JPG + b'spine',
-    '/styles/assets/cinder-wall-cover.webp': b'RIFF0000WEBPVP8 cover',
-    '/styles/assets/cinder-wall-feed.webp': b'RIFF0000WEBPVP8 feed',
-    '/styles/assets/cinder-wall-stats.webp': b'RIFF0000WEBPVP8 stats',
-    '/styles/assets/cinder-wall-detail.webp': b'RIFF0000WEBPVP8 detail',
-    '/brands/index.md': '# 品牌\n\n### 开发 & AI\n\nLinear (`linear`)、Fly.io (`fly-io`)\n\n### 生活\n\nAesop (`aesop`)\n',
-    '/en/brands/index.md': '# Brands\n\n### Dev & AI\n\nLinear (`linear`), Fly.io (`fly-io`)\n\n### Living\n\nAesop (`aesop`)\n',
-    '/brands/md/linear.md': 'zh spec', '/brands/md-en/linear.md': 'en spec', '/brands/md/aesop.md': 'only spec',
-    '/brands/refs-zh/linear.jpg': JPG + b'zh', '/brands/refs/linear.jpg': JPG + b'en',
-    '/playbooks/index.tsv': tsv(PB_HEAD,
-                                ('hard-vs-soft', '2026-12-01', '变现与付费墙', '硬墙还是软墙', '付费墙放第几步', 'u', 'm'),
-                                ('first-users', '2026-12-01', '获客与增长', '冷启动', '零预算 downloads 获客', 'u', 'm')),
-    '/en/playbooks/index.tsv': tsv(PB_HEAD,
-                                   ('hard-vs-soft', '2026-12-01', 'Monetization', 'Hard or soft paywall', 'Where it goes', 'u', 'm'),
-                                   ('first-users', '2026-12-01', 'Growth', 'First users', 'No budget', 'u', 'm')),
-    '/playbooks/hard-vs-soft/index.md': PLAYBOOK, '/en/playbooks/hard-vs-soft/index.md': PLAYBOOK.replace('Intro', 'English intro'),
-    '/motion/index.tsv': tsv(
-        ('slug', 'tier', 'category', 'interactive', 'gesture', 'title', 'en', 'stacks', 'swiftui_code', 'expo_code'),
-        ('drum-roll', 'essential', 'numbers_pricing', '1', 'drag', '滚筒数字', 'Drum Roll', 'swiftui,expo',
-         '/motion/code/swiftui/drum-roll.swift', '/motion/code/expo/drum-roll.tsx'),
-        ('orb', 'signature', 'ai_orb_living', '0', 'ambient', '光球', 'Living Orb', 'swiftui', '/motion/code/swiftui/orb.swift', '')),
-    '/motion/code/swiftui/drum-roll.swift': 'struct Drum {}\n', '/motion/code/expo/drum-roll.tsx': 'export {}\n',
-    '/motion/code/swiftui/orb.swift': 'struct Orb {}\n', '/motion/posters/drum-roll.webp': b'RIFF0000WEBPVP8 ',
-    '/skills/data/skills-cards.tar.gz': skills_archive(),
-    '/ads/reports/o_9.md': 'static teardown',
+ASO_DATA = {
+    'zh': [
+        app('111', 'Calm Nights', 'Relax and rest', '健康健美', 900000, 'opens on a sleep score'),
+        app('222', 'Sleep Tracker', 'Sleep sounds', '健康健美', 500000, 'one', ['outcome-first-hero']),
+        app('333', 'Budget Book', 'Money planner', '财务', 100000),
+    ],
+    'en': [
+        app('111', 'Calm Nights', 'Relax and rest', 'Health & Fitness', 900000, 'opens on a sleep score'),
+        app('222', 'Sleep Tracker', 'Sleep sounds', 'Health & Fitness', 500000, 'one', ['outcome-first-hero']),
+        app('333', 'Budget Book', 'Money planner', 'Finance', 100000),
+    ],
 }
+ASO_SLIDES = ['https://is1-ssl.mzstatic.com/s%d.jpg/600x1300bb.jpg' % n for n in (1, 2, 3)]
+
+FLOWS = [
+    {'slug': 'bigfit', 'name': 'Big Fit', 'category_en': 'Fitness', 'mrr_usd': '800000', 'ads': '1', 'screens': '9',
+     'main_paywall': '7', 'backlash_pct': '61.0', 'flags': 'free_trial', 'pricing': '$9.99/wk'},
+    {'slug': 'kindfit', 'name': 'Kind Fit', 'category_en': 'Fitness', 'mrr_usd': '200000', 'ads': '0', 'screens': '6',
+     'main_paywall': '5', 'backlash_pct': '12.5', 'flags': 'exit_offer', 'pricing': '$29.99/yr'},
+    {'slug': 'nowall', 'name': 'No Wall Fit', 'category_en': 'Fitness', 'mrr_usd': '100000', 'ads': '0', 'screens': '4',
+     'main_paywall': '', 'backlash_pct': '', 'flags': '', 'pricing': ''},
+    {'slug': 'scanly', 'name': 'Scanly', 'category_en': 'Business & Scanner', 'mrr_usd': '90000', 'ads': '0', 'screens': '4',
+     'main_paywall': '3', 'backlash_pct': '20.0', 'flags': '', 'pricing': ''},
+]
+
+PRICING = [
+    {'key': 'ios:1', 'store': 'ios', 'app_id': '1', 'name': 'Big Fit', 'genre': 'Health & Fitness', 'category': '健身',
+     'rev_usd': '800000', 'confidence': 'verified_flows', 'week': '9.99', 'month': '14.99', 'year': '59.99', 'lifetime': '',
+     'iap_min': '9.99', 'iap_max': '59.99', 'backlash_pct': '61.0', 'flows_flags': 'free_trial', 'flows_slug': 'bigfit', 'raw_top3': ''},
+    {'key': 'ios:2', 'store': 'ios', 'app_id': '2', 'name': 'Kind Fit', 'genre': 'Health & Fitness', 'category': '健身',
+     'rev_usd': '200000', 'confidence': 'verified_appres', 'week': '', 'month': '9.99', 'year': '39.99', 'lifetime': '79.99',
+     'iap_min': '', 'iap_max': '', 'backlash_pct': '', 'flows_flags': '', 'flows_slug': '', 'raw_top3': ''},
+    {'key': 'ios:3', 'store': 'ios', 'app_id': '3', 'name': 'Steady Fit', 'genre': 'Health & Fitness', 'category': '健身',
+     'rev_usd': '150000', 'confidence': 'explicit_iap_title', 'week': '4.99', 'month': '11.99', 'year': '49.99', 'lifetime': '',
+     'iap_min': '4.99', 'iap_max': '49.99', 'backlash_pct': '', 'flows_flags': '', 'flows_slug': '', 'raw_top3': ''},
+    {'key': 'ios:4', 'store': 'ios', 'app_id': '4', 'name': 'Coin Fit', 'genre': 'Health & Fitness', 'category': '健身',
+     'rev_usd': '50000', 'confidence': 'raw_iap_only', 'week': '', 'month': '', 'year': '', 'lifetime': '',
+     'iap_min': '0.99', 'iap_max': '9.99', 'backlash_pct': '', 'flows_flags': '', 'flows_slug': '', 'raw_top3': '100 Coins=$0.99'},
+]
+
+STYLES = [
+    {'slug': 'spine-still', 'tier': 'S', 'mode': 'light', 'variants': 'light+dark', 'accent': '#1C1C1C',
+     'skeleton': 'editorial-list,timeline-tracker', 'mood': 'editorial,bold', 'material': 'paper', 'typeface': 'condensed',
+     'reskin_fits': 'poster still + condensed title + dated schedule list'},
+    {'slug': 'cinder-wall', 'tier': 'S', 'mode': 'dark', 'variants': 'light+dark', 'accent': '#0B0C0E',
+     'skeleton': 'atmosphere-media', 'mood': 'bold,warm', 'material': 'photo-poster', 'typeface': 'condensed',
+     'reskin_fits': 'dimmed cover-wall backdrop + shouted headline'},
+    {'slug': 'honeyglass-rings', 'tier': 'A', 'mode': 'dark', 'variants': 'dark', 'accent': '#FDB751',
+     'skeleton': 'data-console,hero-metric', 'mood': 'warm,technical', 'material': 'glass', 'typeface': 'mono',
+     'reskin_fits': 'spatial zone blobs with levels + preset switcher'},
+]
+
+BRANDS = [
+    {'slug': 'linear', 'name': 'Linear', 'zh': '开发 & AI', 'en': 'Dev & AI'},
+    {'slug': 'fly-io', 'name': 'Fly.io', 'zh': '开发 & AI', 'en': 'Dev & AI'},
+    {'slug': 'aesop', 'name': 'Aesop', 'zh': '生活', 'en': 'Living'},
+]
+
+PLAYBOOK_MD = ('---\ntitle: "T"\n---\n# Hard or soft paywall\n\nIntro.\n\n## Key takeaways\n\nAsk at step 5.\n\n'
+               '## Steps\n\nDo this.\n\n### Pick the wall\n\nMeasure first.\n\n## Sources\n\nretention tables\n')
+
+PLAYBOOKS = [
+    {'slug': 'hard-vs-soft', 'published_date': '2026-12-01', 'category': '变现与付费墙', 'alt_category': 'Monetization',
+     'title': '硬墙还是软墙', 'alt_title': 'Hard or soft paywall', 'description': '付费墙放第几步', 'alt_description': 'Where it goes',
+     'url': 'https://stringers.io/playbooks/hard-vs-soft/'},
+    {'slug': 'first-users', 'published_date': '2026-12-01', 'category': '获客与增长', 'alt_category': 'Growth',
+     'title': '冷启动', 'alt_title': 'First users', 'description': '零预算 downloads 获客', 'alt_description': 'No budget',
+     'url': 'https://stringers.io/playbooks/first-users/'},
+]
+
+MOTIONS = [
+    {'slug': 'drum-roll', 'tier': 'essential', 'category': 'numbers_pricing', 'interactive': '1', 'gesture': 'drag',
+     'title': '滚筒数字', 'en': 'Drum Roll', 'stacks': 'swiftui,expo'},
+    {'slug': 'orb', 'tier': 'signature', 'category': 'ai_orb_living', 'interactive': '0', 'gesture': 'ambient',
+     'title': '光球', 'en': 'Living Orb', 'stacks': 'swiftui'},
+]
+
+SKILLS = {
+    'paper-shaders': {
+        'slug': 'paper-shaders', 'name': 'Paper Shaders', 'tier': 'S', 'cat': 'motion', 'stars': '2k',
+        'compare': 'gpu60', 'license': 'MIT', 'flags': '', 'stack': 'react', 'summary': 'Shader kit', 'caveat': 'heavy',
+        'keywords': '液态玻璃, liquid glass',
+        'card': '# Paper Shaders (`paper-shaders`)\n- Tier: S\n- Category: motion\n- Stars: 2k | Compare: gpu60 | License: MIT\n- Keywords: 液态玻璃, liquid glass\n\n## Avoid\n- plain pages\n',
+    },
+    'slide-maker': {
+        'slug': 'slide-maker', 'name': 'Slide Maker', 'tier': 'A', 'cat': 'print', 'stars': '1k',
+        'compare': 'image', 'license': '', 'flags': '需自备 API', 'stack': 'web-any', 'summary': 'Makes slides', 'caveat': 'none',
+        'keywords': 'slides, PPT',
+        'card': '# Slide Maker (`slide-maker`)\n- Flags: 需自备 API\n- Keywords: slides, PPT\n',
+    },
+}
+EXCLUDED = {
+    'old-kit': {'slug': 'old-kit', 'name': 'Old Kit', 'stars': '5k', 'reason': 'archived',
+                'raw': '## Old Kit (`old-kit`)\n- 为什么被排除: archived'},
+    'other': {'slug': 'other', 'name': 'Other', 'stars': '1k', 'reason': 'x',
+              'raw': '## Other (`other`)\n- x'},
+}
+
+BINARY_MEDIA = {
+    '/flows/img/kindfit/05.jpg': JPG,
+    '/flows/img/kindfit/06.jpg': b'<html>not an image</html>',
+    '/styles/refs/spine-still.jpg': JPG + b'spine',
+    '/styles/assets/cinder-wall-cover.webp': WEBP + b'cover',
+    '/styles/assets/cinder-wall-feed.webp': WEBP + b'feed',
+    '/styles/assets/cinder-wall-stats.webp': WEBP + b'stats',
+    '/styles/assets/cinder-wall-detail.webp': WEBP + b'detail',
+    '/brands/refs-zh/linear.jpg': JPG + b'zh',
+    '/brands/refs/linear.jpg': JPG + b'en',
+    '/motion/posters/drum-roll.webp': WEBP,
+}
+
+
+def _q(vals, pct):
+    s = sorted(vals)
+    pos = (len(s) - 1) * pct
+    lo = int(math.floor(pos))
+    hi = min(lo + 1, len(s) - 1)
+    return round(s[lo] + (s[hi] - s[lo]) * (pos - lo), 2)
+
+
+def mock_library_api(tool, args, base):
+    if tool == 'search_aso_apps':
+        lang = args.get('lang') or 'zh'
+        apps = ASO_DATA[lang]
+        if args.get('categories_only'):
+            buckets = {}
+            for a in apps:
+                buckets.setdefault(a['cat'], []).append(a['rev'])
+            cats = [{'category': k, 'count': len(v), 'median_rev': sorted(v)[len(v) // 2]}
+                    for k, v in sorted(buckets.items(), key=lambda kv: -len(kv[1]))]
+            return {'total': len(apps), 'categories': cats}
+        rows = list(apps)
+        cat = (args.get('cat') or '').lower()
+        if cat:
+            other = {a['id']: a['cat'] for a in ASO_DATA['en' if lang == 'zh' else 'zh']}
+            rows = [a for a in rows if cat in a['cat'].lower() or cat in other[a['id']].lower()]
+            if not rows:
+                return {'error': 'No category matches "%s". Categories: %s' % (args.get('cat'), '; '.join({a['cat'] for a in apps}))}
+        q = (args.get('q') or '').lower()
+        if q:
+            rows = [a for a in rows if q in (a['title'] + ' ' + a['sub'] + ' ' + a['one']).lower()]
+            rows.sort(key=lambda a: (0 if q in a['title'].lower() else 1, -a['rev']))
+        lim = int(args.get('limit') or 10)
+        return {'total': len(apps), 'matched': len(rows), 'items': rows[:lim]}
+
+    if tool == 'get_aso_app':
+        aid, lang = str(args.get('app_id') or ''), args.get('lang') or 'zh'
+        if aid == '222':
+            return {'id': '222', 'report': '# Sleep Tracker teardown\n', 'slide_urls': ASO_SLIDES,
+                    'page_url': 'https://stringers.io%s/aso/?app=222' % ('/en' if lang == 'en' else '')}
+        if aid == '333':
+            return {'id': '333', 'report': '# no slides here\n', 'slide_urls': [],
+                    'page_url': 'https://stringers.io%s/aso/?app=333' % ('/en' if lang == 'en' else '')}
+        return {'error': 'ASO report not found: %s' % aid}
+
+    if tool == 'query_flows':
+        rows = list(FLOWS)
+        cat = (args.get('category') or '').lower()
+        if cat:
+            rows = [r for r in rows if cat in r['category_en'].lower()]
+        if args.get('max_backlash'):
+            rows = [r for r in rows if r['backlash_pct'] and float(r['backlash_pct']) <= float(args['max_backlash'])]
+        if args.get('min_backlash'):
+            rows = [r for r in rows if r['backlash_pct'] and float(r['backlash_pct']) >= float(args['min_backlash'])]
+        if args.get('has_paywall'):
+            rows = [r for r in rows if r['main_paywall']]
+        if args.get('has_pricing'):
+            rows = [r for r in rows if r['pricing']]
+        q = (args.get('q') or '').lower()
+        if q:
+            rows = [r for r in rows if q in (r['name'] + ' ' + r['category_en'] + ' ' + r['slug']).lower()]
+        return {'total': len(FLOWS), 'matched': len(rows), 'items': rows[:int(args.get('limit') or 10)]}
+
+    if tool == 'get_flow_card':
+        slug = args.get('slug') or ''
+        if slug == 'kindfit':
+            return {'slug': 'kindfit', 'card': '# Kind Fit FLOW\n| 01 | Hook |\n',
+                    'images': [{'screen': '05', 'url': base + '/flows/img/kindfit/05.jpg'},
+                               {'screen': '06', 'url': base + '/flows/img/kindfit/06.jpg'}]}
+        return {'error': 'flow not found', 'suggestions': difflib.get_close_matches(slug, [r['slug'] for r in FLOWS], n=3, cutoff=0.5)}
+
+    if tool == 'query_styles':
+        known_sk = sorted({s for r in STYLES for s in r['skeleton'].split(',')})
+        rows = list(STYLES)
+        if args.get('skeleton'):
+            bad = [s for s in args['skeleton'].split(',') if s not in known_sk]
+            if bad:
+                return {'error': 'Unknown skeleton "%s". Skeletons: %s' % (', '.join(bad), ', '.join(known_sk))}
+            rows = [r for r in rows if any(w in r['skeleton'].split(',') for w in args['skeleton'].split(','))]
+        if args.get('mode'):
+            rows = [r for r in rows if r['mode'] == args['mode']]
+        if args.get('tier'):
+            rows = [r for r in rows if r['tier'] in {t.upper() for t in args['tier'].split(',')}]
+        if args.get('material'):
+            rows = [r for r in rows if args['material'].lower() in r['material'].lower()]
+        q = (args.get('q') or '').lower()
+        if q:
+            rows = [r for r in rows if q in (' '.join(r.values())).lower()]
+        return {'total': len(STYLES), 'matched': len(rows), 'items': rows[:int(args.get('limit') or 20)]}
+
+    if tool == 'get_styles':
+        slugs = [s.strip() for s in str(args.get('slugs') or '').split(',') if s.strip()]
+        by_s = {r['slug']: r for r in STYLES}
+        items, missing, sugg = [], [], {}
+        for s in slugs:
+            if s not in by_s:
+                missing.append(s)
+                sugg[s] = difflib.get_close_matches(s, list(by_s), n=3, cutoff=0.5)
+                continue
+            it = {'slug': s, 'meta': by_s[s], 'card': '# Spine Still DESIGN.md\nCanvas `#FAF9F5`\n' if s == 'spine-still' else '# ' + s}
+            if args.get('include_refs', True):
+                if s == 'spine-still':
+                    it['ref_url'] = base + '/styles/refs/spine-still.jpg'
+                elif s == 'cinder-wall':
+                    it['ref_url'] = ''
+                    it['screen_urls'] = [base + '/styles/assets/cinder-wall-%s.webp' % p for p in ('cover', 'feed', 'stats', 'detail')]
+            items.append(it)
+        return {'items': items, 'missing': missing, 'suggestions': sugg}
+
+    if tool == 'search_pricing':
+        if args.get('categories_only'):
+            return {'total': len(PRICING), 'categories': [
+                {'category': '健身', 'count': 4, 'explicit': 3, 'monthly_median': 11.99, 'yearly_median': 49.99}]}
+        rows = list(PRICING)
+        if args.get('explicit_only'):
+            rows = [r for r in rows if r['confidence'] != 'raw_iap_only']
+        exp = [r for r in rows if r['confidence'] != 'raw_iap_only']
+        mos = [float(r['month']) for r in exp if r['month']]
+        yrs = [float(r['year']) for r in exp if r['year']]
+        wks = [float(r['week']) for r in exp if r['week']]
+        mult = [float(r['year']) / float(r['month']) for r in exp if r['month'] and r['year']]
+        stats = {
+            'weekly': {'n': len(wks), 'p25': _q(wks, 0.25), 'median': _q(wks, 0.5), 'p75': _q(wks, 0.75), 'values': sorted(wks)},
+            'monthly': {'n': len(mos), 'p25': _q(mos, 0.25), 'median': _q(mos, 0.5), 'p75': _q(mos, 0.75)},
+            'yearly': {'n': len(yrs), 'p25': _q(yrs, 0.25), 'median': _q(yrs, 0.5), 'p75': _q(yrs, 0.75)},
+            'lifetime': {'n': 1, 'median': 79.99, 'values': [79.99]},
+            'annual_monthly_multiple': {'n': len(mult), 'p25': _q(mult, 0.25), 'median': _q(mult, 0.5), 'p75': _q(mult, 0.75)},
+        }
+        return {'total': len(PRICING), 'matched': len(rows), 'explicit_count': len(exp), 'stats': stats, 'items': rows}
+
+    if tool == 'search_brands':
+        q = (args.get('q') or '').lower()
+        rows = [b for b in BRANDS if not q or q in (b['slug'] + ' ' + b['name'] + ' ' + b['zh'] + ' ' + b['en']).lower()]
+        return {'total': len(BRANDS), 'matched': len(rows), 'items': rows}
+
+    if tool == 'get_brand':
+        slug, lang = args.get('slug') or '', args.get('lang') or 'zh'
+        if slug == 'linear':
+            return {'slug': 'linear', 'lang': lang, 'design_md': 'en spec' if lang == 'en' else 'zh spec',
+                    'ref_url': base + '/brands/%s/linear.jpg' % ('refs' if lang == 'en' else 'refs-zh')}
+        if slug == 'aesop':
+            return {'slug': 'aesop', 'lang': lang, 'design_md': 'only spec', 'ref_url': ''}
+        return {'error': 'brand not found', 'suggestions': difflib.get_close_matches(slug, [b['slug'] for b in BRANDS], n=3, cutoff=0.5)}
+
+    if tool == 'search_playbooks':
+        q = (args.get('q') or '').lower()
+        if args.get('list_all') or not q:
+            rows = PLAYBOOKS
+        elif q == 'loads':
+            rows = []
+        else:
+            rows = [r for r in PLAYBOOKS if any(w in (r['title'] + ' ' + r['alt_title'] + ' ' + r['description']).lower()
+                                                for w in (q, '硬墙', 'paywall')) and ('硬墙' in q or 'paywall' in q)]
+        return {'total': len(PLAYBOOKS), 'matched': len(rows), 'items': rows}
+
+    if tool == 'read_playbook':
+        slug, lang = args.get('slug') or '', args.get('lang') or 'zh'
+        if slug == 'hard-vs-soft':
+            md = PLAYBOOK_MD.replace('Intro', 'English intro') if lang == 'en' else PLAYBOOK_MD
+            return {'slug': slug, 'lang': lang, 'url': 'https://stringers.io%s/playbooks/hard-vs-soft/' % ('/en' if lang == 'en' else ''), 'content': md}
+        return {'error': 'playbook not found', 'suggestions': ['hard-vs-soft']}
+
+    if tool == 'query_motions':
+        q = (args.get('q') or '').lower()
+        rows = [dict(m, preview_url='https://stringers.io/motion/?m=' + m['slug'],
+                     preview_url_en='https://stringers.io/en/motion/?m=' + m['slug'])
+                for m in MOTIONS if not q or q in (m['slug'] + ' ' + m['title'] + ' ' + m['en']).lower()]
+        return {'total': len(MOTIONS), 'matched': len(rows), 'items': rows}
+
+    if tool == 'get_motion':
+        slug, lang = args.get('slug') or '', args.get('lang') or 'zh'
+        m = next((x for x in MOTIONS if x['slug'] == slug), None)
+        if not m:
+            return {'error': 'motion not found', 'suggestions': [x['slug'] for x in MOTIONS]}
+        code = {'swiftui': 'struct %s {}\n' % slug}
+        if slug == 'drum-roll':
+            code['expo'] = 'export {}\n'
+        return {'slug': slug, 'meta': m, 'code': code,
+                'poster_url': base + '/motion/posters/%s.webp' % slug if slug == 'drum-roll' else '',
+                'preview_url': 'https://stringers.io%s/motion/?m=%s' % ('/en' if lang == 'en' else '', slug)}
+
+    if tool == 'search_skills':
+        q = (args.get('q') or '').lower()
+        sq = re.sub(r'[^a-z0-9]', '', q)
+        named = [EXCLUDED['old-kit']] if 'oldkit' in sq else []
+        rows = list(SKILLS.values())
+        if args.get('cat'):
+            rows = [r for r in rows if r['cat'] == args['cat']]
+        if args.get('stack'):
+            st = args['stack'].lower()
+            if 'vue' in st:
+                rows = [r for r in rows if r['stack'] == 'web-any']
+            elif 'swiftui' in st:
+                rows = []
+            elif 'nextjs' in st or 'react' in st:
+                rows = [r for r in rows if r['stack'] in ('react', 'web-any')]
+        if args.get('commercial'):
+            rows = [r for r in rows if r['license'] == 'MIT']
+        if args.get('free'):
+            rows = [r for r in rows if 'API' not in r['flags']]
+        if args.get('gpu60'):
+            rows = [r for r in rows if r['compare'] == 'gpu60']
+        if args.get('tier'):
+            rows = [r for r in rows if r['tier'] in {t.upper() for t in args['tier'].split(',')}]
+        if args.get('without'):
+            rows = [r for r in rows if args['without'].lower() not in r['stack'].lower()]
+        if q and not named:
+            rows = [r for r in rows if q in (r['slug'] + ' ' + r['keywords'] + ' ' + r['summary']).lower()]
+        elif named:
+            rows = []
+        return {'total': len(SKILLS), 'matched': len(rows), 'named_excluded': named, 'items': rows}
+
+    if tool == 'get_skills':
+        slugs = [s.strip() for s in str(args.get('slugs') or '').split(',') if s.strip()]
+        items, rej, missing, sugg = [], [], [], {}
+        all_known = list(SKILLS) + list(EXCLUDED)
+        for s in slugs:
+            if s in SKILLS:
+                items.append(SKILLS[s])
+            elif s in EXCLUDED:
+                rej.append(EXCLUDED[s])
+            else:
+                missing.append(s)
+                sugg[s] = difflib.get_close_matches(s, all_known, n=3, cutoff=0.5)
+        return {'total': len(SKILLS), 'items': items, 'excluded': rej, 'missing': missing, 'suggestions': sugg}
+
+    if tool == 'list_excluded_skills':
+        q = (args.get('q') or '').lower()
+        sq = re.sub(r'[^a-z0-9]', '', q)
+        if not q:
+            items = list(EXCLUDED.values())
+        elif 'oldkit' in sq:
+            items = [EXCLUDED['old-kit']]
+        else:
+            items = [e for e in EXCLUDED.values() if q in (e['slug'] + ' ' + e['raw']).lower()]
+        return {'total': len(EXCLUDED), 'matched': len(items), 'items': items}
+
+    return None
 
 
 class Handler(http.server.BaseHTTPRequestHandler):
@@ -144,10 +394,17 @@ class Handler(http.server.BaseHTTPRequestHandler):
 
     def do_GET(self):
         self.record()
-        self.reply(*((200, FILES[self.path]) if self.path in FILES else (404, 'nope')))
+        self.reply(*((200, BINARY_MEDIA[self.path]) if self.path in BINARY_MEDIA else (404, 'nope')))
 
     def do_POST(self):
-        self.record(json.loads(self.rfile.read(int(self.headers['Content-Length']))))
+        body = json.loads(self.rfile.read(int(self.headers['Content-Length'])))
+        self.record(body)
+        if self.server.status != 200:
+            return self.reply(self.server.status, self.server.answer)
+        if body.get('args', {}).get('format') == 'json':
+            ans = mock_library_api(body.get('tool'), body.get('args') or {}, self.server.base_url)
+            if ans is not None:
+                return self.reply(200, json.dumps(ans, ensure_ascii=False))
         self.reply(self.server.status, self.server.answer)
 
     def log_message(self, *args):
@@ -158,8 +415,9 @@ class CliCase(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), Handler)
-        threading.Thread(target=cls.server.serve_forever, kwargs={'poll_interval': 0.02}, daemon=True).start()
         cls.base = 'http://127.0.0.1:%d' % cls.server.server_address[1]
+        cls.server.base_url = cls.base
+        threading.Thread(target=cls.server.serve_forever, kwargs={'poll_interval': 0.02}, daemon=True).start()
         spec = importlib.util.spec_from_file_location('stringers_cli', SCRIPT)
         cls.cli = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(cls.cli)
@@ -174,9 +432,8 @@ class CliCase(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.dir = tmp.name
-        self.cache = os.path.join(tmp.name, 'cache')
         env = {k: v for k, v in os.environ.items() if k not in ('STRINGERS_API_KEY', 'STRINGER_KEY')}
-        env.update(HOME=tmp.name, STRINGERS_CACHE_DIR=self.cache)
+        env.update(HOME=tmp.name)
         for patch in (mock.patch.dict(os.environ, env, clear=True), mock.patch.object(self.cli, 'BASE', self.base)):
             patch.start()
             self.addCleanup(patch.stop)
@@ -251,7 +508,9 @@ class TestAccess(CliCase):
         self.assertEqual(self.cli.find_key(), ('wt_first_name_00000', 'env STRINGERS_API_KEY'))
 
     def test_status_never_prints_the_key_and_makes_no_call_unless_asked(self):
-        self.assertIn('trial', self.run_cli('auth', 'status'))
+        status = self.run_cli('auth', 'status')
+        self.assertIn('trial', status)
+        self.assertIn('50 read-only calls a day', status)
         self.save_key(mode=0o644)
         out = self.run_cli('auth', 'status')
         self.assertIn('formal', out)
@@ -277,7 +536,7 @@ class TestAccess(CliCase):
 
     def test_a_redirect_does_not_carry_the_key_along(self):
         self.save_key()
-        self.server.status, self.server.redirect = 302, self.base + '/flows/index.tsv'
+        self.server.status, self.server.redirect = 302, self.base + '/flows/img/kindfit/05.jpg'
         self.run_cli('market', 'feed')
         self.assertEqual([r['auth'] for r in self.server.log], ['Bearer ' + KEY, None])
 
@@ -301,35 +560,17 @@ class TestAccess(CliCase):
         self.run_cli('brands', 'ref', 'linear', '-o', os.path.join(self.dir, 'x.jpg'))
         self.assertEqual({r['agent'] for r in self.server.log}, {'stringers-skill/1.0'})
 
-
-class TestCache(CliCase):
-    def test_index_is_downloaded_once_until_refresh_or_a_day_later(self):
-        self.run_cli('flows', 'search')
+    def test_no_static_index_or_frontend_js_downloads(self):
+        self.run_cli('aso', 'search', 'sleep')
         self.run_cli('flows', 'search', 'fit')
-        self.assertEqual(self.gets(), ['/flows/index.tsv'])
-        self.run_cli('flows', 'search', '--refresh')
-        self.assertEqual(len(self.gets()), 2)
-        cached = os.path.join(self.cache, os.listdir(self.cache)[0])
-        os.utime(cached, (time.time() - 90000,) * 2)
-        self.run_cli('flows', 'search')
-        self.assertEqual(len(self.gets()), 3)
-
-    def test_offline_uses_the_old_copy_and_says_so(self):
-        self.run_cli('flows', 'search')
-        with mock.patch.object(self.cli, 'BASE', 'http://127.0.0.1:9'):
-            self.assertIn('Using the copy cached', self.run_cli('flows', 'search', '--refresh'))
-            self.assertIn('Cannot reach', self.run_cli('motion', 'search', code=2))
-
-    @unittest.skipUnless(hasattr(os, 'getuid'), 'POSIX only')
-    def test_a_default_cache_folder_that_is_not_ours_is_not_used(self):
-        del os.environ['STRINGERS_CACHE_DIR']
-        os.mkdir(os.path.join(self.dir, 'elsewhere'))
-        os.symlink(os.path.join(self.dir, 'elsewhere'), os.path.join(self.dir, 'stringers-cache'))
-        real = os.path.join
-        with mock.patch.object(self.cli.os.path, 'join', lambda *p: real(self.dir, *p[1:]) if p[0] == '/tmp' else real(*p)):
-            path = self.cli.cache_dir()
-        self.assertTrue(path.endswith('stringers-cache-%d' % os.getuid()))
-        self.assertEqual(stat.S_IMODE(os.stat(path).st_mode), 0o700)
+        self.run_cli('styles', 'search', 'schedule')
+        self.run_cli('pricing', 'search', 'fitness')
+        self.run_cli('brands', 'search', 'linear')
+        self.run_cli('playbooks', 'grep', 'paywall')
+        self.run_cli('motion', 'search', 'orb')
+        self.run_cli('skills', 'search', '液态玻璃')
+        self.assertEqual(self.gets(), [])
+        self.assertEqual(len(self.posts()), 8)
 
 
 class TestLibraries(CliCase):
@@ -338,7 +579,6 @@ class TestLibraries(CliCase):
         self.assertIn('2 of 3 apps match "sleep", showing 1', out)
         self.assertIn('222  $500,000/mo est.  [健康健美]', out)
         self.assertNotIn('Calm Nights', out)
-        self.assertNotIn('DO-NOT-PRINT', out)
 
     def test_aso_category_works_in_either_language(self):
         self.assertIn('Budget Book', self.run_cli('aso', 'search', '--cat', 'finance'))
@@ -378,14 +618,14 @@ class TestLibraries(CliCase):
     def test_flows_filters(self):
         clean = self.run_cli('flows', 'search', 'fit', '--max-backlash', '25')
         self.assertIn('kindfit', clean)
-        for other in ('bigfit', 'nowall'):                     # too high, and unknown is not "low"
+        for other in ('bigfit', 'nowall'):
             self.assertNotIn(other, clean)
         self.assertIn('bigfit', self.run_cli('flows', 'search', '--min-backlash', '45'))
         self.assertNotIn('nowall', self.run_cli('flows', 'search', '--has-paywall'))
         self.assertNotIn('scanly', self.run_cli('flows', 'search', '--has-pricing'))
         self.assertIn('scanly', self.run_cli('flows', 'search', '--cat', 'scanner'))
         out = self.run_cli('flows', 'search', 'fitness')
-        self.assertLess(out.index('bigfit'), out.index('kindfit'))          # equal match: higher revenue first
+        self.assertLess(out.index('bigfit'), out.index('kindfit'))
         self.assertIn('No flow matches', self.run_cli('flows', 'search', 'zebra', code=1))
 
     def test_flows_get_and_img(self):
@@ -398,13 +638,12 @@ class TestLibraries(CliCase):
         self.assertIn('did not return an image', self.run_cli('flows', 'img', 'kindfit', '06', '-o', path, code=2))
         self.assertIn('No screenshot 07', self.run_cli('flows', 'img', 'kindfit', '07', '-o', path, code=2))
         with open(path, 'rb') as f:
-            self.assertEqual(f.read(), JPG)                    # a failed download leaves the old file alone
+            self.assertEqual(f.read(), JPG)
 
     def test_styles(self):
         out = self.run_cli('styles', 'search', 'schedule')
         self.assertIn('1 of 3 styles match "schedule"', out)
         self.assertIn('spine-still  [S · light (light+dark) · #1C1C1C]', out)
-        self.assertNotIn('native', self.run_cli('styles', 'search'))
         self.assertIn('honeyglass-rings', self.run_cli('styles', 'search', '--skeleton', 'data-console', '--mode', 'dark', '--tier', 'A', '--material', 'glass'))
         self.assertIn('Unknown skeleton', self.run_cli('styles', 'search', '--skeleton', 'bogus', code=2))
         self.assertIn('# Spine Still DESIGN.md', self.run_cli('styles', 'get', 'spine-still'))
@@ -412,7 +651,7 @@ class TestLibraries(CliCase):
         self.run_cli('styles', 'get', 'spine-still', '-o', design)
         self.assertIn('Did you mean: spine-still', self.run_cli('styles', 'get', 'spine-stil', '-o', design, code=2))
         with open(design, encoding='utf-8') as f:
-            self.assertIn('# Spine Still', f.read())                    # failed lookup never clobbers DESIGN.md
+            self.assertIn('# Spine Still', f.read())
         ref = os.path.join(self.dir, 'spine.jpg')
         self.assertIn('https://stringers.io/en/styles/?s=spine-still', self.run_cli('styles', 'ref', 'spine-still', '--lang', 'en', '-o', ref))
         with open(ref, 'rb') as f:
@@ -451,9 +690,9 @@ class TestLibraries(CliCase):
 
     def test_playbooks(self):
         self.assertIn('变现与付费墙 (1)', self.run_cli('playbooks', 'list'))
-        for words in ('paywall', '付费墙', '硬墙软墙怎么选'):         # either language, or an unbroken phrase
+        for words in ('paywall', '硬墙软墙怎么选'):
             self.assertIn('1. hard-vs-soft', self.run_cli('playbooks', 'grep', words))
-        self.run_cli('playbooks', 'grep', 'loads', code=1)     # not the middle of "downloads"
+        self.run_cli('playbooks', 'grep', 'loads', code=1)
         digest = self.run_cli('playbooks', 'read', 'hard-vs-soft')
         self.assertIn('Ask at step 5.', digest)
         self.assertNotIn('Measure first.', digest)
@@ -470,7 +709,7 @@ class TestLibraries(CliCase):
         out = self.run_cli('motion', 'search', 'orb', '--lang', 'en')
         self.assertIn('Living Orb', out)
         self.assertIn('https://stringers.io/en/motion/?m=orb', out)
-        self.run_cli('motion', 'get', 'drum-roll', '-o', self.dir)
+        self.run_cli('motion', 'get', 'drum-roll', '--stack', 'swiftui,expo', '--max-line-len', '200', '-o', self.dir)
         for name in ('drum-roll.swift', 'drum-roll.tsx', 'drum-roll.webp'):
             self.assertTrue(os.path.isfile(os.path.join(self.dir, name)), name)
         self.assertNotIn('Expo source', self.run_cli('motion', 'get', 'orb', '-o', self.dir))
@@ -493,29 +732,16 @@ class TestLibraries(CliCase):
         self.run_cli('skills', 'search', 'kitten', code=1)
 
     def test_skills_hard_limits(self):
-        self.assertNotIn('paper-shaders', self.run_cli('skills', 'search', '--stack', 'vue'))         # a React Skill
-        self.assertIn('slide-maker', self.run_cli('skills', 'search', '--stack', 'vue'))              # web-any fits any web stack
+        self.assertNotIn('paper-shaders', self.run_cli('skills', 'search', '--stack', 'vue'))
+        self.assertIn('slide-maker', self.run_cli('skills', 'search', '--stack', 'vue'))
         self.assertIn('paper-shaders', self.run_cli('skills', 'search', '--stack', 'NextJS,tailwind'))
         self.run_cli('skills', 'search', '--stack', 'swiftui', code=1)
-        self.assertNotIn('slide-maker', self.run_cli('skills', 'search', '--commercial'))             # no license on its card
-        self.assertNotIn('slide-maker', self.run_cli('skills', 'search', '--free'))                   # needs an API key
+        self.assertNotIn('slide-maker', self.run_cli('skills', 'search', '--commercial'))
+        self.assertNotIn('slide-maker', self.run_cli('skills', 'search', '--free'))
         self.assertNotIn('slide-maker', self.run_cli('skills', 'search', '--gpu60'))
         self.assertNotIn('paper-shaders', self.run_cli('skills', 'search', '--tier', 'a'))
         self.assertNotIn('paper-shaders', self.run_cli('skills', 'search', '--without', 'react'))
         self.run_cli('skills', 'search', '--tier', 'Z', code=2)
-
-    def test_skills_stack_and_license_rules(self):
-        fits = lambda tags, stack: self.cli.fits_stack(set(tags.split()), set(stack.split()))
-        for tags, stack in (('react tailwind', 'next.js'), ('web-any', 'react'), ('html css', 'svelte'), ('ios', 'swiftui'),
-                            ('mobile-any', 'flutter'), ('expo', 'react-native'), ('react remotion', 'remotion'), ('pptx', 'pptx')):
-            self.assertTrue(fits(tags, stack), (tags, stack))
-        for tags, stack in (('vue tailwind', 'react tailwind'), ('react', 'swiftui'), ('swiftui ios', 'expo'), ('web-any', 'swiftui'),
-                            ('react', 'react-native'), ('pptx', 'react')):
-            self.assertFalse(fits(tags, stack), (tags, stack))
-        for name in ('MIT', 'Apache-2.0', 'BSD-3-Clause', 'CC-BY-4.0', 'CC0-1.0'):
-            self.assertTrue(self.cli.COMMERCIAL_OK.match(name), name)
-        for name in ('AGPL-3.0', 'GPL-3.0', 'CC-BY-NC-4.0', 'CC-BY-SA-4.0', '未检出', '自定义协议(实测报告记为 MIT)', ''):
-            self.assertFalse(self.cli.COMMERCIAL_OK.match(name), name)
 
     def test_skills_get_takes_several_and_reports_the_unknown_one(self):
         out = self.run_cli('skills', 'get', 'paper-shaders,slide-maker', 'old-kit')
@@ -592,10 +818,11 @@ class TestLiveTools(CliCase):
         self.assertEqual(self.sent('ads', 'get', 'o_9', '--lang', 'en'), ('get_ad_teardown', {'ad_id': 'o_9', 'lang': 'en'}))
         self.run_cli('ads', 'get', '../../x', code=2)
 
-    def test_ad_teardown_falls_back_to_the_free_file_when_the_quota_is_gone(self):
+    def test_ad_teardown_reports_quota_cleanly_without_static_fallback(self):
         self.server.status = 429
-        self.assertIn('static teardown', self.run_cli('ads', 'get', 'o_9'))
-        self.assertIn('start.html#key', self.run_cli('ads', 'get', 'o_404', code=3))
+        out = self.run_cli('ads', 'get', 'o_9', code=3)
+        self.assertIn('start.html#key', out)
+        self.assertEqual(self.gets(), [])
 
     def test_market_aliases_send_the_documented_tools_and_arguments(self):
         for argv, expected in (

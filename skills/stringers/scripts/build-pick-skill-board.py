@@ -4,10 +4,10 @@
     python3 build-pick-skill-board.py /tmp/stringers-pick-skill/board.json [--no-open]
     python3 build-pick-skill-board.py /tmp/stringers-pick-skill/board.json -o /tmp/stringers-pick-skill/board
 
-Validates every slug against Stringers' tested library (`skills-cards.tar.gz`), hydrates real
-metadata (tier, stars, license, stack, flags, repo, install line) and with/without comparisons
-(screenshots, 60fps videos, angle captions), writes a single HTML file, and opens it on desktop
-(off with --no-open, STRINGERS_NO_OPEN=1, or CI).
+Validates every slug against Stringers' server API (`get_skills`), hydrates real metadata
+(tier, stars, license, stack, flags, repo, install line) and with/without comparison media
+(screenshots, 60fps videos, angle captions), writes a single HTML file, and opens it on
+desktop (off with --no-open, STRINGERS_NO_OPEN=1, or CI).
 """
 import argparse
 import hashlib
@@ -24,10 +24,10 @@ import time
 import urllib.parse
 import urllib.request
 
-BASE = 'https://stringers.io'
+BASE = os.environ.get('STRINGERS_BASE_URL', 'https://stringers.io').rstrip('/')
 SKILLS_BASE = BASE + '/skills/'
-CACHE_TTL = 24 * 3600
 MAX_PICKS = 12
+KEY_RE = re.compile(r'wt_[A-Za-z0-9_-]{16,}')
 
 STRINGS = {
     'zh': {
@@ -262,53 +262,74 @@ dialog.lb[open]{display:flex;flex-direction:column}
 """
 
 
-def cache_dir():
-    return os.environ.get('STRINGERS_CACHE_DIR', '/tmp/stringers-cache')
+def find_api_key():
+    for raw in (os.environ.get('STRINGERS_API_KEY', ''),):
+        m = KEY_RE.search(raw or '')
+        if m:
+            return m.group(0)
+    kp = os.path.expanduser('~/.config/stringers/key')
+    if os.path.isfile(kp):
+        try:
+            m = KEY_RE.search(open(kp, encoding='utf-8').read())
+            if m:
+                return m.group(0)
+        except OSError:
+            pass
+    return ''
 
 
-def fetch_cached(url, refresh=False, timeout=20):
-    os.makedirs(cache_dir(), exist_ok=True)
-    key = hashlib.sha256(url.encode('utf-8')).hexdigest()[:16]
-    ext = '.gz' if url.endswith('.gz') else '.cache'
-    path = os.path.join(cache_dir(), f'pick-skill-{key}{ext}')
-    if not refresh and os.path.isfile(path) and (time.time() - os.path.getmtime(path)) < CACHE_TTL:
-        with open(path, 'rb') as f:
-            return f.read()
-    req = urllib.request.Request(url, headers={'User-Agent': 'stringers-pick-skill-board/2'})
+def call_api_json(tool, args, timeout=25):
+    key = find_api_key()
+    url = BASE + ('/mcp/call' if key else '/mcp/trial/call')
+    headers = {'Content-Type': 'application/json', 'User-Agent': 'stringers-pick-skill-board/3'}
+    if key:
+        headers['Authorization'] = 'Bearer ' + key
+    payload = json.dumps({'tool': tool, 'args': {**args, 'format': 'json'}}).encode('utf-8')
+    req = urllib.request.Request(url, data=payload, headers=headers, method='POST')
     with urllib.request.urlopen(req, timeout=timeout) as r:
-        data = r.read()
-    tmp = path + '.tmp'
-    with open(tmp, 'wb') as f:
-        f.write(data)
-    os.replace(tmp, path)
-    return data
+        return json.loads(r.read().decode('utf-8', 'replace'))
 
 
-def read_tsv(text):
+def load_from_api(slugs, lang='zh', include_media=True):
+    data = call_api_json('get_skills', {'slugs': ','.join(slugs), 'lang': lang, 'include_media': include_media})
+    library = {}
+    pairs = {}
+    for it in data.get('items') or []:
+        slug = str(it.get('slug') or '').strip().lower()
+        if not slug:
+            continue
+        library[slug] = it
+        if isinstance(it.get('media'), dict) and it['media']:
+            pairs[slug] = it['media']
+    excluded = {}
+    for ex in data.get('excluded') or []:
+        slug = str(ex.get('slug') or '').strip().lower()
+        if slug:
+            excluded[slug] = ex
+    total_tested = int(data.get('total') or 0) + int(data.get('excluded_count') or 0)
+    return library, excluded, pairs, total_tested
+
+
+def _read_tsv(text):
     lines = [ln for ln in text.splitlines() if ln.strip()]
     if not lines:
         return []
     head = lines[0].split('\t')
-    rows = []
-    for ln in lines[1:]:
-        parts = ln.split('\t')
-        parts += [''] * max(0, len(head) - len(parts))
-        rows.append(dict(zip(head, parts)))
-    return rows
+    return [dict(zip(head, ln.split('\t') + [''] * max(0, len(head) - len(ln.split('\t'))))) for ln in lines[1:]]
 
 
-def card_line(card, label):
+def _card_line(card, label):
     m = re.search(r'^- %s:\s*(.+)$' % re.escape(label), card, re.M)
     return m.group(1).strip() if m else ''
 
 
-def card_title(card, slug):
+def _card_title(card, slug):
     first = card.splitlines()[0].strip() if card else ''
     m = re.match(r'^#\s+(.+?)\s*\(`[^`]+`\)\s*$', first)
     return m.group(1).strip() if m else (first.lstrip('# ').strip() or slug)
 
 
-def card_license(card, row):
+def _card_license(card, row):
     lic = str(row.get('license') or '').strip()
     if lic:
         return lic
@@ -316,92 +337,47 @@ def card_license(card, row):
     return m.group(1).strip() if m else ''
 
 
-def card_flags(card, row):
-    fl = str(row.get('flags') or '').strip()
-    return fl or card_line(card, 'Flags')
-
-
-def parse_excluded(text):
+def _parse_excluded(text):
     entries = {}
     for block in re.split(r'(?=^#{2,3} )', text, flags=re.M):
         if not re.match(r'^#{2,3} ', block):
             continue
-        first = block.splitlines()[0]
-        m = re.search(r'`([a-z0-9][a-z0-9-]*)`', first)
-        if not m:
-            continue
-        slug = m.group(1)
-        name = re.sub(r'^#{2,3}\s+', '', first)
-        name = re.sub(r'\s*\(`[^`]+`\).*$', '', name).strip() or slug
-        stars, reason, verdict = '', '', ''
-        for ln in block.splitlines()[1:]:
-            s = ln.strip()
-            ms = re.search(r'Stars:\s*([^|]+)', s)
-            if ms and not stars:
-                stars = ms.group(1).strip()
-            if s.startswith('- '):
-                if any(k in s for k in ('为什么被排除', '排除原因', '原因', 'Reason')):
-                    reason = re.sub(r'^-\s*(?:为什么被排除|排除原因|原因|Reason)[:：]\s*', '', s)
-                elif '实测定论' in s or 'Verdict' in s:
-                    verdict = re.sub(r'^-\s*(?:实测定论|Verdict)[:：]\s*', '', s)
-                elif not reason:
-                    reason = s[2:].strip()
-        entries[slug] = {'slug': slug, 'name': name, 'stars': stars, 'reason': reason or verdict}
+        m = re.search(r'`([a-z0-9][a-z0-9-]*)`', block.splitlines()[0])
+        if m:
+            entries[m.group(1)] = {'slug': m.group(1)}
     return entries
 
 
 def load_skills_library(tar_path=None, refresh=False):
-    if tar_path:
-        with open(tar_path, 'rb') as f:
-            raw = f.read()
-    else:
-        shared = os.path.join(cache_dir(), 'skills_data_skills-cards.tar.gz')
-        if not refresh and os.path.isfile(shared) and (time.time() - os.path.getmtime(shared)) < CACHE_TTL:
-            with open(shared, 'rb') as f:
-                raw = f.read()
-        else:
-            raw = fetch_cached(BASE + '/skills/data/skills-cards.tar.gz', refresh=refresh)
+    if not tar_path:
+        raise ValueError('tar_path required for offline fixture loading')
+    with open(tar_path, 'rb') as f:
+        raw = f.read()
     with tarfile.open(fileobj=io.BytesIO(raw), mode='r:gz') as tar:
         files = {re.sub(r'^\./', '', m.name): tar.extractfile(m).read().decode('utf-8', 'replace')
                  for m in tar if m.isfile()}
     by_slug = {}
-    for row in read_tsv(files.get('index.tsv', '')):
+    for row in _read_tsv(files.get('index.tsv', '')):
         slug = row.get('slug', '').strip()
         if not slug:
             continue
         card = files.get(f'cards/{slug}.md', '')
         row['card'] = card
-        row['name'] = card_title(card, slug)
-        row['license'] = card_license(card, row)
-        row['flags'] = card_flags(card, row)
-        row['repo'] = card_line(card, 'Repo')
-        row['install'] = card_line(card, 'Install')
+        row['name'] = _card_title(card, slug)
+        row['license'] = _card_license(card, row)
+        row['flags'] = str(row.get('flags') or '').strip() or _card_line(card, 'Flags')
+        row['repo'] = _card_line(card, 'Repo')
+        row['install'] = _card_line(card, 'Install')
         by_slug[slug] = row
-    return by_slug, parse_excluded(files.get('excluded.md', ''))
+    return by_slug, _parse_excluded(files.get('excluded.md', ''))
 
 
 def load_pairs_catalog(lang='zh', pairs_path=None, refresh=False, no_media=False):
-    if no_media:
+    if no_media or not pairs_path:
         return {}
-    if pairs_path:
-        with open(pairs_path, encoding='utf-8') as f:
-            data = json.load(f)
-        return data if isinstance(data, dict) else {}
-    try:
-        page_url = BASE + ('/en/skills/' if lang == 'en' else '/skills/')
-        page_html = fetch_cached(page_url, refresh=refresh, timeout=15).decode('utf-8', 'replace')
-        tag = 'en' if lang == 'en' else 'zh'
-        m = re.search(rf'catalog-{tag}\.[0-9a-f]+\.js', page_html) or re.search(r'catalog-zh\.[0-9a-f]+\.js', page_html)
-        if not m:
-            return {}
-        js = fetch_cached(f'{BASE}/skills/data/{m.group(0)}', refresh=refresh, timeout=20).decode('utf-8', 'replace')
-        idx = js.find('const PAIRS=')
-        if idx < 0:
-            return {}
-        pairs, _ = json.JSONDecoder().raw_decode(js, idx + len('const PAIRS='))
-        return pairs if isinstance(pairs, dict) else {}
-    except Exception:
-        return {}
+    with open(pairs_path, encoding='utf-8') as f:
+        data = json.load(f)
+    return data if isinstance(data, dict) else {}
 
 
 def resolve_media_url(val):
@@ -566,7 +542,7 @@ def render_media(idx, name, pair, S):
     return f'<div class="media">{top_bar}{grid_html}{cap_html}</div>'
 
 
-def render_board(manifest, library, excluded, pairs):
+def render_board(manifest, library, excluded, pairs, total_tested_override=0):
     esc = html_mod.escape
     lang = 'en' if str(manifest.get('lang', 'zh')).lower().startswith('en') else 'zh'
     S = STRINGS[lang]
@@ -594,7 +570,7 @@ def render_board(manifest, library, excluded, pairs):
         seen.add(slug)
         validated.append((opt, library[slug]))
 
-    total_tested = len(library) + len(excluded)
+    total_tested = total_tested_override or (len(library) + len(excluded))
     query = str(manifest.get('query') or manifest.get('topic') or manifest.get('project') or manifest.get('app') or '').strip()
     title = str(manifest.get('title') or S['heading']).strip()
     summary = str(manifest.get('summary') or '').strip()
@@ -918,9 +894,17 @@ def main(argv=None):
         manifest = json.load(f)
 
     lang = 'en' if str(manifest.get('lang', 'zh')).lower().startswith('en') else 'zh'
-    library, excluded = load_skills_library(tar_path=args.library_tar or None, refresh=args.refresh)
-    pairs = load_pairs_catalog(lang=lang, pairs_path=args.pairs_json or None, refresh=args.refresh, no_media=args.no_media)
-    page = render_board(manifest, library, excluded, pairs)
+    if args.library_tar:
+        library, excluded = load_skills_library(tar_path=args.library_tar, refresh=args.refresh)
+        pairs = load_pairs_catalog(lang=lang, pairs_path=args.pairs_json or None, refresh=args.refresh, no_media=args.no_media)
+        total_tested = len(library) + len(excluded)
+    else:
+        raw_picks = manifest.get('picks') if manifest.get('picks') is not None else manifest.get('options')
+        slugs = [str(o.get('slug') or '').strip().lower() for o in (raw_picks or []) if isinstance(o, dict) and o.get('slug')]
+        if not slugs:
+            raise ValueError('board.json must contain a non-empty "picks" (or "options") list')
+        library, excluded, pairs, total_tested = load_from_api(slugs, lang=lang, include_media=not args.no_media)
+    page = render_board(manifest, library, excluded, pairs, total_tested_override=total_tested)
 
     out_dir = os.path.abspath(args.out or os.path.join(os.path.dirname(os.path.abspath(args.manifest)), 'board'))
     os.makedirs(out_dir, exist_ok=True)

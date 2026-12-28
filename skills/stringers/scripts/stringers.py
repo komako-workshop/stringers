@@ -1,29 +1,26 @@
 #!/usr/bin/env python3
 """One command for every Stringers library and the live app-market API. One file, Python 3 standard library only.
 
-    stringers.py auth status                              is a key set up, and which live door is in use (never prints the key)
+    stringers.py auth status                              is a key set up, and which API door is in use (never prints the key)
     stringers.py aso search "sleep" --limit 5             1,000 App Store pages: search | categories | get | images | keywords
     stringers.py flows search "fitness" --max-backlash 25 real-device onboarding & paywalls: search | get | img
     stringers.py styles search "list schedule" --tier S   452 iOS UI styles (DESIGN.md + 4-screen strips): search | get | ref | sheet
     stringers.py pricing search "fitness"                 5,500+ apps real IAP pricing benchmarks: search | categories
     stringers.py brands search "linear"                   brand DESIGN.md files: search | get | ref
     stringers.py playbooks grep "paywall pricing"         how-to guides with real figures: list | grep | read
-    stringers.py motion search "confetti"                 60fps SwiftUI / Expo motions: search | get
-    stringers.py ads search "sleep" --platform tiktok     promo-video teardowns: search | get (live)
+    stringers.py motion search "celebration"              60fps SwiftUI / Expo motions: search | get
+    stringers.py ads search "sleep" --platform tiktok     promo-video teardowns: search | get
     stringers.py skills search "landing page"             tested open-source design Skills: search | get | excluded | board
     stringers.py market search "sleep sounds"             live data on ~520k apps: search | app | waves | feed | plays | sql | call ...
 
-Libraries are free static files: indexes are cached for 24 h in /tmp/stringers-cache (STRINGERS_CACHE_DIR overrides,
---refresh re-downloads) and searched locally. Live commands (`ads`, `market`, `aso keywords`) use the key in
-STRINGERS_API_KEY or ~/.config/stringers/key when there is one, and the zero-login trial otherwise.
+Every command uses the unified Stringers API: the key in STRINGERS_API_KEY or ~/.config/stringers/key when there is one
+(POST /mcp/call), and the zero-login trial (POST /mcp/trial/call, 50 read-only calls a day) otherwise.
 Exit codes: 0 ok, 1 nothing found, 2 bad input or network, 3 a key is needed or the quota is used up.
 """
 import argparse
 import base64
-import difflib
 import glob
 import html as html_mod
-import io
 import json
 import math
 import os
@@ -32,16 +29,13 @@ import shutil
 import ssl
 import subprocess
 import sys
-import tarfile
 import tempfile
-import time
 import urllib.error
 import urllib.parse
 import urllib.request
 
 BASE = (os.environ.get('STRINGERS_BASE_URL') or 'https://stringers.io').rstrip('/')
 USER_AGENT = 'stringers-skill/1.0'            # Cloudflare answers the default Python-urllib agent with error 1010
-TTL = 24 * 3600
 KEY_ENV = ('STRINGERS_API_KEY', 'STRINGER_KEY')
 KEY_FILES = ('~/.config/stringers/key', '~/.config/stringer/key')
 KEY_URL = {'zh': 'https://stringers.io/start.html#key', 'en': 'https://stringers.io/en/start.html#key'}
@@ -107,7 +101,7 @@ def key_help():
             'never paste it into the chat.' % (KEY_URL['zh'], KEY_URL['en']))
 
 
-# ---------------------------------------------------------------- HTTP
+# ---------------------------------------------------------------- HTTP + unified API
 
 def http(url, payload=None, key='', timeout=30):
     """GET (or POST `payload` as JSON) and return the body as bytes; HTTPFailure on an error status."""
@@ -149,23 +143,6 @@ def http_curl(url, data, key, timeout):
     return body
 
 
-def cache_dir():
-    path = os.environ.get('STRINGERS_CACHE_DIR')
-    if path:
-        os.makedirs(path, exist_ok=True)
-        return path
-    path = os.path.join('/tmp' if os.path.isdir('/tmp') else tempfile.gettempdir(), 'stringers-cache')
-    if hasattr(os, 'getuid'):
-        try:
-            os.mkdir(path, 0o700)
-        except OSError:
-            pass
-        if os.path.islink(path) or not os.path.isdir(path) or os.stat(path).st_uid != os.getuid():
-            path += '-%d' % os.getuid()        # another account on this machine owns the shared name
-    os.makedirs(path, mode=0o700, exist_ok=True)
-    return path
-
-
 def write_file(path, data):
     """Write through a temp file, so a failed download never leaves half a file or clobbers a good one."""
     folder = os.path.dirname(os.path.abspath(path))
@@ -177,31 +154,8 @@ def write_file(path, data):
     os.replace(tmp, path)
 
 
-def fetch(path, refresh=False):
-    """A static file under BASE as bytes: fresh cache, else download, else (offline) the stale cached copy."""
-    local = os.path.join(cache_dir(), re.sub(r'[^\w.-]+', '_', path.strip('/')))
-    age = time.time() - os.path.getmtime(local) if os.path.isfile(local) else None
-    if age is None or age >= TTL or refresh:
-        try:
-            data = http(BASE + path)
-            write_file(local, data)
-            return data
-        except (Failure, HTTPFailure) as exc:
-            if isinstance(exc, HTTPFailure) and (exc.status == 404 or age is None):
-                raise
-            if age is None:
-                raise
-            print('stringers.py: %s Using the copy cached %.0f h ago.' % (exc, age / 3600), file=sys.stderr)
-    with open(local, 'rb') as f:
-        return f.read()
-
-
-def fetch_text(path, refresh=False):
-    return fetch(path, refresh).decode('utf-8', 'replace')
-
-
 def live(tool, args):
-    """One call to a live tool: the key's door when there is a key, the zero-login trial otherwise."""
+    """One call to a Stringers API tool: the key's door when there is a key, the zero-login trial otherwise."""
     key, _where = find_key()
     url = BASE + ('/mcp/call' if key else '/mcp/trial/call')
     try:
@@ -221,103 +175,21 @@ def live(tool, args):
         raise Failure('%s (HTTP %s)\n%s%s' % (head, exc.status, key_help(), '\n[server] ' + server if server else ''), 3)
 
 
-# ---------------------------------------------------------------- local search (shared by every library)
-
-def split_terms(query):
-    """Whitespace and top-level `|` separate terms; `(a|b)` and `[a|b]` stay intact."""
-    terms, buf, depth = [], '', 0
-    for ch in query:
-        depth += (ch in '([') - (ch in ')]' and depth > 0)
-        if depth == 0 and (ch == '|' or ch.isspace()):
-            terms.append(buf)
-            buf = ''
-        else:
-            buf += ch
-    return list(dict.fromkeys(t.lower() for t in terms + [buf] if t))
-
-
-def compile_term(term):
-    if re.fullmatch(r'[A-Za-z0-9]+', term):
-        # a plain word matches from its start ("ads" is not in "downloads"), and a plural finds the singular
-        stem = term[:-1] + 's?' if len(term) > 3 and term[-1] in 'sS' else term
-        return re.compile(r'(?<![A-Za-z0-9])' + stem, re.I)
+def live_json(tool, args):
+    """Call a Stringers API tool with `format="json"` and return the decoded dict."""
+    call_args = dict(args)
+    call_args['format'] = 'json'
+    raw = live(tool, call_args)
     try:
-        return re.compile(term, re.I)
-    except re.error:
-        return re.compile(re.escape(term), re.I)
+        data = json.loads(raw)
+    except ValueError:
+        raise Failure('%s returned unexpected non-JSON output: %s' % (tool, cut(raw, 200)))
+    if not isinstance(data, dict):
+        raise Failure('%s returned unexpected JSON shape.' % tool)
+    return data
 
 
-def rank(rows, query, fields, repeat=0.0, boost=None):
-    """Rows matching any term, best first; equal scores keep the index order (revenue, tier, ...).
-
-    `fields` = [(weight, row -> text)]. Rare terms count more; `repeat` adds a little for every further mention;
-    `boost` (row -> factor) favours some rows among close matches.
-    An unbroken Chinese phrase that matches nothing whole is cut into the longest pieces the index knows.
-    """
-    if not (query or '').strip():
-        return list(rows)
-    texts = [[(weight, get(row) or '') for weight, get in fields] for row in rows]
-    scores = [0.0] * len(rows)
-    queue = [(term, 1.0) for term in split_terms(query)]
-    while queue:
-        term, share = queue.pop(0)
-        rx = compile_term(term)
-        weights = []
-        for row in texts:
-            weight = sum(w for w, text in row if rx.search(text))
-            if weight and repeat:
-                weight += repeat * min(5, sum(len(rx.findall(text)) for _w, text in row))
-            weights.append(weight if share == 1.0 else min(weight, 1.0))
-        hits = sum(1 for w in weights if w)
-        if hits:
-            idf = math.log(1 + len(rows) / hits)
-            scores = [s + share * idf * w for s, w in zip(scores, weights)]
-        elif share == 1.0 and re.search('[%s]{3,}' % CJK, term):
-            queue += [(piece, 0.4) for piece in cjk_pieces(term, texts)]
-    if boost:
-        scores = [s and s * boost(row) for s, row in zip(scores, rows)]
-    order = sorted((i for i, s in enumerate(scores) if s > 0), key=lambda i: (-scores[i], i))
-    return [rows[i] for i in order]
-
-
-def cjk_pieces(term, texts):
-    corpus = '\n'.join(text for row in texts for _w, text in row)
-    pieces = []
-    for run in re.findall('[%s]+' % CJK, term):
-        i = 0
-        while i < len(run) - 1:
-            size = next((n for n in range(min(6, len(run) - i), 1, -1) if run[i:i + n] in corpus), 0)
-            if size:
-                pieces.append(run[i:i + size])
-            i += size or 1
-    return pieces
-
-
-def read_tsv(text, required='slug'):
-    lines = [line.rstrip('\r') for line in text.split('\n') if line.strip()]
-    header = lines[0].lstrip('\ufeff').split('\t') if lines else []
-    if required and required not in header:
-        raise Failure('Unexpected index format (no %s column). Retry with --refresh.' % required)
-    rows = []
-    for line in lines[1:]:
-        row = dict.fromkeys(header, '')
-        row.update(zip(header, line.split('\t')))
-        rows.append(row)
-    return rows
-
-
-def by_category(rows, wanted, *labels):
-    """Rows whose category (any of `labels`) contains `wanted`; an unknown category lists the real ones."""
-    if not wanted:
-        return rows
-    needle = wanted.lower()
-    for probe in (needle, needle.rstrip('s')):         # "verticals" still finds "Vertical Niches"
-        hits = [r for r in rows if probe and any(probe in (r.get(label) or '').lower() for label in labels)]
-        if hits:
-            return hits
-    known = sorted({' / '.join(filter(None, (r.get(label) for label in labels))) for r in rows})
-    raise Failure('No category matches "%s". Categories: %s' % (wanted, '; '.join(known)))
-
+# ---------------------------------------------------------------- shared helpers
 
 def cut(text, size):
     text = ' '.join(str(text or '').split())
@@ -335,16 +207,19 @@ def money(value):
     return '$%s/mo est.' % format(int(number(value) or 0), ',') if number(value) else 'revenue unknown'
 
 
-def show(hits, total, args, noun, line):
-    """Header + at most --limit compact entries. Returns the exit code."""
+def csv(value):
+    return [part.strip() for part in re.split('[,，]', value or '') if part.strip()]
+
+
+def show_api(items, matched, total, args, noun, line):
+    """Header + compact entries returned by an API search call. Returns the exit code."""
     query = getattr(args, 'query', '') or ''
-    if not hits:
+    if not items or not matched:
         say('No %s matches%s. Try fewer or broader words%s.' % (
             noun, ' "%s"' % query if query else '', ', in Chinese or English' if noun != 'flow' else ' (this index is in English)'))
         return 1
-    shown = hits[:args.limit]
-    say('%d of %d %ss%s, showing %d:' % (len(hits), total, noun, ' match "%s"' % query if query else '', len(shown)))
-    for n, row in enumerate(shown, 1):
+    say('%d of %d %ss%s, showing %d:' % (matched, total, noun, ' match "%s"' % query if query else '', len(items)))
+    for n, row in enumerate(items, 1):
         say('%d. %s' % (n, line(row)))
     return 0
 
@@ -358,15 +233,16 @@ def clean_slug(value):
     return slug
 
 
-def missing(kind, slug, known):
-    close = difflib.get_close_matches(slug, known, n=3, cutoff=0.5)
-    return Failure('No %s "%s".%s' % (kind, slug, ' Did you mean: %s?' % ', '.join(close) if close else
-                                      ' Run the search command to find the right slug.'))
+def format_missing(kind, slug, suggestions=None):
+    close = list(suggestions or [])
+    return 'No %s "%s".%s' % (kind, slug, ' Did you mean: %s?' % ', '.join(close) if close else
+                              ' Run the search command to find the right slug.')
 
 
 def image(url_or_path):
-    """Download an image; anything that is not one (an error page, say) is refused."""
-    data = http(url_or_path if url_or_path.startswith('https://') else BASE + url_or_path)
+    """Download a binary image asset (URL returned by the API); anything that is not an image is refused."""
+    url = url_or_path if url_or_path.startswith(('https://', 'http://')) else BASE + url_or_path
+    data = http(url)
     if not (data[:3] == b'\xff\xd8\xff' or data[:4] == b'\x89PNG' or data[8:12] == b'WEBP'):
         raise Failure('%s did not return an image.' % url_or_path)
     return data
@@ -374,6 +250,16 @@ def image(url_or_path):
 
 def prefix(lang):
     return '/en' if lang == 'en' else ''
+
+
+def compile_term(term):
+    if re.fullmatch(r'[A-Za-z0-9]+', term):
+        stem = term[:-1] + 's?' if len(term) > 3 and term[-1] in 'sS' else term
+        return re.compile(r'(?<![A-Za-z0-9])' + stem, re.I)
+    try:
+        return re.compile(term, re.I)
+    except re.error:
+        return re.compile(re.escape(term), re.I)
 
 
 # ---------------------------------------------------------------- auth
@@ -385,14 +271,14 @@ def auth_status(args):
         path = os.path.expanduser(where)
         if where.startswith('~') and os.name == 'posix' and os.stat(path).st_mode & 0o077:
             say('Note: other accounts on this machine can read that file. Run: chmod 600 %s' % where)
-        say('Live mode: formal (POST %s/mcp/call, all tools)' % BASE)
+        say('API mode: formal (POST %s/mcp/call, all tools)' % BASE)
     else:
         say('Key: not configured')
-        say('Live mode: trial (POST %s/mcp/trial/call, 20 read-only calls a day, no login)' % BASE)
-    say('Libraries (aso, flows, styles, pricing, brands, playbooks, motion, skills): free, no key needed')
+        say('API mode: trial (POST %s/mcp/trial/call, 50 read-only calls a day, no login)' % BASE)
+    say('All libraries (aso, flows, styles, pricing, brands, playbooks, motion, ads, skills, market) use this unified API.')
     if args.check:
         live('list_waves', {'limit': 1})
-        say('Connection: ok (used one live call)')
+        say('Connection: ok (used one API call)')
     if not key:
         say('\n' + key_help())
     return 0
@@ -400,66 +286,53 @@ def auth_status(args):
 
 # ---------------------------------------------------------------- aso
 
-def aso_apps(lang, refresh=False):
-    return json.loads(fetch_text(prefix(lang) + '/aso/aso_1000_slim.json', refresh))['apps']
-
-
 def aso_link(app_id, lang):
     return 'https://stringers.io%s/aso/?app=%s' % (prefix(lang), app_id)
 
 
 def aso_search(args):
-    apps = aso_apps(args.lang, args.refresh)
-    rows = apps
-    if args.cat:
-        try:
-            rows = by_category(apps, args.cat, 'cat')
-        except Failure:                                # "--cat health" on the Chinese index: ask the other language
-            twins = {a['id']: a['cat'] for a in aso_apps('en' if args.lang == 'zh' else 'zh', args.refresh)}
-            rows = by_category([dict(a, twin=twins.get(a['id'], '')) for a in apps], args.cat, 'cat', 'twin')
-    hits = rank(rows, args.query, [(3, lambda a: a['title']), (3, lambda a: a['sub']), (1, lambda a: a['cat']),
-                                   (1, lambda a: ' '.join(a.get('plays') or []).replace('-', ' ')), (1, lambda a: a['one'])])
-    code = show(hits, len(apps), args, 'app', lambda a: '%s  %s  [%s]  %s★ (%s)  %s\n   %s | %s\n   %s\n   %s' % (
-        a['id'], money(a['rev']), a['cat'], a['rat'], format(int(a['ratn'] or 0), ','), a.get('tone', ''),
-        a['title'], a['sub'], cut(a['one'], 140), ', '.join(a.get('plays') or [])))
+    data = live_json('search_aso_apps', {'q': args.query, 'cat': args.cat or '', 'lang': args.lang, 'limit': args.limit})
+    if data.get('error'):
+        raise Failure(data['error'])
+    code = show_api(data.get('items') or [], data.get('matched', 0), data.get('total', 0), args, 'app',
+                    lambda a: '%s  %s  [%s]  %s★ (%s)  %s\n   %s | %s\n   %s\n   %s' % (
+                        a['id'], money(a.get('rev')), a.get('cat', ''), a.get('rat', ''),
+                        format(int(a.get('ratn') or 0), ','), a.get('tone', ''),
+                        a.get('title', ''), a.get('sub', ''), cut(a.get('one', ''), 140),
+                        ', '.join(a.get('plays') or [])))
     if not code:
         say('\nNext: aso get <id> (teardown) · aso images <id> (slides 1-3)')
     return code
 
 
 def aso_categories(args):
-    count = {}
-    for app in aso_apps(args.lang, args.refresh):
-        count.setdefault(app['cat'], []).append(number(app['rev']) or 0)
-    for cat, revs in sorted(count.items(), key=lambda kv: -len(kv[1])):
-        say('%4d  %s  (median $%s/mo est.)' % (len(revs), cat, format(int(sorted(revs)[len(revs) // 2]), ',')))
+    data = live_json('search_aso_apps', {'lang': args.lang, 'categories_only': True})
+    for row in data.get('categories') or []:
+        say('%4d  %s  (median $%s/mo est.)' % (row['count'], row['category'], format(int(row.get('median_rev') or 0), ',')))
     return 0
 
 
-def aso_report(app_id, args):
+def aso_fetch_app(app_id, args):
     app_id = re.sub(r'^(ios_|id)', '', app_id.strip())
     if not app_id.isdigit():
         raise Failure('"%s" is not an App Store id (digits only, as printed by `aso search`).' % app_id)
-    try:
-        return app_id, fetch_text('%s/aso/reports/%s.md' % (prefix(args.lang), app_id), args.refresh)
-    except HTTPFailure as exc:
-        if exc.status == 404:
-            raise Failure('App %s is not among the store pages in this library. Find one with `aso search`, '
-                          'or look it up live with `market app ios_%s`.' % (app_id, app_id))
-        raise
+    data = live_json('get_aso_app', {'app_id': app_id, 'lang': args.lang})
+    if data.get('error'):
+        raise Failure('App %s is not among the store pages in this library. Find one with `aso search`, '
+                      'or look it up live with `market app ios_%s`.' % (app_id, app_id))
+    return app_id, data
 
 
 def aso_get(args):
-    app_id, text = aso_report(args.app_id, args)
-    say('Store page with all screenshots: %s\n' % aso_link(app_id, args.lang))
-    say(text.strip())
+    app_id, data = aso_fetch_app(args.app_id, args)
+    say('Store page with all screenshots: %s\n' % (data.get('page_url') or aso_link(app_id, args.lang)))
+    say((data.get('report') or '').strip())
     return 0
 
 
 def aso_images(args):
-    app_id, text = aso_report(args.app_id, args)
-    header = re.search(r'Slide 1-3 URLs:(.*?)-->', text, re.S)
-    urls = re.findall(r'https://[^\s|<>"]+', header.group(1)) if header else []
+    app_id, data = aso_fetch_app(args.app_id, args)
+    urls = data.get('slide_urls') or []
     if not urls:
         raise Failure('The teardown of %s lists no slide images. See %s' % (app_id, aso_link(app_id, args.lang)))
     folder = args.output or os.path.join('/tmp/stringers-aso/refs', app_id)
@@ -468,7 +341,7 @@ def aso_images(args):
         path = os.path.join(folder, 'slide_%d%s' % (n, ext if ext in ('.jpg', '.jpeg', '.png', '.webp') else '.jpg'))
         write_file(path, image(url))
         say(path)
-    say('Reference: %s' % aso_link(app_id, args.lang))
+    say('Reference: %s' % (data.get('page_url') or aso_link(app_id, args.lang)))
     return 0
 
 
@@ -482,28 +355,25 @@ def aso_keywords(args):
 
 # ---------------------------------------------------------------- flows
 
-def flows_index(refresh=False):
-    return read_tsv(fetch_text('/flows/index.tsv', refresh))
-
-
 def flows_search(args):
-    index = flows_index(args.refresh)
-    rows = by_category(index, args.cat, 'category_en')
+    call = {'q': args.query, 'category': args.cat or '', 'limit': args.limit}
     if args.max_backlash is not None:
-        rows = [r for r in rows if number(r['backlash_pct']) is not None and number(r['backlash_pct']) <= args.max_backlash]
+        call['max_backlash'] = args.max_backlash
     if args.min_backlash is not None:
-        rows = [r for r in rows if number(r['backlash_pct']) is not None and number(r['backlash_pct']) >= args.min_backlash]
+        call['min_backlash'] = args.min_backlash
     if args.has_paywall:
-        rows = [r for r in rows if r['main_paywall']]
+        call['has_paywall'] = True
     if args.has_pricing:
-        rows = [r for r in rows if r['pricing']]
-    hits = rank(rows, args.query, [(3, lambda r: r['name']), (2, lambda r: r['category_en']), (1, lambda r: r['slug']),
-                                   (1, lambda r: r['flags'].replace('_', ' ') + ' ' + r['flags']), (1, lambda r: r['pricing'])])
-    code = show(hits, len(index), args, 'flow', lambda r: '%s  %s  [%s]\n   %s · %s screens · paywall %s · backlash %s\n   %s%s' % (
-        r['slug'], r['name'], r['category_en'], money(r['mrr_usd']), r['screens'],
-        'at screen ' + r['main_paywall'] if r['main_paywall'] else 'not captured',
-        r['backlash_pct'] + '%' if r['backlash_pct'] else 'n/a', r['pricing'] or 'no visible pricing',
-        '  (%s)' % r['flags'] if r['flags'] else ''))
+        call['has_pricing'] = True
+    data = live_json('query_flows', call)
+    if data.get('error'):
+        raise Failure(data['error'])
+    code = show_api(data.get('items') or [], data.get('matched', 0), data.get('total', 0), args, 'flow',
+                    lambda r: '%s  %s  [%s]\n   %s · %s screens · paywall %s · backlash %s\n   %s%s' % (
+                        r['slug'], r.get('name', ''), r.get('category_en', ''), money(r.get('mrr_usd')), r.get('screens', ''),
+                        'at screen ' + r['main_paywall'] if r.get('main_paywall') else 'not captured',
+                        r['backlash_pct'] + '%' if r.get('backlash_pct') else 'n/a', r.get('pricing') or 'no visible pricing',
+                        '  (%s)' % r['flags'] if r.get('flags') else ''))
     if not code:
         say('\nbacklash = share of the app\'s 1-2★ reviews that complain about paywall, trial or charges.'
             '\nNext: flows get <slug> (screen-by-screen table) · flows img <slug> <NN> (one screenshot)')
@@ -512,10 +382,10 @@ def flows_search(args):
 
 def flows_get(args):
     slug = clean_slug(args.slug)
-    try:
-        say(fetch_text('/flows/cards/%s.md' % slug, args.refresh).strip())
-    except HTTPFailure as exc:
-        raise missing('flow', slug, [r['slug'] for r in flows_index()]) if exc.status == 404 else exc
+    data = live_json('get_flow_card', {'slug': slug})
+    if data.get('error'):
+        raise Failure(format_missing('flow', slug, data.get('suggestions')))
+    say((data.get('card') or '').strip())
     return 0
 
 
@@ -524,25 +394,20 @@ def flows_img(args):
     if not re.fullmatch(r'\d{1,2}', args.screen):
         raise Failure('The screen number is the # column of `flows get %s`, e.g. 06.' % slug)
     screen = args.screen.zfill(2)
+    data = live_json('get_flow_card', {'slug': slug})
+    if data.get('error'):
+        raise Failure(format_missing('flow', slug, data.get('suggestions')))
+    images = {str(it.get('screen', '')).zfill(2): it.get('url', '') for it in (data.get('images') or [])}
+    url = images.get(screen)
+    if not url:
+        raise Failure('No screenshot %s for "%s". `flows get %s` lists the screens it has.' % (screen, slug, slug))
     path = args.output or '/tmp/stringers-flows/%s/%s.jpg' % (slug, screen)
-    try:
-        write_file(path, image('/flows/img/%s/%s.jpg' % (slug, screen)))
-    except HTTPFailure as exc:
-        if exc.status == 404:
-            raise Failure('No screenshot %s for "%s". `flows get %s` lists the screens it has.' % (screen, slug, slug))
-        raise
+    write_file(path, image(url))
     say(path)
     return 0
 
 
 # ---------------------------------------------------------------- styles
-
-STYLE_TIER_RANK = {'S': 0, 'A': 1, 'B': 2}
-
-
-def styles_index(refresh=False):
-    return [r for r in read_tsv(fetch_text('/styles/index.tsv', refresh)) if r.get('slug') != 'native']
-
 
 def styles_url(slug, lang='zh'):
     return 'https://stringers.io%s/styles/?s=%s' % (prefix(lang), slug)
@@ -552,47 +417,20 @@ def styles_pick_url(slugs, lang='zh'):
     return 'https://stringers.io%s/styles/?pick=%s' % (prefix(lang), ','.join(slugs))
 
 
-def cached_image(path, refresh=False):
-    data = fetch(path, refresh)
-    if not (data[:3] == b'\xff\xd8\xff' or data[:4] == b'\x89PNG' or data[8:12] == b'WEBP'):
-        raise Failure('%s did not return an image.' % path)
-    return data
-
-
 def styles_search(args):
-    index = styles_index(args.refresh)
-    rows = list(index)
-    if args.skeleton:
-        known = sorted({s.strip() for r in index for s in r.get('skeleton', '').split(',') if s.strip()})
-        wanted = [s.strip().lower() for s in args.skeleton.split(',') if s.strip()]
-        bad = [s for s in wanted if s not in known]
-        if bad:
-            raise Failure('Unknown skeleton "%s". Skeletons: %s' % (', '.join(bad), ', '.join(known)))
-        rows = [r for r in rows if any(w in [x.strip().lower() for x in r.get('skeleton', '').split(',')] for w in wanted)]
-    if args.mode:
-        rows = [r for r in rows if (r.get('mode') or '').lower() == args.mode]
-    if args.tier:
-        tiers = {t.strip().upper() for t in args.tier.split(',') if t.strip()}
-        rows = [r for r in rows if (r.get('tier') or '').upper() in tiers]
-    if args.material:
-        needle = args.material.lower()
-        rows = [r for r in rows if needle in (r.get('material') or '').lower()]
-    if args.mood:
-        needle = args.mood.lower()
-        rows = [r for r in rows if needle in (r.get('mood') or '').lower()]
-    # Keep S > A > B priority while preserving the index's pre-shuffled order inside each tier.
-    rows.sort(key=lambda r: STYLE_TIER_RANK.get((r.get('tier') or '').upper(), 9))
-    hits = rank(rows, args.query, [
-        (3, lambda r: r.get('reskin_fits', '')),
-        (2, lambda r: r.get('skeleton', '').replace('-', ' ') + ' ' + r.get('skeleton', '')),
-        (2, lambda r: r.get('mood', '')),
-        (2, lambda r: r.get('material', '')),
-        (1, lambda r: r.get('typeface', '') + ' ' + r.get('slug', '').replace('-', ' ')),
-    ])
-    code = show(hits, len(index), args, 'style', lambda r: '%s  [%s · %s (%s) · %s]  %s\n   %s · %s · %s\n   %s' % (
-        r['slug'], r.get('tier', ''), r.get('mode', ''), r.get('variants', ''), r.get('accent', ''),
-        r.get('skeleton', ''), r.get('mood', ''), r.get('material', ''), r.get('typeface', ''),
-        cut(r.get('reskin_fits', ''), 160)))
+    call = {'q': args.query, 'limit': args.limit}
+    for k, v in (('skeleton', args.skeleton), ('mode', args.mode), ('tier', args.tier),
+                 ('material', args.material), ('mood', args.mood)):
+        if v:
+            call[k] = v
+    data = live_json('query_styles', call)
+    if data.get('error'):
+        raise Failure(data['error'])
+    code = show_api(data.get('items') or [], data.get('matched', 0), data.get('total', 0), args, 'style',
+                    lambda r: '%s  [%s · %s (%s) · %s]  %s\n   %s · %s · %s\n   %s' % (
+                        r['slug'], r.get('tier', ''), r.get('mode', ''), r.get('variants', ''), r.get('accent', ''),
+                        r.get('skeleton', ''), r.get('mood', ''), r.get('material', ''), r.get('typeface', ''),
+                        cut(r.get('reskin_fits', ''), 160)))
     if not code:
         say('\nNext: styles sheet <slug1,slug2,...> (4-screen contact sheet) · styles get <slug> [-o DESIGN.md] · styles ref <slug>')
     return code
@@ -600,55 +438,53 @@ def styles_search(args):
 
 def styles_get(args):
     slug = clean_slug(args.slug)
-    try:
-        data = fetch('/styles/cards/%s.md' % slug, args.refresh)
-    except HTTPFailure as exc:
-        raise missing('style', slug, [r['slug'] for r in styles_index()]) if exc.status == 404 else exc
+    data = live_json('get_styles', {'slugs': slug, 'include_refs': False})
+    items = data.get('items') or []
+    if not items or not items[0].get('card'):
+        raise Failure(format_missing('style', slug, (data.get('suggestions') or {}).get(slug)))
+    card = items[0]['card']
     if args.output:
-        write_file(args.output, data)
+        write_file(args.output, card.encode('utf-8'))
         say(args.output)
     else:
-        say(data.decode('utf-8', 'replace').strip())
+        say(card.strip())
     return 0
 
 
-STYLE_SCREENS = ('cover', 'feed', 'stats', 'detail')
+def _download_style_media(item, prefer_quad=False):
+    """Download either ('strip', bytes) from item['ref_url'] or ('quad', [(name, bytes), ...]) from item['screen_urls']."""
+    ref_url = item.get('ref_url') or ''
+    screen_urls = item.get('screen_urls') or []
 
-
-def fetch_style_screens(slug, refresh=False, prefer_quad=False):
-    """Return ('strip', bytes) from refs/<slug>.jpg, or ('quad', [(name, bytes), ...]) from assets/<slug>-*.webp."""
     def load_strip():
-        return 'strip', cached_image('/styles/refs/%s.jpg' % slug, refresh)
+        if not ref_url:
+            return None
+        return 'strip', image(ref_url)
 
     def load_quad():
-        screens = []
-        for name in STYLE_SCREENS:
-            try:
-                screens.append((name, cached_image('/styles/assets/%s-%s.webp' % (slug, name), refresh)))
-            except HTTPFailure as exc:
-                if exc.status == 404:
-                    continue
-                raise
-        if not screens:
-            raise HTTPFailure(404)
-        return 'quad', screens
+        if not screen_urls:
+            return None
+        out = []
+        for idx, u in enumerate(screen_urls, 1):
+            base = os.path.splitext(os.path.basename(urllib.parse.urlsplit(u).path))[0]
+            role = base.rsplit('-', 1)[-1] if '-' in base else str(idx)
+            out.append((role, image(u)))
+        return 'quad', out
 
-    loaders = (load_quad, load_strip) if prefer_quad else (load_strip, load_quad)
-    for idx, loader in enumerate(loaders):
-        try:
-            return loader()
-        except HTTPFailure as exc:
-            if exc.status == 404 and idx == 0:
-                continue
-            raise
+    for loader in ((load_quad, load_strip) if prefer_quad else (load_strip, load_quad)):
+        res = loader()
+        if res is not None:
+            return res
+    raise Failure('No reference image available for style "%s".' % item.get('slug', ''))
 
 
 def styles_ref(args):
     slug = clean_slug(args.slug)
-    try:
-        kind, payload = fetch_style_screens(slug, args.refresh)
-    except HTTPFailure as exc:
-        raise missing('style', slug, [r['slug'] for r in styles_index()]) if exc.status == 404 else exc
+    data = live_json('get_styles', {'slugs': slug, 'include_refs': True})
+    items = data.get('items') or []
+    if not items:
+        raise Failure(format_missing('style', slug, (data.get('suggestions') or {}).get(slug)))
+    kind, payload = _download_style_media(items[0], prefer_quad=False)
     if kind == 'strip':
         path = args.output or '/tmp/stringers-styles/%s.jpg' % slug
         write_file(path, payload)
@@ -658,9 +494,9 @@ def styles_ref(args):
         if folder.lower().endswith(('.jpg', '.jpeg', '.png', '.webp')):
             folder = os.path.splitext(folder)[0]
         os.makedirs(folder, exist_ok=True)
-        for name, data in payload:
+        for name, img_bytes in payload:
             p = os.path.join(folder, '%s-%s.webp' % (slug, name))
-            write_file(p, data)
+            write_file(p, img_bytes)
             say(p)
     say('Gallery: %s' % styles_url(slug, args.lang))
     return 0
@@ -690,10 +526,11 @@ def styles_sheet(args):
     slugs = list(dict.fromkeys(clean_slug(s) for s in raw))
     if not 1 <= len(slugs) <= 20:
         raise Failure('Give 1 to 20 style slugs (comma- or space-separated).')
-    rows = {r['slug']: r for r in styles_index(args.refresh)}
-    for slug in slugs:
-        if slug not in rows:
-            raise missing('style', slug, list(rows))
+    data = live_json('get_styles', {'slugs': ','.join(slugs), 'include_refs': True})
+    if data.get('missing'):
+        s = data['missing'][0]
+        raise Failure(format_missing('style', s, (data.get('suggestions') or {}).get(s)))
+    by_slug = {it['slug']: it for it in (data.get('items') or [])}
 
     out_dir = args.output or '/tmp/stringers-styles/sheet'
     refs_dir = os.path.join(out_dir, 'refs')
@@ -702,10 +539,10 @@ def styles_sheet(args):
     cards_html = []
     saved = []
     for n, slug in enumerate(slugs, 1):
-        try:
-            kind, payload = fetch_style_screens(slug, args.refresh, prefer_quad=True)
-        except HTTPFailure as exc:
-            raise missing('style', slug, list(rows)) if exc.status == 404 else exc
+        item = by_slug.get(slug)
+        if not item:
+            raise Failure(format_missing('style', slug))
+        kind, payload = _download_style_media(item, prefer_quad=True)
         if kind == 'strip':
             ref_path = os.path.join(refs_dir, slug + '.jpg')
             write_file(ref_path, payload)
@@ -719,9 +556,10 @@ def styles_sheet(args):
                 write_file(ref_path, sbytes)
                 saved.append(ref_path)
                 b64 = base64.b64encode(sbytes).decode('ascii')
-                imgs.append('<img src="data:image/webp;base64,%s" alt="%s %s">' % (b64, html_mod.escape(slug), sname))
+                mime = 'image/webp' if sbytes[8:12] == b'WEBP' else 'image/png' if sbytes[:4] == b'\x89PNG' else 'image/jpeg'
+                imgs.append('<img src="data:%s;base64,%s" alt="%s %s">' % (mime, b64, html_mod.escape(slug), sname))
             media_html = '<div class="quad">%s</div>' % ''.join(imgs)
-        row = rows[slug]
+        row = item.get('meta') or {}
         accent = html_mod.escape(row.get('accent') or '#888888')
         meta = html_mod.escape(' · '.join(filter(None, (
             row.get('tier'), row.get('mode'), row.get('skeleton'), row.get('material')))))
@@ -782,20 +620,6 @@ def styles_sheet(args):
 
 # ---------------------------------------------------------------- pricing
 
-def pricing_index(refresh=False):
-    return read_tsv(fetch_text('/pricing/index.tsv', refresh), required='key')
-
-
-def quartile(values, q):
-    if not values:
-        return None
-    s = sorted(values)
-    idx = (len(s) - 1) * q
-    lo = int(math.floor(idx))
-    hi = int(math.ceil(idx))
-    return s[lo] if lo == hi else s[lo] + (s[hi] - s[lo]) * (idx - lo)
-
-
 def pricing_line(row):
     parts = []
     for col, suffix in (('week', '/wk'), ('month', '/mo'), ('year', '/yr'), ('lifetime', ' lifetime')):
@@ -814,173 +638,131 @@ def pricing_line(row):
     if row.get('flows_slug'):
         extra.append('flow:%s' % row['flows_slug'])
     return '%s  %s  [%s]  (%s · %s)\n   %s · %s%s' % (
-        row['key'], row['name'], ' / '.join(cat_bits) or 'Other', row['store'], row['confidence'],
+        row['key'], row['name'], ' / '.join(cat_bits) or 'Other', row.get('store', ''), row.get('confidence', ''),
         money(row.get('rev_usd')), price_str, (' · ' + ' · '.join(extra)) if extra else '')
 
 
 def pricing_search(args):
-    index = pricing_index(args.refresh)
-    rows = by_category(index, args.cat, 'genre', 'category')
-    if args.store:
-        rows = [r for r in rows if (r.get('store') or '').lower() == args.store]
-    if args.explicit_only:
-        rows = [r for r in rows if r.get('confidence') in ('verified_flows', 'verified_appres', 'explicit_iap_title')]
-    hits = rank(rows, args.query, [
-        (3, lambda r: r['name']),
-        (3, lambda r: r['category']),
-        (2, lambda r: r['genre']),
-        (1, lambda r: r['flows_slug'].replace('-', ' ')),
-        (1, lambda r: r['flows_flags'].replace('_', ' ')),
-        (1, lambda r: r['raw_top3']),
-    ])
-    if not hits:
+    call = {'q': args.query, 'cat': args.cat or '', 'store': args.store or '',
+            'explicit_only': bool(args.explicit_only), 'limit': args.limit}
+    data = live_json('search_pricing', call)
+    if data.get('error'):
+        raise Failure(data['error'])
+    items = data.get('items') or []
+    matched = data.get('matched', 0)
+    if not items or not matched:
         say('No pricing matches%s. Try broader Chinese/English keywords or check `pricing categories`.' % (
             ' "%s"' % args.query if args.query else ''))
         return 1
-    explicit = [r for r in hits if r.get('confidence') in ('verified_flows', 'verified_appres', 'explicit_iap_title')]
+    explicit_count = data.get('explicit_count', 0)
     say('%d of %d apps%s (%d with explicit billing period):' % (
-        len(hits), len(index), ' match "%s"' % args.query if args.query else '', len(explicit)))
-    if explicit:
+        matched, data.get('total', 0), ' match "%s"' % args.query if args.query else '', explicit_count))
+    stats = data.get('stats') or {}
+    if explicit_count:
         say('Benchmarks (US USD, explicit-period apps in this match):')
-        for col, label in (('week', 'Weekly  '), ('month', 'Monthly '), ('year', 'Annual  '), ('lifetime', 'Lifetime')):
-            vals = [number(r.get(col)) for r in explicit if number(r.get(col)) and number(r.get(col)) > 0]
-            if len(vals) >= 3:
-                say('  %s (n=%3d): P25 $%.2f · Median $%.2f · P75 $%.2f' % (
-                    label, len(vals), quartile(vals, 0.25), quartile(vals, 0.5), quartile(vals, 0.75)))
-            elif vals:
-                say('  %s (n=%3d): %s' % (label, len(vals), ', '.join('$%.2f' % v for v in sorted(vals))))
-        mo_yr = [number(r['year']) / number(r['month']) for r in explicit
-                 if number(r.get('month')) and number(r.get('year')) and number(r['month']) > 0 and number(r['year']) > 0]
-        if len(mo_yr) >= 3:
+        for key, label in (('weekly', 'Weekly  '), ('monthly', 'Monthly '), ('yearly', 'Annual  '), ('lifetime', 'Lifetime')):
+            st = stats.get(key) or {}
+            n = st.get('n') or 0
+            if n >= 3:
+                say('  %s (n=%3d): P25 $%.2f · Median $%.2f · P75 $%.2f' % (label, n, st['p25'], st['median'], st['p75']))
+            elif n > 0:
+                vals = st.get('values') or ([st['median']] if st.get('median') is not None else [])
+                say('  %s (n=%3d): %s' % (label, n, ', '.join('$%.2f' % v for v in vals)))
+        mult = stats.get('annual_monthly_multiple') or {}
+        if (mult.get('n') or 0) >= 3:
             say('  Annual/Monthly multiple (n=%d): Median %.1fx (P25 %.1fx · P75 %.1fx)' % (
-                len(mo_yr), quartile(mo_yr, 0.5), quartile(mo_yr, 0.25), quartile(mo_yr, 0.75)))
+                mult['n'], mult['median'], mult['p25'], mult['p75']))
         say('')
-    shown = hits[:args.limit]
-    say('Showing top %d:' % len(shown))
-    for n, row in enumerate(shown, 1):
+    say('Showing top %d:' % len(items))
+    for n, row in enumerate(items, 1):
         say('%d. %s' % (n, pricing_line(row)))
     say('\nconfidence: verified_flows (real-device paywall) > verified_appres (audited) > explicit_iap_title (store title states period) > raw_iap_only (period not inferred).')
     return 0
 
 
 def pricing_categories(args):
-    index = pricing_index(args.refresh)
-    groups = {}
-    for row in index:
-        label = row.get('category') or row.get('genre') or 'Other'
-        groups.setdefault(label, []).append(row)
-    ranked = sorted(groups.items(), key=lambda kv: -len(kv[1]))[:args.limit]
-    say('%d categories across %d priced apps (showing top %d):' % (len(groups), len(index), len(ranked)))
-    for label, lst in ranked:
-        exp = [r for r in lst if r.get('confidence') in ('verified_flows', 'verified_appres', 'explicit_iap_title')]
-        mos = [number(r['month']) for r in exp if number(r.get('month')) and number(r['month']) > 0]
-        yrs = [number(r['year']) for r in exp if number(r.get('year')) and number(r['year']) > 0]
-        mo_s = '$%.2f/mo' % quartile(mos, 0.5) if mos else 'n/a'
-        yr_s = '$%.2f/yr' % quartile(yrs, 0.5) if yrs else 'n/a'
-        say('%4d (%3d explicit)  %-22s  median %s · %s' % (len(lst), len(exp), label, mo_s, yr_s))
+    data = live_json('search_pricing', {'categories_only': True})
+    cats = data.get('categories') or []
+    ranked = cats[:args.limit]
+    say('%d categories across %d priced apps (showing top %d):' % (len(cats), data.get('total', 0), len(ranked)))
+    for row in ranked:
+        mo_s = '$%.2f/mo' % row['monthly_median'] if row.get('monthly_median') is not None else 'n/a'
+        yr_s = '$%.2f/yr' % row['yearly_median'] if row.get('yearly_median') is not None else 'n/a'
+        say('%4d (%3d explicit)  %-22s  median %s · %s' % (
+            row['count'], row.get('explicit', 0), row['category'], mo_s, yr_s))
     return 0
 
 
 # ---------------------------------------------------------------- brands
 
-def brands_index(refresh=False):
-    """Every brand in both index pages: slug, name, and its category heading in each language."""
-    brands = {}
-    for lang in ('zh', 'en'):
-        heading = ''
-        for line in fetch_text(prefix(lang) + '/brands/index.md', refresh).split('\n'):
-            if line.startswith('#'):
-                heading = line.lstrip('# ').strip()
-            for name, slug in re.findall(r'(?:^|[、,])\s*([^、,`]+?)\s*\(`([a-z0-9-]+)`\)', line):
-                brands.setdefault(slug, {'slug': slug, 'name': name, 'zh': '', 'en': ''})[lang] = heading
-    if not brands:
-        raise Failure('Unexpected brand index format. Retry with --refresh.')
-    return list(brands.values())
-
-
 def brands_search(args):
-    rows = brands_index(args.refresh)
-    hits = rank(rows, args.query, [(3, lambda b: b['name']), (3, lambda b: b['slug'].replace('-', ' ')),
-                                   (1, lambda b: b['zh'] + ' ' + b['en'])])
-    code = show(hits, len(rows), args, 'brand', lambda b: '%s  %s  [%s]' % (
-        b['slug'], b['name'], ' / '.join(filter(None, (b['zh'], b['en'])))))
+    data = live_json('search_brands', {'q': args.query, 'limit': args.limit})
+    code = show_api(data.get('items') or [], data.get('matched', 0), data.get('total', 0), args, 'brand',
+                    lambda b: '%s  %s  [%s]' % (
+                        b['slug'], b.get('name', ''), ' / '.join(filter(None, (b.get('zh'), b.get('en'))))))
     if not code:
         say('\nSearch covers brand names and categories. Next: brands get <slug> (DESIGN.md) · brands ref <slug> (4 example screens)')
     return code
 
 
-def brand_file(slug, paths, getter):
-    for path in paths:
-        try:
-            return getter(path)
-        except HTTPFailure as exc:
-            if exc.status != 404:
-                raise
-    raise missing('brand', slug, [b['slug'] for b in brands_index()])
-
-
 def brands_get(args):
     slug = clean_slug(args.slug)
-    paths = ['/brands/md/%s.md' % slug]
-    if args.lang == 'en':                              # only part of the library has an English edition
-        paths.insert(0, '/brands/md-en/%s.md' % slug)
-    data = brand_file(slug, paths, lambda path: fetch(path, args.refresh))
+    data = live_json('get_brand', {'slug': slug, 'lang': args.lang})
+    if data.get('error'):
+        raise Failure(format_missing('brand', slug, data.get('suggestions')))
+    md = data.get('design_md') or ''
     if args.output:
-        write_file(args.output, data)
+        write_file(args.output, md.encode('utf-8'))
         say(args.output)
     else:
-        say(data.decode('utf-8', 'replace').strip())
+        say(md.strip())
     return 0
 
 
 def brands_ref(args):
     slug = clean_slug(args.slug)
+    data = live_json('get_brand', {'slug': slug, 'lang': args.lang})
+    if data.get('error'):
+        raise Failure(format_missing('brand', slug, data.get('suggestions')))
+    ref_url = data.get('ref_url') or ''
+    if not ref_url:
+        raise Failure('No reference image available for brand "%s".' % slug)
     path = args.output or '/tmp/stringers-brands/%s-%s.jpg' % (slug, args.lang)
-    write_file(path, brand_file(slug, ['/brands/%s/%s.jpg' % ('refs' if args.lang == 'en' else 'refs-zh', slug)], image))
+    write_file(path, image(ref_url))
     say(path)
     return 0
 
 
 # ---------------------------------------------------------------- playbooks
 
-def playbooks_index(lang, refresh=False):
-    """The `lang` index; each row also carries the other language's title / category / description to search in."""
-    rows = read_tsv(fetch_text(prefix(lang) + '/playbooks/index.tsv', refresh))
-    try:
-        twins = {r['slug']: r for r in read_tsv(fetch_text(prefix('zh' if lang == 'en' else 'en') + '/playbooks/index.tsv', refresh))}
-    except (Failure, HTTPFailure):
-        twins = {}
-    for row in rows:
-        for field in ('title', 'category', 'description'):
-            row['alt_' + field] = twins.get(row['slug'], {}).get(field, '')
-    return rows
-
-
 def playbook_url(slug, lang):
     return 'https://stringers.io%s/playbooks/%s/' % (prefix(lang), slug)
 
 
 def playbooks_list(args):
-    rows = by_category(playbooks_index(args.lang, args.refresh), args.cat, 'category', 'alt_category')
+    data = live_json('search_playbooks', {'cat': args.cat or '', 'lang': args.lang, 'list_all': True})
+    if data.get('error'):
+        raise Failure(data['error'])
+    rows = data.get('items') or []
     groups = {}
     for row in rows:
-        groups.setdefault(row['category'], []).append(row)
+        groups.setdefault(row.get('category', ''), []).append(row)
     say('%d playbooks' % len(rows))
     for category, items in groups.items():
         say('\n%s (%d)' % (category, len(items)))
         for row in items:
-            say('  %s  %s' % (row['slug'], row['title']))
+            say('  %s  %s' % (row['slug'], row.get('title', '')))
     return 0
 
 
 def playbooks_grep(args):
-    index = playbooks_index(args.lang, args.refresh)
-    rows = by_category(index, args.cat, 'category', 'alt_category')
-    hits = rank(rows, args.query, [(3, lambda r: ' '.join((r['slug'], r['title'], r['alt_title']))),
-                                   (1, lambda r: r['description'] + ' ' + r['alt_description']),
-                                   (0.5, lambda r: r['category'] + ' ' + r['alt_category'])], repeat=0.1)
-    code = show(hits, len(index), args, 'playbook', lambda r: '%s  [%s]\n   %s\n   %s\n   %s' % (
-        r['slug'], r['category'], r['title'], cut(r['description'], 220), playbook_url(r['slug'], args.lang)))
+    data = live_json('search_playbooks', {'q': args.query, 'cat': args.cat or '', 'lang': args.lang, 'limit': args.limit})
+    if data.get('error'):
+        raise Failure(data['error'])
+    code = show_api(data.get('items') or [], data.get('matched', 0), data.get('total', 0), args, 'playbook',
+                    lambda r: '%s  [%s]\n   %s\n   %s\n   %s' % (
+                        r['slug'], r.get('category', ''), r.get('title', ''),
+                        cut(r.get('description', ''), 220), r.get('url') or playbook_url(r['slug'], args.lang)))
     if not code:
         say('\nNext: playbooks read <slug> [--section "<keyword>"]')
     return code
@@ -996,10 +778,10 @@ def sections(lines):
 
 def playbooks_read(args):
     slug = clean_slug(args.slug)
-    try:
-        text = fetch_text('%s/playbooks/%s/index.md' % (prefix(args.lang), slug), args.refresh)
-    except HTTPFailure as exc:
-        raise missing('playbook', slug, [r['slug'] for r in playbooks_index(args.lang)]) if exc.status == 404 else exc
+    data = live_json('read_playbook', {'slug': slug, 'lang': args.lang, 'full': True})
+    if data.get('error'):
+        raise Failure(format_missing('playbook', slug, data.get('suggestions')))
+    text = data.get('content') or ''
     lines = re.sub(r'\A---\n.*?\n---\n', '', text, flags=re.S).strip().split('\n')
     parts = sections(lines)
     outline = '\n'.join('%s%s' % ('  ' * (level - 2), title) for _a, _b, level, title in parts if level <= 3)
@@ -1027,28 +809,29 @@ def playbooks_read(args):
     else:                                                      # title + key takeaways, then what else there is
         say('\n'.join(lines[:parts[0][1]]).strip())
         say('\nMore sections (--section "<keyword>", or --full):\n' + outline)
-    say('\nWeb page with charts, link it in the answer: %s' % playbook_url(slug, args.lang))
+    say('\nWeb page with charts, link it in the answer: %s' % (data.get('url') or playbook_url(slug, args.lang)))
     return code
 
 
 # ---------------------------------------------------------------- motion
-
-def motion_index(refresh=False):
-    return read_tsv(fetch_text('/motion/index.tsv', refresh))
-
 
 def motion_link(slug, lang):
     return 'https://stringers.io%s/motion/?m=%s' % (prefix(lang), slug)
 
 
 def motion_search(args):
-    rows = motion_index(args.refresh)
-    hits = rank(rows, args.query, [(3, lambda r: r['title'] + ' ' + r['en']), (2, lambda r: r['slug'].replace('-', ' ')),
-                                   (2, lambda r: r['category'].replace('_', ' ') + ' ' + r['category']),
-                                   (1, lambda r: ' '.join((r['gesture'], r['tier'], r['stacks'])))])
-    code = show(hits, len(rows), args, 'motion', lambda r: '%s  %s  [%s]\n   %s · %s · %s%s\n   %s' % (
-        r['slug'], r['en'] if args.lang == 'en' else r['title'], r['category'], r['tier'], r['gesture'], r['stacks'],
-        ' · playable preview' if r['interactive'] == '1' else '', motion_link(r['slug'], args.lang)))
+    call = {'q': args.query, 'limit': args.limit}
+    if getattr(args, 'category', None):
+        call['category'] = args.category
+    if getattr(args, 'stack', None):
+        call['stack'] = args.stack
+    data = live_json('query_motions', call)
+    code = show_api(data.get('items') or [], data.get('matched', 0), data.get('total', 0), args, 'motion',
+                    lambda r: '%s  %s  [%s]\n   %s · %s · %s%s\n   %s' % (
+                        r['slug'], r.get('en') if args.lang == 'en' else r.get('title', ''), r.get('category', ''),
+                        r.get('tier', ''), r.get('gesture', ''), r.get('stacks', ''),
+                        ' · playable preview' if str(r.get('interactive')) == '1' else '',
+                        r.get('preview_url_en' if args.lang == 'en' else 'preview_url') or motion_link(r['slug'], args.lang)))
     if not code:
         say('\nNext: motion get <slug> (saves the SwiftUI / Expo source and a still)')
     return code
@@ -1056,30 +839,41 @@ def motion_search(args):
 
 def motion_get(args):
     slug = clean_slug(args.slug)
-    rows = motion_index(args.refresh)
-    row = next((r for r in rows if r['slug'] == slug), None)
-    if not row:
-        raise missing('motion', slug, [r['slug'] for r in rows])
-    say('%s  [%s] · %s · %s' % (row['en'] if args.lang == 'en' else row['title'], row['category'], row['tier'], row['gesture']))
-    say('Preview: %s' % motion_link(slug, args.lang))
+    call = {'slug': slug, 'lang': args.lang}
+    if getattr(args, 'stack', None):
+        call['stack'] = args.stack
+    if getattr(args, 'max_line_len', 0):
+        call['max_line_len'] = args.max_line_len
+    data = live_json('get_motion', call)
+    if data.get('error'):
+        raise Failure(format_missing('motion', slug, data.get('suggestions')))
+    row = data.get('meta') or {}
+    say('%s  [%s] · %s · %s' % (
+        row.get('en') if args.lang == 'en' else row.get('title', slug),
+        row.get('category', ''), row.get('tier', ''), row.get('gesture', '')))
+    say('Preview: %s' % (data.get('preview_url') or motion_link(slug, args.lang)))
     folder = args.output or '/tmp/stringers-motion'
-    for stack, column in (('swiftui', 'swiftui_code'), ('expo', 'expo_code')):
-        if row.get(column, '').startswith('/'):
-            path = os.path.join(folder, slug + os.path.splitext(row[column])[1])
-            data = fetch(row[column], args.refresh)
-            write_file(path, data)
-            say('%s source: %s (%d lines)' % ({'swiftui': 'SwiftUI', 'expo': 'Expo'}[stack], path, data.count(b'\n') + 1))
-    try:
-        path = os.path.join(folder, slug + '.webp')
-        write_file(path, image('/motion/posters/%s.webp' % slug))
-        say('Still: %s' % path)
-    except (Failure, HTTPFailure):
-        pass                                                   # the source is what matters
+    code_map = data.get('code') or {}
+    for stack, ext, label in (('swiftui', '.swift', 'SwiftUI'), ('expo', '.tsx', 'Expo')):
+        src = code_map.get(stack)
+        if src:
+            path = os.path.join(folder, slug + ext)
+            raw = src.encode('utf-8')
+            write_file(path, raw)
+            say('%s source: %s (%d lines)' % (label, path, raw.count(b'\n') + 1))
+    poster_url = data.get('poster_url') or ''
+    if poster_url:
+        try:
+            path = os.path.join(folder, slug + '.webp')
+            write_file(path, image(poster_url))
+            say('Still: %s' % path)
+        except (Failure, HTTPFailure):
+            pass                                               # the source is what matters
     say('The files are standalone demos: take the component, not the app wrapper or its colors.')
     return 0
 
 
-# ---------------------------------------------------------------- ads (live)
+# ---------------------------------------------------------------- ads
 
 def ads_search(args):
     call = {'platform': args.platform, 'track': args.track, 'limit': args.limit, 'lang': args.lang}
@@ -1095,185 +889,13 @@ def ads_get(args):
     ad_id = args.ad_id.strip()
     if not re.fullmatch(r'[a-z]_[\w-]+', ad_id):
         raise Failure('"%s" is not an ad id. `ads search` prints them as ad_id=o_… / c_… / p_….' % ad_id)
-    try:
-        text = live('get_ad_teardown', {'ad_id': ad_id, 'lang': args.lang})
-    except Failure as exc:
-        if exc.code != 3:
-            raise
-        try:                                                   # quota gone: the same teardown is also a free static file
-            text = fetch_text('%s/ads/reports/%s.md' % (prefix(args.lang), ad_id))
-        except (Failure, HTTPFailure):
-            raise exc
-    say(text.strip())
+    say(live('get_ad_teardown', {'ad_id': ad_id, 'lang': args.lang}).strip())
     return 0
 
 
 # ---------------------------------------------------------------- skills
 
-def skills_library(refresh=False):
-    """(rows of index.tsv with each card's text, excluded.md), read from the archive without unpacking it."""
-    with tarfile.open(fileobj=io.BytesIO(fetch('/skills/data/skills-cards.tar.gz', refresh)), mode='r:gz') as tar:
-        files = {re.sub(r'^\./', '', m.name): tar.extractfile(m).read().decode('utf-8', 'replace') for m in tar if m.isfile()}
-    rows = read_tsv(files.get('index.tsv', ''))
-    for row in rows:
-        row['card'] = files.get('cards/%s.md' % row['slug'], '')
-    return rows, files.get('excluded.md', '')
-
-
-def card_line(card, label):
-    found = re.search(r'^- .*?\b%s: ([^|\n]*)' % label, card, re.M)
-    return found.group(1).strip() if found else ''
-
-
-def card_section(card, heading):
-    found = re.search(r'^## %s\n(.*?)(?=^## |\Z)' % heading, card, re.M | re.S)
-    return [re.sub(r'^- ', '', line).strip() for line in found.group(1).splitlines() if line.strip()] if found else []
-
-
-STACK_ALIASES = {'nextjs': 'next.js', 'next': 'next.js', 'threejs': 'three.js', 'three': 'three.js', 'tailwindcss': 'tailwind',
-                 'reactnative': 'react-native', 'rn': 'react-native', 'swift': 'swiftui', 'uikit': 'swiftui', 'vue.js': 'vue',
-                 'vuejs': 'vue', 'react.js': 'react', 'reactjs': 'react', 'sveltekit': 'svelte'}
-STACK_ALSO = {'next.js': ('react',), 'nuxt': ('vue',), 'expo': ('react-native',), 'react-native': ('expo',)}
-WEB_FRAMEWORKS = {'react', 'next.js', 'vue', 'nuxt', 'svelte', 'astro'}
-APP_FRAMEWORKS = {'swiftui', 'react-native', 'expo', 'flutter'}
-WEB_NEUTRAL = {'web-any', 'html', 'css'}
-COMMERCIAL_OK = re.compile(r'(MIT|Apache-2\.0|ISC|BSD-[23]-Clause|0BSD|CC0-1\.0|CC-BY-\d\.\d|Unlicense)\b', re.I)
-
-
-def csv(value):
-    return [part.strip() for part in re.split('[,，]', value or '') if part.strip()]
-
-
-def fits_stack(tags, wanted):
-    """Can a project on `wanted` use a Skill tagged `tags`? One tied to other frameworks is out; a neutral one is in."""
-    wanted = {STACK_ALIASES.get(w, w) for w in wanted}
-    wanted |= {also for w in wanted for also in STACK_ALSO.get(w, ())}
-    frameworks = WEB_FRAMEWORKS | APP_FRAMEWORKS
-    mine, theirs = wanted & frameworks, tags & frameworks
-    if mine and theirs:
-        return bool(mine & theirs)
-    neutral = set()
-    if mine & WEB_FRAMEWORKS or wanted & WEB_NEUTRAL:
-        neutral |= WEB_NEUTRAL
-    if mine & APP_FRAMEWORKS:
-        neutral.add('mobile-any')
-    if 'swiftui' in mine:
-        neutral.add('ios')
-    return bool(tags & (wanted | neutral))
-
-
-def skills_filter(rows, args):
-    """The hard limits of a brief, applied before ranking."""
-    stack = {w.lower() for w in csv(args.stack)}
-    tiers = {w.upper() for w in csv(args.tier)}
-    drop = [w.lower() for w in csv(args.without)]
-    if tiers - {'S', 'A', 'B'}:
-        raise Failure('--tier takes S, A or B, e.g. --tier S,A')
-    kept = []
-    for row in rows:
-        if row['slug'] == 'stringers':         # this very Skill: whoever runs the search already has it
-            continue
-        tags, flags = {t.lower() for t in csv(row['stack'])}, card_line(row['card'], 'Flags')
-        if stack and not fits_stack(tags, stack):
-            continue
-        if tiers and row['tier'] not in tiers:
-            continue
-        if args.commercial and (not COMMERCIAL_OK.match(card_line(row['card'], 'License')) or '非商用' in flags):
-            continue
-        if args.free and (re.search('自备 API|付费', flags) or any(t.endswith('-gen-api') for t in tags)):
-            continue
-        if args.gpu60 and row['compare'] != 'gpu60':
-            continue
-        if any(d in tags or d in flags.lower() for d in drop):
-            continue
-        kept.append(row)
-    return kept
-
-
-def excluded_entries(text):
-    """[(slug, name, reason, whole entry)] of the Skills that were tested and turned down."""
-    entries = []
-    for entry in re.findall(r'^## .*?(?=^## |\Z)', text, re.M | re.S):
-        head = re.match(r'## (.*?)\s*\(`([^`]+)`\)', entry)
-        if head:
-            entries.append((head.group(2), head.group(1), card_line(entry, '为什么被排除'), entry.strip()))
-    return entries
-
-
-def squash(text):
-    return re.sub(r'[^a-z0-9%s]' % CJK, '', text.lower())
-
-
-def named_excluded(entries, query):
-    """Excluded Skills the query calls by name, however it is spaced ("super design" is superdesign)."""
-    words = re.findall(r'[a-z0-9%s]+' % CJK, query.lower())
-    runs = {''.join(words[i:j]) for i in range(len(words)) for j in range(i + 1, min(len(words), i + 7) + 1)}
-    return [e for e in entries if {squash(e[0]), squash(re.sub(r'\(.*?\)', '', e[1]))} & runs]
-
-
 REJECTED = '实测后不推荐安装 / Tested and NOT recommended:'
-
-
-def skills_search(args):
-    index, excluded = skills_library(args.refresh)
-    named = named_excluded(excluded_entries(excluded), args.query)
-    for slug, _name, reason, _entry in named:
-        say('! %s: %s\n  %s\n  Full verdict and replacements: skills get %s\n' % (slug, REJECTED.rstrip(':'), reason, slug))
-    rows = skills_filter(by_category(index, args.cat, 'cat'), args)
-    hits = rank(rows, args.query, [(3, lambda r: r['slug'].replace('-', ' ') + ' ' + r['card'].split('\n', 1)[0]),
-                                   (3, lambda r: card_line(r['card'], 'Keywords')),
-                                   (2, lambda r: ' '.join(card_section(r['card'], 'Best for'))),
-                                   (1, lambda r: r['summary'] + ' ' + r['stack']),
-                                   (1, lambda r: r['cat'].replace('-', ' '))],
-                boost=lambda r: {'S': 1.25, 'A': 1.12}.get(r['tier'], 1.0))
-    if named and not hits:
-        return 0
-
-    def line(row):
-        card, flags = row['card'], card_line(row['card'], 'Flags')
-        return '%s  [%s · Tier %s · %s★ · %s]  %s%s%s\n   %s\n   避坑 / avoid: %s' % (
-            row['slug'], row['cat'], row['tier'], row['stars'], card_line(card, 'License') or 'license unknown', row['stack'],
-            '' if flags in ('', 'none') else '  ⚑ ' + flags, '  · 60fps recording' if row['compare'] == 'gpu60' else '',
-            cut(' '.join(card_section(card, 'Summary')) or row['summary'], 100),
-            cut('；'.join(card_section(card, 'Avoid')) or row['caveat'], 80))
-    code = show(hits, len(index), args, 'Skill', line)
-    if not code:
-        say('\nNext: skills get <slug1,slug2,...> (test verdict, best for, avoid)')
-    return code
-
-
-def skills_get(args):
-    rows, excluded = skills_library(args.refresh)
-    cards = {r['slug']: r['card'] for r in rows if r['card']}
-    rejected = {e[0]: e[3] for e in excluded_entries(excluded)}
-    slugs = list(dict.fromkeys(clean_slug(s) for item in args.slugs for s in csv(item)))
-    if not slugs:
-        raise Failure('Give at least one slug from `skills search`.')
-    found = [cards[s].strip() if s in cards else REJECTED + '\n\n' + rejected[s] for s in slugs if s in cards or s in rejected]
-    if found:
-        say('\n\n---\n\n'.join(found))
-    unknown = [s for s in slugs if s not in cards and s not in rejected]
-    if unknown:
-        raise Failure('\n'.join(str(missing('Skill', s, list(cards) + list(rejected))) for s in unknown))
-    return 0
-
-
-def skills_excluded(args):
-    _rows, excluded = skills_library(args.refresh)
-    entries = excluded_entries(excluded)
-    hits = named_excluded(entries, args.query) or rank(entries, args.query, [(3, lambda e: e[0] + ' ' + e[1]), (1, lambda e: e[3])])
-    if not hits:
-        say('"%s" is not on the excluded list (%d entries).' % (args.query, len(entries)))
-        return 1
-    if len(hits) == 1:
-        say(REJECTED + '\n\n' + hits[0][3])
-        return 0
-    say('%d of %d excluded Skills. %s' % (len(hits), len(entries), REJECTED))
-    for slug, _name, reason, _entry in hits:
-        say('- %s: %s' % (slug, reason))
-    return 0
-
-
 FACTS_EN = (('需自备 API', 'bring your own API key'), ('需付费生成素材', 'paid asset generation'), ('需本地 Blender/GPU', 'needs local Blender or a GPU'),
             ('非商用/需授权', 'non-commercial, or ask for a license'), ('限 macOS', 'macOS only'), ('需点名调用', 'must be called by name'),
             ('需要 GPU 加速', 'needs a GPU'), ('未检出', 'no license file found'), ('自定义协议', 'custom license, read it first'), ('、', ', '))
@@ -1284,6 +906,81 @@ def in_english(text):
     for zh, en in FACTS_EN:
         text = text.replace(zh, en)
     return re.sub(r'\([^)]*[%s][^)]*\)' % CJK, '', text).strip()
+
+
+def skills_search(args):
+    tiers = {w.upper() for w in csv(args.tier)}
+    if tiers - {'S', 'A', 'B'}:
+        raise Failure('--tier takes S, A or B, e.g. --tier S,A')
+    call = {'q': args.query, 'limit': args.limit}
+    for k, v in (('cat', args.cat), ('stack', args.stack), ('tier', args.tier), ('without', args.without)):
+        if v:
+            call[k] = v
+    for k, v in (('commercial', args.commercial), ('free', args.free), ('gpu60', args.gpu60)):
+        if v:
+            call[k] = True
+    data = live_json('search_skills', call)
+    if data.get('error'):
+        raise Failure(data['error'])
+    named = data.get('named_excluded') or []
+    for ex in named:
+        say('! %s: %s\n  %s\n  Full verdict and replacements: skills get %s\n' % (
+            ex['slug'], REJECTED.rstrip(':'), ex.get('reason', ''), ex['slug']))
+    items = data.get('items') or []
+    if named and not items:
+        return 0
+
+    def line(row):
+        flags = row.get('flags', '')
+        return '%s  [%s · Tier %s · %s★ · %s]  %s%s%s\n   %s\n   避坑 / avoid: %s' % (
+            row['slug'], row.get('cat', ''), row.get('tier', ''), row.get('stars', ''),
+            row.get('license') or 'license unknown', row.get('stack', ''),
+            '' if flags in ('', 'none') else '  ⚑ ' + flags,
+            '  · 60fps recording' if row.get('compare') == 'gpu60' else '',
+            cut(row.get('summary', ''), 100), cut(row.get('caveat', ''), 80))
+
+    code = show_api(items, data.get('matched', 0), data.get('total', 0), args, 'Skill', line)
+    if not code:
+        say('\nNext: skills get <slug1,slug2,...> (test verdict, best for, avoid)')
+    return code
+
+
+def skills_get(args):
+    slugs = list(dict.fromkeys(clean_slug(s) for item in args.slugs for s in csv(item)))
+    if not slugs:
+        raise Failure('Give at least one slug from `skills search`.')
+    data = live_json('get_skills', {'slugs': ','.join(slugs), 'include_media': False})
+    by_slug = {it['slug']: it for it in (data.get('items') or [])}
+    rej = {e['slug']: e for e in (data.get('excluded') or [])}
+    found = []
+    for s in slugs:
+        if s in by_slug and by_slug[s].get('card'):
+            found.append(by_slug[s]['card'].strip())
+        elif s in rej:
+            found.append(REJECTED + '\n\n' + (rej[s].get('raw') or rej[s].get('reason', '')))
+    if found:
+        say('\n\n---\n\n'.join(found))
+    unknown = data.get('missing') or [s for s in slugs if s not in by_slug and s not in rej]
+    if unknown:
+        sugg = data.get('suggestions') or {}
+        raise Failure('\n'.join(format_missing('Skill', s, sugg.get(s)) for s in unknown))
+    return 0
+
+
+def skills_excluded(args):
+    data = live_json('list_excluded_skills', {'q': args.query})
+    items = data.get('items') or []
+    total = data.get('total', 0)
+    if not items:
+        say('"%s" is not on the excluded list (%d entries).' % (args.query, total))
+        return 1
+    if len(items) == 1 and args.query:
+        say(REJECTED + '\n\n' + (items[0].get('raw') or items[0].get('reason', '')))
+        return 0
+    say('%d of %d excluded Skills. %s' % (len(items), total, REJECTED))
+    for e in items:
+        say('- %s: %s' % (e['slug'], e.get('reason', '')))
+    return 0
 
 
 BOARD_MAX = 12                                 # the page shows 12 cards and drops the rest without a word
@@ -1298,18 +995,20 @@ def board_text(value, label):
 
 
 def skills_board(args):
-    """Check every pick against the library, then print the link and the facts to quote beside it."""
-    rows, excluded = skills_library(args.refresh)
-    known = {r['slug']: r for r in rows if r['card']}
-    rejected = {e[0]: e[2] for e in excluded_entries(excluded)}
+    """Check every pick against the API, then print the link and the facts to quote beside it."""
+    raw_pairs = [(item.partition('=')[0].strip(), item.partition('=')[2]) for item in args.pick]
+    unique_slugs = list(dict.fromkeys(s for s, _ in raw_pairs if s))
+    data = live_json('get_skills', {'slugs': ','.join(unique_slugs[:20]), 'include_media': False}) if unique_slugs else {}
+    known = {it['slug']: it for it in (data.get('items') or [])}
+    rejected = {e['slug']: e.get('reason', '') for e in (data.get('excluded') or [])}
+    sugg = data.get('suggestions') or {}
     picks, problems = {}, []
-    for item in args.pick:
-        slug, _, reason = item.partition('=')
-        slug, reason = slug.strip(), board_text(reason, 'a reason')
+    for slug, raw_reason in raw_pairs:
+        reason = board_text(raw_reason, 'a reason')
         if slug in rejected:
             problems.append('%s was tested and excluded (%s); pick a replacement from `skills get %s`.' % (slug, rejected[slug], slug))
         elif slug not in known:
-            problems.append(str(missing('Skill', slug, list(known))))
+            problems.append(format_missing('Skill', slug, sugg.get(slug)))
         elif slug in picks:
             problems.append('%s is picked twice.' % slug)
         elif not reason or '|' in reason:
@@ -1332,9 +1031,9 @@ def skills_board(args):
     say('')
     for n, slug in enumerate(picks, 1):
         row, told = known[slug], in_english if args.lang == 'en' else str
-        flags, terms = told(card_line(row['card'], 'Flags')), told(card_line(row['card'], 'License'))
-        say('#%d %s · Tier %s · %s★ · %s%s' % (n, slug, row['tier'], row['stars'], terms or 'license unknown',
-                                              '' if flags in ('', 'none') else ' · ⚑ ' + flags))
+        flags, terms = told(row.get('flags', '')), told(row.get('license', ''))
+        say('#%d %s · Tier %s · %s★ · %s%s' % (n, slug, row.get('tier', ''), row.get('stars', ''),
+                                              terms or 'license unknown', '' if flags in ('', 'none') else ' · ⚑ ' + flags))
     return 0
 
 
@@ -1414,7 +1113,7 @@ def build_parser():
         if limit:
             parser.add_argument('--limit', type=positive, default=limit, help='most results to print (default %d)' % limit)
         if refresh:
-            parser.add_argument('--refresh', action='store_true', help='ignore the 24 h cache and download again')
+            parser.add_argument('--refresh', action='store_true', help='accepted for compatibility (API responses are always live)')
         if output:
             parser.add_argument('-o', '--output', help=output)
         parser.set_defaults(func=func)
@@ -1423,9 +1122,9 @@ def build_parser():
     slug = ('slug', {'help': 'slug from the search command, or a page link'})
     cat = ('--cat', {'help': 'category name or part of it'})
 
-    auth = group('auth', 'key and live-mode status')
-    command(auth, 'status', auth_status, 'show whether a key is set up and which live door is used; never prints the key',
-            ('--check', {'action': 'store_true', 'help': 'also test the connection (uses one live call)'}))
+    auth = group('auth', 'key and API-mode status')
+    command(auth, 'status', auth_status, 'show whether a key is set up and which API door is used; never prints the key',
+            ('--check', {'action': 'store_true', 'help': 'also test the connection (uses one API call)'}))
 
     aso = group('aso', 'App Store pages of 1,000 earning apps, plus live keyword checks')
     app_id = ('app_id', {'help': 'App Store id from `aso search`'})
@@ -1435,7 +1134,7 @@ def build_parser():
     command(aso, 'get', aso_get, 'print one store-page teardown', app_id, lang=True, refresh=True)
     command(aso, 'images', aso_images, 'download screenshots 1-3 of one store page', app_id, lang=True, refresh=True,
             output='folder (default /tmp/stringers-aso/refs/<id>/)')
-    command(aso, 'keywords', aso_keywords, 'live popularity, autocomplete and top rivals for up to 5 keywords (one live call)',
+    command(aso, 'keywords', aso_keywords, 'live popularity, autocomplete and top rivals for up to 5 keywords (one API call)',
             ('terms', {'nargs': '+', 'help': 'comma-separated keywords'}),
             ('--country', {'default': 'us', 'help': 'store country (default us)'}), lang=True)
 
@@ -1489,16 +1188,21 @@ def build_parser():
             ('--full', {'action': 'store_true', 'help': 'print everything (35-65 KB)'}), lang=True, refresh=True)
 
     motion = group('motion', '60fps motions with SwiftUI and Expo source')
-    command(motion, 'search', motion_search, 'search names, categories and gestures', query, lang=True, limit=10, refresh=True)
-    command(motion, 'get', motion_get, 'save the source files and a still, print the preview link', slug, lang=True, refresh=True,
-            output='folder (default /tmp/stringers-motion/)')
+    command(motion, 'search', motion_search, 'search names, categories and gestures', query,
+            ('--category', {'help': 'filter by motion category'}),
+            ('--stack', {'help': 'filter by stack (swiftui or expo)'}),
+            lang=True, limit=10, refresh=True)
+    command(motion, 'get', motion_get, 'save the source files and a still, print the preview link', slug,
+            ('--stack', {'help': 'stack(s) to fetch: swiftui, expo, or swiftui,expo (default both)'}),
+            ('--max-line-len', {'type': int, 'default': 0, 'help': 'cap each source line length (0 = full)'}),
+            lang=True, refresh=True, output='folder (default /tmp/stringers-motion/)')
 
-    ads = group('ads', 'promo-video teardowns: TikTok, Reels, Meta (live)')
-    command(ads, 'search', ads_search, 'search promo videos (one live call)', query,
+    ads = group('ads', 'promo-video teardowns: TikTok, Reels, Meta')
+    command(ads, 'search', ads_search, 'search promo videos (one API call)', query,
             ('--platform', {'choices': ('all', 'meta', 'tiktok', 'instagram'), 'default': 'all'}),
             ('--track', {'choices': ('all', 'ads', 'social'), 'default': 'all', 'help': 'paid ads, social posts, or both'}),
             ('--boost-only', {'action': 'store_true', 'help': 'only posts that look paid or boosted'}), lang=True, limit=5)
-    command(ads, 'get', ads_get, 'print one teardown (one live call)', ('ad_id', {'help': 'ad_id from `ads search`'}), lang=True)
+    command(ads, 'get', ads_get, 'print one teardown (one API call)', ('ad_id', {'help': 'ad_id from `ads search`'}), lang=True)
 
     skills = group('skills', 'open-source design Skills, each tested with and without')
     command(skills, 'search', skills_search, 'search tested Skills by the job; hard limits go in the options', query, cat,
@@ -1519,7 +1223,7 @@ def build_parser():
                         'help': 'one per Skill, best first, up to 12; the reason is 140 characters at most'}),
             ('--tags', {'default': '', 'help': 'up to 6 short comma-separated labels, e.g. "Next.js 15,Tailwind"'}), lang=True, refresh=True)
 
-    market = group('market', 'live data on ~520k apps; each command is one live call')
+    market = group('market', 'live data on ~520k apps; each command is one API call')
     command(market, 'call', market_call, 'call any live tool by name', ('tool', {'help': 'e.g. search_apps, get_app, list_waves'}),
             ('json_args', {'nargs': '?', 'default': '{}', 'metavar': "'<json>'", 'help': 'arguments as a JSON object'}))
     for name, (tool, text, positional, options) in MARKET.items():
