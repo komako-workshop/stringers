@@ -485,10 +485,12 @@ class TestToolContract(unittest.TestCase):
         for gone in ('three columns', 'catalog.json', 'facts.json', '"worth"', '"what"'):
             self.assertNotIn(gone, self.text)
 
-    def test_the_board_comes_first_and_the_chat_stays_short(self):
-        reply = self.text[self.text.index('The board is what they came for'):]
-        for words in ('`opened: yes|no`', '3–5 lines in all', 'do not retell the board', 'First line, in bold', 'full path of `report.html`', 'first 2–3 names of the board, in its order', 'Last line: press 复制给 Agent / Copy for Agent'):
+    def test_the_board_is_the_delivery_and_the_reply_is_free(self):
+        reply = self.text[self.text.index('The board (`report.html`) is the real deliverable'):]
+        for words in ('`opened: yes|no`', 'full path', 'what is worth looking at first', 'drawing them into the board rather than replacing it', '复制给 Agent / Copy for Agent'):
             self.assertIn(words, reply)
+        for gone in ('3–5 lines', 'First line, in bold', 'a few words each'):          # context and goal, no template for the reply
+            self.assertNotIn(gone, reply)
 
     def test_routed_as_proven_niches(self):
         self.assertIn('[/waves](tools/waves.md) proven niches where followers also earn', read(SKILL, 'SKILL.md'))

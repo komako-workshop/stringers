@@ -399,7 +399,7 @@ def show(c, today):
             ', plays look bought' if v['boost'] else '', v['url'], promo['videos'], v['one'])
     if promo.get('ad'):
         line += '  evidence: one Meta ad has been running for %d days\n' % promo['ad']['days']
-    line += '  no look-alike found yet | %s\n' % app['zh']
+    line += '  %s\n' % app['zh']
     if app.get('rs') or app.get('rse'):
         line += '  Stringers review: %s\n' % (app.get('rs') or app['rse'])
     return line + ('  says: %s' % re.sub(r'\s+', ' ', fact['description'])[:170] if fact['description'] else '  what it is: %s' % app['zh'])

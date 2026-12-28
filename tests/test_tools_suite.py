@@ -956,7 +956,7 @@ class TestEarlyBirdsToolContract(unittest.TestCase):
 
     def test_hands_over_the_board_and_says_how_to_go_on(self):
         self.assertNotIn('pdf', self.text.lower())
-        reply = self.text[self.text.index('Reply briefly'):]
+        reply = self.text[self.text.index('The board (`report.html`)'):]
         for anchor in ('`report.html`', '`--briefs`', '`--article`', '`get_app`', 'side by side', 'worth following and how to get in'):
             self.assertIn(anchor, reply)
         for gone in ('/teardown', '/validate'):          # the reader of the board never has to choose between commands
@@ -965,10 +965,15 @@ class TestEarlyBirdsToolContract(unittest.TestCase):
         self.assertIn('%s / %s' % (kit.WORDS['zh']['copy'], kit.WORDS['en']['copy']), reply)      # the button is named as on the page
         self.assertNotRegex(reply, r'选这款|\bPick\b')
 
-    def test_the_board_comes_first_and_the_chat_stays_short(self):
-        reply = self.text[self.text.index('The board is what they came for'):]
-        for words in ('`opened: yes|no`', '3–5 lines in all', 'do not retell the board', 'First line, in bold', 'full path of `report.html`', 'first 2–3 names of the board, in its order', 'Last line: press 复制给 Agent / Copy for Agent'):
+    def test_the_board_is_the_delivery_and_the_reply_is_free(self):
+        reply = self.text[self.text.index('The board (`report.html`) is the real deliverable'):]
+        for words in ('`opened: yes|no`', 'full path', 'what is worth looking at first', 'drawing them into the board rather than replacing it', '复制给 Agent / Copy for Agent'):
             self.assertIn(words, reply)
+        for gone in ('3–5 lines', 'First line, in bold', 'a few words each'):          # context and goal, no template for the reply
+            self.assertNotIn(gone, reply)
+
+    def test_no_fixed_verdict_is_printed_for_every_app(self):
+        self.assertNotIn('no look-alike', read(os.path.join(SKILL, 'scripts', 'early-birds.py')))
 
     def test_the_example_names_the_columns_in_the_order_of_the_card(self):
         example = self.text[self.text.index('```json'):]

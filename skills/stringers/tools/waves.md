@@ -33,8 +33,8 @@ Write `<folder>/picks.json` in the user's language, then run `python3 <skill-dir
 
 ## 4. Hand it over
 
-The board is what they came for. The script opens it on a desktop and prints its full path and `opened: yes|no`. Reply briefly, 3–5 lines in all, and do not retell the board:
-- First line, in bold: their board is ready, and already open in the browser (`opened: yes`) or to be opened at the full path of `report.html` (`opened: no`). Then one sentence on what is in it, with the real numbers: every niche in order, a close read of each, and why the top ones suit them.
-- Then the first 2–3 names of the board, in its order, a few words each. Last line: press 复制给 Agent / Copy for Agent on any card and paste it here to dig deeper.
+The board (`report.html`) is the real deliverable — every niche in order, its full analysis, and why the top ones fit this person are all in there. The script tries to open it in a browser on desktop and prints its full path and `opened: yes|no`.
+
+Hand the board over: make sure they know where to open it (or that it is already open), introduce what you found and what is worth looking at first — give it enough substance to be useful, while keeping the focus on drawing them into the board rather than replacing it. Mention that clicking 复制给 Agent / Copy for Agent on any card lets them bring it back here to dig deeper.
 
 When a card comes back, open it in full with `python3 <skill-dir>/scripts/stringers.py market wave <key>` (more in [../references/data-layer.md](../references/data-layer.md)), look up its strongest followers with `market app <key>`, and judge for this person whether it is worth following and how to get in.
