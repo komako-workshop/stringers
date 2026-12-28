@@ -197,7 +197,7 @@ svg{width:14px;height:14px;flex:none;display:block;fill:none;stroke:currentColor
 .shot.joined{aspect-ratio:16/9}
 .shot.img-btn{display:block;width:100%;padding:0;cursor:zoom-in}
 .shot img,.shot video{display:block;width:100%;height:100%;object-fit:cover;object-position:top center}
-.shot.joined img,.shot.joined video{object-fit:contain}
+.shot.portrait video,.shot.portrait img,.shot.joined img,.shot.joined video{object-fit:contain;object-position:center}
 .shot.bad img{visibility:hidden}
 .shot.bad::after{content:attr(data-err);position:absolute;inset:0;display:grid;place-items:center;font-size:12px;color:#b8b5ad;background:#1c1b19}
 .chip{position:absolute;left:10px;top:10px;z-index:2;display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;background:rgba(18,18,17,.74);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:#fff;font-size:11.5px;font-weight:600;pointer-events:none}
@@ -484,10 +484,11 @@ def render_media(idx, name, pair, S):
 
     if variant == 'JOIN' and joined:
         if fmt == 'vid' or joined.lower().endswith(('.mp4', '.webm')):
+            vsrc = joined + ('#t=0.5' if '#' not in joined else '')
             grid_html = (
-                '<div class="pair single"><div class="shot joined">'
+                f'<div class="pair single" data-sync-group="sync-{idx}"><div class="shot joined">'
                 f'<span class="chip on"><i></i>{esc(S["joined_label"])}</span>'
-                f'<video src="{esc(joined)}" controls playsinline muted loop preload="metadata"></video>'
+                f'<video src="{esc(vsrc)}" controls playsinline muted loop preload="metadata"></video>'
                 '</div></div>'
             )
         else:
@@ -513,12 +514,14 @@ def render_media(idx, name, pair, S):
         )
         p_on = f' poster="{esc(on_img)}"' if on_img else ''
         p_off = f' poster="{esc(off_img)}"' if off_img else ''
+        src_on = on_clip if (on_img or '#' in on_clip) else (on_clip + '#t=0.5')
+        src_off = off_clip if (off_img or '#' in off_clip) else (off_clip + '#t=0.5')
         grid_html = (
             f'<div class="pair" data-sync-group="sync-{idx}">'
             f'<div class="shot{portrait_cls}"><span class="chip on"><i></i>{esc(lbl_on)}</span>'
-            f'<video src="{esc(on_clip)}"{p_on} controls playsinline muted loop preload="metadata"></video></div>'
+            f'<video src="{esc(src_on)}"{p_on} controls playsinline muted loop preload="metadata"></video></div>'
             f'<div class="shot{portrait_cls}"><span class="chip"><i></i>{esc(lbl_off)}</span>'
-            f'<video src="{esc(off_clip)}"{p_off} controls playsinline muted loop preload="metadata"></video></div>'
+            f'<video src="{esc(src_off)}"{p_off} controls playsinline muted loop preload="metadata"></video></div>'
             '</div>'
         )
     elif on_img and off_img:
@@ -742,23 +745,43 @@ def render_board(manifest, library, excluded, pairs):
     }});
   }});
 
+  function setGroupPlaying(wrap, play, restart){{
+    var gid = wrap.getAttribute('data-sync-group');
+    var btn = document.querySelector('.sync-btn[data-sync="' + gid + '"]');
+    var vids = Array.prototype.slice.call(wrap.querySelectorAll('video'));
+    if (play) {{
+      vids.forEach(function(v){{ if (restart) {{ try {{ v.currentTime = 0; }} catch(e){{}} }} v.play().catch(function(){{}}); }});
+      if (btn) {{ btn.setAttribute('data-state', 'playing'); btn.querySelector('span').textContent = T.sync_pause; }}
+    }} else {{
+      vids.forEach(function(v){{ v.pause(); }});
+      if (btn) {{ btn.setAttribute('data-state', 'paused'); btn.querySelector('span').textContent = T.sync_play; }}
+    }}
+  }}
+
   document.querySelectorAll('.sync-btn').forEach(function(btn){{
     btn.addEventListener('click', function(){{
       var wrap = document.querySelector('[data-sync-group="' + btn.getAttribute('data-sync') + '"]');
       if (!wrap) return;
-      var vids = Array.prototype.slice.call(wrap.querySelectorAll('video'));
       var playing = btn.getAttribute('data-state') === 'playing';
-      if (playing) {{
-        vids.forEach(function(v){{ v.pause(); }});
-        btn.setAttribute('data-state', 'paused');
-        btn.querySelector('span').textContent = T.sync_play;
-      }} else {{
-        vids.forEach(function(v){{ try {{ v.currentTime = 0; }} catch(e){{}} v.play().catch(function(){{}}); }});
-        btn.setAttribute('data-state', 'playing');
-        btn.querySelector('span').textContent = T.sync_pause;
-      }}
+      wrap.setAttribute('data-user-paused', playing ? '1' : '0');
+      setGroupPlaying(wrap, !playing, !playing);
     }});
   }});
+
+  // Auto-play visible comparison videos in sync (avoids black frames on videos without poster)
+  if ('IntersectionObserver' in window) {{
+    var io = new IntersectionObserver(function(entries){{
+      entries.forEach(function(en){{
+        var wrap = en.target;
+        if (en.isIntersecting) {{
+          if (wrap.getAttribute('data-user-paused') !== '1') setGroupPlaying(wrap, true, false);
+        }} else {{
+          setGroupPlaying(wrap, false, false);
+        }}
+      }});
+    }}, {{ threshold: 0.2 }});
+    document.querySelectorAll('[data-sync-group]').forEach(function(w){{ io.observe(w); }});
+  }}
 
   var lb = document.getElementById('lb'), lbImg = document.getElementById('lb-img'), lbCap = document.getElementById('lb-cap');
   var lbPrev = document.getElementById('lb-prev'), lbNext = document.getElementById('lb-next'), lbClose = document.getElementById('lb-close');
