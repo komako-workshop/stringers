@@ -29,7 +29,7 @@ Literal translation misses how locals search and breaks screenshot typography �
 
 Inspect the repo for four facts: (1) light-text utility vs heavy-reading content, (2) shipped in-app i18n languages (`.lproj`, `locales/`), (3) automated upload (`fastlane/`, `store.py`, ASC API) vs manual web upload, and (4) available visual assets (`/screenshots` HTML, finished graphics to crop, or code/link only with `ui_status: "no_shots"`).
 
-If the user already named markets or a tier, jump straight to Round 1. Otherwise probe flagship terms and present **three clear tiers** in chat, recommending the best fit while noting two real constraints — heavy-text apps without matching UI risk 1★ reviews in non-English stores, and 39 locales are effortless via Fastlane/API but tedious by hand:
+If the user explicitly locked an exact list or tier (e.g. "only Japan and Germany", "Tier 2"), jump straight to Round 1. Broad or illustrative phrasing like "overseas markets" or "英/日/韩/德等市场" still goes through Step 0 so the user can choose the right tier. Probe flagship terms and present **three clear tiers** in chat, recommending the best fit while noting two real constraints — heavy-text apps without matching UI risk 1★ reviews in non-English stores, and 39 locales are effortless via Fastlane/API but tedious by hand:
 
 - **Tier 1 · Match shipped app languages (zero UI mismatch):** every language the app ships plus its regional storefronts (`zh-Hant` TW/HK, `en-US/GB/CA/AU`), full copy + screenshots.
 - **Tier 2 · Core high-revenue markets (~11–14 locales, ~90% of revenue):** the 11 Apple Ads markets plus high-ROI cross-localization slots (`es-MX` in US, `fr-CA` in CA, `pt-BR`), full copy + re-laid-out screenshots.

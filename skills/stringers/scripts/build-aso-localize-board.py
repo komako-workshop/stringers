@@ -14,11 +14,15 @@ Standard library only (optional Pillow for thumbnail compression).
 """
 import argparse
 import base64
+import hashlib
 import io
 import json
 import mimetypes
 import os
+import shutil
+import subprocess
 import sys
+import tempfile
 import urllib.request
 
 try:
@@ -29,6 +33,7 @@ except ImportError:
 USER_AGENT = 'stringers-aso-localize-board/1.0'
 THUMB_W = 420
 LARGE_W = 820
+MAX_RAW_EMBED_BYTES = 260 * 1024
 
 BRAND_SVG = (
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">'
@@ -230,8 +235,59 @@ def resolve_path(base_dir, src):
     return parent if os.path.exists(parent) else cand
 
 
-def encode_image(src, base_dir, max_width=None, quality=84, embed=True):
-    """Turn a local path or URL into a compact base64 data URI (or return '' / src when --no-embed)."""
+def _resize_to_jpeg_bytes(raw, max_width, quality=84):
+    """Resize raw image bytes to a compact JPEG using Pillow, macOS sips, or ffmpeg; None if unavailable."""
+    if Image is not None:
+        try:
+            with Image.open(io.BytesIO(raw)) as im:
+                im = im.convert('RGB')
+                if max_width and im.width > max_width:
+                    nh = max(1, round(im.height * max_width / im.width))
+                    im = im.resize((max_width, nh), Image.Resampling.LANCZOS)
+                buf = io.BytesIO()
+                im.save(buf, format='JPEG', quality=quality, optimize=True)
+                return buf.getvalue()
+        except Exception:
+            pass
+    sips = shutil.which('sips')
+    if sips and max_width:
+        try:
+            with tempfile.TemporaryDirectory() as tmp:
+                inp = os.path.join(tmp, 'in.img')
+                out = os.path.join(tmp, 'out.jpg')
+                with open(inp, 'wb') as f:
+                    f.write(raw)
+                subprocess.run([sips, '-Z', str(max_width), '-s', 'format', 'jpeg',
+                                '-s', 'formatOptions', str(quality), inp, '--out', out],
+                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True, timeout=15)
+                if os.path.isfile(out):
+                    with open(out, 'rb') as f:
+                        return f.read()
+        except Exception:
+            pass
+    ffmpeg = shutil.which('ffmpeg')
+    if ffmpeg and max_width:
+        try:
+            with tempfile.TemporaryDirectory() as tmp:
+                inp = os.path.join(tmp, 'in.img')
+                out = os.path.join(tmp, 'out.jpg')
+                with open(inp, 'wb') as f:
+                    f.write(raw)
+                qval = max(2, min(31, round((100 - quality) / 3.2)))
+                subprocess.run([ffmpeg, '-y', '-loglevel', 'error', '-i', inp,
+                                '-vf', f"scale='min({max_width},iw)':-2", '-q:v', str(qval), out],
+                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True, timeout=15)
+                if os.path.isfile(out):
+                    with open(out, 'rb') as f:
+                        return f.read()
+        except Exception:
+            pass
+    return None
+
+
+def encode_image(src, base_dir, max_width=None, quality=84, embed=True, asset_dir=None):
+    """Turn a local path or URL into a compact base64 data URI, or a relative file under
+    `asset_dir` when no resizer is available and the raw file would bloat index.html."""
     if not src or not isinstance(src, str):
         return ''
     s = src.strip()
@@ -241,12 +297,14 @@ def encode_image(src, base_dir, max_width=None, quality=84, embed=True):
         return s
     raw = None
     ctype = 'image/jpeg'
+    ext = '.jpg'
     if s.startswith(('http://', 'https://')):
         try:
             req = urllib.request.Request(s, headers={'User-Agent': USER_AGENT})
             with urllib.request.urlopen(req, timeout=12) as resp:
                 raw = resp.read()
                 ctype = (resp.headers.get('Content-Type') or 'image/jpeg').split(';')[0].strip()
+                ext = mimetypes.guess_extension(ctype) or '.jpg'
         except Exception:
             return ''
     else:
@@ -257,22 +315,24 @@ def encode_image(src, base_dir, max_width=None, quality=84, embed=True):
             with open(path, 'rb') as f:
                 raw = f.read()
             ctype = mimetypes.guess_type(path)[0] or 'image/png'
+            ext = os.path.splitext(path)[1].lower() or '.png'
         except OSError:
             return ''
 
-    if Image is not None and max_width and raw:
-        try:
-            with Image.open(io.BytesIO(raw)) as im:
-                im = im.convert('RGB')
-                if im.width > max_width:
-                    nh = max(1, round(im.height * max_width / im.width))
-                    im = im.resize((max_width, nh), Image.Resampling.LANCZOS)
-                buf = io.BytesIO()
-                im.save(buf, format='JPEG', quality=quality, optimize=True)
-                raw = buf.getvalue()
-                ctype = 'image/jpeg'
-        except Exception:
-            pass
+    if max_width and raw:
+        resized = _resize_to_jpeg_bytes(raw, max_width, quality=quality)
+        if resized is not None:
+            return 'data:image/jpeg;base64,' + base64.b64encode(resized).decode('ascii')
+
+    if asset_dir and len(raw) > MAX_RAW_EMBED_BYTES:
+        os.makedirs(asset_dir, exist_ok=True)
+        name = hashlib.sha256(raw).hexdigest()[:12] + ext
+        dst = os.path.join(asset_dir, name)
+        if not os.path.exists(dst):
+            with open(dst, 'wb') as f:
+                f.write(raw)
+        return os.path.basename(asset_dir) + '/' + name
+
     return 'data:%s;base64,%s' % (ctype, base64.b64encode(raw).decode('ascii'))
 
 
@@ -304,15 +364,18 @@ def normalize_terms(terms_in):
     return normalized
 
 
-def normalize_locale(loc_in, base_dir, is_base=False, embed=True):
+def normalize_locale(loc_in, base_dir, is_base=False, embed=True, asset_dir=None):
     slides_out = []
     for i, sl in enumerate(loc_in.get('slides') or [], 1):
         s = dict(sl or {})
         src = s.get('src') or s.get('file') or ''
         raw_src = s.get('raw') or ''
-        thumb = encode_image(src, base_dir, max_width=THUMB_W, quality=80, embed=embed) if src else ''
-        large = encode_image(src, base_dir, max_width=LARGE_W, quality=85, embed=embed) if src else ''
-        raw_uri = encode_image(raw_src, base_dir, max_width=LARGE_W, quality=82, embed=embed) if raw_src else ''
+        thumb = encode_image(src, base_dir, max_width=THUMB_W, quality=80, embed=embed, asset_dir=asset_dir) if src else ''
+        if thumb.startswith('img/'):
+            large = thumb
+        else:
+            large = encode_image(src, base_dir, max_width=LARGE_W, quality=85, embed=embed, asset_dir=asset_dir) if src else ''
+        raw_uri = encode_image(raw_src, base_dir, max_width=LARGE_W, quality=82, embed=embed, asset_dir=asset_dir) if raw_src else ''
         slides_out.append({
             'idx': int(s.get('idx') or i),
             't': thumb,
@@ -358,16 +421,16 @@ def normalize_locale(loc_in, base_dir, is_base=False, embed=True):
     }
 
 
-def prepare_payload(manifest, base_dir, embed=True):
+def prepare_payload(manifest, base_dir, embed=True, asset_dir=None):
     lang = 'en' if str(manifest.get('lang', 'zh')).lower().startswith('en') else 'zh'
     app_in = manifest.get('app') or {}
-    icon_uri = encode_image(app_in.get('icon', ''), base_dir, max_width=160, quality=88, embed=embed)
+    icon_uri = encode_image(app_in.get('icon', ''), base_dir, max_width=160, quality=88, embed=embed, asset_dir=asset_dir)
 
     rows = []
     if manifest.get('base'):
-        rows.append(normalize_locale(manifest['base'], base_dir, is_base=True, embed=embed))
+        rows.append(normalize_locale(manifest['base'], base_dir, is_base=True, embed=embed, asset_dir=asset_dir))
     for loc in manifest.get('locales') or []:
-        rows.append(normalize_locale(loc, base_dir, is_base=False, embed=embed))
+        rows.append(normalize_locale(loc, base_dir, is_base=False, embed=embed, asset_dir=asset_dir))
     if not rows:
         raise ValueError('board.json must include at least one entry in "locales" (or "base")')
 
@@ -1209,7 +1272,7 @@ def main(argv=None):
     out_dir = os.path.abspath(args.out) if args.out else os.path.join(base_dir, 'board')
     os.makedirs(out_dir, exist_ok=True)
 
-    payload = prepare_payload(manifest, base_dir, embed=not args.no_embed)
+    payload = prepare_payload(manifest, base_dir, embed=not args.no_embed, asset_dir=os.path.join(out_dir, 'img'))
     out_html = os.path.abspath(os.path.join(out_dir, 'index.html'))
     with open(out_html, 'w', encoding='utf-8') as f:
         f.write(render_html(payload))

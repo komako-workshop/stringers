@@ -2869,6 +2869,20 @@ class TestBuildAsoLocalizeBoard(unittest.TestCase):
             res = subprocess.run([sys.executable, self.SCRIPT, manifest, '--no-open'], capture_output=True, text=True)
             self.assertNotEqual(res.returncode, 0)
 
+    def test_large_raw_image_falls_back_to_img_dir_without_resizer(self):
+        spec = importlib.util.spec_from_file_location('_loc_board_fb', self.SCRIPT)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        with tempfile.TemporaryDirectory() as tmp:
+            big = os.path.join(tmp, 'big.png')
+            with open(big, 'wb') as f:
+                f.write(b'\x89PNG\r\n\x1a\n' + (b'A' * (mod.MAX_RAW_EMBED_BYTES + 1024)))
+            asset_dir = os.path.join(tmp, 'board', 'img')
+            with unittest.mock.patch.object(mod, '_resize_to_jpeg_bytes', return_value=None):
+                ref = mod.encode_image('big.png', tmp, max_width=420, embed=True, asset_dir=asset_dir)
+            self.assertTrue(ref.startswith('img/'))
+            self.assertTrue(os.path.isfile(os.path.join(tmp, 'board', ref)))
+
 
 class TestRenderAsoLayoutHelpers(unittest.TestCase):
     SCRIPT = os.path.join(SKILL, 'scripts', 'render-aso.py')
