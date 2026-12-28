@@ -42,7 +42,15 @@ CJK = r'\u3400-\u9fff'
 
 
 class FetchError(Exception):
-    pass
+    def __init__(self, message, code=2):
+        super().__init__(message)
+        self.code = code
+
+
+def key_help():
+    return ('免费领 key(约 30 秒):https://stringers.io/start.html#key\n'
+            'Get a free key (about 30 seconds): https://stringers.io/en/start.html#key\n'
+            '存到本机 ~/.config/stringers/key 并 chmod 600(或 export STRINGERS_API_KEY),不要把 key 贴进聊天。')
 
 
 def die(message, code=2):
@@ -80,7 +88,14 @@ def post_json(url, payload, key=''):
         with urllib.request.urlopen(req, timeout=30) as resp:
             return resp.read().decode('utf-8', 'replace')
     except urllib.error.HTTPError as exc:
-        raise FetchError('HTTP %d from %s: %s' % (exc.code, url, exc.read().decode('utf-8', 'replace')[:240]))
+        body_txt = exc.read().decode('utf-8', 'replace')[:400]
+        if exc.code in (401, 403):
+            raise FetchError('HTTP %d: %s\n%s' % (exc.code, body_txt, key_help()), 3)
+        if exc.code == 429:
+            if re.search(r'too many calls|per[- ]minute|每分钟', body_txt, re.I):
+                raise FetchError('Too many calls this minute; wait a minute and retry once.\n' + body_txt, 3)
+            raise FetchError('Daily quota used up (HTTP 429).\n%s\n[server] %s' % (key_help(), body_txt), 3)
+        raise FetchError('HTTP %d from %s: %s' % (exc.code, url, body_txt))
     except urllib.error.URLError as exc:
         curl = shutil.which('curl')
         if not curl or not isinstance(getattr(exc, 'reason', None), ssl.SSLError):
@@ -414,7 +429,7 @@ def main():
         sys.stdout.flush()
         return code
     except FetchError as exc:
-        die(str(exc))
+        die(str(exc), exc.code)
     except BrokenPipeError:
         os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
         return 0

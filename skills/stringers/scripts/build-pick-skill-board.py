@@ -262,32 +262,13 @@ dialog.lb[open]{display:flex;flex-direction:column}
 """
 
 
-def find_api_key():
-    for raw in (os.environ.get('STRINGERS_API_KEY', ''),):
-        m = KEY_RE.search(raw or '')
-        if m:
-            return m.group(0)
-    kp = os.path.expanduser('~/.config/stringers/key')
-    if os.path.isfile(kp):
-        try:
-            m = KEY_RE.search(open(kp, encoding='utf-8').read())
-            if m:
-                return m.group(0)
-        except OSError:
-            pass
-    return ''
-
-
 def call_api_json(tool, args, timeout=25):
-    key = find_api_key()
-    url = BASE + ('/mcp/call' if key else '/mcp/trial/call')
-    headers = {'Content-Type': 'application/json', 'User-Agent': 'stringers-pick-skill-board/3'}
-    if key:
-        headers['Authorization'] = 'Bearer ' + key
-    payload = json.dumps({'tool': tool, 'args': {**args, 'format': 'json'}}).encode('utf-8')
-    req = urllib.request.Request(url, data=payload, headers=headers, method='POST')
-    with urllib.request.urlopen(req, timeout=timeout) as r:
-        return json.loads(r.read().decode('utf-8', 'replace'))
+    script_dir = os.path.dirname(os.path.abspath(__file__))
+    if script_dir not in sys.path:
+        sys.path.insert(0, script_dir)
+    import stringers
+    stringers.BASE = BASE
+    return stringers.live_json(tool, args)
 
 
 def load_from_api(slugs, lang='zh', include_media=True):
@@ -921,5 +902,8 @@ if __name__ == '__main__':
     try:
         sys.exit(main())
     except Exception as exc:
+        code = getattr(exc, 'code', 2)
+        if not isinstance(code, int):
+            code = 2
         print(f'error: {exc}', file=sys.stderr)
-        sys.exit(2)
+        sys.exit(code)

@@ -209,11 +209,15 @@ def neighbors(args):
     elif args.ids:
         ids = args.ids.split(',')
     else:
-        cats_data = stringers.live_json('search_aso_apps', {'lang': 'en', 'categories_only': True})
-        cats = sorted(c['category'] for c in (cats_data.get('categories') or []))
-        if args.category not in cats:
-            sys.exit('error: category must be one of: ' + ', '.join(cats))
-        res = stringers.live_json('search_aso_apps', {'cat': args.category, 'lang': 'en', 'limit': args.n + 4})
+        try:
+            cats_data = stringers.live_json('search_aso_apps', {'lang': 'en', 'categories_only': True})
+            cats = sorted(c['category'] for c in (cats_data.get('categories') or []))
+            if args.category not in cats:
+                sys.exit('error: category must be one of: ' + ', '.join(cats))
+            res = stringers.live_json('search_aso_apps', {'cat': args.category, 'lang': 'en', 'limit': args.n + 4})
+        except stringers.Failure as exc:
+            print('icon-kit.py: ' + stringers.redact(str(exc)), file=sys.stderr)
+            sys.exit(exc.code)
         apps = [a for a in (res.get('items') or []) if a.get('cat') == args.category]
         ids = [str(a['id']) for a in sorted(apps, key=lambda a: -(a.get('rev') or 0))][:args.n + 4]
     os.makedirs(args.out, exist_ok=True)
