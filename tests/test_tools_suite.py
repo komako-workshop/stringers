@@ -332,8 +332,8 @@ class TestBuildPickSkillBoard(unittest.TestCase):
                 'labels': ['点名调用 Skill', '未用 Skill'],
                 'onClip': './clips-gpu/gsap-on.mp4',
                 'offClip': './clips-gpu/gsap-off.mp4',
-                'on': './thumbs/gsap-on.webp',
-                'off': './thumbs/gsap-off.webp',
+                'onOrig': 'https://stringers.io/skills/clips-gpu/gsap-on.mp4',
+                'offOrig': 'https://stringers.io/skills/clips-gpu/gsap-off.mp4',
                 'angle': ['页面转场', '丝滑色块扫屏', '略显卡顿', '比较转场流畅度', '1 倍速录屏'],
             },
             'generate-icons': {
@@ -402,7 +402,8 @@ class TestBuildPickSkillBoard(unittest.TestCase):
             self.assertIn('Tier S', page)
             self.assertIn('★ 19.8k', page)
             self.assertIn('60fps 实录', page)
-            self.assertIn('https://stringers.io/skills/clips-gpu/gsap-on.mp4', page)
+            self.assertIn('https://stringers.io/skills/clips-gpu/gsap-on.mp4#t=0.5', page)
+            self.assertNotIn('poster="https://stringers.io/skills/clips-gpu/gsap-on.mp4"', page)
             self.assertIn('sync-btn', page)
             self.assertIn('compare-a.jpg', page)
             self.assertIn('点出两条线单位不同', page)

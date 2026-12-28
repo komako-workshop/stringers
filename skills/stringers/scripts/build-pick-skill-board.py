@@ -415,6 +415,14 @@ def resolve_media_url(val):
     return ''
 
 
+def resolve_image_url(*vals):
+    for v in vals:
+        u = resolve_media_url(v)
+        if u and not u.split('?', 1)[0].split('#', 1)[0].lower().endswith(('.mp4', '.webm', '.mov')):
+            return u
+    return ''
+
+
 def fmt_stars(val):
     s = str(val or '').strip().replace('★', '').strip()
     if not s or s.lower().endswith('k'):
@@ -474,8 +482,8 @@ def render_media(idx, name, pair, S):
 
     on_clip = resolve_media_url(pair.get('onClip'))
     off_clip = resolve_media_url(pair.get('offClip'))
-    on_img = resolve_media_url(pair.get('on')) or resolve_media_url(pair.get('onOrig'))
-    off_img = resolve_media_url(pair.get('off')) or resolve_media_url(pair.get('offOrig'))
+    on_img = resolve_image_url(pair.get('on'), pair.get('onOrig'))
+    off_img = resolve_image_url(pair.get('off'), pair.get('offOrig'))
     joined = resolve_media_url(pair.get('joined'))
     portrait_cls = ' portrait' if shape == 'portrait' else ''
 
