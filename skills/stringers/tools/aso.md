@@ -33,7 +33,7 @@ Ground the research in what the app actually ships today (code, UI strings, exis
 
 Assemble **one** verified ASO direction (Name, Subtitle, Keywords) checked via `aso-copy.py check`, write `board.json` with every chosen term's real lookup evidence and key skipped traps, and build the offline board with `build-aso-copy-board.py --rank ...`.
 
-The board is the delivery — the script opens it on a desktop and prints its full path and `opened: yes|no`. Reply briefly in the user's language (3–5 lines total, without retelling the board): first line in **bold** noting the App Store ASO board is ready and already open in the browser (`opened: yes`) or to open at its full path (`opened: no`), plus one sentence on what is inside (real search preview, verified counts and 100-byte line, per-term evidence); next, give the recommended Name / Subtitle and the namesake verdict in a line or two; last line, invite them to click copy in the board and paste back to finalize and write metadata. Pause before writing any project file.
+The board is the real deliverable — the real search preview, verified counts and 100-byte line, and per-term lookup evidence are all inside. The script tries to open it in a browser on desktop and prints its full path and `opened: yes|no`. Hand the board over in the user's language: make sure they know where to open it (or that it is already open), introduce your recommended direction and namesake verdict with enough substance to be useful while drawing them into the board rather than replacing it, and mention that clicking copy in the board brings their decision back here to finalize and write metadata. Pause before writing any project file.
 
 ## Round 2: finalize and write
 

@@ -57,7 +57,7 @@ This command focuses strictly on **screenshots** — App Store ASO (titles, subt
    python3 <skill-dir>/scripts/build-aso-board.py app-store-listing/board.json --upload # hosted 7-day link (ask first)
    ```
    By default the board stays local (`app-store-listing/board/index.html`). Only pass `--upload` after noting that compressed previews upload to `stringers.io`, anyone with the link can view them, and the link expires in 7 days (fall back locally if upload fails).
-   The board is the delivery — the script opens it on a desktop and prints `opened: yes|no`. Reply briefly (3–5 lines, without retelling all six sets): **bold** first line noting the 6-set screenshot board is ready and open (`opened: yes`) or where to open it (`opened: no`) + one line on what's inside (iPhone preview and slide notes); highlight `#1` and 1–2 contrasts; last line, invite them to pick a set and paste the copied prompt back. Then stop and wait.
+   The board is the real deliverable — all six directions, iPhone preview, and slide notes live inside. The script opens it on desktop and prints its path/URL and `opened: yes|no`. Hand it over: tell them where to open it (or that it is open), introduce what is worth looking at first with enough substance while drawing them into the board rather than replacing it, and note that copying their pick returns it here for Round 2. Then stop and wait.
 
 ## Round 2: polish and export finals
 

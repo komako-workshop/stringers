@@ -276,10 +276,12 @@ class TestPickSkillToolContract(unittest.TestCase):
         for case in ('**Excluded:**', '**In the library:**', '**Neither:**'):
             self.assertIn(case, first)
 
-    def test_the_board_comes_first_and_the_chat_stays_short(self):
-        reply = self.text[self.text.index('The board is what they came for'):]
-        for words in ('`opened: yes|no`', '3–5 lines in all', 'do not retell the board', 'First line, in bold', 'full path of `index.html`', 'top 2–3 picks', '「复制安装指令」 / "Copy install command"'):
+    def test_the_board_is_the_delivery_and_the_reply_is_free(self):
+        reply = self.text[self.text.index('The board (`index.html`) is the real deliverable'):]
+        for words in ('`opened: yes|no`', 'full path', 'worth looking at first', 'drawing them into the board rather than replacing it', '「复制安装指令」 / "Copy install command"'):
             self.assertIn(words, reply)
+        for gone in ('3–5 lines', 'First line, in bold', 'a few words each'):
+            self.assertNotIn(gone, reply)
 
 
 class TestBuildPickSkillBoard(unittest.TestCase):
@@ -2770,13 +2772,15 @@ class TestBoardFirstStandard(unittest.TestCase):
                 self.assertEqual(mod._open_board('/tmp/board.html', True), 'no')
                 self.assertEqual(mod._open_board('/tmp/board.html', False), 'no')   # STRINGERS_NO_OPEN=1
 
-    def test_all_board_tools_put_the_board_first_and_keep_chat_short(self):
+    def test_all_board_tools_put_the_board_first_without_rigid_reply_templates(self):
         for name in self.BOARD_TOOLS:
             text = read(os.path.join(TOOLS, name + '.md'))
             with self.subTest(tool=name):
+                self.assertIn('is the real deliverable', text)
                 self.assertIn('`opened: yes|no`', text)
-                self.assertIn('3–5 lines', text)
-                self.assertRegex(text, r'(?i)bold')
+                self.assertIn('drawing them into the board rather than replacing it', text)
+                for gone in ('3–5 lines', 'First line, in bold', '**bold** first line'):
+                    self.assertNotIn(gone, text)
 
 
 if __name__ == '__main__':

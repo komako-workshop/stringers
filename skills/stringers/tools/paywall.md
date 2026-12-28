@@ -43,7 +43,7 @@ The compliance floor, anti-backlash lessons, and StoreKit 2 / RevenueCat build r
    ```bash
    python3 <skill-dir>/scripts/build-paywall-board.py /tmp/stringers-paywall/board.json -o /tmp/stringers-paywall/board
    ```
-   Keep the board local (`/tmp/stringers-paywall/board/index.html`) unless asked to publish. The board is the delivery — the script opens it on a desktop and prints its full path and `opened: yes|no`. Reply briefly (3–5 lines, without retelling every card): **bold** first line noting the 5-option board is ready and open (`opened: yes`) or where to open it (`opened: no`) + one line on what's inside; name `#1` and 1–2 contrasts; last line, invite them to click copy and paste back. Leave project files untouched in Round 1.
+   Keep the board local (`/tmp/stringers-paywall/board/index.html`) unless asked to publish. The board is the real deliverable — all five interactive `390×844` paywalls and their rationales are inside. The script tries to open it in a browser on desktop and prints its full path and `opened: yes|no`. Hand the board over in the user's language: make sure they know where to open it (or that it is already open), introduce what you built and which option is worth looking at first — with enough substance to be useful while drawing them into the board rather than replacing it — and mention that clicking copy on any option brings it back here to implement. Leave project files untouched in Round 1.
 
 ## Round 2: implement the chosen option in one shot
 

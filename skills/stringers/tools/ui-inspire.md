@@ -44,7 +44,7 @@ Scope boundary: for Apple HIG, Material 3, Uber Base, Wise, or a named brand, us
    ```bash
    python3 <skill-dir>/scripts/build-ui-inspire-board.py /tmp/stringers-ui-inspire/board.json -o /tmp/stringers-ui-inspire/board
    ```
-   Keep the board local (`/tmp/stringers-ui-inspire/board/index.html`) unless asked to host it. The board is the delivery — the script opens it on a desktop and prints its full path and `opened: yes|no`. Reply briefly (3–5 lines, without retelling all four directions): **bold** first line noting the 4×4 style board is ready and open (`opened: yes`) or where to open it (`opened: no`) + one line on what's inside; name `#1` and 1–2 contrasts plus the fallback `stringers.io/styles/?pick=...` link; last line, invite them to click copy and paste back. Leave all project files untouched in Round 1.
+   Keep the board local (`/tmp/stringers-ui-inspire/board/index.html`) unless asked to host it. The board is the real deliverable — four real styles dressed onto this app's core screens live inside. The script opens it on desktop and prints its path and `opened: yes|no`. Hand it over: note where to open it (or that it is open), introduce what is worth looking at first with enough substance while drawing them into the board rather than replacing it, include the `stringers.io/styles/?pick=...` fallback link, and note that copying a pick returns it here. Leave all project files untouched in Round 1.
 
 ## Round 2: lock `DESIGN.md` and rebuild in one shot
 

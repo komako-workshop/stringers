@@ -46,7 +46,7 @@ Read [../references/flows.md](../references/flows.md) for the library vocabulary
    ```bash
    python3 <skill-dir>/scripts/build-onboarding-board.py /tmp/stringers-onboarding/board.json -o /tmp/stringers-onboarding/board
    ```
-   Keep the board local (`/tmp/stringers-onboarding/board/index.html`) unless the user asks to publish it online. The board is the delivery — the script opens it on a desktop and prints its full path and `opened: yes|no`. Reply briefly in the user's language (3–5 lines total, without retelling every flow): first line in **bold** noting the 5-flow onboarding board is ready and already open (`opened: yes`) or where to open it (`opened: no`), plus one sentence on what is inside (5 interactive multi-screen flows side by side before the paywall); next, highlight your top pick and 1–2 contrasting paces in a few words; last line, invite them to click copy on their chosen flow and paste it back. Leave project files untouched in Round 1.
+   Keep the board local (`/tmp/stringers-onboarding/board/index.html`) unless the user asks to publish it online. The board is the real deliverable — all five interactive multi-screen flows, their specs, and rationales are inside. The script tries to open it in a browser on desktop and prints its full path and `opened: yes|no`. Hand the board over in the user's language: make sure they know where to open it (or that it is already open), introduce the pacing choices and which flow is worth looking at first — with enough substance to be useful while drawing them into the board rather than replacing it — and mention that clicking copy on any flow brings it back here to build. Leave project files untouched in Round 1.
 
 ## Round 2: implement the chosen flow in one shot
 

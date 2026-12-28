@@ -42,10 +42,9 @@ How to read a card, useful search words, and what the flags mean are in [../refe
    ```bash
    python3 <skill-dir>/scripts/build-pick-skill-board.py /tmp/stringers-pick-skill/board.json -o /tmp/stringers-pick-skill/board
    ```
-   The board is what they came for. The script opens it on a desktop and prints its full path and `opened: yes|no`. Reply briefly, 3–5 lines in all, and do not retell the board:
-   - First line, in bold: their shortlist board is ready, and already open in the browser (`opened: yes`) or to be opened at the full path of `index.html` (`opened: no`). Then one sentence on what is inside, with the real count (shortlisted from 1,000+ tested Skills, with side-by-side with/without diffs and tailored project reasons).
-   - Then highlight only the top 2–3 picks in board order (a few words each, plus a one-line warning if a named Skill was excluded, or a mention of `/ui-inspire` when an iOS app's whole look is the issue) and the short fallback `stringers.io/skills/?pick=slug1,slug2,...` link.
-   - Last line: click 「复制安装指令」 / "Copy install command" on any card and paste it back here to install and verify on one real slice.
+   The board (`index.html`) is the real deliverable — the shortlisted Skills from 1,000+ tested cards, side-by-side with/without diffs, real ratings, pitfalls, and tailored project reasons are all inside. The script tries to open it in a browser on desktop and prints its full path and `opened: yes|no`.
+
+   Hand the board over in the user's language: make sure they know where to open it (or that it is already open), introduce what you found and which Skill is worth looking at first (noting any excluded Skill they asked about, or `/ui-inspire` when an iOS app's whole look is the issue) — give it enough substance to be useful while drawing them into the board rather than replacing it — include the short fallback `stringers.io/skills/?pick=slug1,slug2,...` link, and mention that clicking 「复制安装指令」 / "Copy install command" on any card brings it back here to install and verify on one real slice.
 
    Nothing is installed and no project file changes in Round 1.
 
