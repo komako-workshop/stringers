@@ -32,7 +32,7 @@ SCANNER = os.path.join(SKILL, 'scripts', 'stringer-preflight')
 os.environ['STRINGERS_NO_OPEN'] = '1'      # no test, and no script a test starts, opens a browser
 
 MIN_LINES, MAX_LINES = 60, 110       # one tool file: enough for a contract, too short to restate a track
-LEAN = {'early-birds': 40, 'waves': 35, 'aso': 35} # a sheet that is shorter on purpose: the scripts carry the rules
+LEAN = {'early-birds': 40, 'waves': 35, 'aso': 35, 'pick-skill': 35} # a sheet that is shorter on purpose: the scripts carry the rules
 MAX_TOOL_BYTES = 8000
 MAX_ROUTING_LINES = 15               # the whole Tool Commands block in SKILL.md: one line per stage, not per tool
 MAX_ROUTING_BYTES_PER_TOOL = 90      # one entry: `[/name](tools/name.md) a few words`
@@ -258,27 +258,24 @@ class TestPickSkillToolContract(unittest.TestCase):
         for command in ('S skills search', 'S skills get', 'S skills excluded'):
             self.assertIn(command, self.text)
         self.assertIn('<skill-dir>/scripts/build-pick-skill-board.py', self.text)
-        self.assertIn('/tmp/stringers-pick-skill/board/index.html', self.text)
+        self.assertIn('/tmp/stringers-pick-skill/board.json', self.text)
 
     def test_every_option_shown_is_one_the_cli_has(self):
         cli = read(os.path.join(SKILL, 'scripts', 'stringers.py'))
-        ours = self.text.split('## Round 2', 1)[0]             # Round 2 also shows the `npx skills` installer
-        # Exclude options passed to build-pick-skill-board.py (none currently)
-        options = set(re.findall(r'(?<![\w-])--[a-z0-9]+', ours))
+        options = set(re.findall(r'(?<![\w-])--[a-z0-9]+', self.text))
         self.assertTrue({'--stack', '--commercial', '--free', '--gpu60', '--cat', '--without'} <= options)
         for option in options:
             self.assertIn("'%s'" % option, cli)
 
-    def test_compares_first_and_installs_only_the_choice(self):
-        first, second = self.text.split('## Round 1', 1)[1].split('## Round 2', 1)
-        self.assertIn('Nothing is installed and no project file changes', first)
-        self.assertIn('Install', second)
-        for case in ('**Excluded:**', '**In the library:**', '**Neither:**'):
-            self.assertIn(case, first)
+    def test_why_is_natural_prose_and_installs_only_after_choice(self):
+        self.assertIn('Nothing gets installed until they pick one', self.text)
+        self.assertIn('one flowing paragraph', self.text)
+        self.assertIn('No numbered parts, no fixed headings', self.text)
+        self.assertIn('5–10', self.text)
 
     def test_the_board_is_the_delivery_and_the_reply_is_free(self):
         reply = self.text[self.text.index('The board (`index.html`) is the real deliverable'):]
-        for words in ('`opened: yes|no`', 'full path', 'worth looking at first', 'drawing them into the board rather than replacing it', '「复制安装指令」 / "Copy install command"'):
+        for words in ('`opened: yes|no`', 'full path', 'worth looking at first', 'drawing them into the board rather than replacing it', '复制给 Agent / Copy for Agent'):
             self.assertIn(words, reply)
         for gone in ('3–5 lines', 'First line, in bold', 'a few words each'):
             self.assertNotIn(gone, reply)
@@ -398,10 +395,9 @@ class TestBuildPickSkillBoard(unittest.TestCase):
             page = read(html_path)
             # Warm-paper unified tokens & brand
             self.assertIn('--bg:#faf9f5', page)
-            self.assertIn('/pick-skill 推荐看板', page)
-            # Rejected warning rendered
-            self.assertIn('Superdesign', page)
-            self.assertIn('实测偏原型草稿，不建议装。', page)
+            self.assertIn('设计 Skill 选品', page)
+            # No noisy excluded warning section on the board
+            self.assertNotIn('class="rej"', page)
             # Hydrated metadata & media modes
             self.assertIn('Tier S', page)
             self.assertIn('★ 19.8k', page)
@@ -410,7 +406,7 @@ class TestBuildPickSkillBoard(unittest.TestCase):
             self.assertIn('sync-btn', page)
             self.assertIn('compare-a.jpg', page)
             self.assertIn('点出两条线单位不同', page)
-            self.assertIn('暂无装前/装后可视化对比素材', page)
+            self.assertIn('暂无装前/装后截图', page)
             # Short fallback link (slugs only, no long text query)
             self.assertIn('https://stringers.io/skills/?pick=oil-ui,gsap-skills,generate-icons,speaker,plain-skill', page)
 
@@ -446,7 +442,7 @@ class TestBuildPickSkillBoard(unittest.TestCase):
             )
             page = read(res.stdout.strip().splitlines()[0])
             self.assertIn('lang="en"', page)
-            self.assertIn('Copy install command', page)
+            self.assertIn('Copy for Agent', page)
             self.assertNotIn('<script>alert(1)</script>', page)
             self.assertIn('&lt;script&gt;alert(1)&lt;/script&gt;', page)
 

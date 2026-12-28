@@ -1,15 +1,13 @@
 #!/usr/bin/env python3
-"""Build a self-contained offline design-Skill shortlist board (Stringers warm-paper editorial style).
+"""Build a clean, self-contained /pick-skill shortlist board matching waves-report.py's calm warm-paper aesthetic.
 
-    python3 build-pick-skill-board.py /tmp/stringers-pick-skill/board.json
+    python3 build-pick-skill-board.py /tmp/stringers-pick-skill/board.json [--no-open]
     python3 build-pick-skill-board.py /tmp/stringers-pick-skill/board.json -o /tmp/stringers-pick-skill/board
 
-Reads a board manifest (`board.json`) describing 1-12 shortlisted Skills (plus optional
-`rejected` excluded Skills that the user asked about). Every slug is validated against
-Stringers' tested library (`skills-cards.tar.gz`), and factual metadata (tier, stars,
-license, flags, stack, repo, install command) plus real with/without comparison media
-(screenshots, 60fps videos, angle notes) are hydrated automatically from Stringers data.
-Zero external Python dependencies; opens directly via `file://` in any browser.
+Validates every slug against Stringers' tested library (`skills-cards.tar.gz`), hydrates real
+metadata (tier, stars, license, stack, flags, repo, install line) and with/without comparisons
+(screenshots, 60fps videos, angle captions), writes a single HTML file, and opens it on desktop
+(off with --no-open, STRINGERS_NO_OPEN=1, or CI).
 """
 import argparse
 import hashlib
@@ -23,131 +21,82 @@ import subprocess
 import sys
 import tarfile
 import time
-import urllib.error
 import urllib.parse
 import urllib.request
 
 BASE = 'https://stringers.io'
 SKILLS_BASE = BASE + '/skills/'
 CACHE_TTL = 24 * 3600
-MAX_OPTIONS = 12
+MAX_PICKS = 12
 
 STRINGS = {
     'zh': {
         'html_lang': 'zh-CN',
-        'page_title': '/pick-skill 推荐看板 · Stringers',
-        'brand_sub': '/pick-skill 推荐看板',
-        'heading': '挑一个适合这个项目的设计 Skill',
-        'subtitle_tpl': '{project} · 从 {total} 个同题实测开源设计 Skill 中筛出 {count} 个最值得试的方案，看清装前装后差距再决定装哪一个',
-        'subtitle_no_proj': '从 {total} 个同题实测开源设计 Skill 中筛出 {count} 个最值得试的方案，看清装前装后差距再决定装哪一个',
-        'summary_kicker': '本次选品结论',
-        'rejected_kicker': '已排雷 · 实测不建议装',
-        'rejected_heading_one': '先说结论：这个热门 Skill 实测后不推荐安装',
-        'rejected_heading': '先说结论：这几个热门 Skill 实测后不推荐安装',
-        'rejected_sub': '以下 Skill 在同题对比实测中未达到推荐门槛，已移入排除名单；下方为你筛出了真正适合当前项目的替代方案。',
-        'recommended': '推荐先装',
+        'brand_sub': '设计 Skill 选品',
+        'browse_all': '逛全部 {total} 个',
+        'heading': '设计 Skill 精选',
+        'meta_count': '从 {total} 个同题实测 Skill 中精选 {count} 个',
+        'meta_matched': '从 {total} 个实测 Skill 中命中 {matched} 个 · 精选 {count} 个',
+        'summary_title': '怎么选',
+        'first_pick': '建议先装',
         'gpu60': '60fps 实录',
-        'stage_label': '同题实测 · 装前 vs 装后',
         'with_skill': '装上 Skill',
         'without_skill': '未用 Skill',
         'joined_label': '同屏对照实测',
-        'sync_play': '同步播放对比',
-        'sync_pause': '暂停对比',
-        'sync_replay': '重新同步播放',
-        'zoom_hint': '点击图片放大对比',
-        'angle_brief': '实测题目',
-        'angle_with': '装上后',
-        'angle_without': '未装时',
-        'angle_diff': '怎么看差距',
-        'angle_note': '测试口径',
-        'no_media_note': '该 Skill 暂无装前/装后可视化对比素材，以下结论基于实测评测卡整理。',
-        'spec_heading': '规格与触发条件',
-        'stack_label': '适用栈',
-        'license_label': '协议',
-        'flags_label': '使用注意',
-        'flags_none': '无特殊门槛（开源免费、无需额外 API）',
-        'install_label': '安装参考',
-        'pitfall_heading': '结合你项目的避坑提醒',
-        'reasons_heading': '为什么适合你的项目',
-        'view_card': '查看官网完整评测 →',
-        'view_repo': 'GitHub 仓库 →',
-        'copy_btn': '复制安装指令',
-        'copied_btn': '已复制，粘给 Agent 就行',
-        'toast_tpl': '已复制 #{n} {name} 的安装指令，粘给你的 Agent 即可按项目安装并试跑验证',
+        'sync_play': '同步播放',
+        'sync_pause': '暂停',
+        'why_title': '为什么值得试',
+        'review_btn': '评测页',
+        'copy_btn': '复制给 Agent',
+        'copied_btn': '已复制',
+        'toast_tpl': '已复制，直接粘贴给你的 Agent 安装并试跑 {name}',
         'prompt_fallback': '浏览器没让复制，请手动复制这句话：',
-        'default_cmd_tpl': '安装 #{n} {name}（slug: {slug}）到当前项目，装完后先拿项目里最核心的一块做一次最小验证看实际效果。',
-        'more_heading': '想自己逛逛全部实测 Skill？',
-        'more_desc': '这里展示的是结合你当前项目筛出的精选；也可以去 Stringers 官网查看本次候选的线上对比页，或按分类自由检索全部 {total} 个实测 Skill。',
-        'more_btn_pick': '在官网打开这 {count} 个候选 →',
-        'more_btn_all': '逛全部 {total} 个实测 Skill →',
-        'default_footnote': '以上仅为只读选品对比，当前项目尚未安装任何 Skill 或改动代码；你选定后再按项目级安装，并顺手用项目里的真实页面做一次最小验证，不顺手可随时卸载。',
+        'default_cmd_tpl': '把 #{n} {name}（slug: {slug}）装到当前项目里，装完后先拿项目里一小块真实页面试跑一下看效果。',
+        'no_media': '暂无装前/装后截图，结论来自 Stringers 同题实测评测卡。',
+        'foot': '以上为只读选品，当前项目尚未安装任何 Skill 或改动代码。选定后只按项目级安装，试完不顺手随时可删。',
         'gallery_base': 'https://stringers.io/skills/',
         'close': '关闭',
         'prev': '上一张',
         'next': '下一张',
-        'img_broken': '对比素材未能加载',
+        'img_broken': '图片未加载',
     },
     'en': {
         'html_lang': 'en',
-        'page_title': '/pick-skill Shortlist Board · Stringers',
-        'brand_sub': '/pick-skill shortlist',
-        'heading': 'Pick a tested design Skill',
-        'subtitle_tpl': '{project} · {count} strong candidates shortlisted from {total} open-source design Skills tested with and without on the same brief — inspect the real diff before installing',
-        'subtitle_no_proj': '{count} strong candidates shortlisted from {total} open-source design Skills tested with and without on the same brief — inspect the real diff before installing',
-        'summary_kicker': 'Takeaway',
-        'rejected_kicker': 'Tested & Excluded',
-        'rejected_heading_one': 'Heads-up: this Skill was tested and is not recommended',
-        'rejected_heading': 'Heads-up: these Skills were tested and are not recommended',
-        'rejected_sub': 'The following popular Skills fell short in side-by-side testing and sit on the excluded list. Better-fitting alternatives for your project are shortlisted below.',
-        'recommended': 'Install first',
-        'gpu60': '60fps capture',
-        'stage_label': 'Same-brief test · With vs. Without',
+        'brand_sub': 'Design Skill Shortlist',
+        'browse_all': 'All {total} Skills',
+        'heading': 'Design Skills worth trying',
+        'meta_count': '{count} shortlisted from {total} tested on the same brief',
+        'meta_matched': '{matched} matched out of {total} tested · {count} shortlisted',
+        'summary_title': 'How to pick',
+        'first_pick': 'Start here',
+        'gpu60': '60fps',
         'with_skill': 'With Skill',
         'without_skill': 'Without Skill',
         'joined_label': 'Side-by-side capture',
         'sync_play': 'Play in sync',
         'sync_pause': 'Pause',
-        'sync_replay': 'Replay in sync',
-        'zoom_hint': 'Click image to inspect closely',
-        'angle_brief': 'Test brief',
-        'angle_with': 'With Skill',
-        'angle_without': 'Without',
-        'angle_diff': 'What to compare',
-        'angle_note': 'Test notes',
-        'no_media_note': 'No visual with/without media capture is published for this Skill yet; the verdict is grounded in its test card.',
-        'spec_heading': 'Specs & requirements',
-        'stack_label': 'Stack',
-        'license_label': 'License',
-        'flags_label': 'Heads-up',
-        'flags_none': 'No special requirements (open-source, no paid API)',
-        'install_label': 'Install line',
-        'pitfall_heading': 'Pitfalls for your project',
-        'reasons_heading': 'Why this fits your project',
-        'view_card': 'Full Stringers review →',
-        'view_repo': 'GitHub repo →',
-        'copy_btn': 'Copy install command',
-        'copied_btn': 'Copied — paste back to your Agent',
-        'toast_tpl': 'Copied install instruction for #{n} {name} — paste back to your Agent to install and run a quick check',
+        'why_title': 'Why it is worth a look',
+        'review_btn': 'Review',
+        'copy_btn': 'Copy for Agent',
+        'copied_btn': 'Copied',
+        'toast_tpl': 'Copied — paste back to your Agent to install and try {name}',
         'prompt_fallback': 'Clipboard unavailable. Copy this line manually:',
-        'default_cmd_tpl': 'Install #{n} {name} (slug: {slug}) into this project, then run one small real check on our main screen/page to verify it helps.',
-        'more_heading': 'Want to browse the full tested library?',
-        'more_desc': 'Above are the top matches for your current project. You can also open this shortlist on stringers.io or browse all {total} tested open-source design Skills.',
-        'more_btn_pick': 'Open these {count} on stringers.io →',
-        'more_btn_all': 'Browse all {total} tested Skills →',
-        'default_footnote': 'Read-only shortlist — nothing has been installed and no project file changed yet. Once you pick one, your Agent installs it into this project and verifies it on one real slice.',
+        'default_cmd_tpl': 'Install #{n} {name} (slug: {slug}) into this project, then try it on one small real slice to see how it holds up.',
+        'no_media': 'No visual diff capture published yet; grounded in the Stringers test card.',
+        'foot': 'Read-only shortlist — nothing is installed and no project file changed yet. Only the one you pick gets installed into this project.',
         'gallery_base': 'https://stringers.io/en/skills/',
         'close': 'Close',
-        'prev': 'Previous',
+        'prev': 'Prev',
         'next': 'Next',
-        'img_broken': 'Media failed to load',
+        'img_broken': 'Image unavailable',
     },
 }
 
 BRAND_SVG = (
-    '<svg width="26" height="26" viewBox="0 0 200 200" stroke="none" aria-hidden="true">'
+    '<svg class="logo" viewBox="0 0 200 200" aria-hidden="true">'
     '<rect width="200" height="200" rx="45" fill="#0A0A0B"/>'
     '<g transform="translate(89.93,146.1) scale(1.12)">'
-    '<path d="M1.15 1.44Q-9.19 1.44 -15.85 -1.36Q-22.51 -4.15 -25.91 -9.05Q-29.3 -13.94 '
+    '<path fill="#fff" d="M1.15 1.44Q-9.19 1.44 -15.85 -1.36Q-22.51 -4.15 -25.91 -9.05Q-29.3 -13.94 '
     '-29.78 -20.26L-11.52 -20.9Q-10.7 -16.3 -7.79 -13.81Q-4.87 -11.33 1.22 -11.33Q6.05 -11.33 '
     '8.58 -12.92Q11.11 -14.52 11.11 -17.76Q11.11 -19.78 10.15 -21.1Q9.19 -22.42 6.44 -23.42'
     'Q3.7 -24.43 -1.63 -25.34Q-11.74 -27.1 -17.46 -29.54Q-23.18 -31.99 -25.51 -35.77'
@@ -156,174 +105,158 @@ BRAND_SVG = (
     'Q11.62 -45.91 10.38 -48.19Q9.14 -50.47 6.74 -51.73Q4.34 -52.99 0.58 -52.99Q-4.18 -52.99 '
     '-6.73 -51.04Q-9.29 -49.08 -9.29 -45.79Q-9.29 -43.46 -8.24 -41.95Q-7.2 -40.44 -4.63 -39.5'
     'Q-2.06 -38.57 2.3 -37.9Q12.46 -36.48 18.46 -33.94Q24.46 -31.39 27.06 -27.49Q29.66 -23.59 '
-    '29.66 -18.05Q29.66 -8.64 22.02 -3.6Q14.38 1.44 1.15 1.44Z" fill="#fff"/>'
+    '29.66 -18.05Q29.66 -8.64 22.02 -3.6Q14.38 1.44 1.15 1.44Z"/>'
     '<circle cx="34.76" cy="-70.76" r="13" fill="#12B76A"/></g></svg>'
 )
 
-BOARD_CSS = r"""
+CSS = r"""
 :root{
   color-scheme:light;
-  --bg:#faf9f5;--card:#ffffff;--ink:#121211;--ink2:#4a4945;--ink3:#74726b;--line:#e7e4dc;--line2:#efede6;--soft:#f2f0e8;
-  --up:#0d7a53;--up-soft:rgba(13,122,83,.09);--warn:#b45309;--warn-soft:rgba(180,83,9,.09);--warn-line:rgba(180,83,9,.28);
-  --sans:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Inter","Segoe UI","PingFang SC","Hiragino Sans GB","Noto Sans CJK SC","Noto Sans SC",sans-serif;
+  --bg:#faf9f5;--card:#ffffff;--panel:#f7f5ef;--ink:#121211;--ink2:#4a4945;--ink3:#84827b;--body:#353430;
+  --line:#e5e2d9;--line-hi:#bfbaad;--pri:#121211;--pri-hi:#33322e;
+  --up:#0d7a53;--up-bg:rgba(13,122,83,.09);--mint:#f0f6f1;
+  --warn:#9a4c0b;--warn-bg:#fbf5ec;
+  --sh:0 1px 2px rgba(18,18,17,.04),0 10px 26px -18px rgba(18,18,17,.2);
+  --sans:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Inter","Segoe UI","PingFang SC","Hiragino Sans GB","Noto Sans CJK SC","Source Han Sans SC",sans-serif;
   --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
-  --ease:cubic-bezier(.2,.7,.2,1);
+  --ease:cubic-bezier(.2,.7,.2,1);--top:56px;--w:900px;--pad:32px;
 }
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%;overflow-x:clip}
+html,body{background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;overflow-x:clip;-webkit-text-size-adjust:100%}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
 a{color:inherit;text-decoration:none}
-button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;text-align:inherit;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-svg{display:block;flex:none;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
-:focus-visible{outline:2px solid var(--up);outline-offset:3px}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;-webkit-tap-highlight-color:transparent}
+svg{width:14px;height:14px;flex:none;display:block;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+[hidden]{display:none!important}:focus-visible{outline:2px solid var(--up);outline-offset:2px}
 
-.wrap{width:min(100% - 56px,1160px);max-width:1160px;margin:0 auto;padding:20px 0 88px}
-.brand{display:flex;align-items:center;gap:8px;min-height:40px;font-size:13px;color:var(--ink2);white-space:nowrap}
-.brand a{display:flex;align-items:center;gap:8px;color:var(--ink)}
-.brand b{font-weight:600}.brand em{font-style:normal;color:var(--ink3)}
+/* Sticky top bar matching waves-report.py & early-birds-report.py */
+.top{position:sticky;top:0;z-index:80;background:rgba(250,249,245,.96);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.top>div,.wrap{max-width:calc(var(--w) + 64px);margin:0 auto;padding-left:32px;padding-right:32px}
+.top>div{height:calc(var(--top) - 1px);display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{min-width:0;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;white-space:nowrap}
+.logo{width:26px;height:26px;stroke:none}
+.brand em{font-style:normal;color:var(--ink3);font-weight:400}
+.brand span{font-weight:500;color:var(--ink2)}
+.hbtn{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 13px;border-radius:999px;background:rgba(255,255,255,.86);box-shadow:inset 0 0 0 1px var(--line);font-size:12.5px;font-weight:600;color:var(--ink2);white-space:nowrap;transition:box-shadow .18s,color .18s}
+.hbtn:hover{box-shadow:inset 0 0 0 1px var(--line-hi);color:var(--ink)}
+.hbtn svg{width:11px;height:11px;color:var(--ink3)}
 
-.hd{padding:40px 0 32px}
-.hd h1{font-size:40px;line-height:1.18;font-weight:700;letter-spacing:-.03em;text-wrap:balance}
-.hd .sub{margin-top:12px;font-size:15px;line-height:1.7;color:var(--ink2);max-width:820px;text-wrap:pretty}
-.hd-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
-.hd-tag{padding:3px 10px;border-radius:999px;background:#fff;box-shadow:inset 0 0 0 1px var(--line);font-size:12.5px;font-weight:500;color:var(--ink2)}
-.sum-card{margin-top:22px;padding:18px 22px;border-radius:16px;background:var(--card);border:1px solid var(--line);box-shadow:0 1px 2px rgba(18,18,17,.03),0 10px 28px -20px rgba(18,18,17,.14)}
-.sum-k{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:650;color:var(--up);letter-spacing:.01em}
-.sum-k i{width:6px;height:6px;border-radius:50%;background:var(--up)}
-.sum-card p{margin-top:6px;font-size:15px;line-height:1.7;color:var(--ink);text-wrap:pretty}
+.wrap{padding-top:36px;padding-bottom:64px}
+.hd h1{font-size:32px;line-height:1.28;font-weight:750;letter-spacing:-.02em;text-wrap:balance}
+.hd-meta{display:flex;flex-wrap:wrap;margin-top:6px;font-size:13.5px;line-height:1.6;color:var(--ink3);font-variant-numeric:tabular-nums}
+.hd-meta span:not(:last-child)::after{content:"·";margin:0 8px}
 
-/* Optional excluded / rejected warning strip */
-.rej{margin-bottom:36px;padding:22px 26px;border-radius:18px;background:#fffaf3;border:1px solid var(--warn-line)}
-.rej-k{display:inline-block;padding:2px 8px;border-radius:4px;background:var(--warn-soft);color:var(--warn);font-size:12px;font-weight:650}
-.rej h2{margin-top:10px;font-size:19px;line-height:1.35;font-weight:700;letter-spacing:-.015em;color:var(--ink)}
-.rej .rej-sub{margin-top:4px;font-size:13.5px;line-height:1.6;color:var(--ink2)}
-.rej-list{display:grid;gap:12px;margin-top:16px}
-.rej-item{padding:14px 16px;border-radius:12px;background:#fff;border:1px solid var(--warn-line)}
-.rej-head{display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-size:14px;font-weight:700;color:var(--ink)}
-.rej-head code{font-family:var(--mono);font-size:12px;font-weight:500;color:var(--ink3);background:var(--soft);padding:1px 6px;border-radius:4px}
-.rej-head .rej-badge{padding:1px 7px;border-radius:4px;background:var(--warn-soft);color:var(--warn);font-size:11.5px;font-weight:600}
-.rej-item p{margin-top:6px;font-size:13.5px;line-height:1.65;color:var(--ink2);text-wrap:pretty}
+/* Single clean guide card (summary + quick jump pills) */
+.intro{margin-top:22px;padding:20px 24px 22px;border-radius:18px;background:var(--card);border:1px solid var(--line);box-shadow:var(--sh)}
+.intro h2{margin-bottom:8px;font-size:15px;line-height:1.45;font-weight:700}
+.intro p{font-size:14.5px;line-height:1.78;color:var(--body);text-wrap:pretty}
+.jump{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px}
+.jump a{display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:3px 12px;border-radius:999px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--line);font-size:12.5px;font-weight:600;transition:box-shadow .15s}
+.jump a:hover{box-shadow:inset 0 0 0 1px var(--line-hi)}
+.jump b{font-weight:700;color:var(--ink3);font-variant-numeric:tabular-nums}
 
-/* One-per-row editorial shortlist option */
-.set{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"top pick" "stage stage" "notes notes";column-gap:40px;align-items:end;padding:52px 0 58px;border-top:1px solid var(--line)}
-.top{grid-area:top;min-width:0}
-.k{display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px;min-height:22px;font-size:13px;line-height:22px;color:var(--ink3);font-variant-numeric:tabular-nums}
-.k b{font-weight:650;color:var(--ink)}
-.k .rec{padding:0 7px;border-radius:4px;box-shadow:inset 0 0 0 1px rgba(13,122,83,.42);background:var(--up-soft);color:var(--up);font-size:12px;line-height:20px;font-weight:600}
-.k .pill{padding:0 7px;border-radius:4px;background:var(--soft);color:var(--ink2);font-size:12px;line-height:20px;font-weight:550}
-.k .pill.tier-S{background:#121211;color:#fff}
-.k .pill.tier-A{background:rgba(13,122,83,.12);color:var(--up)}
-.k .pill.gpu{background:rgba(13,122,83,.08);color:var(--up);box-shadow:inset 0 0 0 1px rgba(13,122,83,.25)}
-.top h2{margin-top:10px;font-size:27px;line-height:35px;font-weight:700;letter-spacing:-.025em;text-wrap:balance}
-.top h2 code{margin-left:10px;font-family:var(--mono);font-size:13px;font-weight:500;color:var(--ink3);vertical-align:middle}
-.one{margin-top:6px;font-size:15.5px;line-height:1.65;color:var(--ink2);text-wrap:pretty;max-width:780px}
+/* Cards list */
+.cards{display:flex;flex-direction:column;gap:22px;margin-top:28px}
+.card{padding:var(--pad);border-radius:18px;background:var(--card);border:1px solid var(--line);box-shadow:var(--sh);scroll-margin-top:72px}
 
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 24px;border-radius:999px;font-size:14px;font-weight:600;white-space:nowrap;transition:background .18s,color .18s,box-shadow .18s,transform .18s}
-.btn svg{width:14px;height:14px}
-.btn:active{transform:scale(.98)}
-.pick{grid-area:pick;min-width:176px;background:var(--ink);color:#fff}
-.pick:hover{background:#2c2b29}
-.pick.copied,.pick.copied:hover{background:var(--up);color:#fff}
+.card-h{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.card-t{flex:1;min-width:0}
+.nm{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px}
+.nm .idx{font:650 13px/1 var(--mono);color:var(--ink3)}
+.nm h2{font-size:20px;line-height:1.35;font-weight:720;letter-spacing:-.015em}
+.nm .rec{padding:0 8px;border-radius:6px;background:var(--up-bg);color:var(--up);font-size:12px;line-height:22px;font-weight:650}
+.nm .warn-flag{padding:0 7px;border-radius:6px;background:var(--warn-bg);color:var(--warn);font-size:11.5px;line-height:22px;font-weight:600}
+.hook{margin-top:4px;font-size:14.5px;line-height:1.6;color:var(--ink2);text-wrap:pretty}
+.ms{display:flex;flex-wrap:wrap;gap:0 18px;margin-top:8px;font-size:12.5px;line-height:1.6;color:var(--ink3);font-variant-numeric:tabular-nums}
+.ms span{position:relative;white-space:nowrap}
+.ms span+span::before{content:"·";position:absolute;left:-18px;width:18px;text-align:center;color:var(--line-hi)}
+.ms b{font-weight:600;color:var(--ink2)}
 
-/* Same-brief visual comparison stage */
-.stage{grid-area:stage;margin-top:26px;background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:0 1px 2px rgba(18,18,17,.03),0 16px 38px -24px rgba(18,18,17,.16)}
-.stage-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 18px;border-bottom:1px solid var(--line2);background:#fcfbf8}
-.stage-title{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;color:var(--ink2)}
-.stage-title b{color:var(--ink)}
-.stage-act{display:flex;align-items:center;gap:8px}
-.sbtn{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;border-radius:999px;background:#fff;box-shadow:inset 0 0 0 1px var(--line);font-size:12px;font-weight:600;color:var(--ink);transition:background .15s,box-shadow .15s}
-.sbtn:hover{background:var(--soft);box-shadow:inset 0 0 0 1px rgba(18,18,17,.22)}
-.sbtn svg{width:12px;height:12px}
-.zoom-note{font-size:12px;color:var(--ink3)}
+.acts{flex:none;display:flex;gap:8px;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:36px;padding:0 15px;border-radius:999px;font-size:13px;font-weight:600;white-space:nowrap;transition:background .18s,color .18s,box-shadow .18s,transform .15s}
+.btn:active{transform:scale(.97)}
+.btn.line{background:var(--card);color:var(--ink2);box-shadow:inset 0 0 0 1px var(--line)}
+.btn.line:hover{box-shadow:inset 0 0 0 1px var(--line-hi);color:var(--ink)}
+.btn.line svg{width:11px;height:11px;color:var(--ink3)}
+.btn.copy{background:var(--pri);color:#fff}
+.btn.copy:hover{background:var(--pri-hi)}
+.btn.copy.done,.btn.copy.done:hover{background:var(--up);color:#fff}
 
-.pair{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:16px;background:var(--soft)}
+/* Clean frameless comparison media (zero nested box-in-box) */
+.media{margin-top:20px}
+.media-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px;font-size:12.5px;color:var(--ink3)}
+.media-top b{font-weight:600;color:var(--ink2)}
+.sbtn{display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 11px;border-radius:999px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--line);font-size:12px;font-weight:600;color:var(--ink);transition:box-shadow .15s}
+.sbtn:hover{box-shadow:inset 0 0 0 1px var(--line-hi)}
+.sbtn svg{width:11px;height:11px}
+
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .pair.single{grid-template-columns:1fr}
-.pane{min-width:0;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
-.pane-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 13px;border-bottom:1px solid var(--line2);font-size:12px;font-weight:650;color:var(--ink2)}
-.pane-hd .dot{display:inline-flex;align-items:center;gap:6px}
-.pane-hd .dot i{width:7px;height:7px;border-radius:50%;background:var(--ink3)}
-.pane.on .pane-hd{color:var(--up)}
-.pane.on .pane-hd .dot i{background:var(--up)}
-.pane-media{position:relative;background:#141413;aspect-ratio:16/10;overflow:hidden}
-.pane-media.portrait{aspect-ratio:9/14;max-height:460px;margin:0 auto;width:100%}
-.pane-media.img-btn{display:block;width:100%;cursor:zoom-in;padding:0}
-.pane-media img,.pane-media video{display:block;width:100%;height:100%;object-fit:cover;object-position:top center;background:#141413}
-.pane-media.joined-media{aspect-ratio:16/9}
-.pane-media.joined-media img,.pane-media.joined-media video{object-fit:contain;background:#141413}
-.pane-media.bad img{visibility:hidden}
-.pane-media.bad::after{content:attr(data-err);position:absolute;inset:0;display:grid;place-items:center;padding:16px;text-align:center;font-size:12.5px;color:#b8b5ad;background:#1c1b19}
-.pane-text{padding:16px 18px;font-size:13.5px;line-height:1.75;color:var(--ink);background:#fcfbf8;flex:1;text-wrap:pretty}
-.stage-empty{padding:22px 24px;font-size:13.5px;line-height:1.65;color:var(--ink3);background:#fcfbf8}
+.shot{position:relative;border-radius:12px;overflow:hidden;background:#161615;border:1px solid var(--line);aspect-ratio:16/10}
+.shot.portrait{aspect-ratio:9/14;max-height:420px;width:100%}
+.shot.joined{aspect-ratio:16/9}
+.shot.img-btn{display:block;width:100%;padding:0;cursor:zoom-in}
+.shot img,.shot video{display:block;width:100%;height:100%;object-fit:cover;object-position:top center}
+.shot.joined img,.shot.joined video{object-fit:contain}
+.shot.bad img{visibility:hidden}
+.shot.bad::after{content:attr(data-err);position:absolute;inset:0;display:grid;place-items:center;font-size:12px;color:#b8b5ad;background:#1c1b19}
+.chip{position:absolute;left:10px;top:10px;z-index:2;display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;background:rgba(18,18,17,.74);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:#fff;font-size:11.5px;font-weight:600;pointer-events:none}
+.chip i{width:6px;height:6px;border-radius:50%;background:#a8a59d}
+.chip.on{background:rgba(13,122,83,.88)}
+.chip.on i{background:#86efac}
 
-.angle{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px 22px;padding:14px 18px 16px;border-top:1px solid var(--line2);background:#fff}
-.angle-cell dt{font-size:11.5px;font-weight:600;color:var(--ink3);margin-bottom:2px}
-.angle-cell dd{font-size:13px;line-height:1.55;color:var(--ink2);text-wrap:pretty}
-.angle-cell.on dt{color:var(--up)}
-.angle-cell.full{grid-column:1/-1;padding-top:8px;border-top:1px dashed var(--line2);font-size:12px;color:var(--ink3)}
+.text-pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.text-pane{padding:14px 16px;border-radius:12px;background:var(--panel);border:1px solid var(--line);font-size:13.5px;line-height:1.7;color:var(--body)}
+.text-pane b{display:block;margin-bottom:6px;font-size:12px;color:var(--ink3)}
+.text-pane.on b{color:var(--up)}
 
-/* Editorial rationale & specs (38fr 62fr matching /ui-inspire) */
-.notes{grid-area:notes;display:grid;grid-template-columns:38fr 62fr;column-gap:52px;align-items:start;margin-top:28px}
-.nh{font-size:13px;line-height:20px;font-weight:500;color:var(--ink3)}
-.spec-col{display:grid;gap:18px}
-.spec-dl{display:grid;gap:10px;margin-top:10px}
-.spec-row{display:grid;grid-template-columns:68px minmax(0,1fr);gap:10px;font-size:13.5px;line-height:1.55;align-items:baseline}
-.spec-row dt{font-size:12.5px;color:var(--ink3)}
-.spec-row dd{color:var(--ink2);word-break:break-word}
-.spec-row dd .flag-pill{display:inline-block;margin:0 6px 4px 0;padding:1px 7px;border-radius:4px;background:var(--warn-soft);color:var(--warn);font-size:12px;font-weight:600}
-.spec-row dd .ok-pill{color:var(--up);font-weight:550}
-.install-code{margin-top:4px;padding:8px 10px;border-radius:8px;background:var(--soft);border:1px solid var(--line);font-family:var(--mono);font-size:11.5px;line-height:1.5;color:var(--ink);overflow-x:auto;white-space:pre-wrap;word-break:break-all}
+.cap{margin-top:9px;font-size:13px;line-height:1.6;color:var(--ink3);text-wrap:pretty}
+.cap b{font-weight:600;color:var(--ink2)}
+.no-media{margin-top:16px;padding:12px 16px;border-radius:10px;background:var(--panel);font-size:13px;color:var(--ink3)}
 
-.pitfall-box{padding:14px 16px;border-radius:12px;background:#fffaf3;border:1px solid var(--warn-line)}
-.pitfall-box .nh{color:var(--warn);font-weight:650}
-.pitfall-box p{margin-top:6px;font-size:13.5px;line-height:1.65;color:var(--ink2);text-wrap:pretty}
+/* Natural flowing recommendation block (matches waves-report.py .me) */
+.me{margin-top:20px;padding:18px 22px 20px;border-radius:14px;background:var(--mint)}
+.me h3{font-size:13.5px;line-height:1.5;font-weight:700;color:var(--up)}
+.me p{margin-top:8px;font-size:15px;line-height:1.85;color:var(--body);text-wrap:pretty}
+.me p+p{margin-top:10px}
 
-.links-row{display:flex;flex-wrap:wrap;gap:14px;padding-top:12px;border-top:1px solid var(--line);font-size:13px;font-weight:550}
-.links-row a{color:var(--up)}
-.links-row a:hover{text-decoration:underline}
-.links-row a.muted{color:var(--ink2)}
+.card-ft{margin-top:14px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--ink3)}
+.card-ft code{font-family:var(--mono);font-size:11.5px;color:var(--ink2);background:var(--panel);padding:2px 7px;border-radius:5px;word-break:break-all}
+.card-ft a{color:var(--ink3);white-space:nowrap}
+.card-ft a:hover{color:var(--ink);text-decoration:underline}
 
-.why{list-style:none;counter-reset:w;margin-top:12px;display:grid;gap:16px}
-.why li{counter-increment:w;position:relative;padding-left:28px;font-size:14.5px;line-height:1.72;color:var(--ink2);text-wrap:pretty}
-.why li::before{content:counter(w);position:absolute;left:0;top:1px;font-size:14px;line-height:23px;font-weight:600;color:var(--ink3);font-variant-numeric:tabular-nums}
-.why b{display:block;font-size:15.5px;line-height:24px;font-weight:650;color:var(--ink);margin-bottom:3px}
+.ft{margin-top:44px;padding-top:18px;border-top:1px solid var(--line);display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:12.5px;line-height:1.7;color:var(--ink3)}
+.ft a{color:var(--up);font-weight:550;white-space:nowrap}
+.ft a:hover{text-decoration:underline}
 
-/* Bottom browse-more card (matching /ui-inspire) */
-.more{margin-top:12px;padding:28px 32px;border-radius:20px;background:var(--soft);border:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap}
-.more-t{min-width:0;max-width:580px}
-.more-t h3{font-size:17px;line-height:1.4;font-weight:650;color:var(--ink)}
-.more-t p{margin-top:4px;font-size:14px;line-height:1.6;color:var(--ink2)}
-.more-act{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-.more-btn{height:40px;padding:0 18px;background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1px rgba(18,18,17,.14)}
-.more-btn:hover{background:var(--ink);color:#fff;box-shadow:none}
-.more-all{font-size:13.5px;font-weight:550;color:var(--ink2)}
-.more-all:hover{color:var(--ink);text-decoration:underline}
-
-.ft{margin-top:28px;padding-top:20px;border-top:1px solid var(--line);font-size:13px;line-height:1.7;color:var(--ink3)}
-
-/* Lightbox dialog for inspecting screenshots */
-dialog.lb{margin:auto;padding:0;border:0;width:min(1180px,calc(100vw - 32px));max-height:calc(100dvh - 32px);border-radius:20px;background:var(--card);color:var(--ink);box-shadow:0 32px 80px -24px rgba(0,0,0,.45);overflow:hidden}
+/* Lightbox */
+dialog.lb{margin:auto;padding:0;border:0;width:min(1160px,calc(100vw - 32px));max-height:calc(100dvh - 32px);border-radius:20px;background:var(--card);color:var(--ink);box-shadow:0 32px 80px -24px rgba(0,0,0,.45);overflow:hidden}
 dialog.lb::backdrop{background:rgba(18,18,17,.68);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 dialog.lb[open]{display:flex;flex-direction:column}
-.lb-hd{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 18px;border-bottom:1px solid var(--line);background:#fcfbf8}
-.lb-cap{font-size:13.5px;font-weight:650;color:var(--ink)}
-.lb-ctl{display:flex;align-items:center;gap:8px}
-.lb-body{padding:16px;overflow:auto;background:#141413;display:grid;place-items:center}
-.lb-body img{max-width:100%;max-height:calc(100dvh - 130px);object-fit:contain;border-radius:8px}
+.lb-hd{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--bg)}
+.lb-cap{font-size:13.5px;font-weight:650}
+.lb-ctl{display:flex;gap:8px}
+.lb-body{padding:14px;overflow:auto;background:#141413;display:grid;place-items:center}
+.lb-body img{max-width:100%;max-height:calc(100dvh - 120px);object-fit:contain;border-radius:8px}
 
-.toast{position:fixed;left:50%;bottom:28px;z-index:200;display:flex;align-items:center;gap:10px;width:max-content;max-width:calc(100vw - 32px);padding:9px 16px 9px 10px;border-radius:999px;background:rgba(18,18,17,.94);color:#fff;font-size:13px;font-weight:600;line-height:1.45;box-shadow:0 24px 60px -16px rgba(0,0,0,.55);transform:translate(-50%,24px) scale(.96);opacity:0;pointer-events:none;transition:transform .3s var(--ease),opacity .2s}
-.toast.on{transform:translate(-50%,0);opacity:1}
-.toast i{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#fff;color:var(--ink)}
+.toast{position:fixed;left:0;right:0;top:calc((var(--top) - 42px)/2);margin:0 auto;z-index:200;display:flex;align-items:center;gap:10px;width:max-content;max-width:calc(100vw - 32px);min-height:40px;padding:8px 16px 8px 10px;border-radius:999px;background:var(--pri);color:#fff;font-size:13px;font-weight:600;box-shadow:0 12px 28px -12px rgba(18,18,17,.45);transform:translateY(-10px) scale(.96);opacity:0;pointer-events:none;transition:transform .28s var(--ease),opacity .2s}
+.toast.on{transform:none;opacity:1}
+.toast i{flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#fff;color:var(--ink)}
 .toast svg{width:12px;height:12px}
 
-@media(max-width:900px){
-  .wrap{width:100%;padding:12px 18px 64px}
-  .hd{padding:24px 0 24px}.hd h1{font-size:28px}.hd .sub{font-size:14px}
-  .rej{padding:18px}
-  .set{grid-template-columns:1fr;grid-template-areas:"top" "stage" "notes" "pick";padding:36px 0 44px}
-  .top h2{font-size:22px;line-height:30px}
-  .pair{grid-template-columns:1fr;padding:12px;gap:12px}
-  .notes{grid-template-columns:1fr;row-gap:26px}
-  .pick{width:100%;margin-top:24px}
-  .more{padding:22px 20px}
+@media(max-width:860px){
+  .top>div,.wrap{padding-left:16px;padding-right:16px}
+  .wrap{padding-top:24px}
+}
+@media(max-width:640px){
+  :root{--top:52px;--pad:18px}
+  .hd h1{font-size:25px}
+  .card-h{flex-wrap:wrap;gap:12px}
+  .acts{width:100%}
+  .acts .btn{flex:1}
+  .pair,.text-pair{grid-template-columns:1fr}
+  .me{padding:15px 16px}
+  .me p{font-size:14.5px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 """
@@ -341,7 +274,7 @@ def fetch_cached(url, refresh=False, timeout=20):
     if not refresh and os.path.isfile(path) and (time.time() - os.path.getmtime(path)) < CACHE_TTL:
         with open(path, 'rb') as f:
             return f.read()
-    req = urllib.request.Request(url, headers={'User-Agent': 'stringers-pick-skill-board/1'})
+    req = urllib.request.Request(url, headers={'User-Agent': 'stringers-pick-skill-board/2'})
     with urllib.request.urlopen(req, timeout=timeout) as r:
         data = r.read()
     tmp = path + '.tmp'
@@ -375,18 +308,17 @@ def card_title(card, slug):
     return m.group(1).strip() if m else (first.lstrip('# ').strip() or slug)
 
 
-def card_section(card, heading):
-    m = re.search(r'^## %s\n(.*?)(?=^## |\Z)' % re.escape(heading), card, re.M | re.S)
-    if not m:
-        return []
-    out = []
-    for ln in m.group(1).splitlines():
-        s = ln.strip()
-        if s.startswith('- '):
-            out.append(s[2:].strip())
-        elif s:
-            out.append(s)
-    return out
+def card_license(card, row):
+    lic = str(row.get('license') or '').strip()
+    if lic:
+        return lic
+    m = re.search(r'License:\s*([^|\n]+)', card)
+    return m.group(1).strip() if m else ''
+
+
+def card_flags(card, row):
+    fl = str(row.get('flags') or '').strip()
+    return fl or card_line(card, 'Flags')
 
 
 def parse_excluded(text):
@@ -401,9 +333,7 @@ def parse_excluded(text):
         slug = m.group(1)
         name = re.sub(r'^#{2,3}\s+', '', first)
         name = re.sub(r'\s*\(`[^`]+`\).*$', '', name).strip() or slug
-        stars = ''
-        reason = ''
-        verdict = ''
+        stars, reason, verdict = '', '', ''
         for ln in block.splitlines()[1:]:
             s = ln.strip()
             ms = re.search(r'Stars:\s*([^|]+)', s)
@@ -416,30 +346,8 @@ def parse_excluded(text):
                     verdict = re.sub(r'^-\s*(?:实测定论|Verdict)[:：]\s*', '', s)
                 elif not reason:
                     reason = s[2:].strip()
-        entries[slug] = {
-            'slug': slug,
-            'name': name,
-            'stars': stars,
-            'reason': reason or verdict,
-            'verdict': verdict,
-            'raw': block.strip(),
-        }
+        entries[slug] = {'slug': slug, 'name': name, 'stars': stars, 'reason': reason or verdict}
     return entries
-
-
-def card_license(card, row):
-    lic = str(row.get('license') or '').strip()
-    if lic:
-        return lic
-    m = re.search(r'License:\s*([^|\n]+)', card)
-    return m.group(1).strip() if m else ''
-
-
-def card_flags(card, row):
-    fl = str(row.get('flags') or '').strip()
-    if fl:
-        return fl
-    return card_line(card, 'Flags')
 
 
 def load_skills_library(tar_path=None, refresh=False):
@@ -447,7 +355,6 @@ def load_skills_library(tar_path=None, refresh=False):
         with open(tar_path, 'rb') as f:
             raw = f.read()
     else:
-        # Share cache with stringers.py when available
         shared = os.path.join(cache_dir(), 'skills_data_skills-cards.tar.gz')
         if not refresh and os.path.isfile(shared) and (time.time() - os.path.getmtime(shared)) < CACHE_TTL:
             with open(shared, 'rb') as f:
@@ -469,11 +376,8 @@ def load_skills_library(tar_path=None, refresh=False):
         row['flags'] = card_flags(card, row)
         row['repo'] = card_line(card, 'Repo')
         row['install'] = card_line(card, 'Install')
-        row['best_for'] = card_section(card, 'Best for')
-        row['avoid'] = card_section(card, 'Avoid')
         by_slug[slug] = row
-    excluded = parse_excluded(files.get('excluded.md', ''))
-    return by_slug, excluded
+    return by_slug, parse_excluded(files.get('excluded.md', ''))
 
 
 def load_pairs_catalog(lang='zh', pairs_path=None, refresh=False, no_media=False):
@@ -487,13 +391,10 @@ def load_pairs_catalog(lang='zh', pairs_path=None, refresh=False, no_media=False
         page_url = BASE + ('/en/skills/' if lang == 'en' else '/skills/')
         page_html = fetch_cached(page_url, refresh=refresh, timeout=15).decode('utf-8', 'replace')
         tag = 'en' if lang == 'en' else 'zh'
-        m = re.search(rf'catalog-{tag}\.[0-9a-f]+\.js', page_html)
-        if not m:
-            m = re.search(r'catalog-zh\.[0-9a-f]+\.js', page_html)
+        m = re.search(rf'catalog-{tag}\.[0-9a-f]+\.js', page_html) or re.search(r'catalog-zh\.[0-9a-f]+\.js', page_html)
         if not m:
             return {}
-        js_url = f'{BASE}/skills/data/{m.group(0)}'
-        js = fetch_cached(js_url, refresh=refresh, timeout=20).decode('utf-8', 'replace')
+        js = fetch_cached(f'{BASE}/skills/data/{m.group(0)}', refresh=refresh, timeout=20).decode('utf-8', 'replace')
         idx = js.find('const PAIRS=')
         if idx < 0:
             return {}
@@ -507,8 +408,6 @@ def resolve_media_url(val):
     if not isinstance(val, str):
         return ''
     s = val.strip()
-    if not s:
-        return ''
     if s.startswith(('http://', 'https://', 'data:')):
         return s
     if s.startswith(('/', './')):
@@ -517,47 +416,53 @@ def resolve_media_url(val):
 
 
 def fmt_stars(val):
-    s = str(val or '').strip()
-    if not s:
-        return ''
-    if s.endswith('k') or s.endswith('K') or '★' in s:
-        return s.replace('★', '').strip()
+    s = str(val or '').strip().replace('★', '').strip()
+    if not s or s.lower().endswith('k'):
+        return s
     try:
         n = int(s)
-        if n >= 1000:
-            return f'{n / 1000:.1f}k'
-        return str(n)
+        return f'{n / 1000:.1f}k' if n >= 1000 else str(n)
     except ValueError:
         return s
 
 
-def normalize_reasons(raw):
-    out = []
-    if isinstance(raw, str) and raw.strip():
-        out.append({'title': '', 'body': raw.strip()})
-        return out
-    if not isinstance(raw, list):
-        return out
-    for item in raw:
-        if isinstance(item, dict):
-            title = str(item.get('title') or item.get('heading') or '').strip()
-            body = str(item.get('body') or item.get('detail') or item.get('text') or '').strip()
-            if title or body:
-                out.append({'title': title, 'body': body})
-        elif isinstance(item, str) and item.strip():
-            s = item.strip()
-            m = re.match(r'^([^：:]{2,36})[：:]\s*(.+)$', s)
-            if m:
-                out.append({'title': m.group(1).strip(), 'body': m.group(2).strip()})
-            else:
-                out.append({'title': '', 'body': s})
-    return out
+def why_paragraphs(opt, row):
+    """Turn natural `why` prose (or legacy `reasons`/`pitfall` fields) into clean paragraphs."""
+    why = opt.get('why')
+    if isinstance(why, str) and why.strip():
+        paras = [p.strip() for p in re.split(r'\n\s*\n', why.strip()) if p.strip()]
+    elif isinstance(why, list):
+        paras = []
+        for item in why:
+            if isinstance(item, dict):
+                t, b = str(item.get('title') or '').strip(), str(item.get('body') or item.get('text') or '').strip()
+                paras.append(f'{t}：{b}' if (t and b) else (t or b))
+            elif isinstance(item, str) and item.strip():
+                paras.append(item.strip())
+    else:
+        paras = []
+        raw = opt.get('reasons')
+        if isinstance(raw, list):
+            for item in raw:
+                if isinstance(item, dict):
+                    t, b = str(item.get('title') or '').strip(), str(item.get('body') or item.get('text') or '').strip()
+                    paras.append(f'{t}：{b}' if (t and b) else (t or b))
+                elif isinstance(item, str) and item.strip():
+                    paras.append(item.strip())
+        elif isinstance(opt.get('reason'), str) and opt['reason'].strip():
+            paras.append(opt['reason'].strip())
+    pitfall = str(opt.get('pitfall') or opt.get('avoid') or '').strip()
+    if pitfall and not any(pitfall in p for p in paras):
+        paras.append(pitfall)
+    if not paras and row.get('summary'):
+        paras.append(str(row['summary']).strip())
+    return paras
 
 
-def render_stage(idx, slug, name, pair, S):
+def render_media(idx, name, pair, S):
     esc = html_mod.escape
     if not isinstance(pair, dict) or not pair:
-        return f'<div class="stage"><div class="stage-empty">{esc(S["no_media_note"])}</div></div>'
+        return f'<div class="no-media">{esc(S["no_media"])}</div>'
 
     variant = str(pair.get('variant') or '').upper()
     fmt = str(pair.get('format') or '').lower()
@@ -572,108 +477,82 @@ def render_stage(idx, slug, name, pair, S):
     on_img = resolve_media_url(pair.get('on')) or resolve_media_url(pair.get('onOrig'))
     off_img = resolve_media_url(pair.get('off')) or resolve_media_url(pair.get('offOrig'))
     joined = resolve_media_url(pair.get('joined'))
-
     portrait_cls = ' portrait' if shape == 'portrait' else ''
-    header_act = ''
-    body_html = ''
+
+    top_right = ''
+    grid_html = ''
 
     if variant == 'JOIN' and joined:
         if fmt == 'vid' or joined.lower().endswith(('.mp4', '.webm')):
-            body_html = (
-                '<div class="pair single">'
-                '<div class="pane on">'
-                f'<div class="pane-hd"><span class="dot"><i></i>{esc(S["joined_label"])}</span></div>'
-                f'<div class="pane-media joined-media"><video src="{esc(joined)}" controls playsinline muted loop preload="metadata"></video></div>'
+            grid_html = (
+                '<div class="pair single"><div class="shot joined">'
+                f'<span class="chip on"><i></i>{esc(S["joined_label"])}</span>'
+                f'<video src="{esc(joined)}" controls playsinline muted loop preload="metadata"></video>'
                 '</div></div>'
             )
         else:
-            header_act = f'<span class="zoom-note">{esc(S["zoom_hint"])}</span>'
-            body_html = (
+            grid_html = (
                 '<div class="pair single">'
-                '<div class="pane on">'
-                f'<div class="pane-hd"><span class="dot"><i></i>{esc(S["joined_label"])}</span></div>'
-                f'<button type="button" class="pane-media joined-media img-btn" data-lb-group="g-{idx}" data-lb-idx="0" data-lb-src="{esc(joined)}" data-lb-cap="{esc(name + " · " + S["joined_label"])}" data-err="{esc(S["img_broken"])}">'
+                f'<button type="button" class="shot joined img-btn" data-lb-group="g-{idx}" data-lb-idx="0" data-lb-src="{esc(joined)}" data-lb-cap="{esc(name + " · " + S["joined_label"])}" data-err="{esc(S["img_broken"])}">'
+                f'<span class="chip on"><i></i>{esc(S["joined_label"])}</span>'
                 f'<img src="{esc(joined)}" alt="{esc(name)}" loading="lazy" decoding="async">'
-                '</button></div></div>'
+                '</button></div>'
             )
     elif fmt == 'text' and isinstance(pair.get('on'), str) and isinstance(pair.get('off'), str):
-        body_html = (
-            '<div class="pair">'
-            '<div class="pane on">'
-            f'<div class="pane-hd"><span class="dot"><i></i>{esc(lbl_on)}</span></div>'
-            f'<div class="pane-text">{esc(pair["on"])}</div>'
+        grid_html = (
+            '<div class="text-pair">'
+            f'<div class="text-pane on"><b>{esc(lbl_on)}</b>{esc(pair["on"])}</div>'
+            f'<div class="text-pane"><b>{esc(lbl_off)}</b>{esc(pair["off"])}</div>'
             '</div>'
-            '<div class="pane off">'
-            f'<div class="pane-hd"><span class="dot"><i></i>{esc(lbl_off)}</span></div>'
-            f'<div class="pane-text">{esc(pair["off"])}</div>'
-            '</div></div>'
         )
     elif on_clip and off_clip:
-        header_act = (
+        top_right = (
             f'<button type="button" class="sbtn sync-btn" data-sync="sync-{idx}" data-state="paused">'
             '<svg viewBox="0 0 16 16" aria-hidden="true"><polygon points="4,2.5 13,8 4,13.5" fill="currentColor" stroke="none"/></svg>'
             f'<span>{esc(S["sync_play"])}</span></button>'
         )
         p_on = f' poster="{esc(on_img)}"' if on_img else ''
         p_off = f' poster="{esc(off_img)}"' if off_img else ''
-        body_html = (
+        grid_html = (
             f'<div class="pair" data-sync-group="sync-{idx}">'
-            '<div class="pane on">'
-            f'<div class="pane-hd"><span class="dot"><i></i>{esc(lbl_on)}</span></div>'
-            f'<div class="pane-media{portrait_cls}"><video src="{esc(on_clip)}"{p_on} controls playsinline muted loop preload="metadata"></video></div>'
+            f'<div class="shot{portrait_cls}"><span class="chip on"><i></i>{esc(lbl_on)}</span>'
+            f'<video src="{esc(on_clip)}"{p_on} controls playsinline muted loop preload="metadata"></video></div>'
+            f'<div class="shot{portrait_cls}"><span class="chip"><i></i>{esc(lbl_off)}</span>'
+            f'<video src="{esc(off_clip)}"{p_off} controls playsinline muted loop preload="metadata"></video></div>'
             '</div>'
-            '<div class="pane off">'
-            f'<div class="pane-hd"><span class="dot"><i></i>{esc(lbl_off)}</span></div>'
-            f'<div class="pane-media{portrait_cls}"><video src="{esc(off_clip)}"{p_off} controls playsinline muted loop preload="metadata"></video></div>'
-            '</div></div>'
         )
     elif on_img and off_img:
-        header_act = f'<span class="zoom-note">{esc(S["zoom_hint"])}</span>'
-        body_html = (
+        grid_html = (
             '<div class="pair">'
-            '<div class="pane on">'
-            f'<div class="pane-hd"><span class="dot"><i></i>{esc(lbl_on)}</span></div>'
-            f'<button type="button" class="pane-media{portrait_cls} img-btn" data-lb-group="g-{idx}" data-lb-idx="0" data-lb-src="{esc(on_img)}" data-lb-cap="{esc(name + " · " + lbl_on)}" data-err="{esc(S["img_broken"])}">'
-            f'<img src="{esc(on_img)}" alt="{esc(name + " - " + lbl_on)}" loading="lazy" decoding="async">'
-            '</button></div>'
-            '<div class="pane off">'
-            f'<div class="pane-hd"><span class="dot"><i></i>{esc(lbl_off)}</span></div>'
-            f'<button type="button" class="pane-media{portrait_cls} img-btn" data-lb-group="g-{idx}" data-lb-idx="1" data-lb-src="{esc(off_img)}" data-lb-cap="{esc(name + " · " + lbl_off)}" data-err="{esc(S["img_broken"])}">'
-            f'<img src="{esc(off_img)}" alt="{esc(name + " - " + lbl_off)}" loading="lazy" decoding="async">'
-            '</button></div></div>'
+            f'<button type="button" class="shot{portrait_cls} img-btn" data-lb-group="g-{idx}" data-lb-idx="0" data-lb-src="{esc(on_img)}" data-lb-cap="{esc(name + " · " + lbl_on)}" data-err="{esc(S["img_broken"])}">'
+            f'<span class="chip on"><i></i>{esc(lbl_on)}</span>'
+            f'<img src="{esc(on_img)}" alt="{esc(name + " - " + lbl_on)}" loading="lazy" decoding="async"></button>'
+            f'<button type="button" class="shot{portrait_cls} img-btn" data-lb-group="g-{idx}" data-lb-idx="1" data-lb-src="{esc(off_img)}" data-lb-cap="{esc(name + " · " + lbl_off)}" data-err="{esc(S["img_broken"])}">'
+            f'<span class="chip"><i></i>{esc(lbl_off)}</span>'
+            f'<img src="{esc(off_img)}" alt="{esc(name + " - " + lbl_off)}" loading="lazy" decoding="async"></button>'
+            '</div>'
         )
     else:
-        return f'<div class="stage"><div class="stage-empty">{esc(S["no_media_note"])}</div></div>'
+        return f'<div class="no-media">{esc(S["no_media"])}</div>'
 
-    angle_cells = []
+    brief = str(angle[0]).strip() if len(angle) >= 1 and angle[0] else ''
+    diff_bits = []
     if variant == 'JOIN':
-        if len(angle) >= 1 and angle[0]:
-            angle_cells.append(f'<div class="angle-cell"><dt>{esc(S["angle_brief"])}</dt><dd>{esc(str(angle[0]))}</dd></div>')
         if len(angle) >= 2 and angle[1]:
-            angle_cells.append(f'<div class="angle-cell on"><dt>{esc(S["angle_diff"])}</dt><dd>{esc(str(angle[1]))}</dd></div>')
-        if len(angle) >= 3 and angle[2]:
-            angle_cells.append(f'<div class="angle-cell full">{esc(S["angle_note"])}: {esc(str(angle[2]))}</div>')
+            diff_bits.append(str(angle[1]).strip())
     else:
-        if len(angle) >= 2 and angle[1]:
-            angle_cells.append(f'<div class="angle-cell on"><dt>{esc(S["angle_with"])}</dt><dd>{esc(str(angle[1]))}</dd></div>')
-        if len(angle) >= 3 and angle[2]:
-            angle_cells.append(f'<div class="angle-cell"><dt>{esc(S["angle_without"])}</dt><dd>{esc(str(angle[2]))}</dd></div>')
         if len(angle) >= 4 and angle[3]:
-            angle_cells.append(f'<div class="angle-cell"><dt>{esc(S["angle_diff"])}</dt><dd>{esc(str(angle[3]))}</dd></div>')
-        if len(angle) >= 5 and angle[4]:
-            angle_cells.append(f'<div class="angle-cell full">{esc(S["angle_note"])}: {esc(str(angle[4]))}</div>')
+            diff_bits.append(str(angle[3]).strip())
+        elif len(angle) >= 2 and angle[1]:
+            diff_bits.append(str(angle[1]).strip())
+    if len(angle) >= 5 and angle[4] and variant != 'JOIN':
+        diff_bits.append(str(angle[4]).strip())
 
-    brief_txt = str(angle[0]).strip() if len(angle) >= 1 and angle[0] else ''
-    bar_title = f'{esc(S["stage_label"])}' + (f' · <b>{esc(brief_txt)}</b>' if brief_txt else '')
-    angle_html = f'<dl class="angle">{"".join(angle_cells)}</dl>' if angle_cells else ''
-
-    return (
-        '<div class="stage">'
-        f'<div class="stage-bar"><div class="stage-title">{bar_title}</div><div class="stage-act">{header_act}</div></div>'
-        f'{body_html}'
-        f'{angle_html}'
-        '</div>'
-    )
+    top_bar = ''
+    if brief or top_right:
+        top_bar = f'<div class="media-top"><span>{("<b>" + esc(brief) + "</b>") if brief else ""}</span>{top_right}</div>'
+    cap_html = f'<p class="cap">{esc(" · ".join(diff_bits))}</p>' if diff_bits else ''
+    return f'<div class="media">{top_bar}{grid_html}{cap_html}</div>'
 
 
 def render_board(manifest, library, excluded, pairs):
@@ -681,95 +560,60 @@ def render_board(manifest, library, excluded, pairs):
     lang = 'en' if str(manifest.get('lang', 'zh')).lower().startswith('en') else 'zh'
     S = STRINGS[lang]
 
-    options = manifest.get('options') or []
-    if not isinstance(options, list) or not options:
-        raise ValueError('board.json must contain a non-empty "options" list')
-    if len(options) > MAX_OPTIONS:
-        raise ValueError(f'At most {MAX_OPTIONS} options are supported (got {len(options)})')
+    raw_picks = manifest.get('picks') if manifest.get('picks') is not None else manifest.get('options')
+    if not isinstance(raw_picks, list) or not raw_picks:
+        raise ValueError('board.json must contain a non-empty "picks" (or "options") list')
+    if len(raw_picks) > MAX_PICKS:
+        raise ValueError(f'At most {MAX_PICKS} picks are supported (got {len(raw_picks)})')
 
-    # Validate every picked slug against the tested library before generating HTML
-    seen_slugs = set()
+    seen = set()
     validated = []
-    for i, opt in enumerate(options, 1):
+    for i, opt in enumerate(raw_picks, 1):
         if not isinstance(opt, dict):
-            raise ValueError(f'Option #{i} must be a JSON object')
+            raise ValueError(f'Pick #{i} must be a JSON object')
         slug = str(opt.get('slug') or '').strip().lower()
         if not slug:
-            raise ValueError(f'Option #{i} is missing "slug"')
-        if slug in seen_slugs:
-            raise ValueError(f'Duplicate slug in options: {slug}')
+            raise ValueError(f'Pick #{i} is missing "slug"')
+        if slug in seen:
+            raise ValueError(f'Duplicate slug in picks: {slug}')
         if slug in excluded:
-            raise ValueError(f'Skill "{slug}" is on the excluded list — move it to "rejected" instead of "options"')
+            raise ValueError(f'Skill "{slug}" is on the excluded list — do not include it in picks')
         if slug not in library:
             raise ValueError(f'Unknown skill slug "{slug}" (not found in tested Stringers library)')
-        seen_slugs.add(slug)
+        seen.add(slug)
         validated.append((opt, library[slug]))
 
     total_tested = len(library) + len(excluded)
-    project = str(manifest.get('project') or manifest.get('app') or '').strip()
+    query = str(manifest.get('query') or manifest.get('topic') or manifest.get('project') or manifest.get('app') or '').strip()
     title = str(manifest.get('title') or S['heading']).strip()
     summary = str(manifest.get('summary') or '').strip()
-    tags = [str(t).strip() for t in (manifest.get('tags') or []) if str(t).strip()]
-    footnote = str(manifest.get('footnote') or S['default_footnote']).strip()
+    filters = [str(x).strip() for x in (manifest.get('filters') or manifest.get('tags') or []) if str(x).strip()]
+    matched = manifest.get('matched')
+    footnote = str(manifest.get('footnote') or S['foot']).strip()
 
-    if manifest.get('subtitle'):
-        subtitle = str(manifest['subtitle']).strip()
-    elif project:
-        subtitle = S['subtitle_tpl'].format(project=project, total=total_tested, count=len(validated))
+    meta_parts = []
+    if query:
+        meta_parts.append(query)
+    if isinstance(matched, int) and matched > 0:
+        meta_parts.append(S['meta_matched'].format(total=total_tested, matched=matched, count=len(validated)))
     else:
-        subtitle = S['subtitle_no_proj'].format(total=total_tested, count=len(validated))
+        meta_parts.append(S['meta_count'].format(total=total_tested, count=len(validated)))
+    meta_parts.extend(filters[:4])
 
-    tags_html = ''
-    if tags:
-        tags_html = '<div class="hd-tags">' + ''.join(f'<span class="hd-tag">{esc(t)}</span>' for t in tags) + '</div>'
-
-    summary_html = ''
-    if summary:
-        summary_html = (
-            '<div class="sum-card">'
-            f'<div class="sum-k"><i></i>{esc(S["summary_kicker"])}</div>'
-            f'<p>{esc(summary)}</p>'
-            '</div>'
+    jump_links = ''.join(
+        f'<a href="#pick-{i}"><b>{i:02d}</b>{esc(str(o.get("name") or r["name"]))}</a>'
+        for i, (o, r) in enumerate(validated, 1)
+    )
+    intro_html = ''
+    if summary or jump_links:
+        intro_html = (
+            '<section class="intro">'
+            + (f'<h2>{esc(S["summary_title"])}</h2><p>{esc(summary)}</p>' if summary else '')
+            + (f'<div class="jump">{jump_links}</div>' if jump_links else '')
+            + '</section>'
         )
 
-    # Optional rejected (excluded) section
-    rejected_html = ''
-    rej_items = manifest.get('rejected') or []
-    if isinstance(rej_items, list) and rej_items:
-        cards = []
-        for item in rej_items:
-            if isinstance(item, str):
-                rslug, rnote = item.strip().lower(), ''
-            elif isinstance(item, dict):
-                rslug = str(item.get('slug') or '').strip().lower()
-                rnote = str(item.get('note') or item.get('reason') or '').strip()
-            else:
-                continue
-            if not rslug:
-                continue
-            info = excluded.get(rslug, {})
-            rname = str(item.get('name') if isinstance(item, dict) and item.get('name') else info.get('name') or rslug)
-            rstars = fmt_stars(info.get('stars', ''))
-            reason_txt = rnote or info.get('reason') or ''
-            code_part = f'<code>{esc(rslug)}</code>' if rname.lower() != rslug.lower() else ''
-            stars_part = f'<code>★ {esc(rstars)}</code>' if rstars else ''
-            cards.append(
-                '<div class="rej-item">'
-                f'<div class="rej-head"><span>{esc(rname)}</span>{code_part}{stars_part}<span class="rej-badge">{esc(S["rejected_kicker"])}</span></div>'
-                + (f'<p>{esc(reason_txt)}</p>' if reason_txt else '')
-                + '</div>'
-            )
-        if cards:
-            rej_heading = S['rejected_heading_one'] if len(cards) == 1 else S['rejected_heading']
-            rejected_html = (
-                '<section class="rej" aria-label="Excluded skills">'
-                f'<span class="rej-k">{esc(S["rejected_kicker"])}</span>'
-                f'<h2>{esc(rej_heading)}</h2>'
-                f'<p class="rej-sub">{esc(S["rejected_sub"])}</p>'
-                f'<div class="rej-list">{"".join(cards)}</div>'
-                '</section>'
-            )
-
+    out_svg = '<svg viewBox="0 0 16 16" aria-hidden="true"><path stroke-width="1.8" d="M4 12 12 4M5.5 4H12v6.5"/></svg>'
     copy_svg = (
         '<svg viewBox="0 0 16 16" aria-hidden="true">'
         '<rect x="5" y="5" width="8.5" height="8.5" rx="1.8" stroke-width="1.5"/>'
@@ -777,7 +621,7 @@ def render_board(manifest, library, excluded, pairs):
         '</svg>'
     )
 
-    sections = []
+    cards = []
     pick_slugs = []
     for idx, (opt, row) in enumerate(validated, 1):
         slug = row['slug']
@@ -785,129 +629,66 @@ def render_board(manifest, library, excluded, pairs):
         name = str(opt.get('name') or row.get('name') or slug).strip()
         tier = str(row.get('tier') or '').strip().upper()
         stars = fmt_stars(row.get('stars', ''))
-        lic = str(row.get('license') or '').strip()
-        # Keep license concise in top pill, full text in spec table
-        lic_short = lic.split('(', 1)[0].strip() if lic else ''
-        flags_raw = str(row.get('flags') or '').strip()
-        flags = [f.strip() for f in re.split(r'[,，、;；]+', flags_raw) if f.strip() and f.strip().lower() != 'none']
+        lic = str(row.get('license') or '').strip().split('(', 1)[0].strip()
         stack = str(row.get('stack') or '').strip()
         compare = str(row.get('compare') or '').strip().lower()
+        flags_raw = str(row.get('flags') or '').strip()
+        flags = [f.strip() for f in re.split(r'[,，、;；]+', flags_raw) if f.strip() and f.strip().lower() != 'none']
         repo = str(row.get('repo') or '').strip()
         install = str(row.get('install') or '').strip()
 
-        badge = str(opt.get('badge') or '').strip()
         is_rec = bool(opt.get('recommended')) or (idx == 1 and not any(bool(o.get('recommended')) for o, _ in validated))
-        k_pills = [f'<b>{idx:02d}</b>']
-        if is_rec:
-            k_pills.append(f'<span class="rec">{esc(badge or S["recommended"])}</span>')
-        elif badge:
-            k_pills.append(f'<span class="pill">{esc(badge)}</span>')
+        badge = str(opt.get('badge') or '').strip()
+        rec_tag = f'<span class="rec">{esc(badge or S["first_pick"])}</span>' if is_rec else ''
+        flag_tags = ''.join(f'<span class="warn-flag">{esc(fl)}</span>' for fl in flags)
+
+        ms = []
         if tier:
-            k_pills.append(f'<span class="pill tier-{esc(tier)}">Tier {esc(tier)}</span>')
+            ms.append(f'<b>Tier {esc(tier)}</b>')
         if stars:
-            k_pills.append(f'<span class="pill">★ {esc(stars)}</span>')
-        if lic_short:
-            k_pills.append(f'<span class="pill">{esc(lic_short)}</span>')
+            ms.append(f'★ {esc(stars)}')
+        if lic:
+            ms.append(esc(lic))
+        if stack:
+            ms.append(esc(stack))
         if compare == 'gpu60':
-            k_pills.append(f'<span class="pill gpu">{esc(S["gpu60"])}</span>')
+            ms.append(esc(S['gpu60']))
 
-        headline = str(opt.get('headline') or opt.get('one_liner') or row.get('summary') or '').strip()
-
-        # Rich reasons list
-        reasons = normalize_reasons(opt.get('reasons') or opt.get('why'))
-        if not reasons:
-            fallback = str(opt.get('reason') or row.get('summary') or '').strip()
-            if fallback:
-                reasons = [{'title': '', 'body': fallback}]
-        why_items = []
-        for r in reasons:
-            if r['title'] and r['body']:
-                why_items.append(f'<li><b>{esc(r["title"])}</b>{esc(r["body"])}</li>')
-            elif r['title']:
-                why_items.append(f'<li><b>{esc(r["title"])}</b></li>')
-            elif r['body']:
-                why_items.append(f'<li>{esc(r["body"])}</li>')
-
-        pitfall = str(opt.get('pitfall') or opt.get('avoid') or '').strip()
-        if not pitfall and row.get('avoid'):
-            pitfall = '；'.join(row['avoid'][:2]) if lang == 'zh' else '; '.join(row['avoid'][:2])
-
-        pitfall_html = ''
-        if pitfall:
-            pitfall_html = (
-                '<div class="pitfall-box">'
-                f'<div class="nh">{esc(S["pitfall_heading"])}</div>'
-                f'<p>{esc(pitfall)}</p>'
-                '</div>'
-            )
-
-        flags_html = (
-            ''.join(f'<span class="flag-pill">{esc(fl)}</span>' for fl in flags)
-            if flags else f'<span class="ok-pill">{esc(S["flags_none"])}</span>'
-        )
-        install_html = ''
-        if install:
-            install_html = (
-                f'<div class="spec-row"><dt>{esc(S["install_label"])}</dt>'
-                f'<dd><div class="install-code">{esc(install)}</div></dd></div>'
-            )
+        hook = str(opt.get('hook') or opt.get('headline') or opt.get('one_liner') or '').strip()
+        paras = why_paragraphs(opt, row)
+        why_html = ''.join(f'<p>{esc(p)}</p>' for p in paras)
 
         card_url = f'{S["gallery_base"]}?pick={urllib.parse.quote(slug)}'
-        links = [f'<a href="{esc(card_url)}" target="_blank" rel="noopener">{esc(S["view_card"])}</a>']
+        cmd = str(opt.get('install_cmd') or opt.get('copy_command') or '').strip() or S['default_cmd_tpl'].format(n=idx, name=name, slug=slug)
+
+        media_html = render_media(idx, name, pairs.get(slug), S)
+
+        ft_bits = []
+        if install:
+            ft_bits.append(f'<code>{esc(install)}</code>')
         if repo.startswith(('http://', 'https://')):
-            links.append(f'<a class="muted" href="{esc(repo)}" target="_blank" rel="noopener">{esc(S["view_repo"])}</a>')
+            ft_bits.append(f'<a href="{esc(repo)}" target="_blank" rel="noopener">GitHub ↗</a>')
+        ft_row = f'<div class="card-ft">{"".join(ft_bits)}</div>' if ft_bits else ''
 
-        cmd = str(opt.get('install_cmd') or opt.get('copy_command') or '').strip()
-        if not cmd:
-            cmd = S['default_cmd_tpl'].format(n=idx, name=name, slug=slug)
-
-        stage_html = render_stage(idx, slug, name, pairs.get(slug), S)
-
-        sections.append(
-            f'<section class="set" id="pick-{idx}" data-slug="{esc(slug)}">'
-            '<div class="top">'
-            f'<div class="k">{"".join(k_pills)}</div>'
-            f'<h2>{esc(name)}<code>{esc(slug)}</code></h2>'
-            + (f'<p class="one">{esc(headline)}</p>' if headline else '')
+        cards.append(
+            f'<article class="card" id="pick-{idx}" data-slug="{esc(slug)}">'
+            '<div class="card-h">'
+            '<div class="card-t">'
+            f'<div class="nm"><span class="idx">{idx:02d}</span><h2>{esc(name)}</h2>{rec_tag}{flag_tags}</div>'
+            + (f'<p class="hook">{esc(hook)}</p>' if hook else '')
+            + (f'<div class="ms">{"".join(f"<span>{m}</span>" for m in ms)}</div>' if ms else '')
             + '</div>'
-            f'<button type="button" class="btn pick" data-n="{idx}" data-name="{esc(name)}" data-cmd="{esc(cmd)}">'
-            f'{copy_svg}<span>{esc(S["copy_btn"])}</span></button>'
-            f'{stage_html}'
-            '<div class="notes">'
-            '<div class="spec-col">'
-            '<div>'
-            f'<div class="nh">{esc(S["spec_heading"])}</div>'
-            '<dl class="spec-dl">'
-            + (f'<div class="spec-row"><dt>{esc(S["stack_label"])}</dt><dd>{esc(stack)}</dd></div>' if stack else '')
-            + (f'<div class="spec-row"><dt>{esc(S["license_label"])}</dt><dd>{esc(lic)}</dd></div>' if lic else '')
-            + f'<div class="spec-row"><dt>{esc(S["flags_label"])}</dt><dd>{flags_html}</dd></div>'
-            + install_html
-            + '</dl></div>'
-            f'{pitfall_html}'
-            f'<div class="links-row">{"".join(links)}</div>'
-            '</div>'
-            '<div class="why-col">'
-            f'<div class="nh">{esc(S["reasons_heading"])}</div>'
-            f'<ol class="why">{"".join(why_items)}</ol>'
-            '</div>'
-            '</div>'
-            '</section>'
+            '<div class="acts">'
+            f'<a class="btn line" href="{esc(card_url)}" target="_blank" rel="noopener">{esc(S["review_btn"])}{out_svg}</a>'
+            f'<button type="button" class="btn copy" data-name="{esc(name)}" data-cmd="{esc(cmd)}">{copy_svg}<span>{esc(S["copy_btn"])}</span></button>'
+            '</div></div>'
+            f'{media_html}'
+            f'<div class="me"><h3>{esc(S["why_title"])}</h3>{why_html}</div>'
+            f'{ft_row}'
+            '</article>'
         )
 
     short_pick_url = f'{S["gallery_base"]}?pick={",".join(urllib.parse.quote(s) for s in pick_slugs)}'
-    more_html = (
-        '<aside class="more">'
-        '<div class="more-t">'
-        f'<h3>{esc(S["more_heading"])}</h3>'
-        f'<p>{esc(S["more_desc"].format(total=total_tested))}</p>'
-        '</div>'
-        '<div class="more-act">'
-        f'<a class="btn more-btn" href="{esc(short_pick_url)}" target="_blank" rel="noopener">{esc(S["more_btn_pick"].format(count=len(pick_slugs)))}</a>'
-        f'<a class="more-all" href="{esc(S["gallery_base"])}" target="_blank" rel="noopener">{esc(S["more_btn_all"].format(total=total_tested))}</a>'
-        '</div>'
-        '</aside>'
-    )
-
     js_strings = json.dumps({
         'copy_btn': S['copy_btn'],
         'copied_btn': S['copied_btn'],
@@ -919,70 +700,51 @@ def render_board(manifest, library, excluded, pairs):
 
     board_js = f"""
 (function(){{
-  var T = {js_strings};
-  var toast = document.getElementById('toast');
-  var toastMsg = document.getElementById('toast-msg');
-  var toastTimer = null;
-
+  var T = {js_strings}, toast = document.getElementById('toast'), toastMsg = document.getElementById('toast-msg'), tm = null;
   document.addEventListener('error', function(e){{
     var el = e.target;
-    if (el && el.tagName === 'IMG' && el.parentElement) {{
-      el.parentElement.classList.add('bad');
-    }}
+    if (el && el.tagName === 'IMG' && el.parentElement) el.parentElement.classList.add('bad');
   }}, true);
 
   function showToast(msg){{
     toastMsg.textContent = msg;
     toast.classList.add('on');
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(function(){{ toast.classList.remove('on'); }}, 3400);
+    clearTimeout(tm);
+    tm = setTimeout(function(){{ toast.classList.remove('on'); }}, 3000);
   }}
-
   function copyText(text){{
     if (navigator.clipboard && navigator.clipboard.writeText) {{
-      return navigator.clipboard.writeText(text).then(function(){{ return true; }}).catch(function(){{ return fallbackCopy(text); }});
+      return navigator.clipboard.writeText(text).then(function(){{ return true; }}).catch(function(){{ return fallback(text); }});
     }}
-    return Promise.resolve(fallbackCopy(text));
+    return Promise.resolve(fallback(text));
   }}
-
-  function fallbackCopy(text){{
+  function fallback(text){{
     try {{
       var ta = document.createElement('textarea');
-      ta.value = text;
-      ta.style.position = 'fixed';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.select();
-      var ok = document.execCommand('copy');
-      document.body.removeChild(ta);
-      return !!ok;
-    }} catch (err) {{ return false; }}
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      var ok = document.execCommand('copy'); document.body.removeChild(ta); return !!ok;
+    }} catch (e) {{ return false; }}
   }}
 
-  document.querySelectorAll('.pick').forEach(function(btn){{
+  document.querySelectorAll('.btn.copy').forEach(function(btn){{
     btn.addEventListener('click', function(){{
-      var cmd = btn.getAttribute('data-cmd') || '';
-      var n = btn.getAttribute('data-n') || '';
-      var name = btn.getAttribute('data-name') || '';
+      var cmd = btn.getAttribute('data-cmd') || '', name = btn.getAttribute('data-name') || '';
       copyText(cmd).then(function(ok){{
         if (!ok) {{ window.prompt(T.prompt_fallback, cmd); return; }}
-        document.querySelectorAll('.pick.copied').forEach(function(b){{
-          b.classList.remove('copied');
-          var sp = b.querySelector('span');
-          if (sp) sp.textContent = T.copy_btn;
+        document.querySelectorAll('.btn.copy.done').forEach(function(b){{
+          b.classList.remove('done'); var s = b.querySelector('span'); if (s) s.textContent = T.copy_btn;
         }});
-        btn.classList.add('copied');
-        var sp = btn.querySelector('span');
-        if (sp) sp.textContent = T.copied_btn;
-        showToast(T.toast_tpl.replace('{{n}}', n).replace('{{name}}', name));
+        btn.classList.add('done');
+        var sp = btn.querySelector('span'); if (sp) sp.textContent = T.copied_btn;
+        showToast(T.toast_tpl.replace('{{name}}', name));
       }});
     }});
   }});
 
   document.querySelectorAll('.sync-btn').forEach(function(btn){{
     btn.addEventListener('click', function(){{
-      var gid = btn.getAttribute('data-sync');
-      var wrap = document.querySelector('[data-sync-group="' + gid + '"]');
+      var wrap = document.querySelector('[data-sync-group="' + btn.getAttribute('data-sync') + '"]');
       if (!wrap) return;
       var vids = Array.prototype.slice.call(wrap.querySelectorAll('video'));
       var playing = btn.getAttribute('data-state') === 'playing';
@@ -998,41 +760,25 @@ def render_board(manifest, library, excluded, pairs):
     }});
   }});
 
-  // Lightbox for high-res screenshot comparison
-  var lb = document.getElementById('lb');
-  var lbImg = document.getElementById('lb-img');
-  var lbCap = document.getElementById('lb-cap');
-  var lbPrev = document.getElementById('lb-prev');
-  var lbNext = document.getElementById('lb-next');
-  var lbClose = document.getElementById('lb-close');
-  var curGroup = [];
-  var curIdx = 0;
-
+  var lb = document.getElementById('lb'), lbImg = document.getElementById('lb-img'), lbCap = document.getElementById('lb-cap');
+  var lbPrev = document.getElementById('lb-prev'), lbNext = document.getElementById('lb-next'), lbClose = document.getElementById('lb-close');
+  var curGroup = [], curIdx = 0;
   function showLb(i){{
     if (!curGroup.length) return;
     curIdx = (i + curGroup.length) % curGroup.length;
-    var item = curGroup[curIdx];
-    lbImg.src = item.src;
-    lbImg.alt = item.cap;
-    lbCap.textContent = item.cap;
-    var multi = curGroup.length > 1;
-    lbPrev.hidden = !multi;
-    lbNext.hidden = !multi;
+    lbImg.src = curGroup[curIdx].src; lbImg.alt = curGroup[curIdx].cap; lbCap.textContent = curGroup[curIdx].cap;
+    lbPrev.hidden = lbNext.hidden = curGroup.length <= 1;
   }}
-
   document.querySelectorAll('.img-btn').forEach(function(btn){{
     btn.addEventListener('click', function(){{
       var g = btn.getAttribute('data-lb-group');
-      var nodes = Array.prototype.slice.call(document.querySelectorAll('.img-btn[data-lb-group="' + g + '"]'));
-      curGroup = nodes.map(function(n){{
+      curGroup = Array.prototype.slice.call(document.querySelectorAll('.img-btn[data-lb-group="' + g + '"]')).map(function(n){{
         return {{ src: n.getAttribute('data-lb-src') || '', cap: n.getAttribute('data-lb-cap') || '' }};
       }});
-      var idx = parseInt(btn.getAttribute('data-lb-idx') || '0', 10) || 0;
-      showLb(idx);
+      showLb(parseInt(btn.getAttribute('data-lb-idx') || '0', 10) || 0);
       if (lb && lb.showModal) lb.showModal();
     }});
   }});
-
   if (lbPrev) lbPrev.addEventListener('click', function(){{ showLb(curIdx - 1); }});
   if (lbNext) lbNext.addEventListener('click', function(){{ showLb(curIdx + 1); }});
   if (lbClose) lbClose.addEventListener('click', function(){{ lb.close(); }});
@@ -1052,28 +798,27 @@ def render_board(manifest, library, excluded, pairs):
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{esc(title)} · Stringers</title>
-<style>{BOARD_CSS}</style>
+<style>{CSS}</style>
 </head>
 <body>
+<nav class="top"><div>
+  <a class="brand" href="{esc(S['gallery_base'])}" target="_blank" rel="noopener">{BRAND_SVG}<b>Stringers</b><em>/</em><span>{esc(S['brand_sub'])}</span></a>
+  <a class="hbtn" href="{esc(S['gallery_base'])}" target="_blank" rel="noopener">{esc(S['browse_all'].format(total=total_tested))}{out_svg}</a>
+</div></nav>
 <main class="wrap">
-  <div class="brand">
-    <a href="{esc(S['gallery_base'])}" target="_blank" rel="noopener">{BRAND_SVG}<b>Stringers</b></a>
-    <em>/</em>
-    <span>{esc(S['brand_sub'])}</span>
-  </div>
   <header class="hd">
     <h1>{esc(title)}</h1>
-    <p class="sub">{esc(subtitle)}</p>
-    {tags_html}
-    {summary_html}
+    <p class="hd-meta">{"".join(f"<span>{esc(m)}</span>" for m in meta_parts)}</p>
   </header>
-  {rejected_html}
-  {''.join(sections)}
-  {more_html}
-  <footer class="ft">{esc(footnote)}</footer>
+  {intro_html}
+  <section class="cards">{"".join(cards)}</section>
+  <footer class="ft">
+    <span>{esc(footnote)}</span>
+    <a href="{esc(short_pick_url)}" target="_blank" rel="noopener">stringers.io/skills/?pick=… ↗</a>
+  </footer>
 </main>
 
-<dialog class="lb" id="lb" aria-label="Image preview">
+<dialog class="lb" id="lb" aria-label="Preview">
   <div class="lb-hd">
     <span class="lb-cap" id="lb-cap"></span>
     <div class="lb-ctl">
