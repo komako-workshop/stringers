@@ -2751,7 +2751,10 @@ class TestAsoLocalizeToolContract(unittest.TestCase):
 
     def test_covers_step0_and_two_round_localization_flow(self):
         for needle in (
-            'Step 0: pick markets in chat',
+            'Step 0: read project and offer the 3-tier scope',
+            'Tier 1',
+            'Tier 2',
+            'Tier 3',
             'Round 1:',
             'Round 2:',
             'stringers.py aso keywords',
@@ -2762,6 +2765,7 @@ class TestAsoLocalizeToolContract(unittest.TestCase):
             'build-aso-localize-board.py',
             '100-byte',
             'outer_only',
+            'text_only',
             'no_shots',
             'search_only',
             'fastlane/metadata/<locale>/',
@@ -2809,6 +2813,13 @@ class TestBuildAsoLocalizeBoard(unittest.TestCase):
                     'subtitle': 'Ausgaben, Budget & Sparziele',
                     'keywords': 'budgetplaner,finanzen,fixkosten',
                     'shots_todo': ['Home screen', 'Budget chart'],
+                },
+                {
+                    'locale': 'nl-NL', 'country': '荷兰', 'flag': '🇳🇱',
+                    'ui_status': 'text_only', 'data_scope': 'search_only',
+                    'name': 'Cashew: Huishoudboekje',
+                    'subtitle': 'Uitgaven & Budget Beheer',
+                    'keywords': 'budget,uitgaven,sparen',
                 },
             ],
         }

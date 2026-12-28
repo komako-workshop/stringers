@@ -82,7 +82,13 @@ STRINGS = {
         'slot_skipped': '已淘汰直译',
         'ui_native': 'App 内自带本语种 UI',
         'ui_outer': '壳内保留原文 UI · 仅本地化外围大字',
+        'ui_text_only': '纯文字长尾 · 后台自动继承主语言截图',
         'ui_noshots': '待补原图 · 本轮先定文案',
+        'text_only_box': '该市场按「长尾纯文字」模式处理：已通过真词调研与字符/字节校验，上传 App Store Connect 后自动继承主语言截图，无需重复制作 5 张图。',
+        'flt_all': '全部',
+        'flt_flag': '需留意',
+        'flt_text': '纯文字长尾',
+        'qa_ready': '全部 {n} 个市场已过自检，直接确认即可落盘',
         'scope_search': '11 国外 · 无官方热度（仅查搜索前 10）',
         'approve': '采用',
         'tweak': '写意见',
@@ -158,7 +164,13 @@ STRINGS = {
         'slot_skipped': 'Skipped trap',
         'ui_native': 'Native localized in-app UI',
         'ui_outer': 'Original UI kept inside frame · headlines localized only',
+        'ui_text_only': 'Copy-only long tail · inherits primary screenshots',
         'ui_noshots': 'Copy only · captures needed for screenshots',
+        'text_only_box': 'Long-tail copy-only locale: locally researched and checked. App Store Connect automatically inherits your primary screenshots — no extra slide set needed.',
+        'flt_all': 'All',
+        'flt_flag': 'Needs attention',
+        'flt_text': 'Copy-only',
+        'qa_ready': 'All {n} locales passed QA — confirm to write files',
         'scope_search': 'Outside 11-store Ads data · top-10 search only',
         'approve': 'Approve',
         'tweak': 'Add note',
@@ -419,6 +431,9 @@ button{cursor:pointer;border:0;background:none;-webkit-tap-highlight-color:trans
 .jump:hover{border-color:var(--ink);color:var(--ink);background:var(--card)}
 .jump .st-dot{width:7px;height:7px;border-radius:50%;background:var(--up)}
 .jump .st-dot.edit{background:var(--warn)}
+.flt-seg{display:inline-flex;background:var(--chip);padding:2px;border-radius:999px;border:1px solid var(--line);gap:2px}
+.flt-seg button{padding:4px 10px;border-radius:999px;font-size:12px;font-weight:650;color:var(--ink2);transition:all .14s}
+.flt-seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
 .tb-right{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .tog{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:var(--ink2);cursor:pointer;user-select:none}
 .tog input{accent-color:var(--up);width:15px;height:15px;cursor:pointer}
@@ -587,6 +602,7 @@ button{cursor:pointer;border:0;background:none;-webkit-tap-highlight-color:trans
   <div class="toolbar">
     <div class="tb-left" id="jumpBar"></div>
     <div class="tb-right">
+      <div class="flt-seg" id="fltSeg" hidden></div>
       <label class="tog" id="lblTr"><input type="checkbox" id="chkTr" checked><span id="txtTr"></span></label>
       <label class="tog" id="lblLive"><input type="checkbox" id="chkLive" checked><span id="txtLive"></span></label>
     </div>
@@ -649,6 +665,7 @@ const TARGET_ROWS = DATA.rows.filter(r => !r.is_base);
 const state = {
   showTr: true,
   showLive: true,
+  filter: 'all',
   selectedTerm: {},
   dropped: {},
   status: {},
@@ -766,15 +783,45 @@ function renderEvidence(row) {
     </div>`;
 }
 
+function isRowFlagged(row) {
+  if (row.is_base) return false;
+  return row.ui_status === 'outer_only' || row.data_scope === 'search_only' || (row.namesake && row.namesake.safe === false) || isLocaleDirty(row.locale);
+}
+function setFilter(mode) {
+  state.filter = mode;
+  renderBoard();
+}
+
 function renderBoard() {
+  const flagCount = TARGET_ROWS.filter(isRowFlagged).length;
+  const textOnlyCount = TARGET_ROWS.filter(r => r.ui_status === 'text_only').length;
+  const fltEl = document.getElementById('fltSeg');
+  if (TARGET_ROWS.length >= 4 || textOnlyCount > 0) {
+    fltEl.hidden = false;
+    fltEl.innerHTML = [
+      `<button type="button" class="${state.filter === 'all' ? 'on' : ''}" onclick="setFilter('all')">${esc(S.flt_all)} (${TARGET_ROWS.length})</button>`,
+      `<button type="button" class="${state.filter === 'flag' ? 'on' : ''}" onclick="setFilter('flag')">${esc(S.flt_flag)} (${flagCount})</button>`,
+      textOnlyCount ? `<button type="button" class="${state.filter === 'text' ? 'on' : ''}" onclick="setFilter('text')">${esc(S.flt_text)} (${textOnlyCount})</button>` : '',
+    ].join('');
+  } else {
+    fltEl.hidden = true;
+  }
+
+  const visibleRows = DATA.rows.filter(r => {
+    if (r.is_base) return state.filter === 'all';
+    if (state.filter === 'flag') return isRowFlagged(r);
+    if (state.filter === 'text') return r.ui_status === 'text_only';
+    return true;
+  });
+
   // Jump bar
-  document.getElementById('jumpBar').innerHTML = `<span class="tb-lbl">${esc(S.jump_lbl)}</span>` + DATA.rows.map(r => {
+  document.getElementById('jumpBar').innerHTML = `<span class="tb-lbl">${esc(S.jump_lbl)}</span>` + visibleRows.map(r => {
     const dirty = !r.is_base && isLocaleDirty(r.locale);
     const dot = r.is_base ? '' : `<span class="st-dot ${dirty ? 'edit' : ''}"></span>`;
     return `<button type="button" class="jump" onclick="jumpTo('${esc(r.locale)}')">${dot}${esc(r.flag)} ${esc(r.locale)} ${esc(r.country)}</button>`;
   }).join('');
 
-  document.getElementById('locList').innerHTML = DATA.rows.map(row => {
+  document.getElementById('locList').innerHTML = visibleRows.map(row => {
     const isBase = row.is_base;
     const dropped = state.dropped[row.locale];
     const st = state.status[row.locale];
@@ -823,6 +870,7 @@ function renderBoard() {
       badges.push(`<span class="badge muted">${esc(row.ui_note || S.base_tag)}</span>`);
     } else {
       if (row.ui_status === 'outer_only') badges.push(`<span class="badge warn">⚠ ${esc(row.ui_note || S.ui_outer)}</span>`);
+      else if (row.ui_status === 'text_only') badges.push(`<span class="badge muted">${esc(row.ui_note || S.ui_text_only)}</span>`);
       else if (row.ui_status === 'no_shots') badges.push(`<span class="badge muted">${esc(row.ui_note || S.ui_noshots)}</span>`);
       else badges.push(`<span class="badge">✓ ${esc(row.ui_note || S.ui_native)}</span>`);
       if (row.data_scope === 'search_only') badges.push(`<span class="badge warn">${esc(S.scope_search)}</span>`);
@@ -859,7 +907,11 @@ function renderBoard() {
             </div>
             <div class="shot-cap"><b>${esc(chk)}</b><span>${esc(sl.size)}</span></div>
           </div>`;
-      }).join('')}</div>` : `
+      }).join('')}</div>` : row.ui_status === 'text_only' ? `
+      <div class="todo-box">
+        <h3>${esc(row.ui_note || S.ui_text_only)}</h3>
+        <p>${esc(S.text_only_box)}</p>
+      </div>` : `
       <div class="todo-box">
         <h3>${esc(S.todo_title)}</h3>
         <ol>${(row.shots_todo && row.shots_todo.length ? row.shots_todo : ['Screen 1', 'Screen 2', 'Screen 3', 'Screen 4', 'Screen 5']).map(x => `<li>${esc(x)}</li>`).join('')}</ol>
@@ -991,7 +1043,10 @@ function renderBar() {
     return `${esc(r.flag)} ${esc(r.country)} ✎${tags.length ? '(' + esc(tags.join('·')) + ')' : ''}`;
   });
   const anyDirty = rows.some(r => isLocaleDirty(r.locale));
-  document.getElementById('barStat').innerHTML = `<i></i><span>${parts.join(' &nbsp;·&nbsp; ')}</span>`;
+  const summaryHtml = (!anyDirty && rows.length > 5)
+    ? esc(fmt(S.qa_ready, { n: rows.length }))
+    : parts.join(' &nbsp;·&nbsp; ');
+  document.getElementById('barStat').innerHTML = `<i></i><span>${summaryHtml}</span>`;
   document.getElementById('btnReset').hidden = !anyDirty;
   document.getElementById('barPreText').textContent = buildInstruction();
 }

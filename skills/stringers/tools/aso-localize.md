@@ -1,8 +1,8 @@
 # `/aso-localize` — multi-locale App Store copy & screenshot localization
 
-Two lightweight decisions: **Step 0** picks target markets in chat; **Round 1** re-researches local search demand and re-lays out `1290×2796` screenshots for each chosen market on one offline review board (`/tmp/stringers-aso-localize/<project>/board/index.html`) without touching project files; **Round 2** applies the user's pasted notes, drafts Promotional Text and full Description per locale, and writes upload-ready files into the project.
+Two lightweight steps: **Step 0** reads the project and lets the user pick a **3-tier scope** in chat; **Round 1** auto-runs local keyword research, `1290×2796` screenshot layout, automated checks, and visual QA, then opens one offline spot-check board (`/tmp/stringers-aso-localize/<project>/board/index.html`) without touching project files; **Round 2** applies any notes (or accepts the verified batch as-is), drafts Promotional Text and full Description per locale, and writes upload-ready files.
 
-Literal translation misses how locals search and breaks screenshot typography — German and French run 30–50% longer than English, while Japanese, Korean, and Traditional Chinese need native fonts, deliberate line breaks, and 100-byte keyword awareness. See [../references/data-layer.md](../references/data-layer.md) for CLI flags and quotas, [aso.md](aso.md) for single-market ASO, and [screenshots.md](screenshots.md) for initial screenshots. `S` below is `<skill-dir>/scripts`.
+Literal translation misses how locals search and breaks screenshot typography — German and French run 30–50% longer than English, while CJK scripts need native fonts, clean breaks, and 100-byte keyword awareness. Because users rarely read every target language, automated checks (`aso-copy.py check`, `render-aso.py --check-layout`) plus your visual inspection carry the quality bar while the board serves as a fast spot-check surface. See [../references/data-layer.md](../references/data-layer.md), [aso.md](aso.md), and [screenshots.md](screenshots.md).
 
 ## Tools you have
 
@@ -10,59 +10,55 @@ Literal translation misses how locals search and breaks screenshot typography �
   ```bash
   python3 <skill-dir>/scripts/stringers.py aso keywords "家計簿,貯金,予算" --country jp
   ```
-  On exit code 3, share the link printed by the CLI and continue with `aso-copy.py rank`. Outside the 11 stores, rely on `rank` top-10 search results and set `data_scope: "search_only"` on the board.
+  On exit code 3, share the printed link and continue with `aso-copy.py rank`. Outside the 11 stores, rely on `rank` top-10 search results and set `data_scope: "search_only"`.
 - **Free local Apple search, namesake check & field checker**:
   ```bash
   python3 <skill-dir>/scripts/aso-copy.py rank "家計簿" "かけいぼ" --name "App" --country jp --save jp-rank.json
   python3 <skill-dir>/scripts/aso-copy.py check draft.json --rivals jp-rank.json --category Finance
   ```
-- **Screenshot rendering with layout inspection** (`1290×2796` alpha-free 24-bit RGB PNGs + overflow/overlap/orphan check):
+- **Screenshot rendering with layout inspection** (`1290×2796` 24-bit RGB PNGs + overflow/overlap/orphan check):
   ```bash
   python3 <skill-dir>/scripts/render-aso.py slides/*.html -o <dir> --check-layout --layout-json layout.json
   ```
-- **Offline multi-locale review board**:
+- **Offline multi-locale board**:
   ```bash
   python3 <skill-dir>/scripts/build-aso-localize-board.py /tmp/stringers-aso-localize/<project>/board.json -o <dir>/board
   ```
 
-## Step 0: pick markets in chat (skip if already named)
+## Step 0: read project and offer the 3-tier scope (skip if specified)
 
-Read the project first to inventory what ships, which in-app i18n languages exist, and what visual assets are on hand:
-- **After `/aso` and `/screenshots`**: reuse the finalized copy and HTML slide templates directly.
-- **Store screenshots only**: rebuild editable HTML from raw captures when present, or cleanly crop the inner device screen from finished graphics (ask for raw captures if a crop would look rough).
-- **Code or App Store link only**: localize the three indexed fields first and list the 5 screens to capture (`ui_status: "no_shots"`).
+Inspect the repo for four facts: (1) light-text utility vs heavy-reading content, (2) shipped in-app i18n languages (`.lproj`, `locales/`), (3) automated upload (`fastlane/`, `store.py`, ASC API) vs manual web upload, and (4) available visual assets (`/screenshots` HTML, finished graphics to crop, or code/link only with `ui_status: "no_shots"`).
 
-If the user already named target markets (e.g. `/aso-localize Japan Germany`), jump straight to Round 1. Otherwise probe 1–2 core terms across relevant 11-store markets and show a short Markdown table in chat: market + locale (`ja`, `ko`, `de-DE`, `zh-Hant` TW vs HK, `fr-CA` vs `en-CA`), real local search term, official popularity, competition feel, and whether the app ships that UI language. Recommend 3 contrasting markets by default (no hard cap; batch larger sets). Where the client offers a native multi-select prompt, attach it below the table; otherwise wait for a one-line reply ("looks good" or "1, 3, plus France").
+If the user already named markets or a tier, jump straight to Round 1. Otherwise probe flagship terms and present **three clear tiers** in chat, recommending the best fit while noting two real constraints — heavy-text apps without matching UI risk 1★ reviews in non-English stores, and 39 locales are effortless via Fastlane/API but tedious by hand:
 
-## Round 1: research, re-lay out screenshots, and open the board
+- **Tier 1 · Match shipped app languages (zero UI mismatch):** every language the app ships plus its regional storefronts (`zh-Hant` TW/HK, `en-US/GB/CA/AU`), full copy + screenshots.
+- **Tier 2 · Core high-revenue markets (~11–14 locales, ~90% of revenue):** the 11 Apple Ads markets plus high-ROI cross-localization slots (`es-MX` in US, `fr-CA` in CA, `pt-BR`), full copy + re-laid-out screenshots.
+- **Tier 3 · All 39 App Store locales (global sweep):** best for light-text or multi-language apps with Fastlane/API — core markets get full copy + screenshots; remaining long-tail locales get researched copy (`ui_status: "text_only"`, inheriting primary screenshots, or full slides if requested).
 
-Keep all Round 1 artifacts under `/tmp/stringers-aso-localize/<project>/` so the repo stays clean.
+Wait for a one-line choice (e.g. "1", "2", "1 + Japan") — or use a native selector when available — then run Round 1 automatically end to end.
 
-1. **Re-research every chosen market locally.**
-   Discover how native users search for this job instead of translating the English list. Verify candidates with `aso-copy.py rank --country <cc>` and `stringers.py aso keywords --country <cc>`, run the local namesake check, and validate Name (30), Subtitle (30), and Keywords (100) with `aso-copy.py check`. For Japanese, Korean, and Chinese, front-load the strongest terms inside the 100-byte UTF-8 safe zone. Record both selected terms and skipped literal-translation traps, and include a concise back-translation in the user's language for every foreign field.
+## Round 1: auto-run research, screenshots, QA, and open the board
 
-2. **Re-lay out and inspect screenshots per script.**
-   Rewrite slide headlines idiomatically around the researched local terms and tune typography per language:
-   - **German / French / Spanish**: step headline size down and adjust line height for 30–50% longer phrasing; follow native casing (e.g. German nouns capitalized, prepositions lowercase).
-   - **Japanese / Korean / Traditional Chinese**: use native CJK fonts (`Noto Sans CJK JP/KR/TC`, Hiragino, Apple SD Gothic Neo, PingFang TC) with `word-break: keep-all` or intentional line breaks so katakana words never split mid-word and no orphan character drops onto the last line.
-   - **Honest UI boundary**: use real localized in-app screens when the app supports that language (`ui_status: "native"`); when the app UI is not translated yet, keep real original screens inside the phone frame, localize outer headlines only, and mark `ui_status: "outer_only"`.
+Keep Round 1 artifacts under `/tmp/stringers-aso-localize/<project>/` (parallelize research and rendering in batches for Tier 2/3).
 
-   Run `render-aso.py ... --check-layout`, fix any flagged overflow, device overlap, or orphan line, and **open every rendered PNG with your own eyes** before building the board.
+1. **Local keyword research per locale.**
+   Research native search phrasing instead of translating English. Verify with `aso-copy.py rank --country <cc>` and `stringers.py aso keywords --country <cc>` (for the 11 stores), check local namesakes, and pass `aso-copy.py check` for Name (30), Subtitle (30), and Keywords (100). Front-load strongest CJK terms inside the 100-byte UTF-8 safe zone. Record skipped literal traps and short back-translations.
 
-3. **Build and hand over the multi-locale board.**
-   Write `board.json` with the base locale on top and every target market below (including `live` current titles/screenshots when already on the App Store), then run `build-aso-localize-board.py`.
+2. **Per-script screenshot layout & automated + visual QA.**
+   Skip rendering for `text_only` long-tail locales (App Store Connect inherits primary screenshots) or `no_shots` projects (list needed captures). For full-slide locales, rewrite headlines idiomatically:
+   - **German / French / Spanish / Portuguese**: scale headline size down for 30–50% longer strings and keep native casing.
+   - **Japanese / Korean / Traditional Chinese**: use native CJK fonts (`Noto Sans CJK JP/KR/TC`, Hiragino, Apple SD Gothic Neo, PingFang TC) with `word-break: keep-all` so katakana never splits mid-word and no orphan character drops onto the last line.
+   - **Honest UI boundary**: use real localized screens when supported (`ui_status: "native"`); otherwise keep real original screens inside the frame, localize outer headlines only, and mark `ui_status: "outer_only"`.
 
-   The board (`index.html`) is the real deliverable — every locale's verified metadata, 100-byte line, back-translations, per-term evidence, and 5-slide comparisons live inside. The script tries to open it in a browser on desktop and prints its full path and `opened: yes|no`. Hand the board over in the user's language: make sure they know where to open it (or that it is already open), highlight the biggest real-data findings and typography fixes with enough substance to be useful while drawing them into the board rather than replacing it, and mention that copying from the bottom bar returns their per-locale approvals and notes here for Round 2. Stop before editing project files.
+   Run `render-aso.py ... --check-layout`, fix every overflow, device overlap, or orphan warning, and **open rendered PNGs with your own eyes**.
 
-## Round 2: refine and write upload-ready files
+3. **Build and hand over the spot-check board.**
+   Write `board.json` (base locale on top, all target locales below, plus `live` titles/screenshots when live) and run `build-aso-localize-board.py`.
 
-Apply the user's pasted approvals, dropped keywords, copy notes, and slide notes:
-- Re-check every edited locale with `aso-copy.py check` (flag over-limit edits rather than silently trimming).
-- Update HTML for any noted slide, re-render with `render-aso.py --check-layout`, and visually verify the PNG.
-- Draft idiomatic **Promotional Text** (≤170) and full **Description** (≤4000, grounded in shipped features) per approved locale.
+   The board (`index.html`) is the real deliverable — verified metadata, 100-byte line, back-translations, per-term evidence, risk flags (`outer_only`, `search_only`, `text_only`), and 5-slide comparisons live inside, defaulting to approved-after-QA so the user only spot-checks flagged items. The script tries to open it on desktop and prints its full path and `opened: yes|no`. Hand the board over in the user's language: make sure they know where to open it (or that it is already open), highlight top real-data wins and risk flags with enough substance to be useful while drawing them into the board rather than replacing it, and note that confirming (or pasting tweaks from the bottom bar) runs Round 2 write-out. Stop before touching project files.
 
-Write finalized outputs cleanly into the project:
-- Metadata to `fastlane/metadata/<locale>/` (`name.txt`, `subtitle.txt`, `keywords.txt`, `promotional_text.txt`, `description.txt`) or the existing metadata folder, leaving untouched locales intact.
-- Approved `1290×2796` 24-bit RGB PNGs (and HTML sources) to `app-store-listing/<locale>/` (plus `1206×2622` via `render-aso.py --size 1206x2622` if needed).
+## Round 2: apply tweaks and write upload-ready files
 
-Report every written path, final counts, and any honest caveats (`outer_only` UI or stores outside the 11-country Apple Ads set). Natural next step: [preflight.md](preflight.md).
+Apply any pasted notes (or write directly when the user accepts the verified batch): re-check edited locales with `aso-copy.py check`, re-render and inspect noted slides, and draft idiomatic **Promotional Text** (≤170) and **Description** (≤4000, noting UI language plainly for `outer_only` markets).
+
+Write finalized metadata into `fastlane/metadata/<locale>/` (or the repo's existing config) and export `1290×2796` 24-bit RGB PNGs + HTML sources to `app-store-listing/<locale>/` (plus `1206×2622` via `render-aso.py --size 1206x2622` if needed). When writing many locales without automated upload, note how `fastlane deliver` avoids manual pasting. Report written paths, counts, and caveats. Natural next step: [preflight.md](preflight.md).
