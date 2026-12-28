@@ -1,6 +1,6 @@
 # `/aso-localize` — multi-locale App Store copy & screenshot localization
 
-Two lightweight steps: **Step 0** reads the project and lets the user pick a **3-tier scope** in chat; **Round 1** auto-runs local keyword research, `1290×2796` screenshot layout, automated checks, and visual QA, then opens one offline spot-check board (`/tmp/stringers-aso-localize/<project>/board/index.html`) without touching project files; **Round 2** applies any notes (or accepts the verified batch as-is), drafts Promotional Text and full Description per locale, and writes upload-ready files.
+Two lightweight steps: **Step 0** reads the project, judges how broadly this app should localize, and proposes a tailored scope right in chat; **Round 1** auto-runs local keyword research, `1290×2796` screenshot layout, automated checks, and visual QA, then opens one offline spot-check board (`/tmp/stringers-aso-localize/<project>/board/index.html`) without touching project files; **Round 2** applies any notes (or accepts the verified batch as-is), drafts Promotional Text and full Description per locale, and writes upload-ready files.
 
 Literal translation misses how locals search and breaks screenshot typography — German and French run 30–50% longer than English, while CJK scripts need native fonts, clean breaks, and 100-byte keyword awareness. Because users rarely read every target language, automated checks (`aso-copy.py check`, `render-aso.py --check-layout`) plus your visual inspection carry the quality bar while the board serves as a fast spot-check surface. See [../references/data-layer.md](../references/data-layer.md), [aso.md](aso.md), and [screenshots.md](screenshots.md).
 
@@ -25,21 +25,20 @@ Literal translation misses how locals search and breaks screenshot typography �
   python3 <skill-dir>/scripts/build-aso-localize-board.py /tmp/stringers-aso-localize/<project>/board.json -o <dir>/board
   ```
 
-## Step 0: read project and offer the 3-tier scope (skip if specified)
+## Step 0: assess the app and recommend a localization scope (skip if locked)
 
-Inspect the repo for four facts: (1) light-text utility vs heavy-reading content, (2) shipped in-app i18n languages (`.lproj`, `locales/`), (3) automated upload (`fastlane/`, `store.py`, ASC API) vs manual web upload, and (4) available visual assets (`/screenshots` HTML, finished graphics to crop, or code/link only with `ui_status: "no_shots"`).
+If the user explicitly locked an exact list or scope (e.g. "only Japan and Germany", "all 39 locales"), jump straight to Round 1. Broad or illustrative phrasing like "overseas markets" or "英/日/韩/德等市场" still goes through Step 0.
 
-If the user explicitly locked an exact list or tier (e.g. "only Japan and Germany", "Tier 2"), jump straight to Round 1. Broad or illustrative phrasing like "overseas markets" or "英/日/韩/德等市场" still goes through Step 0 so the user can choose the right tier. Probe flagship terms and present **three clear tiers** in chat, recommending the best fit while noting two real constraints — heavy-text apps without matching UI risk 1★ reviews in non-English stores, and 39 locales are effortless via Fastlane/API but tedious by hand:
+Read the project first and judge how widely it makes sense to localize using one general principle: **if someone who only reads the local language downloads this app from a localized store page, can they actually use it smoothly without leaving a 1★ review?**
+- The lower the reading barrier (visual/minimal-text flows, or UI and content already translated into many languages), the wider you should recommend going — up to the ~11–14 core high-revenue markets (with cross-localization slots like `es-MX` in US and `fr-CA` in CA) or even all **39 App Store locales** (full slides for core markets, `ui_status: "text_only"` locally researched copy for long-tail locales so App Store Connect inherits primary screenshots).
+- The more the experience depends on untranslated dynamic content, regional services, or heavy reading in one language, the tighter you should keep the recommendation around languages and markets where users can actually read it (and be candid about 1★ risk if testing extra markets).
+- Factor in **upload friction** (`fastlane/`, `store.py`, or ASC API makes 14–39 locales effortless; manual web copy-paste favors a focused batch) and **visual assets** (`/screenshots` HTML, finished graphics to crop, or `ui_status: "no_shots"`).
 
-- **Tier 1 · Match shipped app languages (zero UI mismatch):** every language the app ships plus its regional storefronts (`zh-Hant` TW/HK, `en-US/GB/CA/AU`), full copy + screenshots.
-- **Tier 2 · Core high-revenue markets (~11–14 locales, ~90% of revenue):** the 11 Apple Ads markets plus high-ROI cross-localization slots (`es-MX` in US, `fr-CA` in CA, `pt-BR`), full copy + re-laid-out screenshots.
-- **Tier 3 · All 39 App Store locales (global sweep):** best for light-text or multi-language apps with Fastlane/API — core markets get full copy + screenshots; remaining long-tail locales get researched copy (`ui_status: "text_only"`, inheriting primary screenshots, or full slides if requested).
-
-Wait for a one-line choice (e.g. "1", "2", "1 + Japan") — or use a native selector when available — then run Round 1 automatically end to end.
+Probe a few flagship terms for key markets, then propose **one recommended scope with a plain-language reason** plus 1–2 tighter or broader alternatives along that spectrum. Wait for a one-line go-ahead (or native selection) before running Round 1 automatically end to end.
 
 ## Round 1: auto-run research, screenshots, QA, and open the board
 
-Keep Round 1 artifacts under `/tmp/stringers-aso-localize/<project>/` (parallelize research and rendering in batches for Tier 2/3).
+Keep Round 1 artifacts under `/tmp/stringers-aso-localize/<project>/` (parallelize research and rendering in batches when localizing many markets).
 
 1. **Local keyword research per locale.**
    Research native search phrasing instead of translating English. Verify with `aso-copy.py rank --country <cc>` and `stringers.py aso keywords --country <cc>` (for the 11 stores), check local namesakes, and pass `aso-copy.py check` for Name (30), Subtitle (30), and Keywords (100). Front-load strongest CJK terms inside the 100-byte UTF-8 safe zone. Record skipped literal traps and short back-translations.

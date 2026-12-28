@@ -2752,10 +2752,9 @@ class TestAsoLocalizeToolContract(unittest.TestCase):
 
     def test_covers_step0_and_two_round_localization_flow(self):
         for needle in (
-            'Step 0: read project and offer the 3-tier scope',
-            'Tier 1',
-            'Tier 2',
-            'Tier 3',
+            'Step 0: assess the app and recommend a localization scope',
+            '1★',
+            '39 App Store locales',
             'Round 1:',
             'Round 2:',
             'stringers.py aso keywords',
