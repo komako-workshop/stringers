@@ -77,7 +77,7 @@ class TestToolRouting(unittest.TestCase):
 
     def test_first_tools_exist(self):
         for name in ('preflight', 'paywall', 'onboarding', 'pricing', 'validate',
-                     'ui-inspire', 'brand-style', 'aso', 'screenshots', 'icon', 'motion', 'appeal', 'privacy',
+                     'ui-inspire', 'brand-style', 'aso', 'screenshots', 'aso-localize', 'icon', 'motion', 'appeal', 'privacy',
                      'early-birds', 'waves', 'pick-skill'):
             self.assertIn(name, tool_names())
         for folded in ('review-notes', 'security-audit', 'de-slop'):
@@ -2745,16 +2745,153 @@ class TestBuildUiInspireBoard(unittest.TestCase):
             self.assertIn('https://stringers.io/en/styles/?pick=spine-still', html)
 
 
+class TestAsoLocalizeToolContract(unittest.TestCase):
+    def setUp(self):
+        self.text = read(os.path.join(TOOLS, 'aso-localize.md'))
+
+    def test_covers_step0_and_two_round_localization_flow(self):
+        for needle in (
+            'Step 0: pick markets in chat',
+            'Round 1:',
+            'Round 2:',
+            'stringers.py aso keywords',
+            'aso-copy.py rank',
+            'aso-copy.py check',
+            'render-aso.py',
+            '--check-layout',
+            'build-aso-localize-board.py',
+            '100-byte',
+            'outer_only',
+            'no_shots',
+            'search_only',
+            'fastlane/metadata/<locale>/',
+            'app-store-listing/<locale>/',
+        ):
+            self.assertIn(needle, self.text)
+
+
+class TestBuildAsoLocalizeBoard(unittest.TestCase):
+    SCRIPT = os.path.join(SKILL, 'scripts', 'build-aso-localize-board.py')
+
+    def _sample_manifest(self, lang='zh', icon='', slide=''):
+        return {
+            'lang': lang,
+            'app': {'name': 'Cashew', 'category': 'Finance', 'icon': icon, 'date': '2026-12-28'},
+            'base': {
+                'locale': 'en-US', 'country': 'US', 'flag': '🇺🇸',
+                'name': 'Cashew—Expense Budget Tracker',
+                'subtitle': 'Simple Money & Bill Organizer',
+                'keywords': 'spending,manager,wallet',
+                'slides': [{'idx': 1, 'src': slide, 'headline': 'Budget & Track', 'size': '102px', 'checks': ['0 orphan']}] if slide else [],
+            },
+            'locales': [
+                {
+                    'locale': 'ja', 'country': '日本', 'flag': '🇯🇵',
+                    'ui_status': 'native', 'data_scope': 'apple_ads',
+                    'highlight': '补回核心词家計簿 (80)',
+                    'font': 'Noto Sans CJK JP',
+                    'live': {'name': 'Cashew—支出・予算トラッカー', 'note': '漏掉家計簿'},
+                    'name': 'Cashew 家計簿・予算と支出管理', 'name_tr': 'Cashew 家计簿・预算与支出管理',
+                    'subtitle': 'シンプルな貯金と固定費・サブスク記録', 'subtitle_tr': '简洁存钱与固定开支记录',
+                    'keywords': 'かけいぼ,お小遣い帳,節約,収支,袋分け,資産,共有,残高,レシート,カレンダー,外貨',
+                    'keywords_tr': '家计簿、零花钱账本、省钱',
+                    'namesake': {'safe': True, 'summary': '本地核对 790 款日区应用无冲突'},
+                    'terms': [
+                        {'term': '家計簿', 'slot': 'name', 'pop': '80/100', 'suggest': '#1', 'title_hits': '10/10', 'rivals': 'Zaim', 'reason': '头牌词'},
+                        {'term': 'トラッカー', 'slot': 'skipped', 'pop': '<45', 'suggest': '—', 'title_hits': '0/10', 'reason': '直译陷阱', 'skipped': True},
+                    ],
+                    'slides': [{'idx': 1, 'src': slide, 'headline': '毎日の家計簿を', 'tr': '每日家计簿', 'size': '94px', 'delta': '-8%', 'checks': ['0 孤字']}] if slide else [],
+                },
+                {
+                    'locale': 'de-DE', 'country': '德国', 'flag': '🇩🇪',
+                    'ui_status': 'outer_only', 'data_scope': 'search_only',
+                    'name': 'Cashew: Haushaltsbuch & Geld',
+                    'subtitle': 'Ausgaben, Budget & Sparziele',
+                    'keywords': 'budgetplaner,finanzen,fixkosten',
+                    'shots_todo': ['Home screen', 'Budget chart'],
+                },
+            ],
+        }
+
+    def test_builds_self_contained_zh_and_en_boards(self):
+        # 1x1 RGB PNG fixture
+        ihdr = struct.pack('>IIBBBBB', 1, 1, 8, 2, 0, 0, 0)
+        idat = zlib.compress(b'\x00\x0d\x7a\x53')
+        png_bytes = b'\x89PNG\r\n\x1a\n' + b''.join(
+            struct.pack('>I', len(b)) + t + b + struct.pack('>I', zlib.crc32(t + b) & 0xffffffff)
+            for t, b in ((b'IHDR', ihdr), (b'IDAT', idat), (b'IEND', b''))
+        )
+        for lang, expected_html_lang, expected_title in (
+            ('zh', 'zh-CN', '多语种商店本地化'),
+            ('en', 'en', 'App Store Localization'),
+        ):
+            with self.subTest(lang=lang), tempfile.TemporaryDirectory() as tmp:
+                icon_p = os.path.join(tmp, 'icon.png')
+                slide_p = os.path.join(tmp, 's1.png')
+                with open(icon_p, 'wb') as f:
+                    f.write(png_bytes)
+                with open(slide_p, 'wb') as f:
+                    f.write(png_bytes)
+                manifest = os.path.join(tmp, 'board.json')
+                with open(manifest, 'w', encoding='utf-8') as f:
+                    json.dump(self._sample_manifest(lang=lang, icon='icon.png', slide='s1.png'), f, ensure_ascii=False)
+                res = subprocess.run([sys.executable, self.SCRIPT, manifest, '--no-open'], capture_output=True, text=True)
+                self.assertEqual(res.returncode, 0, res.stderr)
+                self.assertIn('opened: no', res.stdout)
+                out_html = os.path.join(tmp, 'board', 'index.html')
+                self.assertTrue(os.path.isfile(out_html))
+                html = read(out_html)
+                self.assertIn(f'<html lang="{expected_html_lang}">', html)
+                self.assertIn(expected_title, html)
+                self.assertIn('data:image/', html)
+                self.assertIn('家計簿', html)
+                self.assertIn('outer_only', html)
+                self.assertIn('search_only', html)
+                self.assertIn('トラッカー', html)
+
+    def test_rejects_empty_locales(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            manifest = os.path.join(tmp, 'board.json')
+            with open(manifest, 'w', encoding='utf-8') as f:
+                json.dump({'app': {'name': 'Empty'}, 'locales': []}, f)
+            res = subprocess.run([sys.executable, self.SCRIPT, manifest, '--no-open'], capture_output=True, text=True)
+            self.assertNotEqual(res.returncode, 0)
+
+
+class TestRenderAsoLayoutHelpers(unittest.TestCase):
+    SCRIPT = os.path.join(SKILL, 'scripts', 'render-aso.py')
+
+    def test_cli_exposes_check_layout_and_parses_dom_report(self):
+        res = subprocess.run([sys.executable, self.SCRIPT, '--help'], capture_output=True, text=True, check=True)
+        self.assertIn('--check-layout', res.stdout)
+        self.assertIn('--layout-json', res.stdout)
+        spec = importlib.util.spec_from_file_location('_render_aso_test', self.SCRIPT)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+
+        probed = mod._inject_layout_probe('<html><head></head><body><h1>Hi</h1></body></html>', 'file:///tmp/')
+        self.assertIn('<base href="file:///tmp/">', probed)
+        self.assertIn('__aso_layout_report__', probed)
+
+        sample = '<head><meta id="__aso_layout_report__" content="{&quot;issues&quot;:[{&quot;type&quot;:&quot;orphan&quot;,&quot;text&quot;:&quot;기&quot;}],&quot;headings&quot;:[{&quot;fontSize&quot;:94,&quot;lineCount&quot;:2}]}"></head>'
+        parsed = mod.parse_layout_dom(sample)
+        self.assertEqual(parsed['issues'][0]['type'], 'orphan')
+        self.assertEqual(parsed['headings'][0]['fontSize'], 94)
+        missing = mod.parse_layout_dom('<html><body></body></html>')
+        self.assertEqual(missing['issues'][0]['type'], 'probe_missing')
+
+
 class TestBoardFirstStandard(unittest.TestCase):
     BOARD_SCRIPTS = (
         'build-aso-board.py',
         'build-aso-copy-board.py',
+        'build-aso-localize-board.py',
         'build-paywall-board.py',
         'build-onboarding-board.py',
         'build-pricing-board.py',
         'build-ui-inspire-board.py',
     )
-    BOARD_TOOLS = ('screenshots', 'aso', 'paywall', 'onboarding', 'pricing', 'ui-inspire', 'pick-skill')
+    BOARD_TOOLS = ('screenshots', 'aso', 'aso-localize', 'paywall', 'onboarding', 'pricing', 'ui-inspire', 'pick-skill')
 
     def test_all_board_builders_support_no_open_and_delegate_to_open_page(self):
         for name in self.BOARD_SCRIPTS:

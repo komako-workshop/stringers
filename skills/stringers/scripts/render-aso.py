@@ -12,7 +12,10 @@ reported: exact pixels, 8-bit RGB, no alpha (App Store Connect rejects alpha). W
 """
 import argparse
 import glob
+import html as html_lib
+import json
 import os
+import re
 import shutil
 import signal
 import struct
@@ -210,6 +213,144 @@ def compare_grid(dirs, out):
     return os.path.abspath(out)
 
 
+LAYOUT_PROBE_JS = r"""
+<script>
+(function(){
+  try {
+    var W = window.innerWidth || 1290, H = window.innerHeight || 2796;
+    var issues = [], headings = [];
+    var textEls = Array.prototype.slice.call(document.querySelectorAll('h1,h2,h3,p,.headline,.title,.sub,.subtitle'));
+    var devEls = Array.prototype.slice.call(document.querySelectorAll('.device,.phone,.mockup,.frame,.device-wrap,img')).filter(function(el){
+      var r = el.getBoundingClientRect();
+      return r.width >= 260 && r.height >= 260;
+    });
+    function getLines(el) {
+      var fs = parseFloat(getComputedStyle(el).fontSize) || 40;
+      var tol = Math.max(8, fs * 0.45);
+      var walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null, false);
+      var lines = [], node;
+      while ((node = walker.nextNode())) {
+        var txt = node.nodeValue || '';
+        for (var i = 0; i < txt.length; i++) {
+          var ch = txt[i];
+          if (/^\s$/.test(ch)) continue;
+          var range = document.createRange();
+          range.setStart(node, i);
+          range.setEnd(node, i + 1);
+          var r = range.getBoundingClientRect();
+          if (!r || (!r.width && !r.height)) continue;
+          var line = null;
+          for (var li = 0; li < lines.length; li++) {
+            if (Math.abs(lines[li].top - r.top) <= tol) { line = lines[li]; break; }
+          }
+          if (!line) { line = {top: r.top, chars: ''}; lines.push(line); }
+          line.chars += ch;
+        }
+      }
+      lines.sort(function(a, b){ return a.top - b.top; });
+      return lines.map(function(l){ return l.chars; });
+    }
+    textEls.forEach(function(el){
+      var st = getComputedStyle(el);
+      if (st.display === 'none' || st.visibility === 'hidden') return;
+      var txt = (el.innerText || '').trim();
+      if (!txt) return;
+      var r = el.getBoundingClientRect();
+      if (r.width === 0 || r.height === 0) return;
+      var fs = Math.round(parseFloat(st.fontSize) || 0);
+      var tag = el.tagName.toLowerCase();
+      if (el.scrollWidth > el.clientWidth + 3 || r.left < 8 || r.right > W - 8) {
+        issues.push({type: 'overflow', tag: tag, text: txt.slice(0, 60), detail: 'text exceeds container or canvas edge'});
+      }
+      if (r.bottom > H - 8) {
+        issues.push({type: 'clip_bottom', tag: tag, text: txt.slice(0, 60), detail: 'text clips past bottom edge'});
+      }
+      devEls.forEach(function(dev){
+        if (dev.contains(el) || el.contains(dev)) return;
+        var dr = dev.getBoundingClientRect();
+        var ox = Math.min(r.right, dr.right) - Math.max(r.left, dr.left);
+        var oy = Math.min(r.bottom, dr.bottom) - Math.max(r.top, dr.top);
+        if (ox > 4 && oy > 4) {
+          issues.push({type: 'overlap', tag: tag, text: txt.slice(0, 60), detail: 'overlaps device/image by ' + Math.round(oy) + 'px'});
+        }
+      });
+      var isHead = tag === 'h1' || tag === 'h2' || /\b(headline|title)\b/i.test(el.className || '');
+      if (isHead) {
+        var lines = getLines(el);
+        headings.push({tag: tag, fontSize: fs, lineCount: lines.length, lines: lines});
+        if (lines.length >= 2) {
+          var last = lines[lines.length - 1];
+          var prev = lines[lines.length - 2];
+          var isCjkOrphan = last.length === 1 && /[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/.test(last) && prev.length >= 3;
+          var isLatinOrphan = /^[A-Za-z0-9]{1,3}[.!?]?$/.test(last) && prev.length >= 8;
+          if (isCjkOrphan || isLatinOrphan) {
+            issues.push({type: 'orphan', tag: tag, text: last, detail: 'orphan on last line ("' + last + '")'});
+          }
+        }
+      }
+    });
+    var meta = document.createElement('meta');
+    meta.id = '__aso_layout_report__';
+    meta.setAttribute('content', JSON.stringify({issues: issues, headings: headings}));
+    document.head.appendChild(meta);
+  } catch (e) {
+    var m = document.createElement('meta');
+    m.id = '__aso_layout_report__';
+    m.setAttribute('content', JSON.stringify({issues: [{type: 'probe_error', detail: String(e)}], headings: []}));
+    document.head.appendChild(m);
+  }
+})();
+</script>
+"""
+
+
+def _inject_layout_probe(html_text, base_href):
+    base_tag = '<base href="%s">' % html_lib.escape(base_href, quote=True)
+    if re.search(r'<head[^>]*>', html_text, re.I):
+        out = re.sub(r'(<head[^>]*>)', lambda m: m.group(1) + base_tag, html_text, count=1, flags=re.I)
+    else:
+        out = base_tag + html_text
+    if re.search(r'</body>', out, re.I):
+        out = re.sub(r'</body>', lambda _: LAYOUT_PROBE_JS + '</body>', out, count=1, flags=re.I)
+    else:
+        out = out + LAYOUT_PROBE_JS
+    return out
+
+
+def parse_layout_dom(dom_text):
+    """Extract the JSON layout report injected into --dump-dom output."""
+    m = re.search(r'<meta[^>]*id="__aso_layout_report__"[^>]*content="([^"]*)"', dom_text)
+    if not m:
+        m = re.search(r'<meta[^>]*content="([^"]*)"[^>]*id="__aso_layout_report__"', dom_text)
+    if not m:
+        return {'issues': [{'type': 'probe_missing', 'detail': 'layout probe did not run'}], 'headings': []}
+    return json.loads(html_lib.unescape(m.group(1)))
+
+
+def check_layout(chrome, html_path, size=(W, H), wait=30):
+    """Run headless Chrome DOM inspection on an HTML slide to catch text overflow,
+    device overlaps, and orphan characters on the final headline line."""
+    abs_path = os.path.abspath(html_path)
+    with open(abs_path, encoding='utf-8') as f:
+        src = f.read()
+    base_href = 'file://' + os.path.dirname(abs_path).rstrip('/') + '/'
+    probed = _inject_layout_probe(src, base_href)
+    with tempfile.TemporaryDirectory() as tmp:
+        probe_file = os.path.join(tmp, 'probe.html')
+        with open(probe_file, 'w', encoding='utf-8') as f:
+            f.write(probed)
+        profile = os.path.join(tmp, 'profile')
+        cmd = [chrome, '--headless', '--no-sandbox', '--disable-gpu', '--hide-scrollbars',
+               '--no-first-run', '--disable-extensions', '--disable-sync',
+               '--disable-background-networking', '--disable-component-update',
+               '--force-device-scale-factor=1', '--window-size=%d,%d' % size,
+               '--user-data-dir=' + profile, '--dump-dom', 'file://' + probe_file]
+        proc = subprocess.run(cmd, capture_output=True, text=True, timeout=wait)
+        report = parse_layout_dom(proc.stdout)
+    report['file'] = abs_path
+    return report
+
+
 def main():
     ap = argparse.ArgumentParser(description='Render HTML slides to 1290x2796 RGB App Store screenshots.')
     ap.add_argument('slides', nargs='*', help='HTML slides (or finished 1290x2796 PNGs), in gallery order')
@@ -218,6 +359,9 @@ def main():
     ap.add_argument('--size', default='%dx%d' % (W, H), metavar='WxH',
                     help='output pixels; the 1290x2796 layout is scaled to it (e.g. 1206x2622)')
     ap.add_argument('--strip', metavar='PNG', help='also stitch every slide into one row at this path (needs Pillow)')
+    ap.add_argument('--check-layout', action='store_true',
+                    help='inspect HTML slides in headless Chrome for text overflow, device overlap, and orphan characters')
+    ap.add_argument('--layout-json', metavar='FILE', help='save --check-layout results as JSON')
     ap.add_argument('--chrome', help='path to a Chrome / Chromium binary (default: auto-detect)')
     args = ap.parse_args()
 
@@ -249,6 +393,25 @@ def main():
         list(pool.map(lambda job: render(chrome, job[0], job[1], size), zip(args.slides, pngs)))
     for png in pngs:
         print('%s  %dx%d, 24-bit RGB, no alpha' % ((png,) + size))
+
+    if args.check_layout or args.layout_json:
+        html_slides = [s for s in args.slides if s.lower().endswith('.html')]
+        reports = []
+        with ThreadPoolExecutor(3) as pool:
+            reports = list(pool.map(lambda s: check_layout(chrome, s, (W, H)), html_slides))
+        for rep in reports:
+            base = os.path.basename(rep['file'])
+            if rep['issues']:
+                summary = '; '.join('%s: %s' % (i['type'], i.get('detail', '')) for i in rep['issues'])
+                print('LAYOUT WARN  %s  %s' % (base, summary))
+            else:
+                hinfo = ', '.join('%dpx/%dL' % (h['fontSize'], h['lineCount']) for h in rep.get('headings', [])[:1])
+                print('LAYOUT OK    %s  %s' % (base, hinfo))
+        if args.layout_json:
+            os.makedirs(os.path.dirname(os.path.abspath(args.layout_json)), exist_ok=True)
+            with open(args.layout_json, 'w', encoding='utf-8') as f:
+                json.dump(reports, f, ensure_ascii=False, indent=2)
+
     if Image and args.strip:
         strip(pngs, args.strip)
         print(os.path.abspath(args.strip))
