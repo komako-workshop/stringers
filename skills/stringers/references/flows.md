@@ -2,19 +2,15 @@
 
 Use this track when the user wants to design, redesign, benchmark, or implement a mobile app **onboarding flow**, **subscription paywall**, **pricing tiers**, **trial timeline**, **exit-intent offer**, or **pre-paywall permission / rating sequence**.
 
-All references in this library (160 earning apps, 1,709 real iPhone screens) pair **real-device captured sequences** with **verified monthly revenue**, **ad activity**, and **App Store Paywall Backlash %** (`backlash_pct`: the percentage of 1–2★ App Store reviews complaining about paywalls, forced trials, or surprise charges) — delivered as **objective `FLOW.md` fact sheets** (verbatim UI copy + full-resolution screenshot URLs, zero subjective filler).
+All references in this library (760+ earning apps, real iPhone screens) pair **real-device captured sequences** with **verified monthly revenue**, **ad activity**, and **App Store Paywall Backlash %** (`backlash_pct`: the percentage of 1–2★ App Store reviews complaining about paywalls, forced trials, or surprise charges) — delivered as **objective `FLOW.md` fact sheets** (verbatim UI copy + full-resolution screenshot URLs, zero subjective filler).
 
-## Step 1 — Pull 2–3 real revenue & backlash benchmarks (works zero-login!)
+## Step 1 — Pull 2–3 real revenue & backlash benchmarks via the Stringers CLI
 
-1. **Fastest zero-login path:** fetch the compact index (~20KB, zero login — includes `mrr_usd`, `main_paywall`, `backlash_pct`, `flags`, and `pricing`):
-   ```bash
-   curl -s https://stringers.io/flows/index.tsv
-   ```
-   Then pull the exact `FLOW.md` cards for your 2–3 closest apps (zero login):
-   ```bash
-   curl -s https://stringers.io/flows/cards/<slug>.md
-   ```
-2. **Or query via API (`search_flows` / `get_flow`):** call `POST https://stringers.io/mcp/call` (with `Authorization: Bearer $STRINGERS_API_KEY`) or zero-login `POST https://stringers.io/mcp/trial/call` with `{"tool":"search_flows","args":{"q":"..."}}`.
+Use `stringers.py flows` (calls the unified Stringers API `query_flows` / `get_flow_card`):
+```bash
+python3 <skill-dir>/scripts/stringers.py flows search "fitness" --max-backlash 25 --has-pricing --limit 10
+python3 <skill-dir>/scripts/stringers.py flows get <slug>
+```
 
 ### How to pick the right benchmarks (Revenue × Backlash Discipline)
 - Never pick benchmarks by revenue alone. Always check **`backlash_pct`** in `index.tsv` (and the 1★ review quote in `get_flow` when available):
@@ -29,7 +25,7 @@ Each `FLOW.md` gives you a 1-line-per-screen objective table with direct full-re
 - Read the full table first so you understand step count, pacing, permission/rating placement, pricing tiers, and exit offers without blowing context tokens.
 - When you are **writing UI code** (not just a quick text spec), download and visually inspect **1–2 key paywall screenshots** to calibrate hierarchy, spacing, and plan-card density:
   ```bash
-  curl -s https://stringers.io/flows/img/<slug>/<NN>.jpg -o /tmp/stringers-flow-<slug>-<NN>.jpg
+  python3 <skill-dir>/scripts/stringers.py flows img <slug> <NN>
   ```
 - Never copy the reference app's brand, copy verbatim, or dark patterns — extract structural patterns and adapt them to the user's actual product and value proposition.
 

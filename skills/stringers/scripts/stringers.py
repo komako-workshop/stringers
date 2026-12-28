@@ -600,8 +600,9 @@ def styles_sheet(args):
         target = os.path.join(out_dir, 'sheet.png')
         cmd = [browser, '--headless=new', '--no-sandbox', '--disable-gpu', '--hide-scrollbars',
                '--window-size=%d,%d' % (width, height), '--screenshot=' + target, 'file://' + os.path.abspath(html_path)]
+        env = dict(os.environ, TMPDIR='/tmp') if os.path.isdir('/tmp') else None
         try:
-            res = subprocess.run(cmd, capture_output=True, timeout=30)
+            res = subprocess.run(cmd, capture_output=True, timeout=30, env=env)
             if res.returncode == 0 and os.path.isfile(target) and os.path.getsize(target) > 0:
                 png_path = target
         except (OSError, subprocess.SubprocessError):
