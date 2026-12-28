@@ -25,10 +25,10 @@ Use `S` (`python3 <skill-dir>/scripts/stringers.py`) to search and fetch the pos
 
 ```bash
 S motion search "ring progress" --stack swiftui --limit 10
-S motion get <slug> --stack swiftui --max-line-len 200 -o /tmp/stringers-motion
+S motion get <slug> --stack swiftui -o /tmp/stringers-motion
 ```
 
-`--max-line-len 200` keeps baked letter outlines from flooding your context, and `motion get` saves both the poster image (open it to see what the motion actually looks like) and the source file.
+`motion get` saves both the poster image (open it to see what the motion actually looks like) and the full source file (pass `--max-line-len 400` only if a typography demo has huge baked letter-outline lines).
 
 Choose by what the motion *does* (a digit rolls, a ring closes, a button collapses into a tick), not by subject. Look at two or three posters per moment, then open the source of the one you keep, and find the part worth taking. Every file is a full-screen showpiece, so one behaviour is usually enough: the digit roll out of a stock card, the closing ring out of a health score. If no entry fits, say that and describe a plain transition instead of forcing one in.
 
