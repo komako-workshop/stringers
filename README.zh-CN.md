@@ -13,12 +13,12 @@
 [![API Key · 23 工具免费](https://img.shields.io/badge/API_Key-23_%E5%B7%A5%E5%85%B7%E5%85%8D%E8%B4%B9-2563eb?style=for-the-badge)](https://stringers.io/start.html#key)
 [![License: MIT](https://img.shields.io/badge/License-MIT-374151?style=for-the-badge)](LICENSE)
 
-[**English**](README.md) · [**中文文档**](README.zh-CN.md) · [UI 风格库](https://stringers.io/styles/) · [品牌设计 (300)](https://stringers.io/brands/) · [60fps 动效](https://stringers.io/motion/) · [引导与付费墙](https://stringers.io/flows/) · [视频推广](https://stringers.io/ads/) · [商店页设计 & ASO](https://stringers.io/aso/) · [过审预检](https://stringers.io/preflight/) · [设计 Skill 库](https://stringers.io/skills/) · [实战指南](https://stringers.io/playbooks/) · [150 万+ App API Key](https://stringers.io/start.html#key)
+[**English**](README.md) · [**中文文档**](README.zh-CN.md) · [UI 风格库](https://stringers.io/styles/) · [品牌设计 (300)](https://stringers.io/brands/) · [60fps 动效](https://stringers.io/motion/) · [引导与付费墙](https://stringers.io/flows/) · [视频推广](https://stringers.io/ads/) · [商店页设计 & ASO](https://stringers.io/aso/) · [过审预检](https://stringers.io/preflight/) · [设计 Skill 库](https://stringers.io/skills/) · [实战指南](https://stringers.io/playbooks/) · [260 万+ App API Key](https://stringers.io/start.html#key)
 
 <br/>
 
 <a href="https://stringers.io/styles/">
-  <img src="brand/png/readme-hero.png" alt="Stringers：452 套 iOS UI 风格、100 个 60fps 动效、160 款引导与付费墙、814 条常青推广视频、App Store 过审预检与 150 万+ App 商业情报" width="100%" />
+  <img src="brand/png/readme-hero.png" alt="Stringers：452 套 iOS UI 风格、100 个 60fps 动效、160 款引导与付费墙、814 条常青推广视频、App Store 过审预检与 260 万+ App 商业情报" width="100%" />
 </a>
 
 </div>
@@ -58,7 +58,7 @@ AI 写代码已经足够快，它真正缺的是**真实移动端的审美品味
 ```text
   01 找方向            02 UI 视觉          03 60fps 动效      04 引导与付费墙
 ┌──────────────┐    ┌──────────────┐    ┌──────────────┐    ┌──────────────┐
-│ 150 万+ App  │    │  452 套 iOS  │    │  100 个真机  │    │  160 款实采  │
+│ 260 万+ App  │    │  452 套 iOS  │    │  100 个真机  │    │  160 款实采  │
 │ 430+ 热门赛道│───▶│  模拟器风格  │───▶│ SwiftUI/Expo │───▶│ 付费墙 × 反  │
 │ 1,241 万评论 │    │  DESIGN.md   │    │  60fps 动效  │    │  噬差评率 %  │
 └──────────────┘    └──────────────┘    └──────────────┘    └──────┬───────┘
@@ -88,7 +88,7 @@ AI 写代码已经足够快，它真正缺的是**真实移动端的审美品味
 | **App Store 过审预检** | 零依赖 Python 单文件确定性扫描器（`stringer-preflight`）：26 条拒审规则、`文件:行号` + 苹果条款 + PreToolUse 提交拦截钩子 | 100% 免费 & 离线 | [了解过审预检](https://stringers.io/preflight/) |
 | **开源设计 Skill 库** | 1,000+ 个开源设计 Skill（UI、动效、视频、PPT、架构图）同题实测「装 vs 不装」：实测卡片加踩雷排除清单，按需求筛出带专属推荐理由的 `?pick=` 对比页（[GitHub 每日榜单](https://github.com/komako-workshop/awesome-tested-design-skills)） | Skill 全量免费 | [对比 1,000+ 个设计 Skill](https://stringers.io/skills/) |
 | **实战指南** | 54 篇中英双语实战指南，分 6 大板块：选品与竞品拆解、产品设计、变现与付费墙、获客与增长、过审合规与运营、热门赛道切入指南（16 条赛道）；每篇基于 Stringers 真实数据给出可照做的步骤，并附可直接交给 AI 助手代跑的指令；自带零依赖 `research.py grep` / `read` 脚本，按 7 列 `index.tsv` 索引检索 | Skill 全量免费，免 API Key | [阅读 54 篇指南](https://stringers.io/playbooks/) |
-| **150 万+ App 商业情报** | 收入、下载、7 日增速、430+ 热门赛道、300+ 早鸟独苗、1,241 万评论、四平台买量、DuckDB SQL 与可分享清单板 | 免登录实时试查 → 30 秒免费领 API Key | [免费领 API Key](https://stringers.io/start.html#key) |
+| **260 万+ App 商业情报** | 收入、下载、7 日增速、430+ 热门赛道、300+ 早鸟独苗、1,241 万评论、四平台买量、DuckDB SQL 与可分享清单板 | 免登录实时试查 → 30 秒免费领 API Key | [免费领 API Key](https://stringers.io/start.html#key) |
 
 ---
 
@@ -207,7 +207,7 @@ AI 写代码已经足够快，它真正缺的是**真实移动端的审美品味
 
 ## 30 秒免费领 `STRINGERS_API_KEY` 解锁全部 23 工具（公测免费）
 
-只装 Skill 即可**免登录实时试查**（18 个工具）150 万+ App 真实库（`POST /mcp/trial/call`）。30 秒免费领取 `STRINGERS_API_KEY` 可解锁全部 **23 个数据工具**（批量挖 1–2 星评论痛点、四平台实时广告核查、多竞品对比、只读 DuckDB SQL、一键发布可分享清单板）与高额每日调用量：
+只装 Skill 即可**免登录实时试查**（18 个工具）260 万+ App 真实库（`POST /mcp/trial/call`）。30 秒免费领取 `STRINGERS_API_KEY` 可解锁全部 **23 个数据工具**（批量挖 1–2 星评论痛点、四平台实时广告核查、多竞品对比、只读 DuckDB SQL、一键发布可分享清单板）与高额每日调用量：
 
 1. 打开 **[stringers.io/start.html#key](https://stringers.io/start.html#key)** 免费登录领取 `wt_` 开头的 `STRINGERS_API_KEY`（手机号验证码或 Google 账号，免绑卡）。
 2. 在自己本地终端写入 `~/.config/stringers/key`（`chmod 600`，或 `export STRINGERS_API_KEY=...`，切勿将明文 Key 粘贴到聊天框）；Skill 立即自动生效、无需重启客户端。
@@ -275,7 +275,7 @@ curl -sX POST https://stringers.io/mcp/call \
 | `list_waves` | 试查可用 | 430+ 热门赛道列表，按近 3 月新进赚钱家数排；支持 `q`、`category`、`store`、`detail=true`、`offset` |
 | `get_wave` | 试查可用 | 单条赛道完整档案：定位、逐月进场节奏、赚钱成员；传任意 App 可反查赛道与进场顺位 |
 | `list_early_apps` | 试查可用 | 300+ 早鸟新苗子：近期上架已赚钱、全库 0 跟进独苗 |
-| `search_apps` | 试查可用 | 在 150 万+ App 中语义+关键词混合搜，支持收入、下载、7 日增速、小团队、零投放等筛选 |
+| `search_apps` | 试查可用 | 在 260 万+ App 中语义+关键词混合搜，支持收入、下载、7 日增速、小团队、零投放等筛选 |
 | `list_apps` | 试查可用 | 按条件筛一批 App 并排序，开头给总数，支持全文正则与翻页 |
 | `get_app` | 试查可用 | 单 App 全维档案；按需附加 `reviews` / `charts` / `release_notes` / `ads` / `research` / `all`；配 API Key 后支持 `check_ads=true` 实时查广告 |
 | `feed` | 试查可用 | 市场动态：每日突然异动的小产品及原因调查 |
@@ -286,7 +286,7 @@ curl -sX POST https://stringers.io/mcp/call \
 | `get_reviews` | 需 API Key | 一次批量拉取 1–10 个 App 的星级分布与真实低分评论（1,241 万条已建索引），快速归纳共同痛点 |
 | `compare_apps` | 需 API Key | 2–3 款竞品并排对比：收入、下载、主力市场、投放与真实 1–2 星差评 |
 | `research_app` | 需 API Key | 单个 App 全套调研真值材料 + 联网核查清单 |
-| `query_sql` | 需 API Key | 对 150 万+ App 库跑只读 DuckDB SQL，算分布、分位数和跨品类统计 |
+| `query_sql` | 需 API Key | 对 260 万+ App 库跑只读 DuckDB SQL，算分布、分位数和跨品类统计 |
 | `publish_board` | 需 API Key | 把选出的赛道、早鸟和 App 打包成可交互网页清单（`https://stringers.io/appdb/#b/<id>`） |
 
 </details>
@@ -359,7 +359,7 @@ stringer plays
   - [`references/ads.md`](skills/stringers/references/ads.md) — 1,140 条社媒爆款（视频/图文）+ 817 条常青广告拆解
   - [`references/aso.md`](skills/stringers/references/aso.md) — 1,000 款头部商店页拆解、22 张跨品类打法卡与 `1290×2796` 截图渲染
   - [`references/research.md`](skills/stringers/references/research.md) — 54 篇实战指南 + [`scripts/research.py`](skills/stringers/scripts/research.py)（`grep` 检索 7 列索引、`read` 读单篇）
-  - [`references/market.md`](skills/stringers/references/market.md) — 150 万+ App 商业情报与免登录试查
+  - [`references/market.md`](skills/stringers/references/market.md) — 260 万+ App 商业情报与免登录试查
   - [`references/preflight.md`](skills/stringers/references/preflight.md) — App Store 过审预检、Review Notes 与拒审申诉
   - [`references/design-skills.md`](skills/stringers/references/design-skills.md) — 1,000+ 个同题实测开源设计 Skill 与 `?pick=` 顾问对比页
 - [`cli/stringer-preflight`](cli/stringer-preflight) — 离线过审预检扫描器与拦截钩子；[`tests/test_preflight.py`](tests/test_preflight.py) 回归测试（`python3 -m unittest discover -s tests -v`）

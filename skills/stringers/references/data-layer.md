@@ -1,6 +1,6 @@
 # Stringers data layer: one CLI for every library and the live API
 
-`<skill-dir>/scripts/stringers.py` reads all of Stringers through one unified API: curated design, flow, pricing, ASO, brand, motion, playbook, and Skill libraries, plus live market tools over 1.5M+ apps. Python 3 standard library only. `S` below stands for `python3 <skill-dir>/scripts/stringers.py`; `--help` works at every level.
+`<skill-dir>/scripts/stringers.py` reads all of Stringers through one unified API: curated design, flow, pricing, ASO, brand, motion, playbook, and Skill libraries, plus live market tools over 2.6M+ apps. Python 3 standard library only. `S` below stands for `python3 <skill-dir>/scripts/stringers.py`; `--help` works at every level.
 
 ## Key and access
 
