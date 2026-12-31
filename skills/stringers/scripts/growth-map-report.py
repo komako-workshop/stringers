@@ -179,7 +179,7 @@ main #overview{scroll-margin-top:200px}
 /* Header & Typography */
 .eyebrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;font-size:13px;color:var(--ink3)}
 .eyebrow .tag{padding:2px 10px;border-radius:999px;background:var(--go-bg);color:var(--go);box-shadow:inset 0 0 0 1px var(--go-line);font-size:12.5px;font-weight:600}
-h1{margin-top:16px;font-size:33px;line-height:1.34;font-weight:740;letter-spacing:-.015em;text-wrap:balance}
+h1{margin-top:16px;font-size:33px;line-height:1.34;font-weight:740;letter-spacing:-.015em}
 
 .article{margin-top:20px}
 .article>*+*{margin-top:15px}
@@ -609,6 +609,35 @@ def toc_chapter(href, label, kids=None, toggle_label=''):
     return '<div class="ch"><div class="hr"><a class="h2" href="#%s"><span>%s</span></a></div></div>' % (href, e(label))
 
 
+def strip_tags(fragment):
+    text = re.sub(r'</p>\s*<p[^>]*>', '\n', fragment)
+    text = re.sub(r'<li[^>]*>', '\n- ', text)
+    text = re.sub(r'<[^>]+>', '', text)
+    return html.unescape(text)
+
+
+def build_agent_prompt(title, direction, asof, body_html, chapters, lang, fallback):
+    parts = []
+    head = ('【获量拆解摘要】%s' if lang == 'zh' else '[Acquisition Brief] %s') % title
+    if direction and direction != title:
+        head += ' · %s' % direction
+    if asof:
+        head += ' (%s)' % asof
+    parts.append(head)
+    vm = re.search(r'<blockquote class="verdict">(.*?)</blockquote>', body_html, re.S)
+    if vm:
+        lines = [re.sub(r'\s+', ' ', ln).strip() for ln in strip_tags(vm.group(1)).splitlines() if ln.strip()]
+        if lines:
+            parts.append(('核心结论：\n' if lang == 'zh' else 'Key findings:\n') + '\n'.join(
+                ln if ln.startswith('- ') else '- ' + ln for ln in lines[:8]
+            ))
+    if chapters:
+        toc_line = ' / '.join(htxt for _, htxt, _ in chapters[:12])
+        parts.append(('报告章节：' if lang == 'zh' else 'Sections: ') + toc_line)
+    parts.append(fallback)
+    return '\n\n'.join(parts)
+
+
 def build(md_raw):
     meta, body_md = parse_frontmatter(md_raw)
     lang = 'en' if meta.get('lang') == 'en' else 'zh'
@@ -618,7 +647,9 @@ def build(md_raw):
     direction = meta.get('direction') or title
     short_dir = re.sub(r'[（(].*?[）)]', '', direction).strip() or direction
     asof = meta.get('asof') or ''
-    prompt = meta.get('copy_prompt') or w['prompt_all'].replace('%d', direction)
+    prompt = meta.get('copy_prompt') or build_agent_prompt(
+        title, direction, asof, body_html, chapters, lang, w['prompt_all'].replace('%d', direction)
+    )
 
     toc = [toc_chapter('overview', w['overview'])]
     for hid, htxt, kids in chapters:

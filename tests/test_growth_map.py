@@ -106,7 +106,20 @@ class TestGrowthMapReport(unittest.TestCase):
         out = self.mod.build(SAMPLE_MD)
         self.assertIn('.article{margin-top:20px}', out)
 
+    def test_copy_prompt_includes_verdict_and_chapters(self):
+        import json, re
+        out = self.mod.build(SAMPLE_MD)
+        m = re.search(r'<script type="application/json" id="board-data">(.*?)</script>', out, re.S)
+        self.assertIsNotNone(m)
+        payload = json.loads(m.group(1))
+        self.assertIn('问卷即脚本', payload['prompt'])
+        self.assertIn('引擎一：短视频矩阵', payload['prompt'])
+        self.assertIn('数据边界', payload['prompt'])
+        self.assertNotIn('text-wrap:balance', out)
+
     def test_stringers_cli_exposes_keywords_scope_and_case_key(self):
+        import io, urllib.error
+        from unittest import mock
         cli_path = os.path.join(ROOT, 'skills', 'stringers', 'scripts', 'stringers.py')
         spec = importlib.util.spec_from_file_location('stringers_cli_gm', cli_path)
         cli = importlib.util.module_from_spec(spec)
@@ -116,9 +129,26 @@ class TestGrowthMapReport(unittest.TestCase):
         self.assertEqual(args.keywords, 'calorie|卡路里,photo')
         self.assertEqual(args.scope, 'meta')
         self.assertEqual(args.rev_min, 10000.0)
-        pargs = parser.parse_args(['market', 'plays', 'calorie', '--case-key', 'ios_123'])
+        pargs = parser.parse_args(['market', 'plays', 'calorie', '--case-key', 'ios_123', '--offset', '20'])
         self.assertEqual(pargs.q, 'calorie')
         self.assertEqual(pargs.case_key, 'ios_123')
+        self.assertEqual(pargs.offset, 20)
+
+        # Transient HTTP 502 retries cleanly and succeeds
+        calls = {'n': 0}
+        class FakeResp:
+            def __enter__(self): return self
+            def __exit__(self, *a): return False
+            def read(self): return b'ok'
+        def flaky_urlopen(req, timeout=30):
+            calls['n'] += 1
+            if calls['n'] == 1:
+                raise urllib.error.HTTPError(req.full_url, 502, 'Bad Gateway', {}, io.BytesIO(b'502'))
+            return FakeResp()
+        with mock.patch.object(cli.urllib.request, 'urlopen', side_effect=flaky_urlopen), \
+             mock.patch.object(cli.time, 'sleep'):
+            self.assertEqual(cli.http('https://stringers.io/test'), b'ok')
+            self.assertEqual(calls['n'], 2)
 
 
 if __name__ == '__main__':

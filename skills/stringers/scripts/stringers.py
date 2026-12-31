@@ -30,6 +30,7 @@ import ssl
 import subprocess
 import sys
 import tempfile
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -104,24 +105,30 @@ def key_help():
 # ---------------------------------------------------------------- HTTP + unified API
 
 def http(url, payload=None, key='', timeout=30):
-    """GET (or POST `payload` as JSON) and return the body as bytes; HTTPFailure on an error status."""
+    """GET (or POST `payload` as JSON) and return the body as bytes; retries brief 502/503/504."""
     data = json.dumps(payload, ensure_ascii=False).encode('utf-8') if payload is not None else None
-    req = urllib.request.Request(url, data=data, headers={'User-Agent': USER_AGENT})
-    if data is not None:
-        req.add_header('Content-Type', 'application/json')
-    if key:
-        req.add_unredirected_header('Authorization', 'Bearer ' + key)     # a redirect must not carry the key along
-    try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
-            return resp.read()
-    except urllib.error.HTTPError as exc:
-        raise HTTPFailure(exc.code, exc.read().decode('utf-8', 'replace'))
-    except urllib.error.URLError as exc:
-        if isinstance(exc.reason, ssl.SSLError) and shutil.which('curl'):
-            return http_curl(url, data, key, timeout)
-        raise Failure('Cannot reach %s (%s).' % (url, exc.reason))
-    except OSError as exc:                                                 # timeout or reset while reading
-        raise Failure('Cannot reach %s (%s).' % (url, exc))
+    delays = (1.5, 3.0)
+    for attempt in range(len(delays) + 1):
+        req = urllib.request.Request(url, data=data, headers={'User-Agent': USER_AGENT})
+        if data is not None:
+            req.add_header('Content-Type', 'application/json')
+        if key:
+            req.add_unredirected_header('Authorization', 'Bearer ' + key)     # a redirect must not carry the key along
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                return resp.read()
+        except urllib.error.HTTPError as exc:
+            body = exc.read().decode('utf-8', 'replace')
+            if exc.code in (502, 503, 504) and attempt < len(delays):
+                time.sleep(delays[attempt])
+                continue
+            raise HTTPFailure(exc.code, body)
+        except urllib.error.URLError as exc:
+            if isinstance(exc.reason, ssl.SSLError) and shutil.which('curl'):
+                return http_curl(url, data, key, timeout)
+            raise Failure('Cannot reach %s (%s).' % (url, exc.reason))
+        except OSError as exc:                                                 # timeout or reset while reading
+            raise Failure('Cannot reach %s (%s).' % (url, exc))
 
 
 def http_curl(url, data, key, timeout):
@@ -1059,7 +1066,8 @@ MARKET = {
     'feed': ('feed', 'what suddenly moved, and why', ('q', '?'),
              {'--day': ('day', str), '--slug': ('slug', str), '--limit': ('limit', int)}),
     'plays': ('plays', 'growth plays and real acquisition cases (q searches both)', ('q', '?'),
-              {'--id': ('id', str), '--case-q': ('case_q', str), '--case-key': ('case_key', str), '--limit': ('limit', int)}),
+              {'--id': ('id', str), '--case-q': ('case_q', str), '--case-key': ('case_key', str),
+               '--offset': ('offset', int), '--limit': ('limit', int)}),
     'reviews': ('get_reviews', 'real 1-2★ reviews of 1-10 apps (key needed)', ('keys', '+'),
                 {'--max-rating': ('max_rating', int), '--days': ('days', int), '--per-app': ('per_app', int)}),
     'compare': ('compare_apps', '2-3 apps side by side (key needed)', ('keys', '+'), {}),
