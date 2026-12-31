@@ -823,8 +823,87 @@ def playbooks_read(args):
 
 # ---------------------------------------------------------------- motion
 
+MOTION_GPU_CATEGORIES = {'shader_material', 'ai_orb_living'}
+MOTION_GPU_SLUG_RE = re.compile(
+    r'(?:shader|metal|particle|nebula|orb|liquid-glass|aurora|mesh|prism|ember|neon|pow|glow|smoke|flame)', re.I
+)
+MOTION_WIDGET_CATEGORIES = {'action_buttons', 'controls_nav', 'menus_sheets', 'numbers_pricing', 'card_layout'}
+MOTION_INTENT_MAP = (
+    (re.compile(r'打卡|完成|提交|保存|成功|庆祝|对勾|finish|complete|submit|save|confirm|success|celebrat|check', re.I),
+     'confirm'),
+    (re.compile(r'等待|加载|思考|请求|loading|wait|think|sonar|shimmer|pulse|progress', re.I),
+     'pulse'),
+    (re.compile(r'余额|数字|涨|跌|价格|金额|计数|统计|balance|number|count|price|chart|metric|roll', re.I),
+     'drum'),
+    (re.compile(r'左滑|侧滑|滑动|删除|置顶|抽屉|弹窗|菜单|swipe|delete|drawer|sheet|modal|menu|toast', re.I),
+     'swipe'),
+    (re.compile(r'发送|消息|聊天|纸飞机|send|message|chat|plane', re.I),
+     'send'),
+    (re.compile(r'书架|卡片|叠卡|翻转|3d|shelf|card|wallet|flip|deck|book', re.I),
+     'card'),
+    (re.compile(r'搜索|筛选|切换|网格|列表|search|filter|toggle|grid|list|tab', re.I),
+     'morph'),
+)
+
+
 def motion_link(slug, lang):
     return 'https://stringers.io%s/motion/?m=%s' % (prefix(lang), slug)
+
+
+def motion_profile(row):
+    """Classify renderer sensitivity (spring/geometry vs gpu/shader) and stage footprint (widget vs showcase)."""
+    cat = str(row.get('category') or '').strip().lower()
+    tier = str(row.get('tier') or '').strip().lower()
+    slug = str(row.get('slug') or '').strip().lower()
+    needs_gpu = (cat in MOTION_GPU_CATEGORIES) or bool(MOTION_GPU_SLUG_RE.search(slug))
+    renderer = 'gpu/shader' if needs_gpu else 'spring/geometry'
+    footprint = 'widget' if (tier == 'essential' or cat in MOTION_WIDGET_CATEGORIES) else 'showcase'
+    return renderer, footprint
+
+
+def extract_motion_summary(src):
+    """Pull readable spring parameters, renderer imports, and haptic cues from a motion demo file."""
+    if not src:
+        return {}
+    springs = []
+    seen = set()
+    patterns = (
+        (r'\.spring\(\s*response:\s*([^,\)]+),\s*dampingFraction:\s*([^\)]+)\)', lambda m: 'response=%s, z=%s' % (m.group(1).strip(), m.group(2).strip())),
+        (r'\.interpolatingSpring\(\s*stiffness:\s*([^,\)]+),\s*damping:\s*([^\)]+)\)', lambda m: 'k=%s, c=%s' % (m.group(1).strip(), m.group(2).strip())),
+        (r'\bwithSpring\([^,]+,\s*\{([^}]{1,90})\}', lambda m: 'withSpring({%s})' % re.sub(r'\s+', ' ', m.group(1).strip())),
+        (r'\bspring\(\s*[^,\)]+,\s*(\d+(?:\.\d+)?)\s*,\s*(\d+(?:\.\d+)?)\s*\)', lambda m: 'spring(%s, %s)' % (m.group(1), m.group(2))),
+    )
+    for pat, fmt in patterns:
+        for m in re.finditer(pat, src):
+            item = fmt(m)
+            if item not in seen:
+                seen.add(item)
+                springs.append(item)
+            if len(springs) >= 5:
+                break
+        if len(springs) >= 5:
+            break
+    renderer_notes = []
+    if '@shopify/react-native-skia' in src:
+        renderer_notes.append('Skia')
+    if 'Metal' in src or 'colorEffect' in src or 'layerEffect' in src:
+        renderer_notes.append('Metal/Shader')
+    if 'react-native-reanimated' in src:
+        renderer_notes.append('Reanimated')
+    if 'expo-haptics' in src or 'UIImpactFeedbackGenerator' in src or 'sensoryFeedback' in src:
+        renderer_notes.append('Haptics')
+    return {'springs': springs, 'uses': renderer_notes}
+
+
+def expand_motion_query(query):
+    """Map everyday Chinese/English UI task phrasing to a catalog fallback term when raw search has 0 hits."""
+    q = (query or '').strip()
+    if not q:
+        return ''
+    for rx, fallback in MOTION_INTENT_MAP:
+        if rx.search(q) and fallback.lower() not in q.lower():
+            return fallback
+    return ''
 
 
 def motion_search(args):
@@ -833,15 +912,50 @@ def motion_search(args):
         call['category'] = args.category
     if getattr(args, 'stack', None):
         call['stack'] = args.stack
+    no_gpu = bool(getattr(args, 'no_gpu', False))
+    fit = getattr(args, 'fit', None)
+    if no_gpu or fit:
+        call['limit'] = max(args.limit * 3, 30)
     data = live_json('query_motions', call)
-    code = show_api(data.get('items') or [], data.get('matched', 0), data.get('total', 0), args, 'motion',
-                    lambda r: '%s  %s  [%s]\n   %s · %s · %s%s\n   %s' % (
-                        r['slug'], r.get('en') if args.lang == 'en' else r.get('title', ''), r.get('category', ''),
-                        r.get('tier', ''), r.get('gesture', ''), r.get('stacks', ''),
-                        ' · playable preview' if str(r.get('interactive')) == '1' else '',
-                        r.get('preview_url_en' if args.lang == 'en' else 'preview_url') or motion_link(r['slug'], args.lang)))
+    items = data.get('items') or []
+    matched = data.get('matched', 0)
+    fallback_used = ''
+    if not items and args.query:
+        fb = expand_motion_query(args.query)
+        if fb:
+            fb_call = dict(call, q=fb)
+            fb_data = live_json('query_motions', fb_call)
+            if fb_data.get('items'):
+                data = fb_data
+                items = fb_data.get('items') or []
+                matched = fb_data.get('matched', len(items))
+                fallback_used = fb
+    if no_gpu or fit:
+        filtered = []
+        for r in items:
+            renderer, footprint = motion_profile(r)
+            if no_gpu and renderer == 'gpu/shader':
+                continue
+            if fit and footprint != fit:
+                continue
+            filtered.append(r)
+        items = filtered[:args.limit]
+        matched = len(filtered)
+    if fallback_used:
+        say('(no exact match for "%s"; showing intent matches for "%s")' % (args.query, fallback_used))
+
+    def fmt_row(r):
+        renderer, footprint = motion_profile(r)
+        return '%s  %s  [%s]\n   %s · %s · %s · %s · %s%s\n   %s' % (
+            r['slug'], r.get('en') if args.lang == 'en' else r.get('title', ''), r.get('category', ''),
+            r.get('tier', ''), r.get('gesture', ''), r.get('stacks', ''),
+            renderer, footprint,
+            ' · playable preview' if str(r.get('interactive')) == '1' else '',
+            r.get('preview_url_en' if args.lang == 'en' else 'preview_url') or motion_link(r['slug'], args.lang))
+
+    code = show_api(items, matched, data.get('total', 0), args, 'motion', fmt_row)
     if not code:
-        say('\nNext: motion get <slug> (saves the SwiftUI / Expo source and a still)')
+        say('\nNext: motion get <slug> (saves the SwiftUI / Expo source, still, and extracted spring summary)')
     return code
 
 
@@ -856,12 +970,14 @@ def motion_get(args):
     if data.get('error'):
         raise Failure(format_missing('motion', slug, data.get('suggestions')))
     row = data.get('meta') or {}
-    say('%s  [%s] · %s · %s' % (
+    renderer, footprint = motion_profile(row or {'slug': slug})
+    say('%s  [%s] · %s · %s · %s · %s' % (
         row.get('en') if args.lang == 'en' else row.get('title', slug),
-        row.get('category', ''), row.get('tier', ''), row.get('gesture', '')))
+        row.get('category', ''), row.get('tier', ''), row.get('gesture', ''), renderer, footprint))
     say('Preview: %s' % (data.get('preview_url') or motion_link(slug, args.lang)))
     folder = args.output or '/tmp/stringers-motion'
     code_map = data.get('code') or {}
+    combined_springs, combined_uses = [], []
     for stack, ext, label in (('swiftui', '.swift', 'SwiftUI'), ('expo', '.tsx', 'Expo')):
         src = code_map.get(stack)
         if src:
@@ -869,6 +985,17 @@ def motion_get(args):
             raw = src.encode('utf-8')
             write_file(path, raw)
             say('%s source: %s (%d lines)' % (label, path, raw.count(b'\n') + 1))
+            summary = extract_motion_summary(src)
+            for sp in summary.get('springs') or []:
+                if sp not in combined_springs:
+                    combined_springs.append(sp)
+            for u in summary.get('uses') or []:
+                if u not in combined_uses:
+                    combined_uses.append(u)
+    if combined_uses:
+        say('Uses: %s' % ', '.join(combined_uses))
+    if combined_springs:
+        say('Springs: %s' % ' ; '.join(combined_springs[:5]))
     poster_url = data.get('poster_url') or ''
     if poster_url:
         try:
@@ -877,7 +1004,6 @@ def motion_get(args):
             say('Still: %s' % path)
         except (Failure, HTTPFailure):
             pass                                               # the source is what matters
-    say('The files are standalone demos: take the component, not the app wrapper or its colors.')
     return 0
 
 
@@ -1198,11 +1324,13 @@ def build_parser():
             ('--full', {'action': 'store_true', 'help': 'print everything (35-65 KB)'}), lang=True, refresh=True)
 
     motion = group('motion', '60fps motions with SwiftUI and Expo source')
-    command(motion, 'search', motion_search, 'search names, categories and gestures', query,
+    command(motion, 'search', motion_search, 'search names, categories, gestures and UI intents', query,
             ('--category', {'help': 'filter by motion category'}),
             ('--stack', {'help': 'filter by stack (swiftui or expo)'}),
+            ('--fit', {'choices': ('widget', 'showcase'), 'help': 'filter by stage footprint (widget = control/card, showcase = full-screen hero)'}),
+            ('--no-gpu', {'action': 'store_true', 'help': 'keep only spring/geometry motions that port cleanly without Skia or Metal shaders'}),
             lang=True, limit=10, refresh=True)
-    command(motion, 'get', motion_get, 'save the source files and a still, print the preview link', slug,
+    command(motion, 'get', motion_get, 'save the source files and a still, print the preview link and spring summary', slug,
             ('--stack', {'help': 'stack(s) to fetch: swiftui, expo, or swiftui,expo (default both)'}),
             ('--max-line-len', {'type': int, 'default': 0, 'help': 'cap each source line length (0 = full)'}),
             lang=True, refresh=True, output='folder (default /tmp/stringers-motion/)')

@@ -2,19 +2,19 @@
 
 Use this track when the user wants to add, upgrade, or prototype **on-device 60fps mobile animations, micro-interactions, spring physics, gesture drawers, celebratory feedback, 3D card tilts, kinetic typography, shader materials, or living AI orbs** in **SwiftUI** or **Expo / React Native**.
 
-All 100 motions in this library are brand-neutral, single-file, on-device 60fps implementations (**82 signature + 18 essential**; **100 SwiftUI + 97 Expo**; **66 interactive playable**), verified on real devices and available **100% free with zero login**.
+All 100 motions in this library are brand-neutral, single-file, on-device 60fps implementations (**82 signature + 18 essential**; **100 SwiftUI + 100 Expo**; **66 marked playable**), verified on real devices and available **100% free with zero login**.
 
 ## Step 1 — Search the Motion Catalog via the Stringers CLI
 
 Use `stringers.py motion` (which calls the unified Stringers API `query_motions` / `get_motion`):
 
 ```bash
-python3 <skill-dir>/scripts/stringers.py motion search "<keyword>" --limit 10
+python3 <skill-dir>/scripts/stringers.py motion search "<keyword>" [--stack swiftui|expo] [--fit widget|showcase] [--no-gpu] --limit 10
 ```
 
-*Fields: `slug`, `tier` (`signature` | `essential`), `category`, `interactive` (`1` | `0`), `gesture` (`tap` | `drag` | `hold` | `ambient`), `title` (ZH), `en` (EN), `stacks` (`swiftui,expo` | `swiftui`).*
+*Fields: `slug`, `tier` (`signature` | `essential`), `category`, `interactive` (`1` | `0`), `gesture` (`tap` | `drag` | `hold` | `ambient`), `title` (ZH), `en` (EN), `stacks` (`swiftui,expo`). The CLI also labels each hit as `spring/geometry` vs `gpu/shader` and `widget` vs `showcase`, and expands common Chinese/English UI intents when an exact keyword has zero hits.*
 
-### 13 Categories in `index.tsv`
+### 13 Categories in the Catalog
 - `card_3d_physics` (13) — 3D tilts, flips, stacked decks, tactile physical cards
 - `kinetic_typography` (11) — morphing clocks, rolling numbers, expressive text reveals
 - `shader_material` (11) — Metal / Skia liquid glass, metallic reflections, refractive surfaces
@@ -29,32 +29,31 @@ python3 <skill-dir>/scripts/stringers.py motion search "<keyword>" --limit 10
 - `action_buttons` (3) — spring CTAs, hold-to-confirm, morphing submit buttons
 - `controls_nav` (2) — tactile toggles, segmented pill springs
 
-## Step 2 — Pick 1–3 matching motions (don't guess physics from scratch)
+## Step 2 — Inspect Candidates & Fetch Source
 
-1. Match the user's request by **`category`**, **`gesture`** (`tap` / `drag` / `hold` / `ambient`), and target **`stacks`** (`swiftui` or `expo`).
-   - Prefer `essential` for core UI primitives (counters, buttons, menus, sheets, navigation) and `signature` for hero moments (AI orbs, shaders, 3D cards, onboarding centerpieces).
-   - When the user is exploring options (not naming a specific slug), present **3 distinct candidates** with clickable live interactive preview links so they can play with the feel in their browser right away:
-     - English: `https://stringers.io/en/motion/?m=<slug>`
-     - Chinese: `https://stringers.io/motion/?m=<slug>`
-     - Full gallery: `https://stringers.io/en/motion/` (ZH: `https://stringers.io/motion/`)
-2. Once the user picks a motion — or immediately if they asked you to implement a specific effect right now — fetch the exact single-file source and poster via the CLI:
+1. Match by **`category`**, **`gesture`**, **`--fit`** (`widget` for buttons/rows/cards/dialogs, `showcase` for full-screen reveals), and **`--no-gpu`** when the target project does not use Skia or Metal shaders.
+   - Live previews: `https://stringers.io/motion/?m=<slug>` (ZH) · `https://stringers.io/en/motion/?m=<slug>` (EN).
+   - Full gallery: `https://stringers.io/motion/` (ZH) · `https://stringers.io/en/motion/` (EN).
+2. Fetch source, poster still, and extracted spring/renderer summary via the CLI:
    ```bash
    python3 <skill-dir>/scripts/stringers.py motion get <slug> --stack swiftui -o /tmp/stringers-motion
    python3 <skill-dir>/scripts/stringers.py motion get <slug> --stack expo -o /tmp/stringers-motion
    ```
-   *(Verify the `stacks` column first — 97/100 motions have both `swiftui` and `expo`; 3 are SwiftUI-only, in which case port the spring parameters and animation curve cleanly to `react-native-reanimated` rather than failing.)*
+3. When proposing options before editing project code, pack the board with `build-motion-board.py` so the user can test each candidate or view synced before/after recordings and copy either one card or all picks back into the chat:
+   ```bash
+   python3 <skill-dir>/scripts/build-motion-board.py /tmp/stringers-motion/board.json -o /tmp/stringers-motion/board
+   ```
 
-## Step 3 — Integrate cleanly into the user's app
+## Step 3 — Integrate Cleanly into the User's App
 
-The downloaded source is a self-contained demo file so anyone can preview it standalone. **Never paste the standalone app wrapper verbatim into a real project.** Follow these rules:
+The downloaded source is a self-contained demo file so anyone can preview it standalone. Extract the reusable motion component and drop standalone demo scaffolding (`@main` wrappers, autoplay loops, sample data):
 
-1. **Extract the reusable component, drop demo scaffolding:**
-   - On SwiftUI, remove `@main struct MotionDemoApp` and extract the core scene/component view with clean props (value, action callbacks, trigger state).
-   - On Expo / React Native, extract the reusable component, remove standalone demo timers/auto-loop harness unless requested, and check `package.json` first for required libraries (`react-native-reanimated`, `react-native-gesture-handler`, `@shopify/react-native-skia`, `expo-haptics`). If a motion uses Skia shaders and the project doesn't have `@shopify/react-native-skia`, tell the user before adding a native dependency — or keep the motion's springs, timings and states and redraw it with the project's own views. Nearly every Expo file draws with Skia, so there is rarely a pure Reanimated alternative to switch to.
+1. **Match the rendering path to the project:**
+   - `spring/geometry` motions port cleanly into standard `react-native-reanimated` + `react-native-gesture-handler` or SwiftUI views with no extra native libraries.
+   - `gpu/shader` motions rely on Skia or Metal for their look; use them when the project already includes Skia/Metal (or the user approves adding it) rather than downgrading a dense particle shader into plain circles.
 2. **Inherit the project's visual identity:**
-   - Replace the demo file's hardcoded `Palette` / colors, fonts, and corner radii with the project's existing `DESIGN.md` or theme tokens.
-   - Preserve all existing product features, navigation, and data bindings.
+   - Style with the project's own theme tokens, typography, and corner radii while keeping overlays visually separated from background text.
+   - Keep all existing features, navigation routes, and data bindings intact.
 3. **Keep 60fps discipline & accessibility:**
-   - Keep animations on the UI thread / GPU (`withSpring` / `withTiming` worklets on RN; `.drawingGroup()` / `TimelineView` / Metal shaders sparingly on SwiftUI). Never drive per-frame layout thrashing via React state (`useState`).
-   - Respect Reduce Motion (`@Environment(\.accessibilityReduceMotion)` in SwiftUI; `useReducedMotion()` in Reanimated) with a crisp fade/instant fallback.
-   - Pair key tactile moments (snap detents, threshold triggers, completion bursts) with subtle native haptics (`UIImpactFeedbackGenerator` / `sensoryFeedback` / `expo-haptics`) rather than over-vibrating every tap.
+   - Run animations on the UI thread / GPU (`withSpring` / `withTiming` worklets on RN; SwiftUI springs / `TimelineView` / `.drawingGroup()`).
+   - Wire Reduce Motion (`@Environment(\.accessibilityReduceMotion)` in SwiftUI; `useReducedMotion()` in Reanimated) with a calm fade to the settled state, and pair finish or snap moments with subtle native haptics when available.

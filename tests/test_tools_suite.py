@@ -2445,53 +2445,32 @@ class TestIconKit(unittest.TestCase):
 class TestMotionToolContract(unittest.TestCase):
     def setUp(self):
         self.text = read(os.path.join(TOOLS, 'motion.md'))
-        self.stop = self.text[self.text.index('## 3. Reply, then stop'):self.text.index('## 4. After they answer')]
-        self.after = self.text[self.text.index('## 4. After they answer'):]
+        self.round1 = self.text[self.text.index('## Round 1:'):self.text.index('## Round 2:')]
+        self.round2 = self.text[self.text.index('## Round 2:'):]
 
-    def test_reuses_the_motion_track_and_the_zero_login_library(self):
+    def test_reuses_the_motion_track_cli_and_board_builder(self):
         self.assertIn('(../references/motion.md)', self.text)
-        for anchor in ('S motion search', 'S motion get <slug>', 'https://stringers.io/motion/?m=<slug>'):
+        for anchor in ('S motion search', 'S motion get <slug>', 'build-motion-board.py', 'https://stringers.io/motion/?m=<slug>'):
             self.assertIn(anchor, self.text)
         self.assertNotIn('curl', self.text)
 
-    def test_steps_come_in_contract_order(self):
-        order = ['## 1. Read the screens', '## 2. Match each one to the library', '## 3. Reply, then stop',
-                 '## 4. After they answer']
+    def test_rounds_and_renderer_context_are_clear(self):
+        order = ['## Tools you have', '## Round 1:', '## Round 2:']
         positions = [self.text.index(h) for h in order]
         self.assertEqual(positions, sorted(positions))
+        for anchor in ('spring/geometry', 'gpu/shader', 'widget', 'showcase'):
+            self.assertIn(anchor, self.round1)
+        self.assertNotIn('almost none of the feel depends on it', self.text)
 
-    def test_picks_few_moments_and_names_what_stays_still(self):
-        self.assertIn('Keep 1–3', self.text)
-        self.assertIn('at most one celebration', self.text)
-        for kind in ('**Finishing**', '**A number they caused**', '**A switch**', '**A wait**'):
-            self.assertIn(kind, self.text)
-        self.assertIn('**Leave these alone**', self.stop)
-        self.assertIn('If nothing passes, say so and stop', self.text)
+    def test_board_first_delivery_and_copy_loop(self):
+        for anchor in ('opened: yes|no', 'build-motion-board.py', 'per-card plus global copy buttons'):
+            self.assertIn(anchor, self.round1)
 
-    def test_first_reply_is_short_plain_and_edits_nothing(self):
-        for part in ('**Where**', '**Now → then**', '**From**', '**Cost**', 'will *not* come along', '`file:line`'):
-            self.assertIn(part, self.stop)
-        self.assertIn('Then wait', self.stop)
-        self.assertRegex(self.stop, r'Do not edit any file in this turn, even when the request says to wire it in')
-
-    def test_wiring_takes_the_behaviour_without_the_demo_or_new_packages(self):
-        self.assertIn('**Take the behaviour, leave the stage.**', self.after)
-        for leftover in ('simulated finger', 'autoplay loop', 'letter outlines', 'sample data'):
-            self.assertIn(leftover, self.after)
-        self.assertIn('Do not add it, or anything else, unless they agreed', self.after)
-        for formula in ('stiffness `w²`, damping `2·z·w`', 'stiffness `(2π/r)²`, damping `4π·z/r`'):
-            self.assertIn(formula, self.after)
-
-    def test_a_wait_that_ends_in_a_finish_is_one_moment_and_paced(self):
-        self.assertIn('is **one** moment', self.text)
-        for rule in ('**Pace it.**', 'Failure ends it too', 'no failure path', 'nothing overlaps'):
-            self.assertIn(rule, self.after)
-
-    def test_wiring_is_safe_in_a_real_app(self):
-        for rule in ('**Reduce Motion is your job**', 'useReducedMotion()', 'accessibilityReduceMotion',
-                     'AccessibilityInfo.isReduceMotionEnabled()', 'Not on mount', 'exactly as long as the real wait',
-                     'what you did not verify', '`react-native-web`'):
-            self.assertIn(rule, self.after)
+    def test_round2_preserves_physics_ergonomics_and_reduce_motion(self):
+        for formula in ('stiffness = w²', 'damping = 2·z·w', 'stiffness = (2π/r)²', 'damping = 4π·z/r'):
+            self.assertIn(formula, self.round2)
+        for rule in ('useReducedMotion()', 'accessibilityReduceMotion', 'AccessibilityInfo.isReduceMotionEnabled()'):
+            self.assertIn(rule, self.round2)
 
 
 FIXTURE = {
