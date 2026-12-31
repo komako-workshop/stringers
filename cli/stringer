@@ -237,7 +237,7 @@ WAVES_HELP = """stringer waves:赛道和早鸟新苗子(找方向先看它)
   stringer waves --solo --include-uncloneable   连政务 / 银行 / 硬件配套这类个人做不了的也列出来
   stringer waves --key ios_123           一条赛道的完整档案(成员名单、逐月进场);给任意 App 的 key / 商店链接 / 包名则反查它在哪条赛道、第几个进场"""
 
-APPS_HELP = """stringer apps:App 库(App Store 和 Google Play 150 万+ 个 App,其中 57 万个上过榜的有收入和下载估算)
+APPS_HELP = """stringer apps:App 库(App Store 和 Google Play 150 万+ App)
 
   stringer apps --key <App>              一个 App 的全景档案(App = ios_123 / play_com.x、商店链接、App Store id、Play 包名或名字)
   stringer apps --pattern 'kaleidoscope|万花筒'   按意思找:正则搜名字、简介、赛道名、商店介绍全文;可叠下面的条件
@@ -343,7 +343,7 @@ def mcp():
          'key 给赛道的 key 读完整档案(成员名单、逐月进场),给任意 App 的 key / 商店链接 / 包名反查它在哪条赛道、第几个进场。',
          'inputSchema': {'type': 'object', 'properties': {'kind': {'type': 'string'}, 'key': {'type': 'string'}, 'q': {'type': 'string'}, 'max_age_months': {'type': 'integer'}, 'all_ages': {'type': 'boolean'},
                                                           'min_r3e': {'type': 'integer'}, 'min_r3': {'type': 'integer'}, 'min_rev': {'type': 'number'}, 'cloneable_only': {'type': 'boolean'}, 'sort': {'type': 'string'}, 'limit': {'type': 'integer'}}}},
-        {'name': 'apps', 'description': 'App 库:App Store 和 Google Play 150 万+ 个 App(其中 57 万个上过榜的有估算月收入和下载)、增长、评分、投放、开发者体量、商店介绍全文。key = 一个 App 的全景档案(数字和区间、所在赛道、四个平台的投放、同开发者的其他 App、商店介绍、调查稿;'
+        {'name': 'apps', 'description': 'App 库:App Store 和 Google Play 150 万+ App,带估算月收入、增长、评分、投放、开发者体量、商店介绍全文。key = 一个 App 的全景档案(数字和区间、所在赛道、四个平台的投放、同开发者的其他 App、商店介绍、调查稿;'
          'key 可以是 ios_123 / play_com.x、商店链接、App Store id、包名或名字);pattern = 正则按意思找一类 App(搜商店介绍全文,英文中文说法用 | 写一起),可叠筛选条件;sql = 一条只读 DuckDB SQL(表 apps / research / ads / daily);'
          'stats = 一个品类的概况;都不给 = 按条件筛(category、keyword、store、rev_min / rev_max、age_max_days / age_min_days、growth_min、ads、small_team、on_grossing、include_games、sort、limit)。收入是模型估算,只当量级看。',
          'inputSchema': {'type': 'object', 'properties': {'key': {'type': 'string'}, 'pattern': {'type': 'string'}, 'sql': {'type': 'string'}, 'stats': {'type': 'string'}, 'category': {'type': 'string'}, 'keyword': {'type': 'string'},

@@ -88,7 +88,7 @@ Coding agents already write code fast — what they lack is **real-device mobile
 | **App Store Preflight** | Deterministic zero-dependency Python scanner (`stringer-preflight`): 26 rejection rules, `file:line` + Apple guideline + PreToolUse submit hook | 100% free & offline | [Preflight Docs](https://stringers.io/en/preflight/) |
 | **Open-Source Design Skills** | 1,000+ open-source design Skills (UI, motion, video, slides, diagrams), each tested with vs. without the Skill on the same brief: test cards, an excluded list with reasons & an advisor `?pick=` comparison board with tailored reasons ([Awesome List](https://github.com/komako-workshop/awesome-tested-design-skills)) | 100% free via Skill | [Compare 1,000+ Design Skills](https://stringers.io/en/skills/) |
 | **Stringers Playbooks** | 54 bilingual (EN + 中文) hands-on playbooks in 6 pillars — idea validation & competitor teardown, product design, monetization & paywalls, growth & acquisition, App Review & ops, and 16 vertical niches — each walking one job step by step on live Stringers data with copy-ready AI prompts; searched with a zero-dependency `research.py grep` / `read` script over the 7-column `index.tsv` | 100% free via Skill, no API key | [Read 54 Playbooks](https://stringers.io/en/playbooks/) |
-| **1.5M+ App Market Intel** | 1.5M+ apps (570k charted with revenue & download estimates), 7d velocity, 430+ niches, 300+ early birds, 12.4M reviews, 4-platform ads, DuckDB SQL & shareable boards | Zero-login live trial → free API Key | [Get Free API Key](https://stringers.io/en/start.html#key) |
+| **1.5M+ App Market Intel** | Revenue, downloads, 7d velocity, 430+ niches, 300+ early birds, 12.4M reviews, 4-platform ads, DuckDB SQL & shareable boards | Zero-login live trial → free API Key | [Get Free API Key](https://stringers.io/en/start.html#key) |
 
 ---
 
@@ -207,7 +207,7 @@ Never copy a high-revenue paywall blindly. Stringers pairs real-device captured 
 
 ## Unlock All 23 Tools with a Free `STRINGERS_API_KEY` (30 Seconds · Free in Beta)
 
-With only `npx skills add komako-workshop/stringers`, your agent already gets **live read-only trial queries** (18 tools) against the 1.5M+ app database (570k charted with revenue & download estimates, `POST /mcp/trial/call`). Unlock all **23 live data tools** (batch review pain-point mining, 4-platform live ad checks, competitor comparison, DuckDB SQL, and shareable web boards) and high daily quota in 30 seconds:
+With only `npx skills add komako-workshop/stringers`, your agent already gets **live read-only trial queries** (18 tools) against the 1.5M+ app database (`POST /mcp/trial/call`). Unlock all **23 live data tools** (batch review pain-point mining, 4-platform live ad checks, competitor comparison, DuckDB SQL, and shareable web boards) and high daily quota in 30 seconds:
 
 1. Claim your free `STRINGERS_API_KEY` (`wt_...`) at **[stringers.io/en/start.html#key](https://stringers.io/en/start.html#key)** (Google or phone, no card required).
 2. Save it locally in your own terminal to `~/.config/stringers/key` (`chmod 600`, or `export STRINGERS_API_KEY=...` — never paste raw keys into chat); your agent picks it up immediately with zero client restarts.
@@ -275,7 +275,7 @@ All 23 tools are read-only queries against the live Stringers database (18 work 
 | `list_waves` | Trial | Profitable niches (430+) ranked by recent earning entrants; supports `q`, `category`, `store`, `detail=true`, `offset` |
 | `get_wave` | Trial | Full niche dossier: positioning, month-by-month entry pace, every earning member; pass any app to find its niche & entry rank |
 | `list_early_apps` | Trial | Recently launched apps (300+) already earning with zero look-alikes yet; supports `q`, `category`, `store`, `min_rev`, sorting |
-| `search_apps` | Trial | Hybrid semantic + keyword search across 1.5M+ apps (570k charted with revenue/downloads; `rev_min`, `downloads_min`, `delta_7d_min`, `wow_min`, `dev_apps_max`, `ads_max`, `small_team`, etc.) |
+| `search_apps` | Trial | Hybrid semantic + keyword search across 1.5M+ apps (`rev_min`, `downloads_min`, `delta_7d_min`, `wow_min`, `dev_apps_max`, `ads_max`, `small_team`, etc.) |
 | `list_apps` | Trial | Filter & sort apps by revenue, growth, velocity, or age; returns total counts, regex `pattern`, and paging |
 | `get_app` | Trial | Single-app dossier with optional `sections` (`reviews`, `charts`, `release_notes`, `ads`, `research`, `description`, `developer`, `daily`, `wave`, `all`); live Apple + Meta ad check (`check_ads=true` with API Key) |
 | `feed` | Trial | Daily breakout apps with root-cause investigations (`day`, `q`, `slug`) |

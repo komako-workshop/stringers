@@ -88,7 +88,7 @@ AI 写代码已经足够快，它真正缺的是**真实移动端的审美品味
 | **App Store 过审预检** | 零依赖 Python 单文件确定性扫描器（`stringer-preflight`）：26 条拒审规则、`文件:行号` + 苹果条款 + PreToolUse 提交拦截钩子 | 100% 免费 & 离线 | [了解过审预检](https://stringers.io/preflight/) |
 | **开源设计 Skill 库** | 1,000+ 个开源设计 Skill（UI、动效、视频、PPT、架构图）同题实测「装 vs 不装」：实测卡片加踩雷排除清单，按需求筛出带专属推荐理由的 `?pick=` 对比页（[GitHub 每日榜单](https://github.com/komako-workshop/awesome-tested-design-skills)） | Skill 全量免费 | [对比 1,000+ 个设计 Skill](https://stringers.io/skills/) |
 | **实战指南** | 54 篇中英双语实战指南，分 6 大板块：选品与竞品拆解、产品设计、变现与付费墙、获客与增长、过审合规与运营、热门赛道切入指南（16 条赛道）；每篇基于 Stringers 真实数据给出可照做的步骤，并附可直接交给 AI 助手代跑的指令；自带零依赖 `research.py grep` / `read` 脚本，按 7 列 `index.tsv` 索引检索 | Skill 全量免费，免 API Key | [阅读 54 篇指南](https://stringers.io/playbooks/) |
-| **150 万+ App 商业情报** | 150 万+ App（其中 57 万个上过榜的有收入和下载估算）、7 日增速、430+ 热门赛道、300+ 早鸟独苗、1,241 万评论、四平台买量、DuckDB SQL 与可分享清单板 | 免登录实时试查 → 30 秒免费领 API Key | [免费领 API Key](https://stringers.io/start.html#key) |
+| **150 万+ App 商业情报** | 收入、下载、7 日增速、430+ 热门赛道、300+ 早鸟独苗、1,241 万评论、四平台买量、DuckDB SQL 与可分享清单板 | 免登录实时试查 → 30 秒免费领 API Key | [免费领 API Key](https://stringers.io/start.html#key) |
 
 ---
 
@@ -207,7 +207,7 @@ AI 写代码已经足够快，它真正缺的是**真实移动端的审美品味
 
 ## 30 秒免费领 `STRINGERS_API_KEY` 解锁全部 23 工具（公测免费）
 
-只装 Skill 即可**免登录实时试查**（18 个工具）150 万+ App 真实库（其中 57 万个上过榜的有收入和下载估算，`POST /mcp/trial/call`）。30 秒免费领取 `STRINGERS_API_KEY` 可解锁全部 **23 个数据工具**（批量挖 1–2 星评论痛点、四平台实时广告核查、多竞品对比、只读 DuckDB SQL、一键发布可分享清单板）与高额每日调用量：
+只装 Skill 即可**免登录实时试查**（18 个工具）150 万+ App 真实库（`POST /mcp/trial/call`）。30 秒免费领取 `STRINGERS_API_KEY` 可解锁全部 **23 个数据工具**（批量挖 1–2 星评论痛点、四平台实时广告核查、多竞品对比、只读 DuckDB SQL、一键发布可分享清单板）与高额每日调用量：
 
 1. 打开 **[stringers.io/start.html#key](https://stringers.io/start.html#key)** 免费登录领取 `wt_` 开头的 `STRINGERS_API_KEY`（手机号验证码或 Google 账号，免绑卡）。
 2. 在自己本地终端写入 `~/.config/stringers/key`（`chmod 600`，或 `export STRINGERS_API_KEY=...`，切勿将明文 Key 粘贴到聊天框）；Skill 立即自动生效、无需重启客户端。
@@ -275,7 +275,7 @@ curl -sX POST https://stringers.io/mcp/call \
 | `list_waves` | 试查可用 | 430+ 热门赛道列表，按近 3 月新进赚钱家数排；支持 `q`、`category`、`store`、`detail=true`、`offset` |
 | `get_wave` | 试查可用 | 单条赛道完整档案：定位、逐月进场节奏、赚钱成员；传任意 App 可反查赛道与进场顺位 |
 | `list_early_apps` | 试查可用 | 300+ 早鸟新苗子：近期上架已赚钱、全库 0 跟进独苗 |
-| `search_apps` | 试查可用 | 在 150 万+ App（其中 57 万个上过榜的有收入和下载估算）中语义+关键词混合搜，支持收入、下载、7 日增速、小团队、零投放等筛选 |
+| `search_apps` | 试查可用 | 在 150 万+ App 中语义+关键词混合搜，支持收入、下载、7 日增速、小团队、零投放等筛选 |
 | `list_apps` | 试查可用 | 按条件筛一批 App 并排序，开头给总数，支持全文正则与翻页 |
 | `get_app` | 试查可用 | 单 App 全维档案；按需附加 `reviews` / `charts` / `release_notes` / `ads` / `research` / `all`；配 API Key 后支持 `check_ads=true` 实时查广告 |
 | `feed` | 试查可用 | 市场动态：每日突然异动的小产品及原因调查 |

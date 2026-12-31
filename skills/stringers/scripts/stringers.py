@@ -11,7 +11,7 @@
     stringers.py motion search "celebration"              60fps SwiftUI / Expo motions: search | get
     stringers.py ads search "sleep" --platform tiktok     promo-video teardowns: search | get
     stringers.py skills search "landing page"             tested open-source design Skills: search | get | excluded | board
-    stringers.py market search "sleep sounds"             live data on 1.5M+ apps (570k charted): search | app | waves | feed | plays | sql | call ...
+    stringers.py market search "sleep sounds"             live data on 1.5M+ apps: search | app | waves | feed | plays | sql | call ...
 
 Every command uses the unified Stringers API: the key in STRINGERS_API_KEY or ~/.config/stringers/key when there is one
 (POST /mcp/call), and the zero-login trial (POST /mcp/trial/call, 50 read-only calls a day) otherwise.
@@ -1225,7 +1225,7 @@ def build_parser():
                         'help': 'one per Skill, best first, up to 12; the reason is 140 characters at most'}),
             ('--tags', {'default': '', 'help': 'up to 6 short comma-separated labels, e.g. "Next.js 15,Tailwind"'}), lang=True, refresh=True)
 
-    market = group('market', 'live data on 1.5M+ apps (570k charted with revenue/downloads); each command is one API call')
+    market = group('market', 'live data on 1.5M+ apps; each command is one API call')
     command(market, 'call', market_call, 'call any live tool by name', ('tool', {'help': 'e.g. search_apps, get_app, list_waves'}),
             ('json_args', {'nargs': '?', 'default': '{}', 'metavar': "'<json>'", 'help': 'arguments as a JSON object'}))
     for name, (tool, text, positional, options) in MARKET.items():
