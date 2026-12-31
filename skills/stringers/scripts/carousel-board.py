@@ -41,7 +41,7 @@ WORDS = {
         copy_cap='复制文案', copied_cap='已复制',
         copy_agent='复制方案发给 Agent', copied_agent='已复制，粘贴给 Agent',
         comm_tip='企业号发帖请换商用库曲目',
-        org_tag='自然流', bst_tag='疑投流',
+        org_tag='未见投流迹象', bst_tag='疑投流',
         caveat_prefix='发前注意：',
         slides_unit='张', entry_tpl='App 第 {n} 张露面',
         sets_unit='套方案', items_unit='张成品',
@@ -59,7 +59,7 @@ WORDS = {
         copy_cap='Copy caption', copied_cap='Copied',
         copy_agent='Copy set for Agent', copied_agent='Copied — paste to Agent',
         comm_tip='Use Commercial Music Library for Business / Spark Ads',
-        org_tag='Organic', bst_tag='Boosted',
+        org_tag='No boost signal', bst_tag='Boosted',
         caveat_prefix='Note: ',
         slides_unit='slides', entry_tpl='App enters Slide {n}',
         sets_unit='sets', items_unit='slides',
@@ -321,7 +321,7 @@ svg{{display:block;flex:none}}
 .cp{{margin:-4px -6px -4px auto;display:flex;align-items:center;gap:5px;height:32px;padding:0 11px;border-radius:16px;font-size:12.5px;font-weight:600;color:var(--ink2);transition:background .2s,color .2s}}
 .cp:hover{{background:var(--stage);color:var(--ink)}}
 .cp.ok{{color:var(--up);background:var(--up-bg)}}
-.draft blockquote{{margin-top:11px;font-size:17px;line-height:1.48;font-weight:500;letter-spacing:-.01em;text-wrap:pretty}}
+.draft blockquote{{margin-top:11px;font-size:17px;line-height:1.48;font-weight:500;letter-spacing:-.01em;text-wrap:pretty;white-space:pre-line}}
 .tags{{margin-top:9px;font-size:13px;line-height:1.55;color:var(--ink3);display:flex;flex-wrap:wrap;column-gap:8px}}
 .bgm{{display:flex;align-items:center;gap:8px;margin-top:14px;padding:10px 0 12px;border-top:1px solid #f0ede5;font-size:12px;line-height:1.45;color:var(--ink3)}}
 .bgm img{{width:18px;height:18px;border-radius:4px;object-fit:cover}}
@@ -496,7 +496,7 @@ $('#sets').innerHTML = sets.map((s, si) => {{
     <li><div class="src">${{r.url ? `<a href="${{esc(r.url)}}" target="_blank" rel="noopener"><u>${{esc(r.app || r.id)}}</u><i>↗</i></a>` : `<b>${{esc(r.app || r.id)}}</b>`}}${{r.stats ? `<code>${{esc(r.stats)}}</code>` : ''}}${{r.boost ? `<em>${{esc(W.bst_tag)}}</em>` : `<em class="org">${{esc(W.org_tag)}}</em>`}}</div>${{r.borrowed ? `<p>${{nb(r.borrowed)}}</p>` : ''}}</li>`).join('')}}</ol>` : '';
   const noteHtml = s.caveat ? `<p class="note">${{esc(W.caveat_prefix)}}${{nb(s.caveat)}}</p>` : '';
   const srcArea = (refsHtml || noteHtml) ? `<div class="src-area">${{refsHtml}}${{noteHtml}}</div>` : '';
-  const cols = Math.min(Math.max(s.slides.length, 3), 6);
+  const cols = Math.min(Math.max(s.slides.length, 3), 8);
 
   return `
 <article class="set" id="${{esc(s.id)}}" data-si="${{si}}" aria-label="${{esc(W.set_prefix)}} ${{no(si)}}：${{esc(s.angle)}}">

@@ -13,7 +13,7 @@ The deliverable is **5–6 distinct creative sets** (a full week of ready-to-pos
    Carousels that stay funny or useful when the app is removed earn views without downloads. Each set should earn the swipe on Slide 1 with a specific situation, search query, identity callout, or contrast — then bring the real app UI or recognizable icon cleanly into the frame (typically by Slide 4, or tucked right before the final payoff in ranking/checklist formats). Never lead with pricing; leave monetization to the paywall.
 
 3. **Real visuals beat generic AI filler.**
-   Where the user gave real screenshots or photos, use them. Otherwise pull real store screens, icons, or flows from Stringers (`flows`, `aso`, `market app`) or public App Store lookup before generating any supporting scene imagery. Render slides at **1080×1350 (4:5)** with clean hierarchy, one clear point per slide, and legible type sized for phone screens.
+   Where the user gave real screenshots or photos, use them. Otherwise pull real store screens, icons, or flows from Stringers (`flows`, `aso`, `market app`) or public Apple iTunes Lookup (`https://itunes.apple.com/lookup?id=<app_id>&country=cn|us`) before generating any supporting scene imagery. Render slides at **1080×1350 (4:5)** with clean hierarchy, one clear point per slide, and legible type sized for phone screens.
 
 4. **Sound fits the reading pace.**
    Photo carousels need no voiceover; users swipe at their own reading speed with a trending or mood-matched track picked in the phone app at upload time. Pair each set with **3 cached TikTok/Douyin tracks** from `carousel-board.py --list-bgm` so the user can audition the vibe in one click and know which track name (and Commercial Music Library note for Business/Spark accounts) to pick when posting.
@@ -34,6 +34,7 @@ Create a fresh folder (such as `carousel-<date>`), render each set's 5–8 verti
 {
   "title": "Main board title",
   "app": "App name",
+  "icon": "optional relative path or URL to app icon",
   "subtitle": "Target market & platform",
   "asof": "YYYY-MM-DD",
   "lang": "zh",
@@ -44,6 +45,7 @@ Create a fresh folder (such as `carousel-<date>`), render each set's 5–8 verti
       "angle": "Short angle label",
       "thesis": "Why this angle fits the product and drives store searches",
       "app_entry": "第 4 张（产品 UI 揭晓）",
+      "app_slides": [4],
       "platform": "TikTok Photo Mode",
       "handle": "@app.official",
       "caption": "Ready-to-post caption",

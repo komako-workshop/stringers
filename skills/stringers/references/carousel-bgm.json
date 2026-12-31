@@ -243,7 +243,7 @@
   {
     "id": "xuanni",
     "title": "悬溺 (0.8X)",
-    "artist": "葛東琪",
+    "artist": "葛东琪",
     "lang": "zh",
     "moods": [
       "reveal",
@@ -257,8 +257,8 @@
   },
   {
     "id": "ruobani",
-    "title": "若把你 (現場)",
-    "artist": "劉瑾睿",
+    "title": "若把你",
+    "artist": "Kirsty刘瑾睿",
     "lang": "zh",
     "moods": [
       "soft",
@@ -272,7 +272,7 @@
   },
   {
     "id": "youfeng",
-    "title": "去有風的地方 (電視劇《去有風的地方》主題曲)",
+    "title": "去有风的地方",
     "artist": "郁可唯",
     "lang": "zh",
     "moods": [
@@ -287,8 +287,8 @@
   },
   {
     "id": "damian",
-    "title": "The Big Sleep",
-    "artist": "Cyndi Wang",
+    "title": "大眠",
+    "artist": "王心凌",
     "lang": "zh",
     "moods": [
       "emotional",
@@ -302,8 +302,8 @@
   },
   {
     "id": "qifengle",
-    "title": "The Wind",
-    "artist": "La Jiao",
+    "title": "起风了",
+    "artist": "买辣椒也用券",
     "lang": "zh",
     "moods": [
       "glowup",
@@ -318,7 +318,7 @@
   {
     "id": "qingtian",
     "title": "晴天",
-    "artist": "周杰倫",
+    "artist": "周杰伦",
     "lang": "zh",
     "moods": [
       "nostalgic",
