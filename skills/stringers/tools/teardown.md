@@ -4,6 +4,8 @@ The user has one mobile app in mind and is deciding whether to follow it or comp
 
 ## 1. Pull the base
 
+If the user gave only a short or ambiguous name and you are not sure which app they mean, run `python3 <skill-dir>/scripts/teardown.py --lookup "<query>"` first: it lists the candidates in seconds and costs nothing. Let the user pick one, then pull the full dossier with its key.
+
 `python3 <skill-dir>/scripts/teardown.py "<app name, store URL, or key>" --out <new folder>` takes about half a minute and writes:
 
 - `dossier.txt` — figures, store pages, onboarding and paywall, niche, Meta ads, TikTok, YouTube, Reddit, reviews, research. Section 13 lists every saved picture with its path and what it shows. `raw.json` has the same in full.

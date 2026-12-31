@@ -96,6 +96,20 @@ SEARCH = '\n\n'.join(['搜到这些', '1. Dosewell: Shot Tracker — 打针记�
 RIVALS = {'Rival: Shot Log': '搜到\n\n1. Rival: Shot Log — 记录\n   健康 · App Store · 月入 $334K · 上架 628 天 · Other Maker · key=ios_777 · 详情 x', 'Lost Twin: Doses': '搜到\n\n1. Something Else — 别的\n   健康 · Google Play · 月入 $9K · key=play_other.app · 详情 x'}
 
 
+def found(n, name, line, tagline='一句话'):
+    return '%d. %s — %s\n   %s · 详情 x' % (n, name, tagline, line)
+
+
+# search_apps on "Tipsy" as it answered on 2026-12-30: the small namesake comes first
+NAMESAKES = '搜「Tipsy」\n\n' + '\n'.join([
+    found(1, 'Tipsy: Cocktail Recipes', '菜谱 · App Store · 月入 $4.4K · 上架 883 天 · 近 30 天 +5% · 评分 4.66(337) · Tipsy App LLC · key=ios_6584513153', '鸡尾酒食谱与酒柜管理'),
+    found(2, 'Tipsy: Live Your Story', 'AI陪伴角色聊天 · Google Play · 月入 $7.9M · 上架 708 天 · 近 30 天 +13% · 评分 3.83(73,950) · krachdev(名下 2 个) · 有调查稿 · key=play_com.tipsyturbo.app', 'AI故事和角色扮演') + '\n   走势:12-15 5700001 → 12-30 6024478',
+    found(3, 'Tipsy - Wine App', '未分类 · App Store · 月入 $189 · 上架 206 天 · Jonathan Clendenon · key=ios_6757205984'),
+    found(4, 'Tipsyland Casino', '游戏 · App Store · 月入 $20M · 评分 4.5(900,000) · Other Maker · key=ios_5550001'),
+    found(5, 'Tripsy: Travel Planner', '旅行出行 · App Store · 月入 $35K · 评分 4.66(17,494) · Tripsy LLC · key=ios_1429967544')]) + (
+    '\n\n另有 28 个名字或开发者对得上、但近两周没上过榜的:\n1. Tipsy: Cocktail Recipes & Bar\n   美食佳饮 · Google Play · 未上榜,暂无收入估算 · 累计安装 23,322 · 上架 772 天 · 评分 4.54(144) · Tipsy App LLC · key=play_com.davidharrell.tipsy_f2023 · 详情 x')
+
+
 class Harness(unittest.TestCase):
     """The collector against a made-up service that is as strict as the real one, and made-up stores."""
     has_key = True
@@ -143,7 +157,7 @@ class Harness(unittest.TestCase):
         if seen is not None and not key:
             seen['x-trial-used'] = '%d/50' % len(self.calls)
         if tool == 'search_apps':
-            return RIVALS.get(args['query'], SEARCH)
+            return NAMESAKES if args['query'].lower().startswith('tipsy') else RIVALS.get(args['query'], SEARCH)
         if tool == 'get_app':
             return app_page(args['key'], '$49K', 'Google Play', True) if args['key'].startswith('play_') else app_page(args['key'], '$328K', 'App Store')
         return json.dumps(WAVE) if tool == 'get_wave' else '{"results": {}}' if tool == 'lookup_app_ads' else '没有命中'
@@ -282,6 +296,78 @@ class TestSocialLookup(Harness):
                     self.assertNotIn(KEY.encode(), f.read(), name)
 
 
+class TestWhichApp(Harness):
+    def look(self, *args):
+        out, err, code = io.StringIO(), io.StringIO(), 0
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err), unittest.mock.patch.object(sys, 'argv', ['teardown.py', *args]):
+            try:
+                self.kit.main()
+            except SystemExit as exc:
+                code = exc.code
+        return out.getvalue(), err.getvalue(), code
+
+    def test_a_lookup_lists_the_candidates_biggest_first(self):
+        for args in (('Tipsy', '--lookup'), ('--lookup', 'Tipsy')):
+            out, err, code = self.look(*args)
+            self.assertEqual((code, err), (0, ''))
+            rows = [x for x in out.splitlines() if re.match(r'\d\. ', x)]
+            self.assertEqual(rows[0], '1. play_com.tipsyturbo.app | Tipsy: Live Your Story | Android | krachdev | $7.9M | 3.83 (73,950 ratings) | AI故事和角色扮演')
+            self.assertEqual(rows[1], '2. ios_6584513153 | Tipsy: Cocktail Recipes | iOS | Tipsy App LLC | $4.4K | 4.66 (337 ratings) | 鸡尾酒食谱与酒柜管理')
+            self.assertIn('play_com.davidharrell.tipsy_f2023 | Tipsy: Cocktail Recipes & Bar | Android | Tipsy App LLC | no estimate | 4.54 (144 ratings) | -', out)
+            self.assertLessEqual(len(rows), self.kit.CANDIDATES)
+
+    def test_a_lookup_costs_no_credit_and_writes_no_folder(self):
+        shutil.rmtree(self.out)
+        before = set(os.listdir(os.getcwd()))
+        self.assertEqual(self.look('Tipsy', '--lookup', '--out', self.out)[2], 0)
+        self.assertEqual((self.calls, self.lookups), (['search_apps'], []))
+        self.assertFalse(os.path.exists(self.out))
+        self.assertEqual(set(os.listdir(os.getcwd())), before)
+
+    def test_a_lookup_of_a_link_shows_that_app_alone(self):
+        out, _, code = self.look('--lookup', 'https://apps.apple.com/us/app/x/id111222333')
+        self.assertEqual((code, len(re.findall(r'(?m)^\d\. ', out))), (0, 1))
+        self.assertIn('1. ios_111222333 | Dosewell: Shot Tracker | iOS | Dosewell Inc | $328K | 4.83 (57,900 ratings)', out)
+
+    def test_a_lookup_of_a_key_nobody_has_says_so(self):
+        with unittest.mock.patch.object(self.kit, 'stringers', return_value='没有这个 App'), unittest.mock.patch.object(self.kit, 'fetch_bytes', return_value=b'{"results": []}'):
+            out, err, code = self.look('--lookup', 'ios_99999999999')
+        self.assertEqual((out, code), ('', 1))
+        self.assertIn('no such app: ios_99999999999', err)
+
+    def test_everything_else_still_needs_a_folder(self):
+        for args in (('Tipsy',), ('--dig', 'meta-ads'), ('--lookup',), ('Tipsy', '--lookup', '--dig', 'meta-ads')):
+            self.assertEqual(self.look(*args)[2], 2)
+        self.assertEqual(self.calls, [])
+
+    def test_a_failed_search_is_not_told_as_no_such_app(self):
+        with unittest.mock.patch.object(self.kit, 'stringers', return_value=None), unittest.mock.patch.object(self.kit, 'GAPS', ['search_apps Tipsy could not be read (URLError)']):
+            out, err, code = self.look('Tipsy', '--lookup')
+        self.assertEqual((out, code), ('', 2))
+        self.assertIn('could not be read (URLError)', err)
+
+    def test_a_name_means_the_biggest_of_its_namesakes(self):
+        first = lambda query: self.kit.identify(query)[0][0]['key']
+        self.assertEqual(first('Tipsy'), 'play_com.tipsyturbo.app')
+        self.assertEqual(first('tipsy'), 'play_com.tipsyturbo.app')
+        self.assertEqual(first('Tipsy: Cocktail Recipes'), 'ios_6584513153')             # the full name: that app, however small
+
+    def test_a_key_or_a_link_means_that_app(self):
+        for query, key in (('ios_6584513153', 'ios_6584513153'), ('https://apps.apple.com/us/app/tipsy-cocktail-recipes/id6584513153?l=es', 'ios_6584513153'), ('https://itunes.apple.com/app/id6584513153', 'ios_6584513153'),
+                           ('https://apps.apple.com/us/app/tool-id2/id6584513153', 'ios_6584513153'), ('https://play.google.com/store/apps/details?hl=en&id=com.davidharrell.tipsy_f2023', 'play_com.davidharrell.tipsy_f2023')):
+            with self.subTest(query=query), unittest.mock.patch.object(self.kit, 'read_app', lambda key: {'key': key, 'name': 'Tipsy', 'developer': ''}):
+                self.assertEqual(self.kit.identify(query)[0][0]['key'], key)
+
+    def test_what_makes_an_app_the_bigger_one(self):
+        row = lambda name, revenue=None, ratings=None, ceiling=False: {'name': name, 'revenue': revenue, 'ratings': ratings, 'ceiling': ceiling}
+        names = lambda query, *rows: [r['name'] for r in self.kit.ranked(query, list(rows))]
+        self.assertEqual(names('Signal', row('Signal: Stock Tips', '$2K', 50), row('Signal - Private Messenger', None, 900000))[0], 'Signal - Private Messenger')       # free, and a giant
+        self.assertEqual(names('Bear', row('Bearable', '$300K'), row('Bear: Notes', '$90K')), ['Bear: Notes', 'Bearable'])                                          # whole words before parts of words
+        self.assertEqual(names('Dose', row('Dose A', '$50K', 1, True), row('Dose B', '$2K')), ['Dose B', 'Dose A'])                                               # a ceiling is no income
+        self.assertEqual(names('美图', row('修图王', '$9M'), row('美图王', '$1K'), row('美图秀秀', '$2M')), ['美图秀秀', '美图王', '修图王'])
+        self.assertEqual(names('sleep sounds', row('Rain', '$1K'), row('Waves', '$9M')), ['Rain', 'Waves'])                                                        # no such name: the order of the search
+
+
 class TestBudget(Harness):
     def test_the_shared_cache_costs_nothing_and_is_counted_apart(self):
         self.answers = {a: {'cached': True} for a in ACTIONS}
@@ -331,7 +417,7 @@ class TestWithoutKey(Harness):
         paper, raw = read(self.out, 'dossier.txt'), self.raw()
         for text in (err, paper):
             self.assertIn('实时 Meta 广告库、TikTok、YouTube、Reddit 深挖需 30 秒免费领取 STRINGERS_API_KEY（https://stringers.io/start.html#key）', text)
-        self.assertEqual([a['revenue'] for a in raw['apps']], ['$49K', '$328K'])
+        self.assertEqual([a['revenue'] for a in raw['apps']], ['$328K', '$49K'])          # the bigger store first
         self.assertTrue(raw['store']['shots'] and raw['store']['reviews']['items'] and raw['wave'])
         self.assertIsNone(raw['meta'])
         self.assertIn('It lost all my shots.', paper)
@@ -382,7 +468,7 @@ class TestNicheTable(Harness):
         self.assertRegex(rows['Rival'], r'双端 .*Android \$183K 双端合计 \$517K')           # a rival is added up the same way, or ours looks bigger than it
         self.assertRegex(rows['Solo Shot'], r'^\S* ?Solo Shot iOS 2026-01 \$13K$')
         self.assertRegex(rows['Lost Twin'], r'双端 .*iOS \$6K$')                              # its other store was not found: the row says which one is counted
-        self.assertIn('双端合计约 $377K（Android $49K + iOS $328K）', page)
+        self.assertIn('双端合计约 $377K（iOS $328K + Android $49K）', page)
         self.assertIn('没写「双端合计」的，另一端的收入没有算进来', page)
         self.assertRegex(make_board(self.out, lang='en'), r'both stores \$377K')
 
@@ -439,6 +525,32 @@ class TestBoard(Harness):
             self.assertEqual(top.count('<button'), 1)                       # the outline switch, then the breadcrumb, nothing else
             self.assertIn('class="crumbs"', top)
         self.assertNotRegex(read(SKILL, 'tools', 'teardown.md'), r'(?i)复制给|copy for agent|copy button')
+
+    def facts(self, change, lang='zh'):
+        raw = self.raw()
+        raw['apps'][1:], raw['wave'], raw['meta'] = [], None, None
+        change(raw)
+        with open(os.path.join(self.out, 'raw.json'), 'w', encoding='utf-8') as f:
+            json.dump(raw, f)
+        page = make_board(self.out, lang=lang, sections=[{'heading': '第一章', 'md': '正文'}])
+        return page, *re.search(r'<dl class="(facts[^"]*)">(.*?)</dl>', page, re.S).groups()
+
+    def test_five_figures_stand_in_one_row(self):
+        page, css, tiles = self.facts(lambda raw: raw['apps'][0].update(grossing='美国总榜 #26'))
+        self.assertEqual((tiles.count('<dt>'), css), (5, 'facts n5'))
+        self.assertRegex(page, r'@media\(min-width:761px\)\{\.facts\.n5,\.facts\.n6\{display:grid;grid-template-columns:repeat\(5,minmax\(0,1fr\)\)\}')
+        _, css, tiles = self.facts(lambda raw: raw['apps'][0].update(grossing=None))
+        self.assertEqual((tiles.count('<dt>'), css), (4, 'facts'))
+
+    def test_growth_says_what_it_counts(self):
+        for store, zh, en in (('ios', '近 30 天评分数增速', 'Rating count growth, 30 days'), ('play', '近 30 天安装量增速', 'Install growth, 30 days')):
+            for lang, words in (('zh', zh), ('en', en)):
+                _, _, tiles = self.facts(lambda raw: raw['apps'][0].update(store=store), lang)
+                self.assertIn('<dt>%s</dt><dd><em>+3%%</em></dd>' % words, tiles)
+
+    def test_growth_of_two_stores_names_both_measures(self):
+        for lang, words in (('zh', 'iOS 按评分数，Android 按安装量'), ('en', 'iOS by ratings, Android by installs')):
+            self.assertIn(words, make_board(self.out, lang=lang))
 
     def test_pictures_in_the_text(self):
         page = self.page('前文 [[fig: flows/01.png, evidence/flows/02.jpg, nope.png | 两张**图**]] 后文')
@@ -502,6 +614,11 @@ class TestContract(unittest.TestCase):
         self.assertEqual(named, set(kit.DIGS))
         self.assertLessEqual(set(re.findall(r'`\[\[([a-z]+)\]\]`', self.text)), set(report.BLOCKS))
         self.assertIn('%d credits' % kit.BUDGET, self.text)
+
+    def test_an_unclear_name_is_settled_with_the_user_first(self):
+        start = self.text[self.text.index('## 1. Pull the base'):]
+        self.assertLess(start.index('teardown.py --lookup "<query>"'), start.index('--out <new folder>'))
+        self.assertIn('Let the user pick one', start)
 
     def test_four_specialists_at_once_and_the_board_first(self):
         for words in ('Start four subagents in one message', '**`product`**', '**`growth`**', '**`monetization`**', '**`community`**', 'The board (`report.html`) is the real deliverable', '`opened: yes|no`', 'drawing them into the board rather than replacing it'):

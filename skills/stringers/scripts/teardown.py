@@ -3,6 +3,7 @@
 
     python3 teardown.py "OOC: The Playable Anime" --out DIR                 # a name: the same app on the other store is found and added
     python3 teardown.py https://apps.apple.com/us/app/id6761247061 --out DIR  # a store link, or a key (ios_6761247061, play_com.newai.ooc)
+    python3 teardown.py --lookup "Tipsy"                                      # which app is meant: the candidates, one a line, in seconds, no credit, no file in DIR
 
 Then follow the best leads with what is left of the budget, one credit each (this needs the free key):
 
@@ -40,6 +41,7 @@ import html
 import http.client
 import importlib.util
 import io
+import itertools
 import json
 import os
 import re
@@ -85,6 +87,7 @@ NEED_KEY = ('实时 Meta 广告库、TikTok、YouTube、Reddit 深挖需 30 秒�
             ' / Live Meta ads, TikTok, YouTube and Reddit need a free STRINGERS_API_KEY, 30 seconds: https://stringers.io/en/start.html#key')
 MAX_SCREENS, MAX_SHOTS = 9, 8
 MAX_ADS, MAX_VIDEOS = 6, 6
+CANDIDATES = 8           # apps --lookup shows
 MAX_REVIEWS = 40         # low reviews kept per store, for the board; the dossier prints the best READ_REVIEWS
 READ_REVIEWS = 11
 REVIEW_PAGES = 4         # App Store feed, 50 reviews to a page
@@ -400,9 +403,13 @@ def found_apps(text):
             facts = [x.strip() for x in rest.split('\n')[0].split(' · ')]
             at = next((i for i, x in enumerate(facts) if x in STORES), 0)
             end = next((i for i, x in enumerate(facts) if x.startswith('key=')), len(facts))
-            skip = re.compile(r'^(月入|上架|近 |评分|在投|赛道|有调查稿|收入)')
+            skip = re.compile(r'^(月入|上架|近 |评分|在投|赛道|有调查稿|收入|未上榜|累计)')
             makers = [x for x in facts[at + 1:end] if not skip.match(x)]
-            rows.append({'key': key.group(1), 'name': name, 'developer': makers[-1] if makers else '', 'line': rest.strip().split('\n')[0].strip()})
+            line = rest.strip().split('\n')[0].strip()
+            money = re.search(r'月(?:收)?入[^$·]*\$[\d.,]+[KMB]?', line)
+            rows.append({'key': key.group(1), 'name': name, 'developer': re.sub(r'\(名下 [\d,]+ 个\)$', '', makers[-1]) if makers else '', 'tagline': head.partition(' — ')[2].strip(),
+                         'revenue': money and money.group(0)[money.group(0).index('$'):], 'ceiling': bool(money) and '≤' in money.group(0),
+                         'stars': one(r'评分 ([\d.]+)\(', line, float), 'ratings': one(r'评分 [\d.]+\(([\d,]+)', line, int), 'line': line})
     return rows
 
 
@@ -412,7 +419,7 @@ def given_key(text):
     m = re.fullmatch(r'(ios_\d+|play_[A-Za-z][\w.]+)', text)
     if m:
         return m.group(1)
-    m = re.search(r'apps\.apple\.com/\S*?\bid(\d+)', text) or re.fullmatch(r'(?:id)?(\d{8,11})', text)
+    m = re.search(r'(?:apps|itunes)\.apple\.com\S*?/id(\d+)', text) or re.fullmatch(r'(?:id)?(\d{8,11})', text)
     if m:
         return 'ios_' + m.group(1)
     m = re.search(r'play\.google\.com/store/apps/details\?\S*?\bid=([\w.]+)', text)
@@ -432,6 +439,58 @@ def twin_of(app, rows):
     return None
 
 
+def worth(row):
+    """How big an app is, to tell namesakes apart: what it takes in a month, and a dollar for each rating, as free giants have no revenue figure."""
+    return (0 if row['ceiling'] else board.amount(row['revenue'])) + (row['ratings'] or 0)
+
+
+def ranked(query, rows):
+    """The rows of a search, the likeliest one first: of the apps whose name is or begins with these words the biggest, then the rest as the search
+    ranks them. A full name with its subtitle means the app of exactly that name."""
+    wanted = plain(query)
+
+    def distance(row):
+        name = plain(row['name'])
+        if name == wanted != birds.stem(query):
+            return 0
+        if wanted in itertools.accumulate(re.findall(r'\w+', row['name'].lower())) or name.startswith(wanted) and not wanted.isascii():       # Chinese has no spaces
+            return 1
+        return 2 if name.startswith(wanted) else 3
+    return sorted(rows, key=lambda r: (distance(r), -worth(r) if distance(r) < 3 else 0))
+
+
+def called(query):
+    """The apps a name may stand for, the likeliest one first."""
+    text = stringers('search_apps', {'query': query, 'limit': 20})
+    if text is None:
+        die('the search for "%s" failed, try again: %s' % (query, GAPS[-1]))
+    return ranked(query, found_apps(text)) or die('no app called "%s" in the Stringers library: try its store link' % query, 1)
+
+
+def lookup(query):
+    """Print the apps the user may mean, one a line. One Stringers call and one of the App Store; no social_lookup, no folder."""
+    key = given_key(query)
+    if key:
+        app = read_app(key)
+        rows = [app if app and app['name'] != key else dict(dict.fromkeys(('name', 'developer', 'tagline', 'revenue', 'ceiling', 'stars', 'ratings'), ''), key=key)]      # not in the library: the App Store may know it
+    else:
+        rows = called(query)[:CANDIDATES]
+    bare = {r['key'][4:]: r for r in rows if r['key'].startswith('ios_') and not r['ratings']}            # the search leaves out the ratings of small apps
+    if bare:
+        for fact in as_json(store('itunes.lookup', '%d apps' % len(bare), birds.LOOKUP + urllib.parse.urlencode({'id': ','.join(bare), 'country': 'us'}))).get('results') or []:
+            row = bare.get(str(fact.get('trackId')))
+            if row:
+                row.update(name=row['name'] or fact.get('trackName'), developer=row['developer'] or fact.get('artistName'), stars=round(fact.get('averageUserRating') or 0, 2), ratings=fact.get('userRatingCount') or 0)
+    if not rows[0]['name']:
+        die(GAPS[-1] if GAPS else 'no such app: %s' % key, 2 if GAPS else 1)
+    print('key | name | platform | developer | revenue a month, a third-party estimate | rating | what it is')
+    for n, r in enumerate(rows, 1):
+        print('%d. %s' % (n, ' | '.join((
+            r['key'], r['name'], 'iOS' if r['key'].startswith('ios_') else 'Android', r['developer'] or '?', ('≤' if r['ceiling'] else '') + r['revenue'] if r['revenue'] else 'no estimate',
+            '%s (%s ratings)' % (r['stars'], format(r['ratings'], ',')) if r['ratings'] else 'no ratings' if r['ratings'] == 0 else 'rating unknown', one_line(r['tagline'], 80) or '-'))))
+    print('then, with the key of the one that is meant: python3 teardown.py <key> --out <new folder>')
+
+
 def identify(query):
     """[main app, its twin if there is one] as {key, name}, and the other apps the search offered."""
     key = given_key(query)
@@ -445,11 +504,8 @@ def identify(query):
         main = {'key': key, 'name': name, 'developer': (app or {}).get('developer') or ''}
         rows = found_apps(stringers('search_apps', {'query': name, 'limit': 8}))
     else:
-        rows = found_apps(stringers('search_apps', {'query': query, 'limit': 8}))
-        if not rows:
-            die('no app called "%s" in the Stringers library: try its store link' % query, 1)
-        wanted = plain(query)
-        main = next((r for r in rows if plain(r['name']) == wanted), None) or next((r for r in rows if birds.stem(r['name']) == wanted), None) or next((r for r in rows if plain(r['name']).startswith(wanted)), None) or rows[0]
+        rows = called(query)
+        main = rows[0]
     twin = twin_of(main, rows)
     apps = [main] + ([twin] if twin else [])
     return apps, [r for r in rows if r['key'] not in {a['key'] for a in apps}]
@@ -517,11 +573,9 @@ def find_twins(w):
     for p in [p for p in w['shown'] if '+' in p['platform'] and not p.get('own')][:MAX_TWINS]:
         rows = [r for r in found_apps(stringers('search_apps', {'query': p['name'], 'limit': 8})) if r['key'].split('_')[0] != p['key'].split('_')[0]]
         twin = next((r for r in rows if plain(r['name']) == plain(p['name'])), None) or next((r for r in rows if len(birds.stem(p['name'])) >= 4 and birds.stem(r['name']) == birds.stem(p['name'])), None)
-        money = twin and re.search(r'月(?:收)?入[^$·]*?(≤?)\s*\$([\d.,]+[KMB]?)', twin['line'])
-        if money:
-            capped = bool(money.group(1)) or '≤' in money.group(0)
-            value = round(board.amount('$' + money.group(2)))
-            p['twin'] = {'key': twin['key'], 'revenue': None if capped else value, 'cap': value if capped else None}
+        if twin and twin['revenue']:
+            value = round(board.amount(twin['revenue']))
+            p['twin'] = {'key': twin['key'], 'revenue': None if twin['ceiling'] else value, 'cap': value if twin['ceiling'] else None}
 
 
 def read_wave(apps, lang):
@@ -1402,7 +1456,8 @@ def main():
     global OUT, BOOK
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument('app', nargs='?', help='its name, a store link, or a key (ios_<id>, play_<package>)')
-    p.add_argument('--out', required=True, help='a new folder for dossier.txt, raw.json and evidence/; the same one for every dig')
+    p.add_argument('--out', help='a new folder for dossier.txt, raw.json and evidence/; the same one for every dig. Needed for all but --lookup')
+    p.add_argument('--lookup', action='store_true', help='only list the apps this name may stand for: no credit, no folder')
     p.add_argument('--lang', choices=('zh', 'en'), default='zh', help='language of the niche analysis (default zh)')
     p.add_argument('--dig', choices=tuple(DIGS), help='follow one lead instead, 1 credit')
     p.add_argument('--by', help='who is digging (product, growth, monetization, community): noted in budget.json and in the file name')
@@ -1416,6 +1471,10 @@ def main():
     p.add_argument('--pages', type=int, choices=(1, 2), default=1, help='tiktok-comments: 1 credit a page')
     p.add_argument('--handle', help='ig-profile')
     a = p.parse_args()
+    if a.lookup:
+        return lookup(a.app) if a.app and not a.dig else p.error('--lookup takes a name, and no --dig')
+    if not a.out:
+        p.error('the following arguments are required: --out')
     OUT, began = os.path.abspath(a.out), time.time()
     if a.dig:
         BOOK = Budget()
