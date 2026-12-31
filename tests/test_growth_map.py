@@ -102,6 +102,24 @@ class TestGrowthMapReport(unittest.TestCase):
             self.assertNotEqual(proc.returncode, 0)
             self.assertIn('missing', proc.stderr)
 
+    def test_article_has_top_spacing_above_verdict(self):
+        out = self.mod.build(SAMPLE_MD)
+        self.assertIn('.article{margin-top:20px}', out)
+
+    def test_stringers_cli_exposes_keywords_scope_and_case_key(self):
+        cli_path = os.path.join(ROOT, 'skills', 'stringers', 'scripts', 'stringers.py')
+        spec = importlib.util.spec_from_file_location('stringers_cli_gm', cli_path)
+        cli = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(cli)
+        parser = cli.build_parser()
+        args = parser.parse_args(['market', 'list', '--keywords', 'calorie|卡路里,photo', '--scope', 'meta', '--rev-min', '10000'])
+        self.assertEqual(args.keywords, 'calorie|卡路里,photo')
+        self.assertEqual(args.scope, 'meta')
+        self.assertEqual(args.rev_min, 10000.0)
+        pargs = parser.parse_args(['market', 'plays', 'calorie', '--case-key', 'ios_123'])
+        self.assertEqual(pargs.q, 'calorie')
+        self.assertEqual(pargs.case_key, 'ios_123')
+
 
 if __name__ == '__main__':
     unittest.main()

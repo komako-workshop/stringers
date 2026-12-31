@@ -181,6 +181,7 @@ main #overview{scroll-margin-top:200px}
 .eyebrow .tag{padding:2px 10px;border-radius:999px;background:var(--go-bg);color:var(--go);box-shadow:inset 0 0 0 1px var(--go-line);font-size:12.5px;font-weight:600}
 h1{margin-top:16px;font-size:33px;line-height:1.34;font-weight:740;letter-spacing:-.015em;text-wrap:balance}
 
+.article{margin-top:20px}
 .article>*+*{margin-top:15px}
 .article h2{margin-top:68px;font-size:25px;line-height:1.38;font-weight:730;letter-spacing:-.01em;padding-bottom:8px;border-bottom:1px solid var(--hair)}
 .article h3{margin-top:34px;font-size:18.5px;line-height:1.45;font-weight:680;color:var(--ink)}
@@ -212,6 +213,7 @@ tbody tr:hover td{background:#fcfbf8}
 tbody td:first-child{font-weight:620;color:var(--ink)}
 th.r,td.r{text-align:right;white-space:nowrap}
 th.nw,td.nw{white-space:nowrap}
+@media(max-width:640px){thead th,tbody td{padding:9px 11px}}
 
 /* Playable video & image media grid */
 .mgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:18px}

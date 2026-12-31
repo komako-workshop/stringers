@@ -1043,12 +1043,13 @@ def skills_board(args):
 # alias -> (tool, help, positional or None, {flag: (tool argument, type or choices or True for a switch)})
 APP_FILTERS = {'--category': ('category', str), '--store': ('store', ('ios', 'play')), '--rev-min': ('rev_min', float),
                '--rev-max': ('rev_max', float), '--age-max': ('age_max_days', int), '--small-team': ('small_team', True),
+               '--keywords': ('keywords', str), '--scope': ('scope', ('meta', 'name', 'all')),
                '--offset': ('offset', int), '--limit': ('limit', int)}
 NICHE_FILTERS = {'--category': ('category', str), '--store': ('store', ('ios', 'play')), '--min-rev': ('min_rev', float),
                  '--all-ages': ('all_ages', True), '--sort': ('sort', str), '--offset': ('offset', int), '--limit': ('limit', int)}
 MARKET = {
-    'search': ('search_apps', 'find apps by what they do, or by name', ('query', None), APP_FILTERS),
-    'list': ('list_apps', 'filter apps by numbers', None,
+    'search': ('search_apps', 'find apps by meaning or fuzzy name (use list --keywords for exact grep)', ('query', None), APP_FILTERS),
+    'list': ('list_apps', 'grep apps by keywords/pattern (scope=meta|name|all) and filter by numbers', None,
              dict(APP_FILTERS, **{'--pattern': ('pattern', str), '--sort': ('sort', str)})),
     'app': ('get_app', 'everything on one app (key, store link or name)', ('key', None),
             {'--sections': ('sections', str), '--check-ads': ('check_ads', True)}),
@@ -1057,8 +1058,8 @@ MARKET = {
     'early': ('list_early_apps', 'new apps already earning, with no look-alike yet', ('q', '?'), NICHE_FILTERS),
     'feed': ('feed', 'what suddenly moved, and why', ('q', '?'),
              {'--day': ('day', str), '--slug': ('slug', str), '--limit': ('limit', int)}),
-    'plays': ('plays', 'growth tactics distilled from real cases', ('q', '?'),
-              {'--id': ('id', str), '--case-q': ('case_q', str), '--limit': ('limit', int)}),
+    'plays': ('plays', 'growth plays and real acquisition cases (q searches both)', ('q', '?'),
+              {'--id': ('id', str), '--case-q': ('case_q', str), '--case-key': ('case_key', str), '--limit': ('limit', int)}),
     'reviews': ('get_reviews', 'real 1-2★ reviews of 1-10 apps (key needed)', ('keys', '+'),
                 {'--max-rating': ('max_rating', int), '--days': ('days', int), '--per-app': ('per_app', int)}),
     'compare': ('compare_apps', '2-3 apps side by side (key needed)', ('keys', '+'), {}),

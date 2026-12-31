@@ -19,9 +19,10 @@ The user has already decided to build — or is already building — an app in a
 ## Data sources available
 
 - **Stringers warehouse** (`python3 <skill-dir>/scripts/stringers.py`, full guide in [../references/data-layer.md](../references/data-layer.md); works with no login on the 50/day trial, and on exit code 3 pass on the free key link):
-  - `plays` — real acquisition channels, specific accounts, creator campaigns, and download-spike timelines;
+  - `market list --keywords "term1|term2, term3"` — fast field-scoped grep over ~520k apps (searches name, summary, category, and wave by default so long marketing copy does not pollute results; add `--scope all` to include full store descriptions, or `--scope name` for exact names); pairs cleanly with `--rev-min`, `--age-max`, `--small-team`, and `--sort`;
+  - `market waves` / `wave` / `app` / `search` — inspect niche cohorts, peer scale, monthly downloads and revenue estimates, active ad counts, and full research briefs (`get_app`);
+  - `plays` — searches both distilled acquisition playbooks and thousands of real growth cases in one query (e.g. `market plays "calorie|卡路里"`), plus `--case-key` for a case's full channel evidence;
   - `ads` — TikTok/Reels videos, photo carousels, and evergreen Meta ads with frame-by-frame teardowns, raw `.mp4` / slide URLs, and suspected-boost or paid-creator flags;
-  - `market` (`search`, `waves`, `wave`, `app`) — locate peers across scale, monthly downloads and revenue estimates, active ad counts, and full research briefs (`get_app`);
   - `aso` / `playbooks` — search demand and relevant growth playbooks.
 - **Live social/ad lookup and web verification**: directions already covered in the Stringers warehouse can usually be analyzed thoroughly at zero extra cost. For thinner directions or checking recent live ads and creator activity, a configured free key unlocks `social_lookup` (7-day cached proxy), alongside standard web search and public store endpoints.
 
@@ -45,8 +46,8 @@ lang: zh
 
 Analysis, numbers, and Markdown tables…
 
-![315.9万播 · 2.3万粉｜Title: short note](https://stringers.io/ads-media/om/....mp4?v=3)
-![Meta 131d｜Title: short note](https://stringers.io/media/mv/....mp4)
+![315.9万播 · 2.3万粉｜Title: short note](https://stringers.io/ads-media/om/7654996077086510349.mp4?v=3)
+![Meta 131d｜Title: short note](https://stringers.io/media/mv/example-ad-id.mp4)
 ```
 
 Compile `report.md` into the offline warm-paper board:
