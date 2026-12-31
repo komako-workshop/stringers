@@ -408,8 +408,8 @@ def found_apps(text):
             line = rest.strip().split('\n')[0].strip()
             money = re.search(r'月(?:收)?入[^$·]*\$[\d.,]+[KMB]?', line)
             rows.append({'key': key.group(1), 'name': name, 'developer': re.sub(r'\(名下 [\d,]+ 个\)$', '', makers[-1]) if makers else '', 'tagline': head.partition(' — ')[2].strip(),
-                         'revenue': money and money.group(0)[money.group(0).index('$'):], 'ceiling': bool(money) and '≤' in money.group(0),
-                         'stars': one(r'评分 ([\d.]+)\(', line, float), 'ratings': one(r'评分 [\d.]+\(([\d,]+)', line, int), 'line': line})
+                         'revenue': money and money.group(0)[money.group(0).index('$'):], 'ceiling': bool(money) and bool(re.search('≤|上限', money.group(0))),
+                         'stars': one(r'(?<!新增)评分 ([\d.]+)\(', line, float), 'ratings': one(r'评分 [\d.]+\(([\d,]+)', line, int), 'line': line})
     return rows
 
 
