@@ -18,7 +18,7 @@ Use this track when the user asks about profitable app niches, early-bird apps, 
    mkdir -p ~/.config/stringers && chmod 700 ~/.config/stringers && (umask 077; read -rs -p "STRINGERS_API_KEY: " k; printf '%s\n' "$k" > ~/.config/stringers/key; echo)
    ```
    Once they confirm it is saved (or exported via `STRINGERS_API_KEY`), verify with one quick `list_waves` call.
-2. **If `STRINGERS_API_KEY` is not configured yet — use the zero-login live trial (18 read-only tools against the real 520k-app database):**
+2. **If `STRINGERS_API_KEY` is not configured yet — use the zero-login live trial (18 read-only tools against the real 1.5M+ app database, 570k charted with revenue & download estimates):**
    ```bash
    curl -sX POST https://stringers.io/mcp/trial/call \
      -H 'Content-Type: application/json' \
@@ -38,7 +38,7 @@ A commercial intelligence library focused on mobile apps, made of five complemen
 
 1. **Niches (`list_waves` / `get_wave`)**: specific directions on the App Store / Google Play from the last year or two where someone proved demand first, others kept following, and new entrants still earn (≥ $1K/mo). For any niche, look at the number of new earning entrants in the last 3 months, the window, and how late entrants overtook the leaders.
 2. **Early birds (`list_early_apps`)**: recently launched apps that already earn and have no look-alike anywhere in the database yet. Pick a few interesting ones, then use `get_app` to break down product shape, traffic sources, and how copyable each is.
-3. **App database (`search_apps` / `list_apps` / `get_app` / `get_reviews` / `query_sql`)**: monthly revenue, downloads, growth, ratings, same-developer portfolios, 12.41M real reviews, and 4-platform (Meta / Google / TikTok / Apple) ad creatives for ~520k apps; high-interest apps also carry a deep investigation write-up.
+3. **App database (`search_apps` / `list_apps` / `get_app` / `get_reviews` / `query_sql`)**: 1.5M+ apps (570k charted with monthly revenue & download estimates), growth, ratings, same-developer portfolios, 12.41M real reviews, and 4-platform (Meta / Google / TikTok / Apple) ad creatives; high-interest apps also carry a deep investigation write-up.
 4. **Market feed (`feed`)**: small apps whose numbers suddenly moved each day, with a root-cause investigation. Use it to catch the latest changes or compile a daily briefing.
 5. **Playbooks (`plays`)**: acquisition, cold-start, and monetization moves distilled from many real breakout cases (with steps, positive and negative examples); `case_q` searches the evidence cases directly by acquisition tactic.
 

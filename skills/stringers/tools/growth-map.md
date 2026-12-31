@@ -19,7 +19,7 @@ The user has already decided to build — or is already building — an app in a
 ## Data sources available
 
 - **Stringers warehouse** (`python3 <skill-dir>/scripts/stringers.py`, full guide in [../references/data-layer.md](../references/data-layer.md); works with no login on the 50/day trial, and on exit code 3 pass on the free key link):
-  - `market list --keywords "term1|term2, term3"` — fast field-scoped grep over ~520k apps (searches name, summary, category, and wave by default so long marketing copy does not pollute results; add `--scope all` to include full store descriptions, or `--scope name` for exact names); pairs cleanly with `--rev-min`, `--age-max`, `--small-team`, and `--sort`;
+  - `market list --keywords "term1|term2, term3"` — fast field-scoped grep over 1.5M+ apps (searches name, summary, category, and wave by default so long marketing copy does not pollute results; add `--scope all` to include full store descriptions, or `--scope name` for exact names); pairs cleanly with `--rev-min`, `--age-max`, `--small-team`, and `--sort`;
   - `market waves` / `wave` / `app` / `search` — inspect niche cohorts, peer scale, monthly downloads and revenue estimates, active ad counts, and full research briefs (`get_app`);
   - `plays` — searches both distilled acquisition playbooks and thousands of real growth cases in one query (e.g. `market plays "calorie|卡路里"`), plus `--case-key` for a case's full channel evidence;
   - `ads` — TikTok/Reels videos, photo carousels, and evergreen Meta ads with frame-by-frame teardowns, raw `.mp4` / slide URLs, and suspected-boost or paid-creator flags;
