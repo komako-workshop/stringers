@@ -444,9 +444,38 @@ def worth(row):
     return (0 if row['ceiling'] else board.amount(row['revenue'])) + (row['ratings'] or 0)
 
 
+COMMON = {'app', 'apps', 'the', 'and', 'for', 'com', 'www', 'http', 'https', 'ios', 'android', 'game', 'games', 'free', 'pro'}         # words that tell no app from another
+
+
+def related(query, row):
+    """Has this row anything of the query in its name, package, maker or tagline? The search always answers with something, however far off.
+    A word, the start of one, or a slip of the keyboard is enough; of Chinese, which has no spaces, half of the pairs of characters."""
+    name, maker = row['name'].lower(), (row.get('developer') or '').lower()
+    texts = [name, row.get('key', '').partition('_')[2].lower(), maker, (row.get('tagline') or '').lower()]
+    words, tight, wanted = [w for x in texts for w in re.findall(r'[^\W_]+', x)], [plain(x) for x in texts], plain(query)
+    named = re.findall(r'[^\W_]{4,}', name + ' ' + maker)
+
+    def found(word):
+        if len(word) < 4 and word.isascii():                 # "ooc" is in "chooch" as well
+            return any(w.startswith(word) for w in words)
+        return any(word in x for x in tight) or len(word) >= 4 and any(difflib.SequenceMatcher(None, word, w).ratio() >= .75 for w in named)
+    if not wanted:
+        return False
+    if found(wanted) or any(x.startswith(wanted) for x in tight):
+        return True
+    for word in re.findall(r'[%s]+|[^\W_%s]+' % (birds.stringers.CJK, birds.stringers.CJK), query.lower()):
+        if re.match('[%s]' % birds.stringers.CJK, word):
+            pairs = {word[i:i + 2] for i in range(len(word) - 1)} or {word}
+            if any(2 * sum(pair in x for pair in pairs) >= len(pairs) for x in tight):
+                return True
+        elif word not in COMMON and (len(word) > 2 or not word.isascii()) and found(word):
+            return True
+    return False
+
+
 def ranked(query, rows):
     """The rows of a search, the likeliest one first: of the apps whose name is or begins with these words the biggest, then the rest as the search
-    ranks them. A full name with its subtitle means the app of exactly that name."""
+    ranks them, those with nothing of the query in them last. A full name with its subtitle means the app of exactly that name."""
     wanted = plain(query)
 
     def distance(row):
@@ -455,7 +484,7 @@ def ranked(query, rows):
             return 0
         if wanted in itertools.accumulate(re.findall(r'\w+', row['name'].lower())) or name.startswith(wanted) and not wanted.isascii():       # Chinese has no spaces
             return 1
-        return 2 if name.startswith(wanted) else 3
+        return 2 if name.startswith(wanted) else 3 if related(query, row) else 4
     return sorted(rows, key=lambda r: (distance(r), -worth(r) if distance(r) < 3 else 0))
 
 
@@ -464,25 +493,49 @@ def called(query):
     text = stringers('search_apps', {'query': query, 'limit': 20})
     if text is None:
         die('the search for "%s" failed, try again: %s' % (query, GAPS[-1]))
-    return ranked(query, found_apps(text)) or die('no app called "%s" in the Stringers library: try its store link' % query, 1)
+    rows = ranked(query, found_apps(text))
+    if not any(related(query, r) for r in rows):
+        die('未找到匹配 App / no app called "%s" in the Stringers library%s. Check the spelling, try the name it has in its store (it may be in another language), or give its store link' % (
+            query, ': what the search offered has nothing to do with it (%s)' % ', '.join(r['name'] for r in rows[:3]) if rows else ''), 1)
+    return rows
+
+
+def store_says(key):
+    """(name, maker) of an app the library does not have, as its own store has them. No store knows it: the run ends here, with nothing written."""
+    if key.startswith('ios_'):
+        for country in birds.STOREFRONTS:
+            rows = as_json(store('itunes.lookup', '%s, %s' % (key[4:], country), birds.LOOKUP + urllib.parse.urlencode({'id': key[4:], 'country': country}))).get('results') or []
+            fact = next((r for r in rows if r.get('kind') == 'software'), None)
+            if fact:
+                return fact['trackName'], fact.get('artistName') or ''
+    else:
+        page = store('play.google.com', key[5:], birds.PLAY + key[5:] + '&hl=en&gl=us')
+        name = one(r'<meta property="og:title" content="([^"]+?)(?: - Apps on Google Play)?"', page)
+        if name:
+            return html.unescape(name), html.unescape(one(r'href="/store/apps/dev[^"]*"[^>]*><span>([^<]+)', page) or '')
+    if any(x.get('error') and x['status'] != 404 for x in LOG):          # not read is not the same as not there
+        die('%s could not be looked up, try again: %s' % (key, '; '.join(GAPS)))
+    die('no such app: %s. Neither Stringers nor %s has it: check the key or the link' % (key, 'the App Store' if key.startswith('ios_') else 'Google Play'), 1)
+
+
+def app_of(key):
+    """The app of a key or a link, by its real name: what the library does not have is asked of its store, never searched for by its key."""
+    app = read_app(key) or dict(dict.fromkeys(('tagline', 'revenue', 'ceiling', 'stars', 'ratings'), ''), key=key, name=key)
+    if app['name'] == key:
+        app['name'], app['developer'] = store_says(key)
+    return app
 
 
 def lookup(query):
     """Print the apps the user may mean, one a line. One Stringers call and one of the App Store; no social_lookup, no folder."""
     key = given_key(query)
-    if key:
-        app = read_app(key)
-        rows = [app if app and app['name'] != key else dict(dict.fromkeys(('name', 'developer', 'tagline', 'revenue', 'ceiling', 'stars', 'ratings'), ''), key=key)]      # not in the library: the App Store may know it
-    else:
-        rows = called(query)[:CANDIDATES]
+    rows = [app_of(key)] if key else called(query)[:CANDIDATES]
     bare = {r['key'][4:]: r for r in rows if r['key'].startswith('ios_') and not r['ratings']}            # the search leaves out the ratings of small apps
     if bare:
         for fact in as_json(store('itunes.lookup', '%d apps' % len(bare), birds.LOOKUP + urllib.parse.urlencode({'id': ','.join(bare), 'country': 'us'}))).get('results') or []:
             row = bare.get(str(fact.get('trackId')))
             if row:
                 row.update(name=row['name'] or fact.get('trackName'), developer=row['developer'] or fact.get('artistName'), stars=round(fact.get('averageUserRating') or 0, 2), ratings=fact.get('userRatingCount') or 0)
-    if not rows[0]['name']:
-        die(GAPS[-1] if GAPS else 'no such app: %s' % key, 2 if GAPS else 1)
     print('key | name | platform | developer | revenue a month, a third-party estimate | rating | what it is')
     for n, r in enumerate(rows, 1):
         print('%d. %s' % (n, ' | '.join((
@@ -495,14 +548,9 @@ def identify(query):
     """[main app, its twin if there is one] as {key, name}, and the other apps the search offered."""
     key = given_key(query)
     if key:
-        app = read_app(key)
-        if not app and not key.startswith('ios_'):
-            die('Stringers has nothing on %s' % key, 1)
-        name = app['name'] if app else (birds.store_facts([key[4:]]).get(key[4:]) or {}).get('trackName')
-        if not name:
-            die('no such app: %s' % key, 1)
-        main = {'key': key, 'name': name, 'developer': (app or {}).get('developer') or ''}
-        rows = found_apps(stringers('search_apps', {'query': name, 'limit': 8}))
+        app = app_of(key)
+        main = {'key': key, 'name': app['name'], 'developer': app['developer']}
+        rows = found_apps(stringers('search_apps', {'query': app['name'], 'limit': 8}))
     else:
         rows = called(query)
         main = rows[0]
@@ -540,14 +588,15 @@ def read_app(key):
         return None
     head = re.search(r'^# (.+)\((.+?) · (App Store|Google Play)\)key=', text, re.M)
     figures = part(text, '核心指标')
-    ceiling = re.search(r'月(?:收)?入[^\n·]*?≤', figures) or '上限' in figures.split('·')[0]
+    income = one(r'(?m)^(月(?:收)?入[^\n]*)', figures) or ''            # its own line only: the line of the maker says "名下月入过 $1K 的 App 1 个" of an app without an estimate too
+    ceiling = re.search('≤|上限', income.split('·')[0])
     daily = [(d, int(v)) for d, v in re.findall(r'(\d\d-\d\d):(\d+)', part(text, '近两周每日'))]
     moves = [b[1] - a[1] for a, b in zip(daily, daily[1:])]
     steady = len(moves) >= 14 and min(sum(moves[-7:]), sum(moves[-14:-7])) >= 0        # a week in which the total falls is a fault of the counter
     app = {
         'key': key, 'store': key.split('_')[0], 'name': head.group(1) if head else key, 'developer': head.group(2) if head else '',
         'tagline': one(r'一句话[:：]([^·\n]+)', text) or '', 'category': (one(r'· 品类 ([^\n]+)', text) or '').strip(),
-        'revenue': one(r'月(?:收)?入[^$\n]*(\$[\d.,]+[KMB]?)', figures), 'revenue_range': [m for m in re.findall(r'区间 (\$[\d.]+[KMB]?) [–-] (\$[\d.]+[KMB]?)', figures)][:1], 'ceiling': bool(ceiling),
+        'revenue': one(r'(\$[\d.,]+[KMB]?)', income.split('·')[0]), 'revenue_range': [m for m in re.findall(r'区间 (\$[\d.]+[KMB]?) [–-] (\$[\d.]+[KMB]?)', income)][:1], 'ceiling': bool(ceiling),
         'downloads': one(r'月下载 ([\d,]+)', figures, int), 'growth30': one(r'近 30 天增长 ([+-]?[\d.]+%)', figures),
         'launched': one(r'上架 (\d{4}-\d\d-\d\d)', figures), 'days': one(r'\((\d[\d,]*) 天\)', figures, int),
         'stars': one(r'评分 ([\d.]+)\(', figures, float), 'ratings': one(r'评分 [\d.]+\(([\d,]+)', figures, int), 'ratings30': one(r'近 30 天新增 ([\d,]+)', figures, int),
@@ -1481,7 +1530,6 @@ def main():
         return dig(a)
     if not a.app:
         die('name the app, or use --dig')
-    os.makedirs(OUT, exist_ok=True)
     BOOK = Budget()
     today = datetime.date.today()
     keyed = has_key()
@@ -1489,6 +1537,7 @@ def main():
     apps = [x for x in (read_app(c['key']) for c in chosen) if x]
     if not apps:
         die('Stringers could not give any figures for %s' % chosen[0]['key'])
+    os.makedirs(OUT, exist_ok=True)                                   # not before there is an app to write about
     with concurrent.futures.ThreadPoolExecutor(5) as ex:             # the stores do not wait for the API, the API is asked one call at a time
         shops, today_ = ex.submit(read_stores, [c['key'] for c in chosen]), {}
         if keyed:

@@ -4,6 +4,7 @@ import contextlib
 import importlib.machinery
 import importlib.util
 import io
+import itertools
 import json
 import os
 import re
@@ -109,6 +110,44 @@ NAMESAKES = '搜「Tipsy」\n\n' + '\n'.join([
     found(5, 'Tripsy: Travel Planner', '旅行出行 · App Store · 月入 $35K · 评分 4.66(17,494) · Tripsy LLC · key=ios_1429967544')]) + (
     '\n\n另有 28 个名字或开发者对得上、但近两周没上过榜的:\n1. Tipsy: Cocktail Recipes & Bar\n   美食佳饮 · Google Play · 未上榜,暂无收入估算 · 累计安装 23,322 · 上架 772 天 · 评分 4.54(144) · Tipsy App LLC · key=play_com.davidharrell.tipsy_f2023 · 详情 x')
 
+# search_apps on a word no app has, as it answered on 2026-12-30: it always finds something
+NONSENSE = 'zzzxxyyynonexistentapp999'
+STRANGERS = '搜「%s」:相关的约 1990 个,按相关度排\n\n' % NONSENSE + '\n'.join([
+    found(1, 'DesireLand: Anonymous Dating', '约会交友 · Google Play · 月入 $434K · 上架 1,004 天 · 评分 2.12(15,122) · Santosh Software Technologies · key=play_com.santech.desireapp', '匿名约会与调情应用'),
+    found(2, 'Xena - Group Voice Party', '直播社交 · Google Play · 月入 $2M · 上架 979 天 · 评分 3.67(68,178) · 在投 69 条广告 · Gmancal Studio(名下 3 个) · key=play_com.xparty.androidapp', '语音派对社交平台'),
+    found(3, 'Text Number:Phone Text for Now', '社交通讯 · Google Play · 月入 $355K · 上架 288 天 · 评分 4.59(6,728) · Text Number Free text App · 有调查稿 · key=play_com.text.number.text.for.now.burner.phone.number.free', '提供第二号码的免费通话短信'),
+    found(4, '了了 - 四象限待办清单', '效率 · App Store · 未上榜,暂无收入估算 · 博 王 · key=ios_6773716152', '了了待办是一款极简手势待办')])
+NOT_THERE = 'App 库里没有 %s。key 形如 ios_<App Store 数字 id> 或 play_<包名>,也可以直接给商店链接或 App 名字;不确定名字就先 search_apps(query=\'它是做什么的\')。'
+# get_app on the two stores of one app, as it answered on 2026-12-30: Android has no estimate, and its maker line names an amount all the same
+COCKTAILS = {
+    'play_com.davidharrell.tipsy_f2023': '''# Tipsy: Cocktail Recipes & Bar(Tipsy App LLC · Google Play)key=play_com.davidharrell.tipsy_f2023
+商店分类 美食佳饮
+
+## 核心指标
+未上榜,暂无收入和月下载估算(是没有数据,不是 0)。商店累计安装 23,322。评分取自 US 区,截至 2026-12-31。
+上架 2024-11-19(772 天) · 评分 4.54(144 个) · 免费下载
+畅销榜:近两周没上过榜
+开发者:Tipsy App LLC,名下月入过 $1K 的 App 1 个,合计月入 $4.4K
+商店页 https://play.google.com/store/apps/details?id=com.davidharrell.tipsy_f2023 · 站内页 https://stringers.io/appdb/#app/play_com.davidharrell.tipsy_f2023
+
+## 赛道与跟进格局
+不在我们归出的任何一条赛道里,也不是早鸟新苗子。找同类用 search_apps。
+''',
+    'ios_6584513153': '''# Tipsy: Cocktail Recipes(Tipsy App LLC · App Store)key=ios_6584513153
+一句话:鸡尾酒食谱与酒柜管理 · 品类 菜谱
+
+## 核心指标
+月收入 $4.4K(区间 $1.8K – $26K) · 月下载 5,646 · 近 30 天增长 +5%
+上架 2024-07-30(883 天) · 评分 4.66(337 个,近 30 天新增 16) · 免费下载
+畅销榜:美国分类榜 #172(共 23 国在榜)
+支持语言:CS,DA,NL,EN,FI,FR,DE,EL 等26种(含中文) · 库内评论:6条(1-2星差评 3条)
+开发者:Tipsy App LLC,名下月入过 $1K 的 App 1 个,合计月入 $4.4K
+商店页 https://apps.apple.com/us/app/tipsy-cocktail-recipes/id6584513153 · 站内页 https://stringers.io/appdb/#app/ios_6584513153
+
+## 赛道与跟进格局
+不在我们归出的任何一条赛道里,也不是早鸟新苗子。找同类用 search_apps。
+'''}
+
 
 class Harness(unittest.TestCase):
     """The collector against a made-up service that is as strict as the real one, and made-up stores."""
@@ -127,6 +166,7 @@ class Harness(unittest.TestCase):
         if self.has_key:
             os.environ['STRINGERS_API_KEY'] = KEY
         self.calls, self.lookups, self.answers, self.guard = [], [], {}, threading.Lock()
+        self.pages, self.found, self.searches = {}, '', []         # answers of get_app by key, one answer for every search, what was searched for
         self.kit.birds.download = self.download
         self.kit.fetch_bytes = self.fetch_bytes
         self.kit.read_play_reviews = lambda *a: []
@@ -156,8 +196,11 @@ class Harness(unittest.TestCase):
             return self.lookup(dict(args))
         if seen is not None and not key:
             seen['x-trial-used'] = '%d/50' % len(self.calls)
+        if tool == 'get_app' and args['key'] in self.pages:
+            return self.pages[args['key']]
         if tool == 'search_apps':
-            return NAMESAKES if args['query'].lower().startswith('tipsy') else RIVALS.get(args['query'], SEARCH)
+            self.searches.append(args['query'])
+            return self.found if self.found else NAMESAKES if args['query'].lower().startswith('tipsy') else RIVALS.get(args['query'], SEARCH)
         if tool == 'get_app':
             return app_page(args['key'], '$49K', 'Google Play', True) if args['key'].startswith('play_') else app_page(args['key'], '$328K', 'App Store')
         return json.dumps(WAVE) if tool == 'get_wave' else '{"results": {}}' if tool == 'lookup_app_ads' else '没有命中'
@@ -366,6 +409,104 @@ class TestWhichApp(Harness):
         self.assertEqual(names('Dose', row('Dose A', '$50K', 1, True), row('Dose B', '$2K')), ['Dose B', 'Dose A'])                                               # a ceiling is no income
         self.assertEqual(names('美图', row('修图王', '$9M'), row('美图王', '$1K'), row('美图秀秀', '$2M')), ['美图秀秀', '美图王', '修图王'])
         self.assertEqual(names('sleep sounds', row('Rain', '$1K'), row('Waves', '$9M')), ['Rain', 'Waves'])                                                        # no such name: the order of the search
+        self.assertEqual(names('Shotsi', row('Rain', '$9M'), row('Shotsy GLP-1 Tracker', '$1K')), ['Shotsy GLP-1 Tracker', 'Rain'])                                # a slip: the near one before the stranger
+
+    def test_a_word_no_app_has_finds_no_app(self):
+        shutil.rmtree(self.out)
+        self.found = STRANGERS
+        for query in (NONSENSE, 'xkcdvbnm app', '滴答清单', '不存在的应用名字', '!!!'):
+            for args in ((query, '--lookup'), (query, '--out', self.out)):
+                with self.subTest(args=args):
+                    out, err, code = self.look(*args)
+                    self.assertEqual((out, code), ('', 1))
+                    self.assertIn('未找到匹配 App', err)
+                    self.assertIn('store link', err)
+        self.assertEqual(set(self.calls), {'search_apps'})
+        self.assertFalse(os.path.exists(self.out))
+        self.found = '搜「x」:没有命中'
+        self.assertEqual(self.look(NONSENSE, '--lookup')[2], 1)
+
+    def test_what_counts_as_related(self):
+        row = lambda name, key='ios_1', developer='', tagline='': {'name': name, 'key': key, 'developer': developer, 'tagline': tagline}
+        cal, cat = row('Cal AI - Calorie Tracker', 'ios_6480417616', 'Viral Development', 'AI拍照追踪卡路里'), row('猫箱 - 和心动 AI 探索剧情宇宙', 'ios_6475000292', 'Beijing Chuntian', '与虚拟AI角色聊天互动')
+        for query, app in (('Tipsy', row('Tipsy: Live Your Story')), ('Tispy', row('Tipsy: Live Your Story')), ('Nova', row('Nova')), ('Cal AI', cal), ('calai', cal), ('Cal AI calorie tracker', cal), ('卡路里', cal), ('猫箱', cat), ('猫箱 AI', cat),
+                           ('Shotsy', row('Shotsy GLP-1 Tracker')), ('X', row('X')), ('Y/n', row('Y/n')), ('OOC', row('OOC: The Playable Anime')), ('what sapp', row('WhatsApp')), ('크랙', row('크랙 - 내가 주인공인 웹소설')), ('Pokemon', row('Play! Pokémon Access')),
+                           ('krachdev', row('Tipsy: Live Your Story', developer='krachdev')), ('tipsyturbo', row('Live Your Story', 'play_com.tipsyturbo.app')), ('the Duolingo app', row('Duolingo: Learn Languages'))):
+            self.assertTrue(self.kit.related(query, app), query)
+        for query, app in (('多邻国', row('比邻回国加速器', tagline='海外华人回国加速器')), ('play', row('Rain', 'play_com.rain')), ('some app', row('Rain App', 'play_com.app.rain')), ('OOC', row('Chooch')), ('qwertyuiopzxcv', row('Cute Bow Cat Super Theme', tagline='粉色主题键盘')), ('', row('Rain'))):
+            self.assertFalse(self.kit.related(query, app), query)
+
+    def test_a_key_nobody_has_ends_the_run_without_a_folder(self):
+        shutil.rmtree(self.out)
+        self.found = STRANGERS
+        fetch = self.kit.fetch_bytes
+
+        def nothing(url, *a, **k):
+            if 'play.google.com' in url:
+                raise urllib.error.HTTPError(url, 404, 'Not Found', None, io.BytesIO(b''))
+            return b'{"results": []}' if 'itunes.apple.com' in url else fetch(url, *a, **k)
+        self.kit.fetch_bytes = nothing
+        for query, key in (('play_com.nope.nothing.zzz', 'play_com.nope.nothing.zzz'), ('https://play.google.com/store/apps/details?id=com.nope.nothing.zzz', 'play_com.nope.nothing.zzz'), ('ios_99999999999', 'ios_99999999999'), ('https://apps.apple.com/us/app/x/id99999999999', 'ios_99999999999')):
+            self.pages[key] = NOT_THERE % key
+            for args in ((query, '--lookup'), (query, '--out', self.out)):
+                with self.subTest(args=args):
+                    self.kit.SEEN.clear()
+                    out, err, code = self.look(*args)
+                    self.assertEqual((out, code), ('', 1))
+                    self.assertIn('no such app: ' + key, err)
+        self.assertEqual((self.searches, self.lookups), ([], []))              # a key is no word to search for
+        self.assertFalse(os.path.exists(self.out))
+
+    def test_a_store_that_cannot_be_read_is_not_told_as_no_such_app(self):
+        shutil.rmtree(self.out)
+        self.pages['play_com.nope'] = NOT_THERE % 'play_com.nope'
+        self.kit.fetch_bytes = unittest.mock.Mock(side_effect=urllib.error.URLError('down'))
+        out, err, code = self.look('play_com.nope', '--out', self.out)
+        self.assertEqual((out, code), ('', 2))
+        self.assertIn('try again', err)
+        self.assertFalse(os.path.exists(self.out))
+
+    def test_an_app_only_its_store_knows_goes_by_its_real_name(self):
+        for key, name, page in (('play_com.new.app', 'Brand & New', b'<meta property="og:title" content="Brand &amp; New - Apps on Google Play"><a href="/store/apps/developer?id=Some+Maker"><span>Some Maker</span></a>'),
+                                ('ios_99999999999', 'Newer & Better', b'{"results": [{"kind": "software", "trackId": 99999999999, "trackName": "Newer & Better", "artistName": "Some Maker"}]}')):
+            with self.subTest(key=key):
+                self.pages[key], self.searches[:] = NOT_THERE % key, []
+                self.kit.fetch_bytes = lambda url, *a, **k: page
+                apps, _ = self.kit.identify(key)
+                self.assertEqual((apps, self.searches), ([{'key': key, 'name': name, 'developer': 'Some Maker'}], [name]))
+                self.assertEqual(self.kit.read_app(key)['name'], name)              # so says the dossier
+                self.assertIn('1. %s | %s | ' % (key, name), self.look(key, '--lookup')[0])
+
+
+class TestFigures(Harness):
+    def test_the_amount_in_the_maker_line_is_not_the_revenue_of_the_app(self):
+        self.pages = COCKTAILS
+        android, ios = self.kit.read_app('play_com.davidharrell.tipsy_f2023'), self.kit.read_app('ios_6584513153')
+        self.assertEqual((android['revenue'], android['revenue_range'], android['ceiling'], android['downloads']), (None, [], False, None))
+        self.assertEqual((android['maker'], android['ratings']), ('Tipsy App LLC,名下月入过 $1K 的 App 1 个,合计月入 $4.4K', 144))
+        self.assertEqual((ios['revenue'], ios['revenue_range'], ios['ceiling'], ios['downloads']), ('$4.4K', ['$1.8K', '$26K'], False, 5646))
+
+    def test_no_made_up_amount_reaches_the_board(self):
+        self.pages = COCKTAILS
+        _, err, code = self.run_script('ios_6584513153')
+        self.assertEqual(code, 0, err)
+        self.assertEqual([(a['key'], a['revenue']) for a in self.raw()['apps']], [('ios_6584513153', '$4.4K'), ('play_com.davidharrell.tipsy_f2023', None)])
+        page = make_board(self.out)
+        tiles = re.search(r'<dl class="facts[^"]*">(.*?)</dl>', page, re.S).group(1)
+        self.assertIn('$4.4K', tiles)
+        self.assertNotIn('$1K', tiles)
+        self.assertNotIn('Android 月估收', tiles)
+
+    def test_every_way_the_revenue_line_is_written(self):
+        lines = (('月收入 $1.2K(区间 $215 – $1.2K) · 月下载 —', ('$1.2K', False)), ('月入 ≤$5K · 月下载 10', ('$5K', True)), ('月收入上限 $5K · 月下载 10', ('$5K', True)), ('月收入 — · 月下载 —', (None, False)),
+                 ('未上榜,暂无收入和月下载估算(是没有数据,不是 0)。', (None, False)))
+        makers = ('Lucive,名下月入过 $1K 的 App 6 个,合计月入 $637K', 'Kanja Games,名下没有月入过 $1K 的 App')
+        for n, ((line, want), maker) in enumerate(itertools.product(lines, makers)):
+            with self.subTest(line=line, maker=maker):
+                key = 'ios_%d' % n                       # answers are kept by key
+                self.pages[key] = '# X(Y · App Store)key=%s\n\n## 核心指标\n%s\n上架 2024-05-29(945 天)\n开发者:%s\n' % (key, line, maker)
+                app = self.kit.read_app(key)
+                self.assertEqual((app['revenue'], app['ceiling']), want)
 
 
 class TestBudget(Harness):
