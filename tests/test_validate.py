@@ -59,6 +59,9 @@ class Harness(unittest.TestCase):
     """validate.py against a made-up service."""
     has_key = True
 
+    def load(self):
+        return load_script('validate.py')
+
     def setUp(self):
         self.home = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, self.home)
@@ -66,7 +69,7 @@ class Harness(unittest.TestCase):
         env = unittest.mock.patch.dict(os.environ, {'HOME': self.home, 'USERPROFILE': self.home, 'STRINGERS_CACHE_DIR': os.path.join(self.home, 'cache')})
         env.start()
         self.addCleanup(env.stop)
-        self.tool = load_script('validate.py')
+        self.tool = self.load()
         self.kit = self.tool.kit
         for name in self.kit.birds.stringers.KEY_ENV:
             os.environ.pop(name, None)
