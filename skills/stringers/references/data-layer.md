@@ -26,7 +26,7 @@ mkdir -p ~/.config/stringers && chmod 700 ~/.config/stringers && (umask 077; rea
 | Brand design | `brands search "linear"` · `brands get <slug> [-o DESIGN.md]` · `brands ref <slug>` (4 example screens) | [design.md](design.md) for a new app's look |
 | Playbooks | `playbooks grep "付费墙 paywall"` · `playbooks read <slug> [--section "…"]` · `playbooks list` | [research.md](research.md) |
 | Motion | `motion search "confetti"` · `motion get <slug>` (saves SwiftUI / Expo source and a still) | [motion.md](motion.md) |
-| Promo videos | `ads search "sleep" --platform tiktok --boost-only` · `ads get <ad_id>` (live) | [ads.md](ads.md) |
+| Promo videos & carousels | `ads search [query] --kind photo --sort like_rate` (`--platform`, `--category`, `--small-acct`, `--worth`, `--boost-only`) · `ads get <ad_id>` (live) | [ads.md](ads.md) · [/carousel](../tools/carousel.md) |
 | Design Skills | `skills search "landing page" --stack next.js --commercial --free` · `skills get <slug1,slug2>` · `skills excluded [name]` · `skills board --title … --summary … --pick slug=reason` | [design-skills.md](design-skills.md) · [/pick-skill](../tools/pick-skill.md) |
 | App market | `market list --keywords "calorie\|卡路里" --rev-min 10000` (`--scope meta\|name\|all`) · `market search "sleep sounds"` · `market app <key or store link>` · `market waves` · `market wave <key>` · `market early` · `market feed` · `market plays "calorie"` (live) | [market.md](market.md) |
 | App market, key needed | `market reviews <key> …` · `market compare <key> <key>` · `market sql "select …"` | [market.md](market.md) |

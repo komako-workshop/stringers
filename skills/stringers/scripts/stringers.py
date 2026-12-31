@@ -1013,8 +1013,18 @@ def ads_search(args):
     call = {'platform': args.platform, 'track': args.track, 'limit': args.limit, 'lang': args.lang}
     if args.query:
         call['q'] = args.query
+    if getattr(args, 'kind', None) and args.kind != 'all':
+        call['kind'] = args.kind
+    if getattr(args, 'category', None):
+        call['category'] = args.category
+    if getattr(args, 'sort', None) and args.sort != 'smart':
+        call['sort'] = args.sort
     if args.boost_only:
         call['boost_only'] = True
+    if getattr(args, 'small_acct', False):
+        call['small_acct_only'] = True
+    if getattr(args, 'worth', False):
+        call['worth_only'] = True
     say(live('search_ad_plays', call).strip())
     return 0
 
@@ -1335,11 +1345,17 @@ def build_parser():
             ('--max-line-len', {'type': int, 'default': 0, 'help': 'cap each source line length (0 = full)'}),
             lang=True, refresh=True, output='folder (default /tmp/stringers-motion/)')
 
-    ads = group('ads', 'promo-video teardowns: TikTok, Reels, Meta')
-    command(ads, 'search', ads_search, 'search promo videos (one API call)', query,
+    ads = group('ads', 'promo-video and photo-carousel teardowns: TikTok, Reels, Meta')
+    command(ads, 'search', ads_search, 'search promo videos and photo carousels (one API call)',
+            ('query', {'nargs': '?', 'default': '', 'help': 'search keywords (optional when using --kind or --category)'}),
             ('--platform', {'choices': ('all', 'meta', 'tiktok', 'instagram'), 'default': 'all'}),
             ('--track', {'choices': ('all', 'ads', 'social'), 'default': 'all', 'help': 'paid ads, social posts, or both'}),
-            ('--boost-only', {'action': 'store_true', 'help': 'only posts that look paid or boosted'}), lang=True, limit=5)
+            ('--kind', {'choices': ('all', 'video', 'photo'), 'default': 'all', 'help': 'all, video, or photo (TikTok carousels, organic + boosted)'}),
+            ('--category', {'help': 'app category filter'}),
+            ('--sort', {'choices': ('smart', 'plays', 'like_rate', 'days', 'rev'), 'default': 'smart'}),
+            ('--boost-only', {'action': 'store_true', 'help': 'only posts that look paid or boosted'}),
+            ('--small-acct', {'action': 'store_true', 'help': 'only accounts under 10k followers'}),
+            ('--worth', {'action': 'store_true', 'help': 'only teardowns judged worth copying'}), lang=True, limit=5)
     command(ads, 'get', ads_get, 'print one teardown (one API call)', ('ad_id', {'help': 'ad_id from `ads search`'}), lang=True)
 
     skills = group('skills', 'open-source design Skills, each tested with and without')

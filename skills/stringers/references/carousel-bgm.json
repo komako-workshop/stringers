@@ -1,0 +1,333 @@
+[
+  {
+    "id": "eatin-good",
+    "title": "Eatin' Good",
+    "artist": "Woodcamp",
+    "lang": "en",
+    "moods": [
+      "upbeat",
+      "food",
+      "lifestyle",
+      "light"
+    ],
+    "note": "TikTok 实测 · Measy 晚餐轮播原曲",
+    "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/f0/b8/dc/f0b8dc25-3bf0-bda8-eda3-7934b31faf00/0609137084022.png/100x100bb.jpg",
+    "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/72/c8/93/72c8935f-805c-7254-6c1e-ad9d5f05508d/mzaf_12342256804693396302.plus.aac.p.m4a"
+  },
+  {
+    "id": "seasons",
+    "title": "Seasons (club mix)",
+    "artist": "Sam Austins",
+    "lang": "en",
+    "moods": [
+      "roast",
+      "contrast",
+      "cool",
+      "reveal"
+    ],
+    "note": "TikTok 实测 · BePresent 1,439 万播原曲",
+    "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/66/96/a1/6696a11d-d67c-003c-b845-08c25f870a5c/075679592279.jpg/100x100bb.jpg",
+    "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/36/a0/7c/36a07c11-fb1a-b267-f510-03f4d8c9550a/mzaf_10197224205152277870.plus.aac.p.m4a"
+  },
+  {
+    "id": "past-lives",
+    "title": "Past Lives",
+    "artist": "sapientdream & Slushii",
+    "lang": "en",
+    "moods": [
+      "slowed",
+      "science",
+      "deep",
+      "lofi"
+    ],
+    "note": "TikTok 实测 · Nutree 饮食轮播原曲",
+    "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/bb/e4/33/bbe43315-6820-5a64-3a89-ffb3a808d1b3/53.jpg/100x100bb.jpg",
+    "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/3b/50/a9/3b50a931-770e-50de-8903-bac4dba8ab75/mzaf_482579192048014415.plus.aac.p.m4a"
+  },
+  {
+    "id": "whered-time-go",
+    "title": "Where'd All the Time Go?",
+    "artist": "Dr. Dog",
+    "lang": "en",
+    "moods": [
+      "nostalgic",
+      "habit",
+      "focus",
+      "story"
+    ],
+    "note": "TikTok 实测 · BePresent 1,664 万播原曲",
+    "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/f5/9d/99/f59d994f-c48e-aba4-4347-fe934d46d4fe/0045778705450.png/100x100bb.jpg",
+    "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/79/6b/0b/796b0bee-7441-e975-3f66-95eb0a18e76f/mzaf_12827997898494077015.plus.aac.p.m4a"
+  },
+  {
+    "id": "september",
+    "title": "September",
+    "artist": "Earth, Wind & Fire",
+    "lang": "en",
+    "moods": [
+      "happy",
+      "listicle",
+      "utility",
+      "upbeat"
+    ],
+    "note": "TikTok 实测 · BePresent 829 万播原曲",
+    "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/5c/8e/19/5c8e191d-b458-fc29-54ef-bd9367835044/886447618547.jpg/100x100bb.jpg",
+    "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/49/2d/44/492d441e-f0ce-5c3a-dcc6-3a892d2600f2/mzaf_2765278844043228646.plus.aac.p.m4a"
+  },
+  {
+    "id": "aesthetic",
+    "title": "Aesthetic",
+    "artist": "Tollan Kim",
+    "lang": "en",
+    "moods": [
+      "lofi",
+      "study",
+      "utility",
+      "clean"
+    ],
+    "note": "TikTok 无脸干货图文高频纯音乐",
+    "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/bf/72/fc/bf72fc3b-1635-ff8c-f0fb-bdfd5819ee5c/717124066712.jpg/100x100bb.jpg",
+    "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/f6/a9/1b/f6a91b52-5667-5576-6f5e-f89f9324e514/mzaf_16042250715938845407.plus.aac.p.m4a"
+  },
+  {
+    "id": "qkthr",
+    "title": "QKThr",
+    "artist": "Aphex Twin",
+    "lang": "en",
+    "moods": [
+      "minimal",
+      "reveal",
+      "shock",
+      "aesthetic"
+    ],
+    "note": "TikTok 图文反差神曲（纯器乐不吵人）",
+    "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/98/75/2f/98752fcb-0c8f-1e6e-cca3-2553ac9d46ab/0801061009236.png/100x100bb.jpg",
+    "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/40/df/82/40df82e4-24cd-da66-be89-9987c0c794fd/mzaf_7227037720269310532.plus.aac.p.m4a"
+  },
+  {
+    "id": "end-of-beginning",
+    "title": "End of Beginning",
+    "artist": "Djo",
+    "lang": "en",
+    "moods": [
+      "glowup",
+      "lifestyle",
+      "story",
+      "emotional"
+    ],
+    "note": "TikTok 生活蜕变/成长轮播常青曲",
+    "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/9d/58/bb/9d58bb3a-c6b5-4c3d-fbba-50872d2712f4/5056494917336.jpg/100x100bb.jpg",
+    "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/38/81/10/38811007-ad71-7ca0-bb8c-fd26a0290add/mzaf_5172426609768569448.plus.aac.p.m4a"
+  },
+  {
+    "id": "my-love-mine",
+    "title": "My Love Mine All Mine",
+    "artist": "Mitski",
+    "lang": "en",
+    "moods": [
+      "emotional",
+      "companion",
+      "night",
+      "soft"
+    ],
+    "note": "TikTok 情感陪伴/深夜自白常青曲",
+    "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/8f/4b/40/8f4b4044-d02b-dc25-7d01-7d9d225fdce4/40240.jpg/100x100bb.jpg",
+    "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/c2/34/c5/c234c570-f1e9-79ee-4a97-984d9b3d05e9/mzaf_7768258949435817566.plus.aac.p.m4a"
+  },
+  {
+    "id": "metamorphosis",
+    "title": "METAMORPHOSIS (Remix)",
+    "artist": "INTERWORLD & Benny the Butcher",
+    "lang": "en",
+    "moods": [
+      "gym",
+      "discipline",
+      "hype",
+      "glowup"
+    ],
+    "note": "TikTok 健身/自律/逆袭高频曲",
+    "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/b6/cf/d9/b6cfd931-53d8-4d61-f7e6-26938e5f1144/197190164596.jpg/100x100bb.jpg",
+    "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/bd/b8/28/bdb828dd-850d-cc23-d505-eb732924a31d/mzaf_11930869156490308194.plus.aac.p.m4a"
+  },
+  {
+    "id": "snowfall",
+    "title": "Snowfall",
+    "artist": "Øneheart & reidenshi",
+    "lang": "en",
+    "moods": [
+      "ambient",
+      "study",
+      "faith",
+      "sleep",
+      "lofi"
+    ],
+    "note": "TikTok 冥想/睡眠/专注/信仰纯氛围神曲",
+    "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/c3/3d/f1/c33df11e-1244-3f80-672c-9b7f88010f17/1963620475841_cover.jpg/100x100bb.jpg",
+    "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/b5/b9/f5/b5b9f5a9-09eb-33fe-bbdb-59e9c05539e3/mzaf_743983105847881842.plus.aac.p.m4a"
+  },
+  {
+    "id": "espresso",
+    "title": "Espresso (On Vacation Version)",
+    "artist": "Sabrina Carpenter",
+    "lang": "en",
+    "moods": [
+      "trendy",
+      "beauty",
+      "upbeat",
+      "pop"
+    ],
+    "note": "TikTok 美妆/穿搭/轻社交热歌",
+    "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/57/e8/7b/57e87ba0-5057-9bb9-c247-ce7dbe426e89/24UMGIM55213.rgb.jpg/100x100bb.jpg",
+    "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/e9/4d/02/e94d0230-11ee-ef94-d2cf-a5d547bd73f4/mzaf_554140808559155562.plus.aac.p.m4a"
+  },
+  {
+    "id": "flashing-lights",
+    "title": "Flashing Lights",
+    "artist": "Kanye West",
+    "lang": "en",
+    "moods": [
+      "glowup",
+      "luxury",
+      "reveal",
+      "beauty"
+    ],
+    "note": "TikTok 变美/穿搭/前后对比热歌",
+    "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music128/v4/39/25/2d/39252d65-2d50-b991-0962-f7a98a761271/00602517483507.rgb.jpg/100x100bb.jpg",
+    "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/4c/be/8e/4cbe8e05-1130-8697-6775-8e52408e857a/mzaf_10845907730040426322.plus.aac.p.m4a"
+  },
+  {
+    "id": "lofi-study",
+    "title": "Jasmine Flower (feat. Melody Girl, Jacko Cheng & Lofi Girl) [Lofi]",
+    "artist": "Kainbeats",
+    "lang": "en",
+    "moods": [
+      "lofi",
+      "study",
+      "reading",
+      "tutorial"
+    ],
+    "note": "纯 Lo-fi 阅读背景音（字多教程不打扰）",
+    "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/50/05/14/500514d0-a702-0bb6-d9e2-b291e6622fc5/820200194244.jpg/100x100bb.jpg",
+    "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/d2/2c/c4/d22cc422-ec27-8f9b-a0fe-e61c990a875a/mzaf_8657216249487474364.plus.aac.p.m4a"
+  },
+  {
+    "id": "la-mentira",
+    "title": "La Mentira",
+    "artist": "Luis Miguel",
+    "lang": "en",
+    "moods": [
+      "aesthetic",
+      "habit",
+      "chic",
+      "lifestyle"
+    ],
+    "note": "TikTok 实测 · Her 75 千万播轮播原曲",
+    "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/c9/13/be/c913befa-6bd5-e076-e85f-f88d894d16ff/s06.fdrmwjrx.jpg/100x100bb.jpg",
+    "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/f5/a2/bc/f5a2bc1d-5043-a635-43a2-69c283746136/mzaf_3062404642125233456.plus.aac.p.m4a"
+  },
+  {
+    "id": "vampire-club",
+    "title": "Memory Reboot (Slowed)",
+    "artist": "VØJ & Narvent",
+    "lang": "en",
+    "moods": [
+      "cinematic",
+      "tech",
+      "ai",
+      "focus"
+    ],
+    "note": "TikTok AI/效率/科技类高频氛围电音",
+    "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music113/v4/cd/0e/69/cd0e69b5-040b-8e57-8ba3-a1ed5e9a71bb/197187800414.jpg/100x100bb.jpg",
+    "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/8b/10/ef/8b10ef01-45e0-f1c1-aecd-31904b96a678/mzaf_7774277806388212670.plus.aac.p.m4a"
+  },
+  {
+    "id": "xuanni",
+    "title": "悬溺 (0.8X)",
+    "artist": "葛東琪",
+    "lang": "zh",
+    "moods": [
+      "reveal",
+      "contrast",
+      "roast",
+      "dramatic"
+    ],
+    "note": "抖音/小红书反差揭秘爆款曲",
+    "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/6d/9a/41/6d9a4101-6228-bdda-16e0-aade877d5669/cover.jpg/100x100bb.jpg",
+    "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/a3/44/0b/a3440b49-1729-433f-f17a-42cfbfc336b1/mzaf_14112982033028126469.plus.aac.p.m4a"
+  },
+  {
+    "id": "ruobani",
+    "title": "若把你 (現場)",
+    "artist": "劉瑾睿",
+    "lang": "zh",
+    "moods": [
+      "soft",
+      "emotional",
+      "lifestyle",
+      "aesthetic"
+    ],
+    "note": "抖音/小红书温柔种草氛围曲",
+    "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/36/e2/b1/36e2b131-6c6c-b0a7-0f53-a385bd2ed398/3616559469358.jpg/100x100bb.jpg",
+    "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/83/a2/ed/83a2ed8e-97b8-f4c1-7752-d61ae86d5e22/mzaf_9808824554480448220.plus.aac.p.m4a"
+  },
+  {
+    "id": "youfeng",
+    "title": "去有風的地方 (電視劇《去有風的地方》主題曲)",
+    "artist": "郁可唯",
+    "lang": "zh",
+    "moods": [
+      "healing",
+      "food",
+      "lifestyle",
+      "daily"
+    ],
+    "note": "小红书治愈生活/记录高频曲",
+    "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/7c/19/84/7c19844c-484f-8e1a-4de5-99ac6a444a18/cover.jpg/100x100bb.jpg",
+    "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/94/8d/44/948d4411-9910-2659-327e-1ec32668ddc7/mzaf_15550726518498934511.plus.aac.p.m4a"
+  },
+  {
+    "id": "damian",
+    "title": "The Big Sleep",
+    "artist": "Cyndi Wang",
+    "lang": "zh",
+    "moods": [
+      "emotional",
+      "companion",
+      "story",
+      "night"
+    ],
+    "note": "抖音/小红书情感共鸣热歌",
+    "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/78/df/dc/78dfdc34-e8b1-c4d8-3090-753f2c1c1946/196871431026.jpg/100x100bb.jpg",
+    "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/b7/03/2c/b7032c17-0be8-1d45-72b2-7dd5179cd6b0/mzaf_7360299295437034907.plus.aac.p.m4a"
+  },
+  {
+    "id": "qifengle",
+    "title": "The Wind",
+    "artist": "La Jiao",
+    "lang": "zh",
+    "moods": [
+      "glowup",
+      "study",
+      "habit",
+      "story"
+    ],
+    "note": "抖音/小红书成长自律励志曲",
+    "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/32/11/b0/3211b025-ecd4-20a9-7cb9-69312fd59b5b/4894944915768.jpg/100x100bb.jpg",
+    "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/59/76/ba/5976ba80-6049-6127-50d9-6781bddc2df8/mzaf_6260020937354522916.plus.aac.p.m4a"
+  },
+  {
+    "id": "qingtian",
+    "title": "晴天",
+    "artist": "周杰倫",
+    "lang": "zh",
+    "moods": [
+      "nostalgic",
+      "daily",
+      "campus",
+      "light"
+    ],
+    "note": "小红书/抖音校园与日常怀旧曲",
+    "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/45/8a/e4/458ae484-dc8b-5683-ce04-8d2948346462/JAY.jpg/100x100bb.jpg",
+    "preview_url": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/20/d0/e7/20d0e7db-9c12-795a-d738-2fc3dde4ac9a/mzaf_10317517925583301645.plus.aac.p.m4a"
+  }
+]

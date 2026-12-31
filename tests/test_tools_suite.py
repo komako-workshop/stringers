@@ -221,7 +221,7 @@ class TestToolLinks(unittest.TestCase):
     def test_finalized_tools_fetch_stringers_data_through_the_cli(self):
         # The other tools still carry raw URLs while they are being iterated on; move them here as they switch.
         for name in ('aso', 'screenshots', 'brand-style', 'ui-inspire', 'preflight', 'privacy', 'appeal', 'paywall', 'onboarding', 'early-birds', 'waves', 'teardown', 'validate', 'compare', 'pricing',
-                     'pick-skill', 'motion', 'growth-map'):
+                     'pick-skill', 'motion', 'growth-map', 'carousel'):
             text = read(os.path.join(TOOLS, name + '.md'))
             self.assertNotRegex(text, r'curl[^\n]*stringers\.io', name)
             self.assertNotRegex(text, r'stringers\.io/mcp', name)
@@ -2965,6 +2965,57 @@ class TestBoardFirstStandard(unittest.TestCase):
                 self.assertIn('drawing them into the board rather than replacing it', text)
                 for gone in ('3–5 lines', 'First line, in bold', '**bold** first line'):
                     self.assertNotIn(gone, text)
+
+
+class TestCarouselTool(unittest.TestCase):
+    SCRIPT = os.path.join(SKILL, 'scripts', 'carousel-board.py')
+
+    def test_list_bgm_prints_cached_tiktok_and_douyin_tracks(self):
+        res = subprocess.run([sys.executable, self.SCRIPT, '--list-bgm'], capture_output=True, text=True, check=True)
+        self.assertIn('eatin-good', res.stdout)
+        self.assertIn('xuanni', res.stdout)
+
+    def test_compiles_multiset_board_with_compact_3track_switcher(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            os.makedirs(os.path.join(tmp, 'set-1'))
+            # Minimal valid 1x1 PNG
+            png = (b'\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01'
+                   b'\x08\x02\x00\x00\x00\x90wS\xde\x00\x00\x00\x0cIDATx\x9cc`\x00\x00\x00'
+                   b'\x02\x00\x01\xe2!\xbc3\x00\x00\x00\x00IEND\xaeB`\x82')
+            for i in (1, 2):
+                with open(os.path.join(tmp, 'set-1', f'slide-{i}.png'), 'wb') as f:
+                    f.write(png)
+            plan = {
+                'title': 'Test Carousel Board',
+                'app': 'DemoApp',
+                'lang': 'zh',
+                'sets': [{
+                    'id': 'set-1',
+                    'name': '方案 1',
+                    'angle': '反差对比',
+                    'thesis': '第 2 张自然带出真实界面。',
+                    'app_entry': '第 2 张',
+                    'caption': 'Test caption',
+                    'hashtags': '#demo',
+                    'inspirations': [{'id': 'c_123', 'app': 'Hairu', 'stats': '879万播', 'boost': False, 'borrowed': '中段插产品'}],
+                    'bgm': ['eatin-good', 'seasons', 'past-lives'],
+                    'slides': [
+                        {'image': 'set-1/slide-1.png', 'role': '钩子', 'note': '痛点提问'},
+                        {'image': 'set-1/slide-2.png', 'role': 'App 露面', 'note': '真机界面'},
+                    ],
+                }],
+            }
+            with open(os.path.join(tmp, 'carousel.json'), 'w', encoding='utf-8') as f:
+                json.dump(plan, f, ensure_ascii=False)
+            res = subprocess.run([sys.executable, self.SCRIPT, tmp, '--no-open'], capture_output=True, text=True, check=True)
+            self.assertIn('board.html', res.stdout)
+            html_out = read(os.path.join(tmp, 'board.html'))
+            self.assertIn('Test Carousel Board', html_out)
+            self.assertIn('class="phone"', html_out)
+            self.assertIn('copy-agent', html_out)
+            self.assertIn('复制方案发给 Agent', html_out)
+            self.assertNotIn('class="bar"', html_out)
+            self.assertIn('audio-ssl.itunes.apple.com', html_out)
 
 
 if __name__ == '__main__':
