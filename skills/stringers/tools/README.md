@@ -30,4 +30,5 @@ One file per command. Nothing here is loaded until the user calls the command, s
 2. Point to the `references/` track and `scripts/` it builds on instead of restating them. A tool file holds only what the command adds.
 3. Fetch Stringers data with `python3 <skill-dir>/scripts/stringers.py …`, not with raw URLs.
 4. Add one row to the table above, and in **Tool Commands** of `../SKILL.md` one entry under its stage: the linked command plus at most six words.
-5. `python3 -m unittest discover -s tests` — `tests/test_tools_suite.py` checks the routing, links, and size of every tool file.
+5. Every `tools/<name>.md` ships with a matching thin `commands/<name>.md` at the repo root, so Claude Code offers `/stringer:<name>`. Copy a neighbour and change only the description, the argument hint and the file name. Keep `disable-model-invocation: true`, which keeps it out of the model's always-on list, and leave all tool logic here.
+6. `python3 -m unittest discover -s tests` — `tests/test_tools_suite.py` checks the routing, links, and size of every tool file, and that `commands/` matches `tools/` one to one.

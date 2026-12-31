@@ -28,6 +28,7 @@ import zlib
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SKILL = os.path.join(ROOT, 'skills', 'stringers')
 TOOLS = os.path.join(SKILL, 'tools')
+COMMANDS = os.path.join(ROOT, 'commands')
 SCANNER = os.path.join(SKILL, 'scripts', 'stringer-preflight')
 os.environ['STRINGERS_NO_OPEN'] = '1'      # no test, and no script a test starts, opens a browser
 
@@ -37,6 +38,7 @@ MAX_TOOL_BYTES = 8000
 MAX_ROUTING_LINES = 15               # the whole Tool Commands block in SKILL.md: one line per stage, not per tool
 MAX_ROUTING_BYTES_PER_TOOL = 90      # one entry: `[/name](tools/name.md) a few words`
 MAX_SKILL_BYTES = 5500               # read in full on every trigger; 33 tools at ~70 bytes still fit
+MAX_COMMAND_BODY_BYTES = 600         # commands/<name>.md only points at tools/<name>.md
 LINK_RE = re.compile(r'\]\(([^)#\s]+)(?:#[^)]*)?\)')
 
 
@@ -153,6 +155,52 @@ class TestNoAlwaysOnBloat(unittest.TestCase):
         for name in tool_names():
             for line in read(os.path.join(TOOLS, name + '.md')).splitlines():
                 self.assertNotIn(line.strip(), long_lines, '%s.md copies a line from references/' % name)
+
+
+class TestPluginCommands(unittest.TestCase):
+    """commands/<name>.md makes `/stringer:<name>` work in Claude Code. Each is a thin pointer to tools/<name>.md."""
+
+    def parts(self, name):
+        text = read(os.path.join(COMMANDS, name + '.md'))
+        m = re.match(r'---\n(.*?)\n---\n(.*)\Z', text, re.S)
+        self.assertTrue(m, '%s.md has no frontmatter' % name)
+        meta = {}
+        for line in m.group(1).splitlines():      # one `key: value` a line is the whole YAML allowed here
+            field = re.match(r'([a-z-]+): (?:"([^"\\]+)"|(true|false))$', line)
+            self.assertTrue(field, '%s.md: write %r as key: "text" or key: true' % (name, line))
+            self.assertNotIn(field.group(1), meta, name)
+            meta[field.group(1)] = field.group(2) if field.group(3) is None else field.group(3) == 'true'
+        return meta, m.group(2)
+
+    def test_commands_match_tools_one_to_one(self):
+        self.assertEqual(sorted(os.listdir(COMMANDS)), sorted(name + '.md' for name in tool_names()))
+
+    def test_frontmatter_keeps_every_command_out_of_the_always_on_list(self):
+        for name in tool_names():
+            with self.subTest(command=name):
+                meta, _ = self.parts(name)
+                self.assertEqual(set(meta), {'description', 'argument-hint', 'disable-model-invocation'})
+                self.assertIs(meta['disable-model-invocation'], True)
+                for key in ('description', 'argument-hint'):
+                    self.assertIsInstance(meta[key], str)
+                    self.assertTrue(meta[key].strip())
+                self.assertLessEqual(len(meta['description']), 80)      # one line in the `/` menu
+
+    def test_body_only_points_at_its_own_tool_file(self):
+        for name in tool_names():
+            with self.subTest(command=name):
+                _, body = self.parts(name)
+                self.assertEqual(re.findall(r'[^\s`]*tools/[^\s`]*', body),
+                                 ['${CLAUDE_PLUGIN_ROOT}/skills/stringers/tools/%s.md' % name])
+                self.assertIn('`<skill-dir>` means `${CLAUDE_PLUGIN_ROOT}/skills/stringers`', body)
+                self.assertEqual(body.count('$ARGUMENTS'), 1)
+                self.assertLessEqual(len(body.encode('utf-8')), MAX_COMMAND_BODY_BYTES)
+                self.assertLessEqual(len([line for line in body.splitlines() if line.strip()]), 4)
+
+    def test_plugin_keeps_its_name_and_the_default_commands_folder(self):
+        plugin = json.loads(read(os.path.join(ROOT, '.claude-plugin', 'plugin.json')))
+        self.assertEqual(plugin['name'], 'stringer')      # the namespace of /stringer:<name>
+        self.assertNotIn('commands', plugin)              # Claude Code finds commands/ by itself
 
 
 class TestToolLinks(unittest.TestCase):
