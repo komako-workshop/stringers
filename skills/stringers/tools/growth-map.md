@@ -1,6 +1,6 @@
-# `/growth-map` — how apps in this direction actually acquire users
+# `/growth-map` — how apps in any direction actually acquire users
 
-The user has already decided to build — or is already building — an app in a direction, and wants to know one thing: **how are apps in this direction actually getting users in the real market today?** Whether a niche is worth entering belongs to the direction tools; this command focuses purely on **user acquisition** and delivers one self-contained warm-paper editorial board (`report.html`) with a folding left outline and embedded real creatives.
+Given any product direction or app the user asks about, answer one thing: **how are apps in that direction actually getting users in the real market today?** Whether a niche is worth entering belongs to the direction tools; this command focuses purely on **user acquisition** and delivers one self-contained warm-paper editorial board (`report.html`) with a folding left outline and embedded real creatives.
 
 ## What the reader wants to see clearly
 

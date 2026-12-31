@@ -19,7 +19,7 @@ This is the main way in. When a request matches a tool, by its command (`/paywal
 - **Idea and money:** [/validate](tools/validate.md) is this idea worth building · [/early-birds](tools/early-birds.md) new apps worth learning from · [/waves](tools/waves.md) proven niches where followers also earn · [/teardown](tools/teardown.md) how one app earns and how to beat it · [/pricing](tools/pricing.md) what to charge · [/paywall](tools/paywall.md) review and rebuild the paywall
 - **Product and look:** [/onboarding](tools/onboarding.md) the first run · [/ui-inspire](tools/ui-inspire.md) pick from 452 iOS UI styles · [/brand-style](tools/brand-style.md) Apple's or a named brand's look · [/motion](tools/motion.md) add 60fps motion · [/icon](tools/icon.md) app icon · [/pick-skill](tools/pick-skill.md) search tested design Skills
 - **Store page:** [/aso](tools/aso.md) App Store ASO · [/screenshots](tools/screenshots.md) App Store screenshots · [/aso-localize](tools/aso-localize.md) localize copy & screenshots
-- **Growth:** [/growth-map](tools/growth-map.md) how apps in this direction acquire users
+- **Growth:** [/growth-map](tools/growth-map.md) how apps in any direction grow
 - **App Review:** [/preflight](tools/preflight.md) check before submitting · [/privacy](tools/privacy.md) privacy label and policy · [/appeal](tools/appeal.md) answer a rejection
 
 What each one does in full: [tools/README.md](tools/README.md). For a job that spans several, go one tool at a time in the order the user would need them.
