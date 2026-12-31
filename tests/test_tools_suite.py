@@ -32,7 +32,7 @@ SCANNER = os.path.join(SKILL, 'scripts', 'stringer-preflight')
 os.environ['STRINGERS_NO_OPEN'] = '1'      # no test, and no script a test starts, opens a browser
 
 MIN_LINES, MAX_LINES = 60, 110       # one tool file: enough for a contract, too short to restate a track
-LEAN = {'early-birds': 40, 'waves': 35, 'teardown': 40, 'aso': 35, 'pick-skill': 35} # a sheet that is shorter on purpose: the scripts carry the rules
+LEAN = {'early-birds': 40, 'waves': 35, 'teardown': 40, 'aso': 35, 'pick-skill': 35, 'growth-map': 40} # a sheet that is shorter on purpose: the scripts carry the rules
 MAX_TOOL_BYTES = 8000
 MAX_ROUTING_LINES = 15               # the whole Tool Commands block in SKILL.md: one line per stage, not per tool
 MAX_ROUTING_BYTES_PER_TOOL = 90      # one entry: `[/name](tools/name.md) a few words`
@@ -78,7 +78,7 @@ class TestToolRouting(unittest.TestCase):
     def test_first_tools_exist(self):
         for name in ('preflight', 'paywall', 'onboarding', 'pricing', 'validate',
                      'ui-inspire', 'brand-style', 'aso', 'screenshots', 'aso-localize', 'icon', 'motion', 'appeal', 'privacy',
-                     'early-birds', 'waves', 'teardown', 'pick-skill'):
+                     'early-birds', 'waves', 'teardown', 'pick-skill', 'growth-map'):
             self.assertIn(name, tool_names())
         for folded in ('review-notes', 'security-audit', 'de-slop'):
             self.assertNotIn(folded, tool_names())
@@ -173,7 +173,7 @@ class TestToolLinks(unittest.TestCase):
     def test_finalized_tools_fetch_stringers_data_through_the_cli(self):
         # The other tools still carry raw URLs while they are being iterated on; move them here as they switch.
         for name in ('aso', 'screenshots', 'brand-style', 'ui-inspire', 'preflight', 'privacy', 'appeal', 'paywall', 'onboarding', 'early-birds', 'waves', 'teardown', 'pricing',
-                     'pick-skill', 'motion'):
+                     'pick-skill', 'motion', 'growth-map'):
             text = read(os.path.join(TOOLS, name + '.md'))
             self.assertNotRegex(text, r'curl[^\n]*stringers\.io', name)
             self.assertNotRegex(text, r'stringers\.io/mcp', name)
