@@ -3012,9 +3012,12 @@ class TestCarouselTool(unittest.TestCase):
             html_out = read(os.path.join(tmp, 'board.html'))
             self.assertIn('Test Carousel Board', html_out)
             self.assertIn('class="phone"', html_out)
+            self.assertIn('class="bar"', html_out)
+            self.assertIn('class="dots"', html_out)
+            self.assertIn('class="prog"', html_out)
             self.assertIn('copy-agent', html_out)
             self.assertIn('复制方案发给 Agent', html_out)
-            self.assertNotIn('class="bar"', html_out)
+            self.assertNotIn('id="bar"', html_out)
             self.assertIn('audio-ssl.itunes.apple.com', html_out)
 
 

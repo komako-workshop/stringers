@@ -37,10 +37,10 @@ WORDS = {
     'zh': dict(
         lang='zh-CN', home='https://stringers.io/', board='爆款图文轮播',
         jump_aria='跳到方案', set_prefix='方案',
-        play='播放', pause='暂停', switch_bgm='换歌',
+        play='播放', pause='暂停', bgm='配乐', prev_song='上一首', next_song='下一首',
         copy_cap='复制文案', copied_cap='已复制',
         copy_agent='复制方案发给 Agent', copied_agent='已复制，粘贴给 Agent',
-        comm_tip='企业号发帖请换商用库曲目',
+        comm_tip='企业号请换商用库',
         org_tag='未见投流迹象', bst_tag='疑投流',
         caveat_prefix='发前注意：',
         slides_unit='张', entry_tpl='App 第 {n} 张露面',
@@ -55,10 +55,10 @@ WORDS = {
     'en': dict(
         lang='en', home='https://stringers.io/en/', board='Photo Carousels',
         jump_aria='Jump to set', set_prefix='Set',
-        play='Play', pause='Pause', switch_bgm='Track',
+        play='Play', pause='Pause', bgm='Music', prev_song='Previous track', next_song='Next track',
         copy_cap='Copy caption', copied_cap='Copied',
         copy_agent='Copy set for Agent', copied_agent='Copied — paste to Agent',
-        comm_tip='Use Commercial Music Library for Business / Spark Ads',
+        comm_tip='Commercial Library for Business / Spark',
         org_tag='No boost signal', bst_tag='Boosted',
         caveat_prefix='Note: ',
         slides_unit='slides', entry_tpl='App enters Slide {n}',
@@ -296,16 +296,39 @@ svg{{display:block;flex:none}}
 .arr:focus-visible{{border-radius:50%}}
 .arr.p{{left:0}}.arr.n{{right:0}}
 
-.ctl{{display:flex;align-items:center;justify-content:center;width:100%;max-width:var(--pw);height:38px;margin-top:6px;font-size:12.5px;color:var(--ink2)}}
-.ctl button{{display:flex;align-items:center;gap:6px;height:38px;padding:0 10px;white-space:nowrap;transition:color .2s}}
-.ctl button:hover{{color:var(--up)}}
-.ctl .pl{{font-weight:650;color:var(--ink)}}
-.ctl .sw{{min-width:0;color:var(--ink2)}}
-.ctl .sw span{{overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}}
-.ctl .pl .b,.playing .ctl .pl .a{{display:none}}
-.playing .ctl .pl .b{{display:flex}}
-.ctl .a,.ctl .b{{display:flex;align-items:center;gap:6px}}
-.playing .ctl .pl{{color:var(--up)}}
+/* Track bar: flush with iPhone width */
+.bar{{position:relative;display:flex;align-items:center;width:var(--pw);height:44px;margin-top:16px;padding:0 5px 0 3px;border-radius:14px;
+  background:linear-gradient(#f7f5ef,#f2f0e8);
+  box-shadow:inset 0 0 0 1px rgba(74,66,40,.085),inset 0 1.5px 0 rgba(255,255,255,.85),0 1px 2px rgba(74,66,40,.07)}}
+.bar button{{display:grid;place-items:center;flex:none;height:44px;color:var(--ink3);transition:color .18s}}
+@media (hover:hover){{.bar button:hover{{color:var(--ink)}}.dot:hover i{{background:#6d6a61}}}}
+.bar button:focus-visible{{outline-offset:-6px;border-radius:12px}}
+.bar .pp{{width:var(--ppw,30px);color:var(--ink)}}
+.bar .pp svg{{grid-area:1/1;transition:opacity .18s,transform .18s var(--ease)}}
+.bar .pp .b,.playing .bar .pp .a{{opacity:0;transform:scale(.7)}}
+.playing .bar .pp .b{{opacity:1;transform:none}}
+.bar .pp:active svg,.bar .st:active svg{{transform:scale(.86)}}
+.cov{{position:relative;flex:none;width:24px;height:24px;border-radius:6px;overflow:hidden;background:#e4e0d4}}
+.cov img{{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .18s}}
+.cov img.on{{opacity:1}}
+.cov::after{{content:"";position:absolute;inset:0;border-radius:6px;box-shadow:inset 0 0 0 1px rgba(18,18,17,.1)}}
+.nm{{position:relative;flex:1;min-width:0;margin:0 5px 0 8px;height:20px;overflow:hidden;font-size:12.5px;line-height:20px;font-weight:600;letter-spacing:-.008em;color:var(--ink)}}
+.nm span{{position:absolute;left:0;top:0;white-space:nowrap}}
+.nm.long{{-webkit-mask:linear-gradient(90deg,#000 calc(100% - 14px),transparent);mask:linear-gradient(90deg,#000 calc(100% - 14px),transparent)}}
+.playing .nm.long i,.nm.long:hover i{{animation:pan 7s ease-in-out .6s infinite alternate}}
+.nm i{{display:inline-block;font-style:normal}}
+@keyframes pan{{0%,18%{{transform:none}}82%,100%{{transform:translateX(var(--ov,0))}}}}
+.bar .st{{width:var(--stw,20px)}}
+.dots{{display:flex;flex:none}}
+.bar .dot{{padding:0 var(--dp,3.5px)}}
+.dot i{{display:block;width:5px;height:5px;border-radius:3px;background:#b8b3a4;transition:width .22s var(--ease),background .18s}}
+.bar .dot.on i{{width:14px;background:var(--ink)}}
+.prog{{position:absolute;left:14px;right:14px;bottom:0;height:1.5px;border-radius:1px;overflow:hidden;opacity:0;transition:opacity .25s;pointer-events:none}}
+.prog i{{display:block;height:100%;border-radius:1px;background:var(--up);transform:scaleX(0);transform-origin:left}}
+.playing .prog{{opacity:1}}
+.held .prog{{opacity:.4}}
+.tip{{position:absolute;z-index:3;right:0;top:calc(100% + 6px);max-width:100%;padding:0 9px;height:25px;border-radius:8px;background:#fff;box-shadow:0 0 0 1px rgba(74,66,40,.1),0 8px 18px -10px rgba(74,66,40,.4);font-size:11.5px;line-height:25px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;transform:translateY(-3px);transition:opacity .15s,transform .15s var(--ease);pointer-events:none}}
+.tip.on{{opacity:1;transform:none}}
 
 /* Right: editorial copy + floating draft card + magazine refs + single primary action */
 .info{{height:var(--ph);min-height:max-content;display:flex;flex-direction:column;justify-content:space-between;gap:16px;padding-top:2px}}
@@ -323,10 +346,9 @@ svg{{display:block;flex:none}}
 .cp.ok{{color:var(--up);background:var(--up-bg)}}
 .draft blockquote{{margin-top:11px;font-size:17px;line-height:1.48;font-weight:500;letter-spacing:-.01em;text-wrap:pretty;white-space:pre-line}}
 .tags{{margin-top:9px;font-size:13px;line-height:1.55;color:var(--ink3);display:flex;flex-wrap:wrap;column-gap:8px}}
-.bgm{{display:flex;align-items:center;gap:8px;margin-top:14px;padding:10px 0 12px;border-top:1px solid #f0ede5;font-size:12px;line-height:1.45;color:var(--ink3)}}
-.bgm img{{width:18px;height:18px;border-radius:4px;object-fit:cover}}
-.bgm b{{font-weight:550;color:var(--ink2);min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
-.bgm span{{margin-left:auto;white-space:nowrap}}
+.bgm{{display:flex;margin-top:12px;padding-bottom:16px;font-size:12px;line-height:1.5;color:var(--ink3);white-space:nowrap}}
+.bgm span{{min-width:0;overflow:hidden;text-overflow:ellipsis}}
+.bgm em{{flex:none;font-style:normal;white-space:pre}}
 
 .src-area{{display:grid;gap:12px}}
 .refs{{display:grid;gap:10px;list-style:none;counter-reset:r}}
@@ -365,10 +387,10 @@ svg{{display:block;flex:none}}
 .th:focus-visible{{border-radius:11px;outline-offset:5px}}
 .cell.cur .th::after{{opacity:.38}}
 .playing .cell.cur .th::after{{opacity:1}}
-.lb{{display:flex;align-items:center;margin-top:10px;height:20px;font-size:12.5px;font-weight:600}}
+.lb{{display:flex;align-items:center;gap:4px;margin-top:10px;min-height:20px;line-height:1.3;font-size:12.5px;font-weight:600}}
 .lb.app{{color:var(--up)}}
-.lb img{{width:14px;height:14px;border-radius:3.5px;margin-left:6px;object-fit:cover}}
-.lb a{{margin:0 -8px 0 auto;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:var(--ink3);transition:color .2s,background .2s}}
+.lb img{{width:14px;height:14px;flex:none;border-radius:3.5px;margin-left:2px;object-fit:cover}}
+.lb a{{flex:none;margin:0 -8px 0 auto;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:var(--ink3);transition:color .2s,background .2s}}
 .lb a:hover{{color:var(--ink);background:rgba(18,18,17,.06)}}
 .cell p{{margin-top:3px;font-size:11.5px;line-height:1.5;color:var(--ink2);text-wrap:pretty}}
 
@@ -393,11 +415,12 @@ svg{{display:block;flex:none}}
   .sets{{gap:20px}}
   .set{{border-radius:0;scroll-margin-top:0;display:flex;flex-direction:column}}
   .hero{{display:contents}}
-  .deck{{order:1;padding:14px 0 8px}}
+  .deck{{order:1;padding:14px 0 20px}}
   .strip{{order:2}}
   .info{{order:3}}
   .arr{{display:none}}
-  .ctl{{margin-top:2px}}
+  .bar{{height:48px;--ppw:38px;--stw:30px;--dp:6px}}
+  .bar button{{height:48px}}
   .strip{{display:flex;gap:16px;overflow-x:auto;padding:24px 20px 22px;scroll-snap-type:x proximity;scroll-padding-left:20px;scrollbar-width:none;overscroll-behavior-x:contain}}
   .strip::-webkit-scrollbar{{display:none}}
   .cell{{flex:0 0 164px;scroll-snap-align:start}}
@@ -408,16 +431,13 @@ svg{{display:block;flex:none}}
   .draft{{padding:18px 18px 0}}
   .draft blockquote{{font-size:18.5px;margin-top:14px}}
   .src code{{order:3;flex-basis:100%}}
-  .bgm{{flex-wrap:wrap;row-gap:2px}}
-  .bgm b{{flex:1}}
-  .bgm span{{flex-basis:100%;margin-left:29px}}
   .acts .btn{{width:100%}}
   .ft{{margin-inline:20px}}
 }}
 @media (prefers-reduced-motion:reduce){{
   html{{scroll-behavior:auto}}
-  .track,.go,.th,.toast,.btn{{transition:none}}
-  .disc,.track.cut{{animation:none}}
+  .track,.go,.th,.toast,.btn,.bar *{{transition:none}}
+  .disc,.track.cut,.nm i{{animation:none!important}}
 }}
 </style>
 </head>
@@ -465,7 +485,9 @@ const songOf = si => {{
   const list = sets[si].bgm || [];
   return list.length ? list[st[si].song % list.length] : null;
 }};
-let playing = -1;
+const shortTitle = t => t.title.replace(/\\s*[(\\[]f(?:ea)?t\\.?[^)\\]]*[)\\]]/gi, '').replace(/\\s*\\[[^\\]]*\\]$/, '');
+const songName = t => shortTitle(t) + (t.artist ? ` — ${{t.artist}}` : '');
+let playing = -1, held = -1;
 const audio = new Audio();
 audio.loop = true; audio.preload = 'none';
 
@@ -517,9 +539,14 @@ $('#sets').innerHTML = sets.map((s, si) => {{
       </div>
       <button type="button" class="arr p" aria-label="Prev">${{ico('l', 20)}}</button>
       <button type="button" class="arr n" aria-label="Next">${{ico('r', 20)}}</button>
-      <div class="ctl">
-        <button type="button" class="pl"><span class="a">${{ico('play', 11)}}${{esc(W.play)}}</span><span class="b">${{ico('pause', 11)}}${{esc(W.pause)}}</span></button>
-        ${{hasBgm ? `<button type="button" class="sw" title="${{esc(W.switch_bgm)}}">${{ico('note', 12)}}<span data-song="switch"></span></button>` : ''}}
+      <div class="bar" role="group" aria-label="${{esc(W.bgm)}}">
+        <button type="button" class="pp" aria-label="${{esc(W.play)}}"><svg class="a" width="12" height="12" aria-hidden="true"><use href="#i-play"/></svg><svg class="b" width="12" height="12" aria-hidden="true"><use href="#i-pause"/></svg></button>
+        ${{hasBgm ? `<div class="cov" aria-hidden="true">${{s.bgm.map(t => t.artwork ? `<img src="${{esc(t.artwork)}}" width="24" height="24" alt="">` : '<img alt="" hidden>').join('')}}</div>
+        <div class="nm" aria-live="polite"></div>
+        ${{s.bgm.length > 1 ? `<button type="button" class="st pv" aria-label="${{esc(W.prev_song)}}">${{ico('l', 12)}}</button>
+        <div class="dots">${{s.bgm.map((t, k) => `<button type="button" class="dot" data-k="${{k}}" aria-label="${{k + 1}}/${{s.bgm.length}} ${{esc(songName(t))}}"><i></i></button>`).join('')}}</div>
+        <button type="button" class="st nx" aria-label="${{esc(W.next_song)}}">${{ico('r', 12)}}</button>` : ''}}
+        <div class="prog"><i></i></div><div class="tip" aria-hidden="true"></div>` : ''}}
       </div>
     </div>
 
@@ -533,7 +560,7 @@ $('#sets').innerHTML = sets.map((s, si) => {{
         <div class="who">${{av}}${{esc(s.handle)}}<button type="button" class="cp">${{ico('copy', 15)}}<span>${{esc(W.copy_cap)}}</span></button></div>
         <blockquote>${{nb(s.caption)}}</blockquote>
         ${{tagsHtml}}
-        ${{hasBgm ? `<div class="bgm"><img data-song="art" width="20" height="20" alt=""><b data-song="full"></b><span>${{esc(W.comm_tip)}}</span></div>` : ''}}
+        ${{hasBgm ? `<div class="bgm"><span>${{esc(W.bgm)}}：<b data-song="full" style="font-weight:inherit"></b></span><em> · ${{esc(W.comm_tip)}}</em></div>` : ''}}
       </div>
       ${{srcArea}}
       <div class="acts">
@@ -575,28 +602,61 @@ function show(si, i) {{
 function sync() {{
   el.forEach((e, i) => {{
     e.classList.toggle('playing', i === playing);
+    e.classList.toggle('held', i === held && playing < 0);
+    $('.pp', e).setAttribute('aria-label', i === playing ? W.pause : W.play);
     $('.go', e).tabIndex = i === playing || st[i].i > 0 ? -1 : 0;
   }});
 }}
+const setProg = (si, v) => {{ const p = $('.prog i', el[si]); if (p) p.style.transform = `scaleX(${{v}})`; }};
+let raf = 0;
+function tick() {{
+  if (playing < 0) {{ raf = 0; return; }}
+  setProg(playing, audio.duration ? Math.min(1, audio.currentTime / audio.duration) : 0);
+  raf = requestAnimationFrame(tick);
+}}
 function play(si) {{
-  playing = si; sync();
-  const t = songOf(si);
+  const t = songOf(si), prev = playing >= 0 ? playing : held;
+  if (prev >= 0 && prev !== si) {{ setProg(prev, 0); if (audio.src) audio.currentTime = 0; }}
+  playing = held = si; sync();
   if (!t) return;
-  if (audio.src !== t.preview_url) audio.src = t.preview_url;
+  if (audio.src !== t.preview_url) {{ setProg(si, 0); audio.src = t.preview_url; }}
   audio.play().catch(err => {{ if (err.name !== 'AbortError' && playing === si) toast(W.toast_audio_err); }});
+  if (!raf) raf = requestAnimationFrame(tick);
 }}
 function stop() {{ playing = -1; audio.pause(); sync(); }}
 const toggle = si => playing === si ? stop() : play(si);
-function paintSong(si) {{
-  const t = songOf(si);
+const calm = matchMedia('(prefers-reduced-motion:reduce)');
+function fitName(box) {{
+  const s = box.lastElementChild; if (!s) return;
+  const over = s.offsetWidth - box.clientWidth;
+  box.classList.toggle('long', over > 0);
+  box.style.setProperty('--ov', over > 0 ? `${{-(over + 14)}}px` : '0px');
+}}
+function paintSong(si, dir = 0) {{
+  const t = songOf(si), e = el[si], k = st[si].song;
   if (!t) return;
-  const full = t.artist ? `${{t.title}} — ${{t.artist}}` : t.title;
-  $$('[data-song=full]', el[si]).forEach(x => {{ x.textContent = full; }});
-  $$('[data-song=art]', el[si]).forEach(x => {{
+  $$('[data-song=full]', e).forEach(x => {{ x.textContent = songName(t); }});
+  $$('[data-song=art]', e).forEach(x => {{
     if (t.artwork) {{ x.src = t.artwork; x.style.display = ''; }} else x.style.display = 'none';
   }});
-  const sw = $('[data-song=switch]', el[si]);
-  if (sw) sw.textContent = `${{W.switch_bgm}} ${{st[si].song + 1}}/${{sets[si].bgm.length}} · ${{t.title}}`;
+  $$('.cov img', e).forEach((x, j) => x.classList.toggle('on', j === k));
+  $$('.dot', e).forEach((x, j) => {{ x.classList.toggle('on', j === k); if (j === k) x.setAttribute('aria-current', 'true'); else x.removeAttribute('aria-current'); }});
+  const box = $('.nm', e);
+  if (!box) return;
+  const old = box.lastElementChild, now = document.createElement('span');
+  now.innerHTML = `<i>${{esc(shortTitle(t))}}</i>`; box.title = songName(t);
+  while (box.children.length > 1) box.firstElementChild.remove();
+  box.append(now); fitName(box);
+  if (old && dir) {{
+    const dx = calm.matches ? 0 : 8 * dir, o = {{ duration: 180, easing: 'cubic-bezier(.22,.8,.24,1)', fill: 'both' }};
+    now.animate([{{ opacity: 0, transform: `translateX(${{dx}}px)` }}, {{ opacity: 1, transform: 'none' }}], o);
+    old.animate([{{ opacity: 1, transform: 'none' }}, {{ opacity: 0, transform: `translateX(${{-dx}}px)` }}], o).onfinish = () => old.remove();
+  }} else if (old) old.remove();
+}}
+function pickSong(si, k, dir) {{
+  const n = sets[si].bgm.length, from = st[si].song, to = (k + n) % n;
+  if (to !== from) {{ st[si].song = to; paintSong(si, dir || Math.sign(to - from)); }}
+  if (to !== from || playing !== si) play(si);
 }}
 
 /* Copy helpers */
@@ -620,10 +680,11 @@ function setBrief(si) {{
     `账号：${{s.handle}}（${{s.platform}}）`,
     s.caption ? `文案：${{s.caption}}` : '',
     s.hashtags ? `标签：${{s.hashtags}}` : '',
-    t ? `配乐：${{t.title}}${{t.artist ? ' — ' + t.artist : ''}}` : '',
+    t ? `${{W.bgm}}：${{t.title}}${{t.artist ? ' — ' + t.artist : ''}}（${{st[si].song + 1}}/${{s.bgm.length}}；${{W.comm_tip}}）` : '',
     '分镜：',
   ].filter(Boolean);
-  s.slides.forEach((x, j) => out.push(`${{j + 1}}. [${{x.role}}] ${{x.note}} (${{x.image}})`));
+  const imgRef = p => /^https?:/.test(location.protocol) ? new URL(p, location.href).href : p;
+  s.slides.forEach((x, j) => out.push(`${{j + 1}}. [${{x.role}}] ${{x.note}} (${{imgRef(x.image)}})`));
   if ((s.inspirations || []).length) {{
     out.push('参考：');
     s.inspirations.forEach(r => out.push(`- ${{r.app || r.id}}${{r.stats ? '（' + r.stats + '）' : ''}} ${{r.borrowed || ''}} ${{r.url || ''}}`.trim()));
@@ -638,9 +699,18 @@ el.forEach((e, si) => {{
   const scr = $('.screen', e), tr = $('.track', e), n = sets[si].slides.length;
   $('.arr.p', e).onclick = () => show(si, st[si].i - 1);
   $('.arr.n', e).onclick = () => show(si, st[si].i + 1);
-  $('.pl', e).onclick = () => toggle(si);
-  const swBtn = $('.sw', e);
-  if (swBtn) swBtn.onclick = () => {{ st[si].song = (st[si].song + 1) % sets[si].bgm.length; paintSong(si); play(si); }};
+  $('.pp', e).onclick = () => toggle(si);
+  const tip = $('.tip', e);
+  if ($('.dots', e)) {{
+    $('.pv', e).onclick = () => pickSong(si, st[si].song - 1, -1);
+    $('.nx', e).onclick = () => pickSong(si, st[si].song + 1, 1);
+    $$('.dot', e).forEach((b, k) => {{
+      const on = () => {{ tip.textContent = songName(sets[si].bgm[k]); tip.classList.add('on'); }}, off = () => tip.classList.remove('on');
+      b.onclick = () => pickSong(si, k);
+      b.onpointerenter = ev => {{ if (ev.pointerType === 'mouse') on(); }}; b.onpointerleave = off;
+      b.onfocus = () => {{ if (b.matches(':focus-visible')) on(); }}; b.onblur = off;
+    }});
+  }}
   $('.segs', e).addEventListener('animationend', () => {{ if (playing === si) show(si, st[si].i + 1); }});
   $$('.th', e).forEach(b => {{
     b.onclick = () => {{
@@ -692,10 +762,12 @@ el.forEach((e, si) => {{
 
 /* Pause audio when scrolled out of view or tab hidden */
 const io = new IntersectionObserver(es => es.forEach(x => {{ if (!x.isIntersecting && +x.target.closest('.set').dataset.si === playing) stop(); }}));
-$$('.phone').forEach(p => io.observe(p));
+$$('.deck').forEach(p => io.observe(p));
 document.addEventListener('visibilitychange', () => {{ if (document.hidden && playing >= 0) stop(); }});
 const pre = new IntersectionObserver(es => es.forEach(x => {{ if (x.isIntersecting) {{ $$('.track img', x.target).forEach(i => {{ i.loading = 'eager'; }}); pre.unobserve(x.target); }} }}), {{ rootMargin: '800px 0px' }});
 el.forEach(e => pre.observe(e));
+const ro = new ResizeObserver(es => es.forEach(x => fitName(x.target)));
+$$('.nm').forEach(x => ro.observe(x));
 const nav = $$('#jump a');
 const io2 = new IntersectionObserver(es => es.forEach(x => {{ if (x.isIntersecting) nav.forEach((a, i) => a.classList.toggle('on', i === +x.target.dataset.si)); }}), {{ rootMargin: '-45% 0px -54% 0px' }});
 el.forEach(e => io2.observe(e));
