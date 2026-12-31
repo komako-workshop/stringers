@@ -1,4 +1,4 @@
-"""/compare: the data box of a niche (compare.py), its report (compare-report.py) and the sheet that names both (compare.md). Offline."""
+"""/angle: the data box of a niche (angle.py), its report (angle-report.py) and the sheet that names both (angle.md). Offline."""
 import contextlib
 import io
 import json
@@ -64,10 +64,10 @@ def compared(keys):
 
 
 class Harness(shared.Harness):
-    """compare.py against the made-up service of test_validate.py."""
+    """angle.py against the made-up service of test_validate.py."""
 
     def load(self):
-        self.box = load_script('compare.py')
+        self.box = load_script('angle.py')
         self.box.tool.parser = self.box.parser                  # as the script does when it is run
         return self.box.tool
 
@@ -259,13 +259,13 @@ class TestExitCodes(Harness):
         self.answers['search_apps'] = OSError('down')
         out, err, code = self.run_tool('apps', 'pet')
         self.assertEqual((out, code), ('', 2))
-        self.assertTrue(err.startswith('compare.py: '))                  # the shared code speaks in the name of this script
+        self.assertTrue(err.startswith('angle.py: '))                  # the shared code speaks in the name of this script
         self.assertIn('not an empty market', err)
 
     def test_the_quota_is_3(self):
         self.answers['search_apps'] = self.kit.birds.stringers.Failure('the quota is used up', 3)
         _, err, code = self.run_tool('apps', 'pet')
-        self.assertEqual((code, err.startswith('compare.py: ')), (3, True), err)
+        self.assertEqual((code, err.startswith('angle.py: ')), (3, True), err)
 
     def test_a_malformed_key_is_3(self):
         os.environ['STRINGERS_API_KEY'] = 'bad key\nwith a break'
@@ -302,10 +302,10 @@ class TestReport(unittest.TestCase):
                 f.write(png())
 
     def make(self, **more):
-        with open(os.path.join(self.dir, 'compare.json'), 'w', encoding='utf-8') as f:
+        with open(os.path.join(self.dir, 'angle.json'), 'w', encoding='utf-8') as f:
             json.dump(dict(self.BOARD, **more), f, ensure_ascii=False)
-        out, err, self.code, tool = io.StringIO(), io.StringIO(), 0, load_script('compare-report.py')
-        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err), unittest.mock.patch.object(sys, 'argv', ['compare-report.py', self.dir]):
+        out, err, self.code, tool = io.StringIO(), io.StringIO(), 0, load_script('angle-report.py')
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err), unittest.mock.patch.object(sys, 'argv', ['angle-report.py', self.dir]):
             try:
                 tool.main()
             except SystemExit as exc:
@@ -348,7 +348,7 @@ class TestReport(unittest.TestCase):
             for gone in ('复制给 Agent', 'Copy for Agent', 'clipboard', 'class="btn"', 'BIGGEST'):
                 self.assertNotIn(gone, page)
             self.assertEqual(page[page.index('<header class="top">'):page.index('</header>')].count('<button'), 1)
-        self.assertNotIn('leader', read(SCRIPTS, 'compare-report.py'))
+        self.assertNotIn('leader', read(SCRIPTS, 'angle-report.py'))
 
     def test_an_app_in_a_table_gets_its_icon(self):
         page = self.chapter('| App | 月入 |\n|---|---|\n| [Pill](https://stringers.io/appdb/#app/ios_1111111111) | $32K |')
@@ -357,43 +357,43 @@ class TestReport(unittest.TestCase):
     def test_what_is_wrong_is_said_in_its_own_name(self):
         self.make(title='')
         self.assertEqual(self.code, 2)
-        self.assertIn('compare-report.py: compare.json needs fixing', self.err)
+        self.assertIn('angle-report.py: angle.json needs fixing', self.err)
         self.assertIn('"title" is missing', self.err)
         self.assertNotIn('validate', self.err)
         self.assertFalse(os.path.exists(os.path.join(self.dir, 'report.html')))
 
     def test_help_shows_every_field_and_block(self):
         for flag in ('--help', '-h'):
-            done = subprocess.run([sys.executable, os.path.join(SCRIPTS, 'compare-report.py'), flag], capture_output=True, text=True, encoding='utf-8', env=dict(os.environ, PYTHONIOENCODING='utf-8'))
+            done = subprocess.run([sys.executable, os.path.join(SCRIPTS, 'angle-report.py'), flag], capture_output=True, text=True, encoding='utf-8', env=dict(os.environ, PYTHONIOENCODING='utf-8'))
             self.assertEqual((done.returncode, done.stderr), (0, ''))
             for words in list(self.BOARD) + ['[[fig: ', '[[compare: ', '```svg', 'go | change | careful | stop', '--no-open']:
                 self.assertIn(words, done.stdout)
 
     def test_the_chart_in_the_help_can_be_drawn_as_it_stands(self):
-        sample = re.search(r'<svg.*</svg>', load_script('compare-report.py').__doc__).group(0)
+        sample = re.search(r'<svg.*</svg>', load_script('angle-report.py').__doc__).group(0)
         self.assertIn('$300K', self.chapter('```svg x\n%s\n```' % sample).split('<main>')[1])
         self.assertEqual(self.code, 0)
 
 
 class TestSheet(unittest.TestCase):
-    """tools/compare.md and the two scripts agree."""
+    """tools/angle.md and the two scripts agree."""
 
     def setUp(self):
-        self.text = read(SKILL, 'tools', 'compare.md')
+        self.text = read(SKILL, 'tools', 'angle.md')
 
     def test_every_command_on_the_sheet_exists_and_the_other_way_round(self):
-        parser = load_script('compare.py').parser()
+        parser = load_script('angle.py').parser()
         commands = set(next(a for a in parser._actions if a.dest == 'cmd').choices)
         self.assertEqual(set(re.findall(r'`([a-z][a-z-]*) (?:"<|<)', self.text)), commands)
 
     def test_parts_and_the_bar(self):
         self.assertEqual(re.findall(r'^## .*$', self.text, re.M), ['## What you have', '## The bar', '## Hand it over'])
-        self.assertTrue(self.text.startswith('# `/compare` — '))
+        self.assertTrue(self.text.startswith('# `/angle` — '))
         for words in ('would actually base an entry decision on', 'name the closest precedents, including those that tried it and stayed small', 'say so plainly', 'with a judgement of your own'):
             self.assertIn(words, self.text)
 
     def test_figures_match_the_script(self):
-        tool = load_script('compare.py')
+        tool = load_script('angle.py')
         self.assertIn('%d credits a job' % tool.kit.BUDGET, self.text)
         for text in (self.text, tool.__doc__):
             self.assertIn('2.6M+ apps', text)
@@ -403,7 +403,7 @@ class TestSheet(unittest.TestCase):
     def test_the_sample_json_names_what_the_report_reads(self):
         sample = json.loads(re.search(r'```json\n(.*?)\n```', self.text, re.S).group(1))
         self.assertEqual(set(sample), set(TestReport.BOARD))
-        self.assertEqual(set(sample['tone'].split('|')), set(load_script('compare-report.py').view.TONES))
+        self.assertEqual(set(sample['tone'].split('|')), set(load_script('angle-report.py').view.TONES))
 
 
 if __name__ == '__main__':

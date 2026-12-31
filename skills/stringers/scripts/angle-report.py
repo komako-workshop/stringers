@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Turn the study of a niche into its report: one page, report.html, next to the pictures it shows.
 
-    python3 compare-report.py DIR [--no-open]         # reads DIR/compare.json (written by the agent); pictures from DIR/evidence/ (by compare.py)
+    python3 angle-report.py DIR [--no-open]         # reads DIR/angle.json (written by the agent); pictures from DIR/evidence/ (by angle.py)
 
-COMPARE.JSON
+ANGLE.JSON
     title, verdict        needed. The headline, and the judgement in a sentence or two
     sections              needed. [{"heading": "...", "md": "..."}]: the chapters, as many as the case needs, in your order
     call, tone            the decision in a few words, and its colour: go | change | careful | stop
@@ -45,7 +45,7 @@ def sibling(name):
 
 
 def die(message):
-    print('compare-report.py: ' + message.replace('validate.json', 'compare.json'), file=sys.stderr)
+    print('angle-report.py: ' + message.replace('validate.json', 'angle.json'), file=sys.stderr)
     sys.exit(2)
 
 
@@ -60,10 +60,10 @@ def main():
     if {'-h', '--help'} & set(sys.argv[1:]):
         print(__doc__)
         return
-    folder, may_open = base.arguments(sys.argv[1:], 'usage: compare-report.py DIR [--no-open]', die)
-    board = base.load(folder, 'compare.json')
+    folder, may_open = base.arguments(sys.argv[1:], 'usage: angle-report.py DIR [--no-open]', die)
+    board = base.load(folder, 'angle.json')
     if not isinstance(board, dict):
-        die('compare.json must be one object')
+        die('angle.json must be one object')
     board['idea'] = board.get('topic') or board.get('idea')
     parts = view.check(board)
     view.with_icons(folder)

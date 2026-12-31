@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
 """A box of data on a niche, for finding the ways to win in it that are still open. It looks things up and decides nothing.
 
-    python3 compare.py waves "meeting notes" --dir DIR              # proven niches, searched by meaning
-    python3 compare.py wave ios_6670175056 --dir DIR                # one niche: its analysis and every player, biggest first
-    python3 compare.py apps "record and sum up meetings" --dir DIR  # 2.6M+ apps by name or meaning [--recent-days N] [--rev-min N] [--limit 30]
-    python3 compare.py apps "meeting notes|議事録" --scope all --dir DIR      # and every charted app with these very words, biggest first
-    python3 compare.py compare KEY KEY [KEY] [KEY] --dir DIR        # two to four apps side by side, both stores of each added up
-    python3 compare.py app "Otter" --dir DIR                        # one app: figures, research, store description, prices, onboarding and paywall screens, 1-2 star reviews
-                                                                    # both save the Meta ads that have run longest, with a key: evidence/<key>/ad-1.jpg
-    python3 compare.py aso "議事録,文字起こし" --country jp --dir DIR   # what a storefront searches for and who holds the top; --country us,jp,kr asks each
-    python3 compare.py playbooks "retention"                        # how-to guides with real figures; then: playbook <slug> [--section WORDS]
-    python3 compare.py social reddit_search --arg query="otter ai" --dir DIR     # ads and posts of today, free key needed, 25 credits per DIR
+    python3 angle.py waves "meeting notes" --dir DIR              # proven niches, searched by meaning
+    python3 angle.py wave ios_6670175056 --dir DIR                # one niche: its analysis and every player, biggest first
+    python3 angle.py apps "record and sum up meetings" --dir DIR  # 2.6M+ apps by name or meaning [--recent-days N] [--rev-min N] [--limit 30]
+    python3 angle.py apps "meeting notes|議事録" --scope all --dir DIR      # and every charted app with these very words, biggest first
+    python3 angle.py compare KEY KEY [KEY] [KEY] --dir DIR        # two to four apps side by side, both stores of each added up
+    python3 angle.py app "Otter" --dir DIR                        # one app: figures, research, store description, prices, onboarding and paywall screens, 1-2 star reviews
+                                                                  # both save the Meta ads that have run longest, with a key: evidence/<key>/ad-1.jpg
+    python3 angle.py aso "議事録,文字起こし" --country jp --dir DIR   # what a storefront searches for and who holds the top; --country us,jp,kr asks each
+    python3 angle.py playbooks "retention"                        # how-to guides with real figures; then: playbook <slug> [--section WORDS]
+    python3 angle.py social reddit_search --arg query="otter ai" --dir DIR     # ads and posts of today, free key needed, 25 credits per DIR
 
 DIR is one folder for the whole job, laid out as by validate.py, whose lookups these are: full answers in DIR/data/, pictures in DIR/evidence/,
 every call in DIR/trace.jsonl. Several agents may share it: --by NAME notes who asked.
@@ -40,7 +40,7 @@ def sibling(name):
 
 
 def die(message, code=2):
-    print('compare.py: ' + message, file=sys.stderr)
+    print('angle.py: ' + message, file=sys.stderr)
     sys.exit(code)
 
 
@@ -325,7 +325,7 @@ def cmd_aso(a):
 
 
 def cmd_playbooks(a):
-    return tool.cmd_playbooks(a).replace('validate.py', 'compare.py')
+    return tool.cmd_playbooks(a).replace('validate.py', 'angle.py')
 
 
 def parser():

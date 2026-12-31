@@ -1,10 +1,10 @@
-# `/compare` — where the real opening is in a niche
+# `/angle` — where the real opening is in a niche
 
 The user has a niche, direction, or set of competing mobile apps in mind and wants to know whether there is still a real way in today — and if so, what kind of winning play actually has room. Existing leaders are background, not the point; if the space has no easy opening left for a small team, say so plainly. If the request is too vague to look anything up, ask one short question; otherwise start.
 
 ## What you have
 
-`python3 <skill-dir>/scripts/compare.py <command> … --dir <folder>` — full answers land in `data/`, pictures in `evidence/`: look at them.
+`python3 <skill-dir>/scripts/angle.py <command> … --dir <folder>` — full answers land in `data/`, pictures in `evidence/`: look at them.
 
 - `waves "<query>"` · `wave <key>` — proven niches: Stringers' published analysis and every player, biggest first
 - `apps "<query>" [--recent-days N] [--rev-min N] [--scope all]` — 2.6M+ apps by name or meaning
@@ -22,7 +22,7 @@ Write a deep, rigorous, richly illustrated report that a sharp founder or invest
 
 ## Hand it over
 
-Write `<folder>/compare.json` in the user's language, then `python3 <skill-dir>/scripts/compare-report.py <folder>` (`--help` shows every field, picture and chart block):
+Write `<folder>/angle.json` in the user's language, then `python3 <skill-dir>/scripts/angle-report.py <folder>` (`--help` shows every field, picture and chart block):
 
 ```json
 {"lang": "zh", "topic": "…", "title": "…", "call": "…", "tone": "go|change|careful|stop", "verdict": "…",
