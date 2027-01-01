@@ -855,7 +855,10 @@ def motion_profile(row):
     cat = str(row.get('category') or '').strip().lower()
     tier = str(row.get('tier') or '').strip().lower()
     slug = str(row.get('slug') or '').strip().lower()
-    needs_gpu = (cat in MOTION_GPU_CATEGORIES) or bool(MOTION_GPU_SLUG_RE.search(slug))
+    if row.get('uses_gpu') is not None:
+        needs_gpu = bool(row['uses_gpu'])
+    else:
+        needs_gpu = (cat in MOTION_GPU_CATEGORIES) or bool(MOTION_GPU_SLUG_RE.search(slug))
     renderer = 'gpu/shader' if needs_gpu else 'spring/geometry'
     footprint = 'widget' if (tier == 'essential' or cat in MOTION_WIDGET_CATEGORIES) else 'showcase'
     return renderer, footprint
@@ -914,6 +917,8 @@ def motion_search(args):
         call['stack'] = args.stack
     no_gpu = bool(getattr(args, 'no_gpu', False))
     fit = getattr(args, 'fit', None)
+    if no_gpu:
+        call['no_gpu'] = True
     if no_gpu or fit:
         call['limit'] = max(args.limit * 3, 30)
     data = live_json('query_motions', call)
@@ -1200,7 +1205,7 @@ MARKET = {
     'wave': ('get_wave', 'one niche in full; any app key finds its niche', ('key', None), {}),
     'early': ('list_early_apps', 'new apps already earning, with no look-alike yet', ('q', '?'), NICHE_FILTERS),
     'feed': ('feed', 'what suddenly moved, and why', ('q', '?'),
-             {'--day': ('day', str), '--slug': ('slug', str), '--limit': ('limit', int)}),
+             {'--day': ('day', str), '--slug': ('slug', str), '--offset': ('offset', int), '--limit': ('limit', int)}),
     'plays': ('plays', 'growth plays and real acquisition cases (q searches both)', ('q', '?'),
               {'--id': ('id', str), '--case-q': ('case_q', str), '--case-key': ('case_key', str),
                '--offset': ('offset', int), '--limit': ('limit', int)}),

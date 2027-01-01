@@ -305,6 +305,8 @@ def mock_library_api(tool, args, base):
         rows = [dict(m, preview_url='https://stringers.io/motion/?m=' + m['slug'],
                      preview_url_en='https://stringers.io/en/motion/?m=' + m['slug'])
                 for m in MOTIONS if not q or q in (m['slug'] + ' ' + m['title'] + ' ' + m['en']).lower()]
+        if args.get('no_gpu'):
+            rows = [r for r in rows if not r.get('uses_gpu')]
         return {'total': len(MOTIONS), 'matched': len(rows), 'items': rows}
 
     if tool == 'get_motion':
@@ -714,6 +716,15 @@ class TestLibraries(CliCase):
             self.assertTrue(os.path.isfile(os.path.join(self.dir, name)), name)
         self.assertNotIn('Expo source', self.run_cli('motion', 'get', 'orb', '-o', self.dir))
 
+    def test_motion_no_gpu_uses_server_flag(self):
+        self.assertEqual(self.cli.motion_profile({'slug': 'fireworks', 'category': 'feedback', 'tier': 'essential', 'uses_gpu': True}),
+                         ('gpu/shader', 'widget'))
+        self.assertEqual(self.cli.motion_profile({'slug': 'orb-metal-enum', 'category': 'shader', 'tier': 'editorial', 'uses_gpu': False}),
+                         ('spring/geometry', 'showcase'))
+        self.server.log.clear()
+        self.run_cli('motion', 'search', '--no-gpu')
+        self.assertTrue(any(p['body'].get('tool') == 'query_motions' and p['body']['args'].get('no_gpu') is True for p in self.posts()))
+
     def test_skills_search_reads_card_keywords_and_names_rejected_ones(self):
         out = self.run_cli('skills', 'search', '液态玻璃')
         self.assertIn('paper-shaders  [motion · Tier S · 2k★ · MIT]', out)
@@ -833,7 +844,7 @@ class TestLiveTools(CliCase):
             (('waves', 'recipe'), ('list_waves', {'q': 'recipe'})),
             (('wave', 'ios_1'), ('get_wave', {'key': 'ios_1'})),
             (('early',), ('list_early_apps', {})),
-            (('feed', '--day', '2026-12-24'), ('feed', {'day': '2026-12-24'})),
+            (('feed', '--day', '2026-12-24', '--offset', '40'), ('feed', {'day': '2026-12-24', 'offset': 40})),
             (('plays', '--case-q', 'reddit'), ('plays', {'case_q': 'reddit'})),
             (('reviews', 'ios_1,ios_2', 'ios_3', '--max-rating', '2'), ('get_reviews', {'keys': ['ios_1', 'ios_2', 'ios_3'], 'max_rating': 2})),
             (('compare', 'ios_1', 'ios_2'), ('compare_apps', {'keys': ['ios_1', 'ios_2']})),
