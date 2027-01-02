@@ -13,7 +13,7 @@ python3 <skill-dir>/scripts/waves.py --all --out <folder>/data
 python3 <skill-dir>/scripts/waves.py --deep play_com.newai.ooc,ios_6799952118 --out <folder>
 ```
 
-Use a new folder, `waves-<date>`. `--all` takes about 2 API calls for all niches scored 40 or more (about 150) with their analyses, kept for 6 hours. Read every `waves-*.txt` it writes to the end: 60+ is high, 50–59 selected, 40–49 worth a look. `--deep` then writes the full analyses and timelines of your candidates to `deep-*.txt`, at no further call: read that to the end too. For an English-speaking user add `--lang en` to `--all`. With no key it uses the zero-login trial, 50 calls a day; on exit code 3 pass on what the script says about the free key and stop.
+Use a new folder, `waves-<date>`. `--all` takes about 2 API calls for all niches scored 40 or more (250+) with their analyses, kept for 6 hours. Read every `waves-*.txt` it writes to the end: 60+ is high, 50–59 selected, 40–49 worth a look. `--deep` then writes the full analyses and timelines of your candidates to `deep-*.txt`, at no further call: read that to the end too. For an English-speaking user add `--lang en` to `--all`. With no key it uses the zero-login trial, 50 calls a day; on exit code 3 pass on what the script says about the free key and stop.
 
 Order them by the score and correct it with the timeline: do people who came months later reach real money, or did the door close? Then adjust for this person. Fit is one consideration, not the main one: it settles close calls and never lifts a weak niche over a strong one unless `why` says so.
 

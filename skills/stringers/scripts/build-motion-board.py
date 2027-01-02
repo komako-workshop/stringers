@@ -894,7 +894,11 @@ def main(argv=None):
     ap.add_argument('--no-open', action='store_true', help='Do not auto-open the board in a desktop browser')
     args = ap.parse_args(argv)
 
-    target = os.path.abspath(build_board(args.manifest, args.output))
+    try:
+        target = os.path.abspath(build_board(args.manifest, args.output))
+    except (OSError, ValueError, KeyError, json.JSONDecodeError) as exc:
+        print('error: %s' % exc, file=sys.stderr)
+        return 1
     opened = False
     if not args.no_open:
         try:

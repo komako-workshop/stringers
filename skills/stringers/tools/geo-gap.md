@@ -16,7 +16,7 @@ The user wants mobile app opportunities that travel: proven in one language mark
 
 **Live tools**, any market:
 
-- `countries <app>` — one iPhone app in 10 countries: ratings, charts, translation
+- `countries <app>` — one iPhone app in 10 countries: ratings, charts, translation (run sequentially, not several `countries` calls in parallel, to avoid Apple storefront rate limits)
 - `aso "<term>,<term>" --country jp` — native search demand and the real top 10
 - `app <app> --country jp` — one app in depth: prices, pictures, paywalls, ads, local 1–2★ reviews
 - `apps "…"` · `waves "…"` · `wave <key>` — 2.6M+ apps and proven niches

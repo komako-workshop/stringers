@@ -345,6 +345,7 @@ def feed(app_id, cc, sort):
         rows = [r for r in (rows if isinstance(rows, list) else [rows]) if 'im:rating' in r]
         return [{'id': 'r' + r['id']['label'], 'stars': int(r['im:rating']['label']), 'title': r['title']['label'].strip(), 'text': r['content']['label'].strip(), 'date': r['updated']['label'][:10], 'version': (r.get('im:version') or {}).get('label') or '',
                  'likes': int((r.get('im:voteSum') or {}).get('label') or 0), 'country': cc, 'store': 'ios', 'by': 'recent' if sort == 'mostRecent' else 'helpful'} for r in rows]
+    throttled = 0
     with concurrent.futures.ThreadPoolExecutor(5) as ex:
         for n in range(ROUNDS):
             last = min([p for p, rows in got.items() if len(rows) < 50], default=PAGES)              # a page that is not full is the last one
@@ -359,9 +360,12 @@ def feed(app_id, cc, sort):
                 if isinstance(rows, list) and rows:
                     got[p] = rows
             bad = [x for x in answers if not isinstance(x, list)]
-            if 403 in bad or 429 in bad:                     # Apple asks for a breather
+            if 403 in bad or 429 in bad:                     # Apple asks for a breather; do not hang for minutes
                 trouble = 'Apple asked to slow down'
-                time.sleep(15)
+                throttled += 1
+                if (403 in bad and not got) or throttled >= 2:
+                    break
+                time.sleep(3)
             elif len(bad) == len(answers):
                 trouble = str(bad[0])
             idle = 0 if len(got) > before else idle + 1

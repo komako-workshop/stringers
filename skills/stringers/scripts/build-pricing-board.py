@@ -573,7 +573,11 @@ def main(argv=None):
     ap.add_argument('-o', '--output', help='Output directory (default: <manifest-dir>/board)')
     ap.add_argument('--no-open', action='store_true', help='Do not open the board in the default browser')
     args = ap.parse_args(argv)
-    out_path = os.path.abspath(build_board(args.manifest, args.output))
+    try:
+        out_path = os.path.abspath(build_board(args.manifest, args.output))
+    except (OSError, ValueError, KeyError, json.JSONDecodeError) as exc:
+        print('error: %s' % exc, file=sys.stderr)
+        return 1
     print(out_path)
     print('opened: ' + _open_board(out_path, args.no_open))
     return 0

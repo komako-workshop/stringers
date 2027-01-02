@@ -10,7 +10,7 @@ Aim for a deep, rigorous, well-illustrated report — the kind of analysis a sha
 
 - `waves "<query>"` · `wave <key>` — 570+ niches where one app earned and others followed
 - `early-birds "<query>"` — new apps that already earn and have no followers yet
-- `apps "<query>" [--recent-days N] [--rev-min N]` — 2.6M+ apps by name or meaning; `--scope all "word|另一个词"` adds every charted app with those words, biggest first
+- `apps "<query>" [--recent-days N] [--rev-min N]` — 2.6M+ apps by name or meaning; `apps "word|另一个词" --scope all` adds every charted app with those words, biggest first
 - `app <key, link or name>` — one app in full: figures, research, prices, onboarding and paywall screens, newest 1–2★ reviews
 - `aso "<term>,<term>" [--country us]` — App Store search demand, who holds the top
 - `playbooks "<query>"` · `playbook <slug>` — 54 guides with real figures

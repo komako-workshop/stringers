@@ -6,10 +6,10 @@ Read [../references/flows.md](../references/flows.md) and [../references/researc
 
 ## Tools you have
 
-- **Real App Pricing Library (5,500+ earning apps, 4,400+ with explicit billing periods)** — computes category P25 / Median / P75 and Annual/Monthly multiples across iOS & Google Play:
+- **Real App Pricing Library (5,500+ earning apps, 4,400+ with explicit billing periods)** — computes category P25 / Median / P75 and Annual/Monthly multiples across iOS & Google Play (run `pricing categories` first and pass `--cat` when a multi-word query spans unrelated categories):
   ```bash
-  S pricing search "pet food scanner" --explicit-only --limit 15
   S pricing categories --limit 30
+  S pricing search "expense tracker" --cat finance --explicit-only --limit 15
   ```
 - **Real-Device Paywalls & Monetization Playbooks** — real preselected plans, `backlash_pct` (share of 1–2★ reviews citing paywalls, trials, or charges), and category margin/wall research:
   ```bash
@@ -34,7 +34,7 @@ Read [../references/flows.md](../references/flows.md) and [../references/researc
    With a project, inspect existing IAP/subscription files (`*Paywall*`, `*Purchase*`, `*Subscription*`, `*.storekit`, RevenueCat/Superwall config) and note current plans, prices, trial wording, and wall type (`file:line`). Without a project, work directly from the user's description. Either way, ground two fundamentals that shape the skeleton: how long a user keeps needing the product (one-off, a few weeks, or year-round), and whether usage incurs variable AI/API/storage cost per active paid user.
 
 2. **Pull real category benchmarks and comparable peers.**
-   Run `S pricing search` for the app's real job and category to get explicit-period P25 / Median / P75 benchmarks plus 5–8 earning peers; pair with `S flows search` (for `backlash_pct` and real paywall flags) and the three playbooks above (for tier skeleton, wall placement, and category revenue-per-download context). Frame the numbers clearly: revenue is a third-party estimate, `backlash_pct` tracks paywall complaints within 1–2★ reviews, and conversion/LTV stay open for post-launch measurement.
+   Run `S pricing categories` first to identify the right category slug, then run `S pricing search "<query>" --cat <category> --explicit-only` so P25 / Median / P75 benchmarks stay inside the app's true category (multi-word queries without `--cat` can mix unrelated trackers or utilities); pair with `S flows search` (for `backlash_pct` and real paywall flags) and the three playbooks above (for tier skeleton, wall placement, and category revenue-per-download context). Frame the numbers clearly: revenue is a third-party estimate, `backlash_pct` tracks paywall complaints within 1–2★ reviews, and conversion/LTV stay open for post-launch measurement.
 
 3. **Design 3 genuinely distinct pricing ladders and run exact math on each.**
    Run `pricing-calc.py --json` for every candidate ladder so net proceeds, margins after variable API cost, plan multiples, and 11-market PPP tiers are computed deterministically (surfacing any AI-cost pressure automatically). Give the user three clear strategic choices tailored to their category — for example:

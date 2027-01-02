@@ -121,6 +121,27 @@ class TestCheckupSelfAndFallbacks(unittest.TestCase):
             self.assertIn('Apple Search API top 2', out)
             self.assertIn('US / "ai calorie tracker": #2 (of 2 results)', out)
 
+    def test_self_rank_lines_reports_lookup_failure_honestly_instead_of_top_0(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            os.makedirs(os.path.join(tmp, 'data'), exist_ok=True)
+            with open(os.path.join(tmp, 'data', 'self.json'), 'w', encoding='utf-8') as f:
+                json.dump({'store': 'ios', 'id': '6760958090'}, f)
+            with unittest.mock.patch.object(ck.kit, 'store', return_value=None), \
+                 unittest.mock.patch.object(ck.time, 'sleep'):
+                lines = ck.self_rank_lines(['calorie counter'], ['us'], tmp)
+            text = '\n'.join(lines)
+            self.assertIn('lookup failed', text)
+            self.assertIn('does not mean unranked', text)
+            self.assertNotIn('not in top 0', text)
+
+    def test_parse_ios_page_shots_extracts_live_screenshots(self):
+        blob = {'data': [{'data': {'shelfMapping': {'product_media_phone_': {'items': [
+            {'screenshot': {'template': 'https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/1.png/{w}x{h}{c}.{f}', 'width': 1284, 'height': 2778, 'crop': 'bb'}},
+        ]}}}}]}
+        page = '<html><script id="serialized-server-data" type="application/json">%s</script></html>' % json.dumps(blob)
+        shots = ck.parse_ios_page_shots(page)
+        self.assertEqual(shots, ['https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/1.png/1284x2778bb.jpg'])
+
     def test_cmd_style_reports_directory_of_webps(self):
         with tempfile.TemporaryDirectory() as tmp:
             ck.kit.OUT = tmp

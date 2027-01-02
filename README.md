@@ -172,7 +172,7 @@ Single-file, brand-neutral motion components verified at 60fps on real devices �
   <a href="https://stringers.io/en/motion/"><strong>Play & copy all 100 60fps motions →</strong></a>
 </p>
 
-### 3 · 160 Real iPhone Paywalls × Billing-Backlash %
+### 3 · 1,100+ Real iPhone Paywalls × Billing-Backlash %
 
 Never copy a high-revenue paywall blindly. Stringers pairs real-device captured onboarding & paywall screens with **estimated monthly revenue** AND **App Store Billing-Backlash %** (the share of 1–2★ reviews complaining about paywalls or surprise charges) — so your AI studies what earns *without* triggering 1★ review bombs.
 
@@ -198,7 +198,7 @@ Never copy a high-revenue paywall blindly. Stringers pairs real-device captured 
 </table>
 
 <p align="center">
-  <a href="https://stringers.io/en/flows/"><strong>Browse all 160 real paywalls & FLOW.md sheets →</strong></a>
+  <a href="https://stringers.io/en/flows/"><strong>Browse all 1,100+ real paywalls & FLOW.md sheets →</strong></a>
   &nbsp;·&nbsp;
   <a href="https://stringers.io/en/ads/"><strong>Study 1,140 viral social posts + 817 evergreen ads →</strong></a>
 </p>

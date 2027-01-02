@@ -175,10 +175,14 @@ def load_draft(path):
 
 
 def get(url, headers=None):
-    for wait in (2, 5, None):
+    for wait in (3, 8, None):
         try:
             with urllib.request.urlopen(urllib.request.Request(url, headers=headers or {}), timeout=15) as r:
                 return r.read()
+        except urllib.error.HTTPError as e:
+            if e.code == 403 or wait is None:
+                raise
+            time.sleep(wait)
         except (urllib.error.URLError, OSError):
             if wait is None:
                 raise
@@ -223,7 +227,8 @@ def describe_namesakes(name, rows):
     alike = [a for a in seen.values() if looks_alike(name, a['name'])]
     scope = 'among the %s apps these searches returned; compared here, the name was not sent to Apple' % format(len(seen), ',')
     if not alike:
-        return 'Apps named like "%s": none %s.' % (name, scope)
+        return ('Apps named like "%s": none %s. This is NOT a full App Store clearance — '
+                'do not mark the name safe until you also search "%s" directly in the App Store.' % (name, scope, name))
     return '\n'.join(['Apps named like "%s", %s:' % (name, scope)] + [
         '  %s · %s · %s ratings · %s · %s' % (a['name'], a['category'], format(a['ratings'], ','), a['released'], a['url']) for a in alike])
 
@@ -290,11 +295,22 @@ def main(argv=None):
     args = p.parse_args(argv)
 
     if args.cmd == 'rank':
-        with ThreadPoolExecutor(5) as pool:
-            rows = list(pool.map(lambda t: rank_one(t, args.country.lower()), args.terms))
+        pace = 0.25 if len(args.terms) > 2 else 0.0
+        def _rank_paced(item):
+            idx, term = item
+            if pace and idx:
+                time.sleep(pace)
+            return rank_one(term, args.country.lower())
+        with ThreadPoolExecutor(2) as pool:
+            rows = list(pool.map(_rank_paced, enumerate(args.terms)))
         today = datetime.date.today()
         print('Apple search, %s store, %s. Ratings are totals in that store. This is not a popularity score.\n' % (
             args.country.upper(), today))
+        failed = [row['term'] for row in rows if 'error' in row]
+        if failed:
+            print('WARNING: %d of %d terms failed (Apple rate-limit or network error — failed terms are NOT zero-demand; '
+                  're-run in smaller batches or use stringers.py aso keywords): %s\n' % (
+                      len(failed), len(rows), ', '.join(failed)))
         if args.name:
             print(describe_namesakes(args.name, rows) + '\n')
         print('\n\n'.join(describe(row, today) for row in rows))

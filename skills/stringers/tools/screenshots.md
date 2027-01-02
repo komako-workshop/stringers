@@ -20,7 +20,7 @@ This command focuses strictly on **screenshots** — App Store ASO (titles, subt
 
 1. **Understand the app and gather real screens.**
    Read the README, source code, and existing store metadata, then open every real screenshot in the repo (`Screenshots/`, `fastlane/screenshots/`, `docs/`). If no usable captures exist, capture real screens from iOS Simulator (`xcrun simctl status_bar booted override --time 9:41 --batteryLevel 100 --batteryState charged` → `xcrun simctl io booted screenshot 01.png`) or from a temporary web build at 430×932 @3×; if neither is possible, list the 5 screens to capture and stop.
-   Read the project's theme and style files (`Theme.swift`, CSS tokens, app icon) and note its light/dark palette and heading font in `/tmp/stringers-aso/theme.md`. If the app is already live on the App Store, save its current store screenshots to `app-store-listing/current/` for preview comparison.
+   Read the project's theme and style files (`Theme.swift`, CSS tokens, app icon) and note its light/dark palette and heading font in `/tmp/stringers-aso/<project>/theme.md`. If the app is already live on the App Store, save its current store screenshots to `app-store-listing/current/` for preview comparison.
 
 2. **Pick six relevant references.**
    Search by category, job, and audience relevance first (`aso search`), then choose six visually distinct high-revenue storefronts, read their teardowns (`aso get`), and open their Slide 1–3 images (`aso images`):
@@ -28,9 +28,9 @@ This command focuses strictly on **screenshots** — App Store ASO (titles, subt
    - **2 on-brand sets + 4 reference-led styles:** `option-1` (the app's dark palette) and `option-2` (the app's light palette) use the colours and typography from `theme.md`, borrowing only layout craft from their references; `option-3` through `option-6` follow their reference's visual style.
 
 3. **Build six sets in parallel.**
-   Create `app-store-listing/option-{1..6}` and `/tmp/stringers-aso/option-{1..6}`, run one quick test render with `render-aso.py` to confirm Chrome and fonts work, then launch **six parallel subagents** (or build three sets yourself if subagents aren't available: own dark, own light, one peer direction):
+   Create `app-store-listing/option-{1..6}` and `/tmp/stringers-aso/<project>/option-{1..6}`, run one quick test render with `render-aso.py` to confirm Chrome and fonts work, then launch **six parallel subagents** (or build three sets yourself if subagents aren't available: own dark, own light, one peer direction):
    - Give each subagent one reference, one value angle, the app's real screenshots and facts, and its own folders.
-   - Each subagent builds five `1290×2796` HTML slides from real captures, renders them with `render-aso.py`, opens every PNG to fix clipping, overlaps, or stray words, puts scratch files in `/tmp/stringers-aso/option-N/`, and **keeps each set's final HTML next to its PNGs in `option-N/`** for Round 2 edits.
+   - Each subagent builds five `1290×2796` HTML slides from real captures, renders them with `render-aso.py`, opens every PNG to fix clipping, overlaps, or stray words, puts scratch files in `/tmp/stringers-aso/<project>/option-N/`, and **keeps each set's final HTML next to its PNGs in `option-N/`** for Round 2 edits.
    - Keep headlines punchy and backed by the visible UI; keep subjects clear when quoting third-party product numbers.
 
 4. **Review and build the board.**

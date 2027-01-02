@@ -145,6 +145,7 @@ class TestMotionBoard(unittest.TestCase):
         self.assertEqual(stringers.expand_motion_query('完成打卡'), 'confirm')
         self.assertEqual(stringers.expand_motion_query('loading submit'), 'confirm')
         self.assertEqual(stringers.expand_motion_query('首页余额'), 'drum')
+        self.assertEqual(stringers.expand_motion_queries('balance roll'), ('drum', 'number'))
 
         src = (
             "import { Canvas } from '@shopify/react-native-skia';\n"
@@ -157,6 +158,15 @@ class TestMotionBoard(unittest.TestCase):
         self.assertIn('Haptics', summary['uses'])
         self.assertTrue(any('17, 0.78' in s for s in summary['springs']))
         self.assertTrue(any('stiffness: 305' in s for s in summary['springs']))
+
+    def test_missing_manifest_exits_cleanly_without_traceback(self):
+        res = subprocess.run(
+            [sys.executable, SCRIPT, '/nonexistent/board.json', '--no-open'],
+            capture_output=True, text=True,
+        )
+        self.assertEqual(res.returncode, 1)
+        self.assertIn('error:', res.stderr)
+        self.assertNotIn('Traceback', res.stderr)
 
 
 if __name__ == '__main__':

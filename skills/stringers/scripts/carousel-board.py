@@ -818,7 +818,11 @@ def main(argv=None):
         return 0
     if not args.folder:
         ap.error('pass a folder with carousel.json, or use --list-bgm')
-    build(args.folder, open_browser=not args.no_open)
+    try:
+        build(args.folder, open_browser=not args.no_open)
+    except (OSError, ValueError, KeyError, json.JSONDecodeError) as exc:
+        print('error: %s' % exc, file=sys.stderr)
+        return 1
     return 0
 
 

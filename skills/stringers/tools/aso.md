@@ -8,7 +8,7 @@ This command focuses on **App Store ASO** (the three search-indexed fields first
 
 - **Local Apple search & draft checker (`<skill-dir>/scripts/aso-copy.py`, no key needed)**
   - `python3 <skill-dir>/scripts/aso-copy.py rank "term one" "term two" … --name "App Name" --country us --save rank.json`
-    Fetches Apple's public search top-10 (rating counts, release dates, how many top-10 titles carry the term, plus rival icons/screenshots) and search-box autocomplete with its suggestion rank. Fast and free to batch 25–50 terms across two rounds. `--name` checks for namesakes locally against returned apps so an unreleased name is never sent to Apple.
+    Fetches Apple's public search top-10 (rating counts, release dates, how many top-10 titles carry the term, plus rival icons/screenshots) and search-box autocomplete with its suggestion rank. Keep batches modest (~10–15 terms per call) to avoid Apple rate limits, and fall back to `stringers.py aso keywords` if Apple throttles. `--name` checks for namesakes locally against returned apps so an unreleased name is never sent to Apple — a local "none" is **not** full clearance, so never set `safe: true` without also verifying the name directly in the App Store.
   - `python3 <skill-dir>/scripts/aso-copy.py check draft.json --rivals rank.json --category Finance`
     Accepts `draft.json` (format in `--help`) or a `fastlane/metadata/<locale>/` folder. Reports exact character counts and flags limit overruns, comma/space issues, cross-field or plural duplicates, rival brands, price terms, and the UTF-8 100-byte cutoff for CJK keywords.
 - **Stringers ASO library & live popularity (`<skill-dir>/scripts/stringers.py aso`, add `--lang en` when working in English)**

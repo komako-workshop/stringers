@@ -724,7 +724,23 @@ def read_apple(app_id):
     page = store('apps.apple.com', app_id, 'https://apps.apple.com/%s/app/id%s' % (country, app_id)) or ''
     listed = one(r'"title":"In-App Purchases"(.*?)"shouldAlwaysPresentExpanded"', page) or ''
     prices = [{'name': json.loads('"%s"' % n), 'price': json.loads('"%s"' % v)} for n, v in re.findall(r'"leadingText":"((?:[^"\\]|\\.)*)","trailingText":"((?:[^"\\]|\\.)*)"', listed)]
-    return {'country': country, 'icon': fact.get('artworkUrl512'), 'shots': fact.get('screenshotUrls') or [], 'site': fact.get('sellerUrl'), 'stars': fact.get('averageUserRating'), 'ratings': fact.get('userRatingCount'),
+    live_shots = []
+    m_data = re.search(r'<script[^>]+id="serialized-server-data"[^>]*>(.*?)</script>', page, re.S)
+    if m_data:
+        try:
+            blob = json.loads(m_data.group(1))
+            rows_d = blob.get('data') if isinstance(blob, dict) else (blob if isinstance(blob, list) else [])
+            shelf = ((rows_d[0].get('data') or {}).get('shelfMapping') or {}).get('product_media_phone_') or {} if rows_d else {}
+            for item in shelf.get('items') or []:
+                shot = item.get('screenshot') or {}
+                tpl = shot.get('template') or ''
+                if tpl:
+                    u = tpl.replace('{w}', str(shot.get('width') or 600)).replace('{h}', str(shot.get('height') or 1300)).replace('{c}', shot.get('crop') or 'bb').replace('{f}', 'jpg')
+                    if u not in live_shots:
+                        live_shots.append(u)
+        except (ValueError, TypeError, AttributeError):
+            live_shots = []
+    return {'country': country, 'icon': fact.get('artworkUrl512'), 'shots': live_shots or (fact.get('screenshotUrls') or []), 'site': fact.get('sellerUrl'), 'stars': fact.get('averageUserRating'), 'ratings': fact.get('userRatingCount'),
             'released': fact['releaseDate'][:10], 'version': fact.get('version'), 'updated': (fact.get('currentVersionReleaseDate') or '')[:10], 'genre': fact.get('primaryGenreName'), 'age': fact.get('contentAdvisoryRating'),
             'advisories': fact.get('advisories') or [], 'prices': prices, 'developer': fact.get('artistName'),
             'portfolio': [{'name': r['trackName'], 'since': r['releaseDate'][:7], 'ratings': r.get('userRatingCount') or 0, 'stars': r.get('averageUserRating'), 'icon': r.get('artworkUrl100'), 'url': r['trackViewUrl'].split('?')[0]}
@@ -897,9 +913,17 @@ def with_pictures(rows, folder, field, start=1):
 
 
 def read_meta(apps, today):
-    """Its running ads: found by the exact name, then a page of all the advertiser runs, worldwide and in the US. 3 credits."""
-    first = social('meta_ads_search', query=asked_as(apps), search_type='keyword_exact_phrase', status='ACTIVE')
+    """Its running ads: found by the exact name (or short brand fallback), then a page of all the advertiser runs, worldwide and in the US. 3 credits."""
+    q = asked_as(apps)
+    first = social('meta_ads_search', query=q, search_type='keyword_exact_phrase', status='ACTIVE')
     mine = [a for a in (creative(a, today) for a in first.get('searchResults') or []) if ours(a, apps)]
+    if not mine:
+        short = brand_of(apps)
+        if short and short.lower() != q.lower():
+            alt = social('meta_ads_search', query=short, search_type='keyword_exact_phrase', status='ACTIVE')
+            mine = [a for a in (creative(a, today) for a in alt.get('searchResults') or []) if ours(a, apps)]
+            if mine:
+                first = alt
     if not mine:
         return {'running': 0, 'named': first.get('searchResultsCount') or 0, 'creatives': []} if first else None
     pages = [a['page_id'] for a in mine]
@@ -1391,7 +1415,7 @@ def dossier(raw):
                 'titles: ' + counted(m['titles']), 'buttons: %s | lead to: %s | formats: %s | campaigns: %s' % tuple(map(counted, (m['ctas'], m['landings'], m['formats'], m['campaigns'])))]
         out += [ad_line(c, 130) for c in m['creatives'][:11]]
     else:
-        out += ['no ad found that leads to this app' if m else unread] + ['the ads Stringers has on file:\n' + a['ads'] for a in raw['apps'] if a['ads']][:2]
+        out += ['no store-linked Meta ad found under this app name (web-funnel ads redirecting via quiz/website may run under a separate page or brand name)' if m else unread] + ['the ads Stringers has on file:\n' + a['ads'] for a in raw['apps'] if a['ads']][:2]
     t = raw['tiktok']
     out += ['', '## 6. TikTok']
     if t and t['videos']:

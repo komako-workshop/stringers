@@ -32,6 +32,7 @@ import os
 import re
 import subprocess
 import sys
+import time
 import urllib.parse
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -152,8 +153,36 @@ def lookup_ios_country(app_id, country):
     return country, rows[0] if rows else None
 
 
+def parse_ios_page_shots(page):
+    """Extract live iPhone screenshot URLs from apps.apple.com serialized-server-data JSON."""
+    m = re.search(r'<script[^>]+id="serialized-server-data"[^>]*>(.*?)</script>', page or '', re.S)
+    if not m:
+        return []
+    try:
+        blob = json.loads(m.group(1))
+    except (ValueError, TypeError):
+        return []
+    data = blob.get('data') if isinstance(blob, dict) else (blob if isinstance(blob, list) else [])
+    if not isinstance(data, list) or not data:
+        return []
+    shelf = ((data[0].get('data') or {}).get('shelfMapping') or {}).get('product_media_phone_') or {}
+    urls = []
+    for item in shelf.get('items') or []:
+        shot = item.get('screenshot') or {}
+        tpl = shot.get('template') or ''
+        if not tpl:
+            continue
+        w = str(shot.get('width') or 600)
+        h = str(shot.get('height') or 1300)
+        c = shot.get('crop') or 'bb'
+        url = tpl.replace('{w}', w).replace('{h}', h).replace('{c}', c).replace('{f}', 'jpg')
+        if url not in urls:
+            urls.append(url)
+    return urls
+
+
 def read_ios_page_prices(app_id, country):
-    """Scrape in-app purchase list and subtitle from apps.apple.com HTML."""
+    """Scrape in-app purchase list, subtitle, and live iPhone screenshots from apps.apple.com HTML."""
     page = kit.store('apps.apple.com', '%s (%s)' % (app_id, country),
                      'https://apps.apple.com/%s/app/id%s' % (country, app_id)) or ''
     listed = kit.one(r'"title":"In-App Purchases"(.*?)"shouldAlwaysPresentExpanded"', page) or ''
@@ -162,7 +191,8 @@ def read_ios_page_prices(app_id, country):
     sub = (kit.one(r'<p[^>]*class="[^"]*\bsubtitle\b[^"]*"[^>]*>(.*?)</p>', page)
            or kit.one(r'<h2[^>]*class="[^"]*product-header__subtitle[^"]*"[^>]*>(.*?)</h2>', page) or '')
     sub = ang.html.unescape(re.sub(r'<[^>]+>', '', sub)).strip()
-    return prices, sub
+    shots = parse_ios_page_shots(page)
+    return prices, sub, shots
 
 
 def cmd_self(a):
@@ -216,9 +246,14 @@ def cmd_self(a):
         cn_entry = next(((cc, r) for cc, r in live if cc == 'cn'), None)
         us_entry = next(((cc, r) for cc, r in live if cc == 'us'), None)
 
-        # Fetch live store HTML for IAPs and subtitles on primary (and CN if different)
-        prices_main, sub_main = read_ios_page_prices(native_id, primary_cc)
-        prices_cn, sub_cn = read_ios_page_prices(native_id, 'cn') if cn_entry and primary_cc != 'cn' else ([], '')
+        # Fetch live store HTML for IAPs, subtitles, and live screenshots on primary (and CN if different)
+        prices_main, sub_main, shots_main = read_ios_page_prices(native_id, primary_cc)
+        prices_cn, sub_cn, shots_cn = read_ios_page_prices(native_id, 'cn') if cn_entry and primary_cc != 'cn' else ([], '', [])
+        live_shots_by_cc = {}
+        if shots_main:
+            live_shots_by_cc[primary_cc] = shots_main
+        if shots_cn:
+            live_shots_by_cc['cn'] = shots_cn
 
         # Developer portfolio
         dev_id = primary.get('artistId')
@@ -236,24 +271,25 @@ def cmd_self(a):
                         'url': (r.get('trackViewUrl') or '').split('?')[0],
                     })
 
-        # Save icon and screenshots into evidence/self/ (up to 8 shots for primary + CN, plus slide 1 for any other locale with distinct shots)
+        # Save icon and screenshots into evidence/self/ (prefer live apps.apple.com HTML screenshots over stale iTunes Lookup URLs)
         jobs = []
         if primary.get('artworkUrl512'):
             jobs.append(([primary['artworkUrl512']], 'self', 'icon'))
-        primary_shots = primary.get('screenshotUrls') or []
+        shots_for = lambda cc_code, rec: live_shots_by_cc.get(cc_code) or (rec.get('screenshotUrls') or [])
+        primary_shots = shots_for(primary_cc, primary)
         saved_locales = set()
-        for label, entry in ([('us', us_entry)] if us_entry else [(primary_cc, (primary_cc, primary))]) + ([('cn', cn_entry)] if cn_entry and (not us_entry or cn_entry[1].get('screenshotUrls') != us_entry[1].get('screenshotUrls')) else []):
+        for label, entry in ([('us', us_entry)] if us_entry else [(primary_cc, (primary_cc, primary))]) + ([('cn', cn_entry)] if cn_entry and (not us_entry or shots_for('cn', cn_entry[1]) != shots_for('us', us_entry[1])) else []):
             if not entry:
                 continue
             cc_code, rec = entry
             saved_locales.add(cc_code)
-            urls = (rec.get('screenshotUrls') or [])[:8]
+            urls = shots_for(cc_code, rec)[:8]
             for idx, u in enumerate(urls, 1):
                 jobs.append(([kit.sized(u, '600x1300'), u], 'self', '%s-%d' % (label, idx)))
         for cc_code, rec in live:
             if cc_code in saved_locales:
                 continue
-            urls = rec.get('screenshotUrls') or []
+            urls = shots_for(cc_code, rec)
             if urls and urls != primary_shots:
                 jobs.append(([kit.sized(urls[0], '600x1300'), urls[0]], 'self', '%s-1' % cc_code))
         saved = [p for p in kit.save_images(jobs) if p] if a.dir else []
@@ -305,7 +341,7 @@ def cmd_self(a):
                     'stars': round(r['averageUserRating'], 2) if r.get('averageUserRating') else 0,
                     'released': (r.get('releaseDate') or '')[:10],
                     'updated': (r.get('currentVersionReleaseDate') or '')[:10],
-                    'shots': len(r.get('screenshotUrls') or []),
+                    'shots': len(shots_for(cc, r)),
                 }
                 for cc, r in live
             ],
@@ -348,7 +384,7 @@ def cmd_self(a):
                 title = (r.get('trackName') or '').replace('|', '/')
                 desc_norm = re.sub(r'\s+', ' ', (r.get('description') or '').strip())[:160]
                 desc_cmp = 'primary' if cc == primary_cc else ('same' if desc_norm == primary_desc_norm else 'diff (%s)' % script_of(desc_norm[:60]))
-                shots_cc = r.get('screenshotUrls') or []
+                shots_cc = shots_for(cc, r)
                 shots_cmp = '%d (primary)' % len(shots_cc) if cc == primary_cc else ('same (%d)' % len(shots_cc) if shots_cc == primary_shots else 'diff (%d)' % len(shots_cc))
                 out.append('| %s | %s | %s | %s | %s | %s | %s | %s |' % (
                     cc.upper(), title, script_of(title), desc_cmp, shots_cmp,
@@ -561,11 +597,21 @@ def self_rank_lines(terms, countries, folder):
         return []
     aid = str(meta['id'])
     lines = ['', '## Your App Rank in Apple Search API (top 100, API-side reference)']
+    first = True
     for cc in countries:
         for term in terms:
-            raw = kit.store('itunes.search', 'rank %s (%s)' % (term, cc),
-                            'https://itunes.apple.com/search?' + urllib.parse.urlencode({'term': term, 'country': cc, 'entity': 'software', 'limit': 100}))
-            hits = (kit.as_json(raw).get('results') or []) if raw else []
+            if not first:
+                time.sleep(0.35)
+            first = False
+            url = 'https://itunes.apple.com/search?' + urllib.parse.urlencode({'term': term, 'country': cc, 'entity': 'software', 'limit': 100})
+            raw = kit.store('itunes.search', 'rank %s (%s)' % (term, cc), url)
+            if raw is None:
+                time.sleep(1.5)
+                raw = kit.store('itunes.search', 'rank %s (%s) retry' % (term, cc), url)
+            if raw is None:
+                lines.append('- %s / "%s": lookup failed (Apple Search API rate-limited or blocked — does not mean unranked)' % (cc.upper(), term))
+                continue
+            hits = kit.as_json(raw).get('results') or []
             pos = next((i for i, r in enumerate(hits, 1) if str(r.get('trackId')) == aid), None)
             lines.append('- %s / "%s": %s (of %d results)' % (cc.upper(), term, '#%d' % pos if pos else 'not in top %d' % len(hits), len(hits)))
     return lines
@@ -589,7 +635,10 @@ def cmd_aso_resilient(a):
         for term in terms:
             raw = kit.store('itunes.search', '%s (%s)' % (term, cc),
                             'https://itunes.apple.com/search?' + urllib.parse.urlencode({'term': term, 'country': cc, 'entity': 'software', 'limit': 10}))
-            hits = (kit.as_json(raw).get('results') or []) if raw else []
+            if raw is None:
+                out += ['', '## "%s" (%s App Store — Apple Search API lookup failed; rate-limited or blocked)' % (term, cc.upper())]
+                continue
+            hits = kit.as_json(raw).get('results') or []
             out += ['', '## "%s" (%s App Store — Apple Search API top %d)' % (term, cc.upper(), len(hits))]
             for i, r in enumerate(hits, 1):
                 out.append('%d. %s [ios_%s] · %s★ (%s) · %s' % (

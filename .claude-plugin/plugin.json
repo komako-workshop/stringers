@@ -12,9 +12,9 @@
     "stringers_token": {
       "type": "string",
       "title": "Stringers MCP Token",
-      "description": "Sign in for free at https://stringers.io/en/start.html and copy the token after /mcp/ (starts with wt_). Note: UI styles, paywall flows, preflight scanner, and 8/day trial queries work with zero login.",
+      "description": "Sign in for free at https://stringers.io/en/start.html and copy the token after /mcp/ (starts with wt_). Note: UI styles, paywall flows, preflight scanner, and 50/day trial queries work with zero login.",
       "sensitive": true,
-      "required": true
+      "required": false
     }
   }
 }

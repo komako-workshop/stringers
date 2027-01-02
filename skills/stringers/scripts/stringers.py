@@ -680,6 +680,8 @@ def pricing_search(args):
         if (mult.get('n') or 0) >= 3:
             say('  Annual/Monthly multiple (n=%d): Median %.1fx (P25 %.1fx · P75 %.1fx)' % (
                 mult['n'], mult['median'], mult['p25'], mult['p75']))
+        if args.query and len(args.query.split()) > 1 and not args.cat and matched >= 40:
+            say('  (tip: multi-word queries match broadly across categories; add --cat <category> from `pricing categories` for tighter category benchmarks)')
         say('')
     say('Showing top %d:' % len(items))
     for n, row in enumerate(items, 1):
@@ -830,19 +832,19 @@ MOTION_GPU_SLUG_RE = re.compile(
 MOTION_WIDGET_CATEGORIES = {'action_buttons', 'controls_nav', 'menus_sheets', 'numbers_pricing', 'card_layout'}
 MOTION_INTENT_MAP = (
     (re.compile(r'打卡|完成|提交|保存|成功|庆祝|对勾|finish|complete|submit|save|confirm|success|celebrat|check', re.I),
-     'confirm'),
+     ('confirm', 'button')),
     (re.compile(r'等待|加载|思考|请求|loading|wait|think|sonar|shimmer|pulse|progress', re.I),
-     'pulse'),
+     ('pulse', 'loading')),
     (re.compile(r'余额|数字|涨|跌|价格|金额|计数|统计|balance|number|count|price|chart|metric|roll', re.I),
-     'drum'),
+     ('drum', 'number')),
     (re.compile(r'左滑|侧滑|滑动|删除|置顶|抽屉|弹窗|菜单|swipe|delete|drawer|sheet|modal|menu|toast', re.I),
-     'swipe'),
+     ('swipe', 'sheet')),
     (re.compile(r'发送|消息|聊天|纸飞机|send|message|chat|plane', re.I),
-     'send'),
+     ('send',)),
     (re.compile(r'书架|卡片|叠卡|翻转|3d|shelf|card|wallet|flip|deck|book', re.I),
-     'card'),
+     ('card',)),
     (re.compile(r'搜索|筛选|切换|网格|列表|search|filter|toggle|grid|list|tab', re.I),
-     'morph'),
+     ('morph', 'tab')),
 )
 
 
@@ -898,15 +900,38 @@ def extract_motion_summary(src):
     return {'springs': springs, 'uses': renderer_notes}
 
 
-def expand_motion_query(query):
-    """Map everyday Chinese/English UI task phrasing to a catalog fallback term when raw search has 0 hits."""
+def expand_motion_queries(query):
+    """Map everyday Chinese/English UI task phrasing to ordered catalog fallback terms."""
     q = (query or '').strip()
     if not q:
-        return ''
-    for rx, fallback in MOTION_INTENT_MAP:
-        if rx.search(q) and fallback.lower() not in q.lower():
-            return fallback
-    return ''
+        return ()
+    out = []
+    for rx, fallbacks in MOTION_INTENT_MAP:
+        if rx.search(q):
+            for fb in (fallbacks if isinstance(fallbacks, tuple) else (fallbacks,)):
+                if fb.lower() not in q.lower() and fb not in out:
+                    out.append(fb)
+    return tuple(out)
+
+
+def expand_motion_query(query):
+    """Return the first catalog fallback term for everyday UI task phrasing, or empty string."""
+    cands = expand_motion_queries(query)
+    return cands[0] if cands else ''
+
+
+def _filter_motion_items(items, no_gpu, fit):
+    if not (no_gpu or fit):
+        return list(items)
+    filtered = []
+    for r in items:
+        renderer, footprint = motion_profile(r)
+        if no_gpu and renderer == 'gpu/shader':
+            continue
+        if fit and footprint != fit:
+            continue
+        filtered.append(r)
+    return filtered
 
 
 def motion_search(args):
@@ -922,30 +947,21 @@ def motion_search(args):
     if no_gpu or fit:
         call['limit'] = max(args.limit * 3, 30)
     data = live_json('query_motions', call)
-    items = data.get('items') or []
-    matched = data.get('matched', 0)
+    filtered = _filter_motion_items(data.get('items') or [], no_gpu, fit)
+    matched = len(filtered) if (no_gpu or fit) else data.get('matched', 0)
     fallback_used = ''
-    if not items and args.query:
-        fb = expand_motion_query(args.query)
-        if fb:
+    if not filtered and args.query:
+        for fb in expand_motion_queries(args.query):
             fb_call = dict(call, q=fb)
             fb_data = live_json('query_motions', fb_call)
-            if fb_data.get('items'):
+            fb_filtered = _filter_motion_items(fb_data.get('items') or [], no_gpu, fit)
+            if fb_filtered:
                 data = fb_data
-                items = fb_data.get('items') or []
-                matched = fb_data.get('matched', len(items))
+                filtered = fb_filtered
+                matched = len(fb_filtered) if (no_gpu or fit) else fb_data.get('matched', len(fb_filtered))
                 fallback_used = fb
-    if no_gpu or fit:
-        filtered = []
-        for r in items:
-            renderer, footprint = motion_profile(r)
-            if no_gpu and renderer == 'gpu/shader':
-                continue
-            if fit and footprint != fit:
-                continue
-            filtered.append(r)
-        items = filtered[:args.limit]
-        matched = len(filtered)
+                break
+    items = filtered[:args.limit]
     if fallback_used:
         say('(no exact match for "%s"; showing intent matches for "%s")' % (args.query, fallback_used))
 

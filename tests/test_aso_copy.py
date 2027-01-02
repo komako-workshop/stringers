@@ -139,6 +139,20 @@ class TestCommandLine(unittest.TestCase):
             code, out = run('rank', 'split expenses')
         self.assertEqual(code, 1)
         self.assertIn('search failed: offline', out)
+        self.assertIn('WARNING: 1 of 1 terms failed', out)
+
+    def test_rank_warns_on_partial_failure_and_namesake_caveat(self):
+        def fake(url, headers=None):
+            if 'MZSearchHints' in url:
+                return plistlib.dumps({'hints': []})
+            if 'term=bad' in url:
+                raise OSError('HTTP Error 403')
+            return json.dumps({'results': [{'trackName': 'Other App', 'userRatingCount': 10, 'releaseDate': '2026-01-01'}]}).encode()
+        with mock.patch.object(aso, 'get', side_effect=fake):
+            code, out = run('rank', 'good', 'bad', '--name', 'SipWell')
+        self.assertEqual(code, 0)
+        self.assertIn('WARNING: 1 of 2 terms failed', out)
+        self.assertIn('NOT a full App Store clearance', out)
 
     def test_a_missing_suggestion_list_is_unknown_not_no(self):
         def fake(url, headers=None):
