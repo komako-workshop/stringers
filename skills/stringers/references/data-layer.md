@@ -5,15 +5,9 @@
 ## Key and access
 
 - **No key:** every library and read-only live command uses the zero-login trial, 50 read-only calls a day.
-- **With a free key:** the same commands switch to the full API by themselves (`POST /mcp/call`), with a higher quota and the key-only tools (`market reviews`, `compare`, `sql`).
+- **With a free key:** the same commands switch to the full API by themselves (`POST /mcp/call`), unlocking a much higher daily quota (no credit card) plus the key-only tools — 18M+ user reviews (`market reviews`), live Meta/TikTok/YouTube/Reddit lookups (`social`), side-by-side comparisons (`compare`), and `sql`.
 - **Where the key lives:** `STRINGERS_API_KEY`, or `~/.config/stringers/key`. A whole `https://stringers.io/mcp/<key>` address in that file works too.
-- **Getting one:** about 30 seconds at `https://stringers.io/start.html#key` (English: `https://stringers.io/en/start.html#key`). The user saves it in their own terminal, outside the chat:
-
-```bash
-mkdir -p ~/.config/stringers && chmod 700 ~/.config/stringers && (umask 077; read -rs -p "STRINGERS_API_KEY: " k; printf '%s\n' "$k" > ~/.config/stringers/key; echo)
-```
-
-`S auth status` shows which mode is active and never prints the key. Do not ask for the key, echo it, or commit it.
+- **Helping the user get one:** many users are founders, designers, or product builders who may not be comfortable with terminal commands or dotfiles. `https://stringers.io/start.html#key` (English: `https://stringers.io/en/start.html#key`) takes about 30 seconds and walks them through setup right on the page — point them there in plain language and explain what it unlocks instead of throwing intimidating shell syntax at them (only offer manual `~/.config/stringers/key` steps if they ask). `S auth status` shows which mode is active and never prints the key. Do not ask for the key, echo it, or commit it.
 
 ## Commands
 
@@ -43,7 +37,7 @@ App Review checks run offline with their own scanner: [preflight.md](preflight.m
 
 - Libraries first. A playbook or a `flows` search often answers the question in one focused call instead of a chain of market lookups.
 - On the trial, one or two well-aimed calls beat five in parallel. A search returns at most 10 rows.
-- On exit code 3, stop calling. Share the key link that the command prints, answer with what is already there, and say which part is missing. "Too many calls this minute" only means waiting a minute.
+- On exit code 3, stop calling. Tell the user plainly what hit the free limit and what a free key at `https://stringers.io/start.html#key` unlocks (much higher daily quota plus full reviews, live ads, and competitor comparisons), keeping the handoff friendly for non-technical users; share whatever you already fetched and note what is missing. "Too many calls this minute" only means waiting a minute.
 - An unknown argument is answered with the list of valid ones; that list is the current documentation of the tool.
 
 ## Reading the numbers honestly

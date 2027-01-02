@@ -96,10 +96,13 @@ def say(text=''):
 
 
 def key_help():
-    return ('免费领 key(约 30 秒):%s\nGet a free key (about 30 seconds): %s\n'
-            '存到本机 ~/.config/stringers/key 并 chmod 600(或 export STRINGERS_API_KEY),不要把 key 贴进聊天。\n'
-            'Save it in your own terminal to ~/.config/stringers/key (chmod 600) or export STRINGERS_API_KEY; '
-            'never paste it into the chat.' % (KEY_URL['zh'], KEY_URL['en']))
+    return (
+        '免费领 key（约 30 秒，无需绑卡，大幅提升每日额度并解锁 1,800 万评论库 / 实时广告 / 竞品对比 / SQL）：%s\n'
+        'Get a free key (~30s, no card — much higher daily quota + 18M+ reviews, live ads, comparisons & SQL): %s\n'
+        '页面自带 30 秒向导，用户不懂终端也能跟着点完（手动配置则存到 ~/.config/stringers/key 并 chmod 600，或设 STRINGERS_API_KEY；不要把 key 贴进聊天）。\n'
+        'The page has a guided 30s setup for non-technical users (manual path: ~/.config/stringers/key with chmod 600 or STRINGERS_API_KEY; '
+        'never paste it into the chat).' % (KEY_URL['zh'], KEY_URL['en'])
+    )
 
 
 # ---------------------------------------------------------------- HTTP + unified API
