@@ -11,7 +11,7 @@ Three steps, in order. The scanner decides what is wrong; you do not guess, and 
 1. The bundled copy: `<skill-dir>/scripts/stringer-preflight`, where `<skill-dir>` is the directory that holds this skill's `SKILL.md` (this file is `<skill-dir>/references/preflight.md`). In a Claude Code plugin install that is `${CLAUDE_PLUGIN_ROOT}/skills/stringers/scripts/stringer-preflight`.
 2. `stringer-preflight` already on `PATH` (the user installed it themselves).
 
-**Do not download the scanner.** Never `curl` / `wget` it from a branch URL, never pipe a download into a shell, and never install it into `~/.local/bin` or change file permissions on the user's behalf. If neither copy exists (you are running outside an installed skill), stop and ask the user to install the skill (`npx skills add komako-workshop/stringers`) or `git clone https://github.com/komako-workshop/stringers` and review the checkout — ideally a tagged release or a pinned commit — then run `python3 <clone>/cli/stringer-preflight`.
+**Do not download the scanner.** Never `curl` / `wget` it from a branch URL, never pipe a download into a shell, and never install it into `~/.local/bin` or change file permissions on the user's behalf. If neither copy exists (you are running outside an installed skill), stop and ask the user to install the skill (`npx skills add komako-workshop/stringers -g`) or `git clone https://github.com/komako-workshop/stringers` and review the checkout — ideally a tagged release or a pinned commit — then run `python3 <clone>/cli/stringer-preflight`.
 
 Run it from the app's root with `python3` (no execute bit or install needed):
 
@@ -69,12 +69,7 @@ Re-run the scanner after the fixes and show the new verdict next to the old one.
 
 Fill in only what the code and the user confirm; leave a visible `TODO` where a fact is missing rather than guessing.
 
-**Demo credentials never pass through you.** In the Test account section, always write the literal placeholders `<DEMO_ACCOUNT_EMAIL>` and `<DEMO_ACCOUNT_PASSWORD>` — every time, even if a real demo login is visible in the code, an `.env` file, or earlier in the chat:
-
-- Do not ask the user for the demo email or password, and do not read them out of the project to fill them in.
-- If the user offers or pastes real credentials, do not copy them into `REVIEW_NOTES.md` or any other file, and do not repeat them back; keep the placeholders and tell the user they did not need to share them.
-- Tell the user to type the real demo username and password **directly into App Store Connect → App Review Information → Sign-in required**, and never to paste them into an AI chat or commit them to git.
-- The same goes for API keys and tokens: none in this file.
+**Demo credentials never pass through you.** In the Test account section, always write the literal placeholders `<DEMO_ACCOUNT_EMAIL>` and `<DEMO_ACCOUNT_PASSWORD>` — never read real credentials from code or `.env` files, never ask for them, and never write real secrets, passwords, API keys, or tokens into `REVIEW_NOTES.md` or any other file. Tell the user to type the real demo username and password **directly into App Store Connect → App Review Information → Sign-in required**, and never commit credentials to git.
 
 With placeholders only, `REVIEW_NOTES.md` is safe to commit.
 

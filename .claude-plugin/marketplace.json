@@ -8,7 +8,7 @@
     {
       "name": "stringer",
       "source": "./",
-      "version": "0.20.0",
+      "version": "0.21.0",
       "description": "All-in-one free AI Skill & MCP for indie mobile app builders: 452 real iOS UI styles (DESIGN.md), 100 on-device 60fps SwiftUI & Expo motions, 1,100+ real-device onboarding & paywall flows (FLOW.md), 3,000+ winning app promo videos & carousels, 1,000 top-earning iOS storefronts & ASO teardowns (22 conversion patterns), 2.6M+ App Store & Google Play app/review/ad intelligence MCP, stringer-preflight offline App Store rejection scanner & PreToolUse hook, 1,000+ tested open-source design Skills (UI, motion, video, slides, diagrams) with a ?pick= comparison board, and 54 bilingual hands-on Stringers Playbooks with a zero-dependency grep/read script."
     }
   ]

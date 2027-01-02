@@ -3,7 +3,7 @@
   "name": "io.github.komako-workshop/stringers",
   "title": "Stringers",
   "description": "App market estimates, store reviews, paywall flows, ads, ASO and UI references for app builders.",
-  "version": "0.20.0",
+  "version": "0.21.0",
   "repository": {
     "url": "https://github.com/komako-workshop/stringers",
     "source": "github"

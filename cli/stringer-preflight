@@ -1340,8 +1340,8 @@ def _rules_build(ctx, emit):
     for rel, line, text in ctx.hits.get('secret', []):
         if SECRET_PLACEHOLDER_RE.search(text) or len(set(text.split('-')[-1].split('_')[-1])) < 6:
             continue
-        emit('IOS-BUILD-002', rel, line, 'A live secret (`%s…`, %d characters) is embedded in client code and can '
-             'be extracted from the binary.' % (text[:10], len(text)))
+        emit('IOS-BUILD-002', rel, line, 'A live secret (%d characters) is embedded in client code and can '
+             'be extracted from the binary.' % len(text))
     for rel, line, text in ctx.hits.get('placeholder', []):
         emit('IOS-BUILD-003', rel, line, 'Placeholder text "%s" would be visible to reviewers.' % text)
     for rel, line, text in ctx.hits.get('bypass', []):
