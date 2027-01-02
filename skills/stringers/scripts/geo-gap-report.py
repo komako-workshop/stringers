@@ -24,14 +24,17 @@ IN "md": Markdown with ### headings, tables, lists, > quotes and links, plus thr
     In a table, a link to https://stringers.io/appdb/#app/<key> gets the icon of the app.
 
 A picture that is not there is left out and named. To pass the report on, send the whole folder.
-Standard library only; writes nothing but DIR/report.html, and opens it in the browser when there is a desktop
+Standard library only; writes nothing but DIR/report.html and the icons of linked apps from the pool, and opens it in the browser when there is a desktop
 (not with --no-open, STRINGERS_NO_OPEN=1 or CI).
 """
 import datetime
+import glob
 import importlib.util
+import json
 import os
 import re
 import sys
+import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -56,6 +59,26 @@ view.WORDS['zh'].update(board='跨语区机会', kicker='跨语区机会报告',
 view.WORDS['en'].update(board='Market gaps', kicker='Worth taking to another market', idea='The question')
 
 
+def pool_icons(board, folder):
+    """The icons of linked apps that no lookup has saved yet, from the addresses in the pool this folder has used. Without net they are simply missing."""
+    shelf = os.path.join(folder, 'data', '.pool-v2.json')
+    if not os.path.exists(shelf):
+        return
+    with open(shelf, encoding='utf-8') as f:
+        known = {o['origin']['key']: o.get('origin_icon') for o in json.load(f).get('open') or []}
+    icons = os.path.join(folder, 'evidence', 'icons')
+    for key in dict.fromkeys(re.findall(r'#(?:app|wave)/((?:ios|play)_[\w.]+)', json.dumps(board))):
+        if known.get(key) and not glob.glob(os.path.join(glob.escape(icons), key + '.[jpw]*')):
+            try:
+                with urllib.request.urlopen(urllib.request.Request(known[key], headers={'User-Agent': 'Mozilla/5.0'}), timeout=15) as resp:
+                    picture = resp.read()
+            except (OSError, ValueError):
+                continue
+            os.makedirs(icons, exist_ok=True)
+            with open(os.path.join(icons, key + '.jpg'), 'wb') as f:
+                f.write(picture)
+
+
 def main():
     if {'-h', '--help'} & set(sys.argv[1:]):
         print(__doc__)
@@ -66,6 +89,7 @@ def main():
         die('geo-gap.json must be one object')
     board['idea'] = board.get('topic') or board.get('idea')
     parts = view.check(board)
+    pool_icons(board, folder)
     view.with_icons(folder)
     page = view.build(board, parts, folder, datetime.date.today().isoformat())
     target = os.path.join(folder, 'report.html')

@@ -1,4 +1,4 @@
-"""/geo-gap: the data box (geo-gap.py), the matrix it starts from (data/geo_gaps.json), its report (geo-gap-report.py) and the sheet that names them (geo-gap.md). Offline."""
+"""/geo-gap: the data box (geo-gap.py), the pool it starts from (made up here), its report (geo-gap-report.py) and the sheet that names them (geo-gap.md). Offline."""
 import contextlib
 import datetime
 import http.client
@@ -10,6 +10,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 import unittest.mock
 import urllib.error
@@ -20,11 +21,10 @@ import test_validate as shared
 ROOT, SKILL, SCRIPTS, KEY = shared.ROOT, shared.SKILL, shared.SCRIPTS, shared.KEY
 read, load_script, png = shared.read, shared.load_script, shared.png
 
-POOL = os.path.join(SKILL, 'data', 'geo_gaps.json')
-NINE = ['us', 'jp', 'kr', 'tw', 'cn', 'de', 'fr', 'br', 'es']
+NINE = ['us', 'jp', 'kr', 'tw', 'cn', 'de', 'fr', 'br', 'vn', 'es']
 APP = '1532020050'
 ENGLISH = 'Train your puppy with the best lessons and games for you and your dog.'
-WORDS = {'us': ENGLISH, 'jp': '子犬のしつけをアプリでかんたんに。毎日のレッスン。', 'kr': '강아지 훈련을 쉽게 시작하세요', 'tw': '幼犬訓練課程每天一課', 'de': ENGLISH, 'fr': ENGLISH, 'br': ENGLISH, 'es': ENGLISH}
+WORDS = {'us': ENGLISH, 'jp': '子犬のしつけをアプリでかんたんに。毎日のレッスン。', 'kr': '강아지 훈련을 쉽게 시작하세요', 'tw': '幼犬訓練課程每天一課', 'de': ENGLISH, 'fr': ENGLISH, 'br': ENGLISH, 'vn': ENGLISH, 'es': ENGLISH}
 DEMAND = '## %s\n- Apple Ads 官方热度：60\n- 联想词：%s アプリ\n\n1. x（id 7001）· 月入 $12K · 2024\n'
 
 
@@ -82,101 +82,149 @@ class Harness(shared.Harness):
         return [t for tool, a in self.calls if tool == 'check_aso_keywords' for t in a['terms'].split(',')]
 
 
-class TestMatrix(unittest.TestCase):
-    """data/geo_gaps.json, which the tool opens without a network."""
-
-    def setUp(self):
-        self.text = read(POOL)
-        self.pool = json.loads(self.text)
-
-    def test_it_is_where_the_script_looks(self):
-        self.assertTrue(os.path.samefile(load_script('geo-gap.py').POOL, POOL))
-
-    def test_it_is_plain_utf8_and_small(self):
-        self.assertNotIn('\\u', self.text)                      # Chinese stays readable
-        self.assertNotIn('\ufffd', self.text)
-        self.assertLess(os.path.getsize(POOL), 500000)
-        self.assertEqual(len(self.text.splitlines()), 1)
-
-    def test_it_is_dated_and_its_counts_are_true(self):
-        datetime.date.fromisoformat(self.pool['data_date'])
-        funnel = self.pool['funnel']
-        self.assertEqual((funnel['plays_in_matrix'], funnel['gaps_final'], funnel['cells_eliminated']), (len(self.pool['plays']), len(self.pool['gaps']), len(self.pool['eliminated'])))
-        self.assertEqual(len(self.pool['plays']), 50)
-
-    def test_every_row_has_what_the_script_prints(self):
-        markets = {m['code'] for m in self.pool['markets']}
-        self.assertEqual(markets, {c.upper() for c in NINE} - {'CN'})
-        for play in self.pool['plays']:
-            self.assertEqual(set(play['cells']), markets, play['play'])
-            self.assertTrue(play['play'] and play['en'] and play['definition'] and len(play['verified_markets']) >= 2)
-        for gap in self.pool['gaps']:
-            self.assertIn(gap['market'], markets)
-            self.assertIn(gap['tier'], ('blank', 'weak', 'exit'))
-            for field in ('id', 'gap_summary', 'judge_note', 'must_localize', 'keywords', 'benchmarks'):
-                self.assertTrue(gap[field], (gap['id'], field))
-        for gone in self.pool['eliminated']:
-            self.assertTrue(gone['market'] in markets and gone['reason'] and gone['terms'])
-
-    def test_it_holds_nothing_private_and_links_to_the_store_only(self):
-        self.assertEqual({urllib.parse.urlsplit(u).netloc for u in re.findall(r'https?://[^"\s]+', self.text)} - {'apps.apple.com', 'is1-ssl.mzstatic.com'}, set())
-        for private in ('/home/', '/Users/', 'wt_', 'Bearer '):
-            self.assertNotIn(private, self.text)
+RIVAL = ['ios_9', 'MyCar JP', 1, 359, 4.3, '2025-11-20', 150000, 'strong']
+OPEN = {'id': 'wave:ios_1@jp', 'cc': 'jp', 'track': 'wave_2geo', 'title': '日语车机小组件', 'slice': '给车主', 'cat': '小组件', 'pri': 91.5, 'origin': {'key': 'ios_1', 'name': 'myCar', 'cc': 'us', 'rev': 151031}, 'verified_at': '2027-01-01',
+        'tier': 'B', 'what': '车机小组件', 'origin_icon': 'https://cdn.test/icon.png', 'signal': '8 个同类', 'demand': '359 个评分', 'reason': '对手弱', 'act': '录日语语音', 'hooks': ['车型'], 'risk': '快捷指令免费', 'rivals': [RIVAL],
+        'subs': [['系统自带', '快捷指令', '能播提示音', 'partial', 'https://cdn.test/a']], 'low_reviews': ['不是日语'], 'validate_2w': ['第 1 周'], 'confidence': '中', 'searched': ['車 起動音'], 'refresh_at': '2999-01-01'}
+TRAP = {'id': 'leak:2@kr', 'cc': 'kr', 'title': '韩语证件照修图', 'cat': 'AI图片修图', 'pri': 80, 'origin': ['ios_2', 'PhotoX', 90000], 'at': '2027-01-01', 'occupied_by_zh': 'SNOW 占着', 'full_subs': ['Naver']}
+LIBRARY = {'meta': {'updated_at': '2027-01-01T21:04:06+08:00', 'cells': 2392, 'open': 2, 'crowded': 1, 'pruned': 1, 'tiers': {'A': 0, 'B': 1, 'C': 1}, 'tier_rules': {'A': 'a', 'B': 'b', 'C': 'c', 'X': 'x'}, 'by_country': {'jp': {'cells': 177, 'open': 30, 'A': 0, 'B': 2, 'C': 28, 'crowded': 69, 'pruned': 78, 'open_pct_of_deep': 30.3}},
+                    'by_track': {'wave_2geo': {'cells': 1045, 'open': 191, 'crowded': 512, 'pruned': 342, 'open_pct_of_deep': 27.2}}, 'by_category': [['小组件', 1, 2]], 'laws': ['没有真空白'], 'notes': ['n']},
+           'open': [OPEN, dict(OPEN, id='leak:3@de', cc='de', tier='C', track='untranslated_leak', title='德语狗狗训练', what='训练小狗', cat='宠物', resliced_from='德语养狗', pri=70)], 'crowded': [TRAP], 'pruned': [['kr', '相机滤镜', 'CamX', '强手太多']]}
 
 
 class TestPool(Harness):
-    def test_one_market_has_its_four_parts_and_needs_no_network(self):
-        out, err, code = self.run_tool('pool', '--target', 'jp', keep=False)
-        self.assertEqual((code, self.calls, self.urls), (0, [], []), err)
-        for words in ('# Stringers geo-gap pool, data of 2026-12-31', 'A starting point, not the whole market: 50 ways to play', '## Thrown out: looks empty or tempting, is not', '## Already earning there', 'nobody has checked'):
+    def setUp(self):
+        super().setUp()
+        self.library, fetch = json.dumps(LIBRARY).encode(), self.kit.fetch_bytes
+        self.kit.fetch_bytes = lambda url, *a, **k: (self.urls.append(url), self.serve())[1] if url == self.box.POOL_URL else fetch(url, *a, **k)
+
+    def serve(self):
+        if isinstance(self.library, Exception):
+            raise self.library
+        return self.library
+
+    def ask(self, *args, code=0):
+        out, err, got = self.run_tool('pool', *args)
+        self.assertEqual(got, code, err)
+        return out if not code else err
+
+    def test_it_comes_from_the_public_address_once_a_day(self):
+        self.assertEqual(self.box.POOL_URL, 'https://stringers.io/appdb/geo-gaps-pool.json')
+        self.ask(), self.ask('--summary')
+        self.assertEqual(self.urls.count(self.box.POOL_URL), 1)
+        self.assertEqual(self.calls, [])                        # no Stringers call is counted
+        shelf = os.path.join(self.dir, 'data', '.pool-v2.json')
+        old = os.path.getmtime(shelf) - 2 * self.box.DAY
+        os.utime(shelf, (old, old))
+        self.library = OSError('no net')
+        self.assertIn('could not be refreshed', self.ask())     # the old copy serves, and says so
+
+    def test_without_net_and_copy_it_says_so(self):
+        self.library = OSError('no net')
+        self.assertIn('Every other command works without it', self.ask(code=2))
+
+    def test_a_copy_of_today_is_not_fetched_again(self):
+        self.ask()
+        shelf = os.path.join(self.dir, 'data', '.pool-v2.json')
+        for hours, fetched in ((23, 1), (25, 2)):
+            then = time.time() - hours * 3600
+            os.utime(shelf, (then, then))
+            self.ask()
+            self.assertEqual(self.urls.count(self.box.POOL_URL), fetched, hours)
+
+    def test_another_address_or_a_file_can_be_named(self):
+        folder = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, folder)
+        path = os.path.join(folder, 'copy.json')
+        with open(path, 'wb') as f:
+            f.write(self.library)
+        with unittest.mock.patch.dict(os.environ, {'GEO_GAPS_POOL_URL': path}):
+            self.assertEqual(load_script('geo-gap.py').POOL_URL, path)
+        self.box.POOL_URL = path
+        self.assertIn('日语车机小组件', self.ask())
+        self.assertEqual([u for u in self.urls if 'geo-gaps' in u], [])
+
+    def test_an_empty_answer_never_replaces_the_copy(self):
+        self.ask()
+        shelf = os.path.join(self.dir, 'data', '.pool-v2.json')
+        os.utime(shelf, (1, 1))
+        self.library = b'{"meta": {}, "open": []}'
+        self.assertIn('日语车机小组件', self.ask())
+        self.assertEqual(len(json.loads(read(shelf))['open']), 2)
+
+    def test_what_is_due_for_a_new_check_says_so(self):
+        self.assertNotIn('OVERDUE', self.ask())
+        self.library = json.dumps(dict(LIBRARY, open=[dict(OPEN, refresh_at='2027-01-01')])).encode()
+        os.remove(os.path.join(self.dir, 'data', '.pool-v2.json'))
+        self.assertIn('OVERDUE: check again', self.ask())
+
+    def test_filters(self):
+        titles = lambda out: re.findall(r'^## \[\w\] (.+?)(?:, in .+)?$', out, re.M)
+        self.assertEqual(titles(self.ask()), ['日语车机小组件', '德语狗狗训练'])
+        for args, want in ((['--target', 'jp'], ['日语车机小组件']), (['--tier', 'C'], ['德语狗狗训练']), (['--track', 'untranslated_leak'], ['德语狗狗训练']), (['--orig-only'], ['日语车机小组件']), (['--target', 'kr'], [])):
+            self.assertEqual(titles(self.ask(*args)), want, args)
+
+    def test_words_search_openings_traps_and_drop_outs(self):
+        self.assertIn('德语狗狗训练', self.ask('--q', 'zzz|狗'))
+        out = self.ask('--q', '修图')
+        self.assertIn('SNOW 占着', out)
+        self.assertIn('does it all outside the store: Naver', out)
+        self.assertIn('强手太多', self.ask('--q', '滤镜', '--target', 'kr'))
+        self.assertIn('these come close', self.ask('--q', '训练狗狗'))
+        self.assertIn('says nothing about the market', self.ask('--q', 'zzzz'))
+
+    def test_one_in_full_and_a_trap(self):
+        out = self.ask('--item', 'wave:ios_1@jp')
+        for words in ('https://cdn.test/icon.png', 'MyCar JP', '快捷指令', '不是日语', '录日语语音', '第 1 周', '車 起動音'):
             self.assertIn(words, out)
-        kept = re.findall(r'^## Kept: .*$', out, re.M)
-        self.assertEqual(len(kept), sum(g['market'] == 'JP' for g in json.loads(read(POOL))['gaps']))
-        self.assertTrue(all(', in JP (' in x for x in kept))
-        self.assertNotIn('NOT one of the eight markets', out)
+        self.assertTrue(self.ask('--item', 'leak:2@kr').startswith('# TRAP: 韩语证件照修图'))
+        self.assertIn('in 2 markets', self.ask('--item', 'ios_1'))
+        self.assertIn('No such id', self.ask('--item', 'nope'))
 
-    def test_mainland_china_is_said_to_be_unchecked(self):
-        out, err, code = self.run_tool('pool', '--target', 'cn', keep=False)
-        self.assertEqual(code, 0, err)
-        self.assertTrue(out.startswith('Mainland China is NOT one of the eight markets of this pool: nothing below was checked there'))
-        self.assertNotIn('## Kept', out)
-        self.assertNotIn('## Thrown out', out)
-        self.assertIn('no verdict for CN in this pool: nobody has checked', out)
-
-    def test_words_narrow_it_in_chinese_and_english(self):
-        for words in ('卡牌', 'trading card', 'nothing-like-it|卡牌'):
-            out, err, _ = self.run_tool('pool', '--target', 'jp', '--q', words, keep=False)
-            self.assertEqual(re.findall(r'^## Kept: (.+?) /', out, re.M), ['卡牌扫描估价'], err)
-        out, _, _ = self.run_tool('pool', '--target', 'jp', '--q', 'zzzz', keep=False)
-        self.assertIn('Nothing here about "zzzz", which says nothing about the market.', out)
-
-    def test_without_a_market_all_eight_are_laid_side_by_side(self):
-        out, _, code = self.run_tool('pool', '--q', 'trading card', keep=False)
-        self.assertEqual(code, 0)
-        line = out[out.index('## All ways to play, market by market'):]
-        for market in ('US=', 'JP=', 'KR=', 'TW=', 'DE=', 'FR=', 'BR=', 'ES='):
-            self.assertIn(market, line)
+    def test_traps_and_summary(self):
+        out = self.ask('--crowded', '--target', 'kr')
+        self.assertIn('SNOW 占着', out)
+        self.assertNotIn('## [', out)
+        out = self.ask('--summary')
+        for words in ('没有真空白', '2,392 market cells', '| Japan `jp` | 177 | 30 | 0 | 2 | 28 | 69 | 78 | 30.3% |', 'earns in several languages already `wave_2geo`: 191 openings', '小组件 1/3', '## [B] 日语车机小组件, in Japan'):
+            self.assertIn(words, out)
+        self.assertNotIn('## [C]', out)                         # those are many, and named in the last line
 
     def test_a_market_it_does_not_know_is_refused(self):
-        _, err, code = self.run_tool('pool', '--target', 'mars', keep=False)
-        self.assertEqual(code, 2)
-        self.assertIn('invalid choice', err)
+        self.assertIn('invalid choice', self.ask('--target', 'mars', code=2))
+
+
+class TestQuota(Harness):
+    def test_apple_goes_on_when_the_stringers_calls_are_used_up(self):
+        def spent(name, args):
+            raise SystemExit(3)
+        self.kit.stringers = self.box.unhindered(spent)
+        for args in (('aso', 'dog', '--country', 'jp'), ('countries', APP)):
+            out, err, code = self.run_tool(*args)
+            self.assertEqual(code, 0, err)
+            self.assertIn('The Stringers calls of today are used up', out)
+
+    def test_another_ending_is_not_swallowed(self):
+        def refused(name, args):
+            raise SystemExit(2)
+        with self.assertRaises(SystemExit):
+            self.box.unhindered(refused)('x', {})
 
 
 class TestCountries(Harness):
     def table(self, out):
         return {c[0]: c[1:] for c in ([x.strip() for x in line.strip('|').split('|')] for line in out.split('\n') if line.startswith('| '))}
 
-    def test_nine_countries_stand_in_one_table(self):
+    def test_ten_countries_stand_in_one_table(self):
         out, err, code = self.run_tool('countries', APP)
         self.assertEqual(code, 0, err)
         table = self.table(out)
         self.assertEqual(list(table), ['store'] + [self.box.MARKETS[c] for c in NINE])
         self.assertEqual(table['Mainland China'][0], 'NOT SOLD HERE')
-        self.assertEqual(table['Japan'], ['271', '3.7%', '4.5', '#2', 'page in the local language', 'yes'])
+        self.assertEqual(table['Japan'], ['271', '3.3%', '4.5', '#2', 'page in the local language', 'yes'])
         self.assertEqual(table['Germany'][3:], ['not in the top 100', 'page NOT translated, same text as in the US', 'NO'])
         self.assertEqual(table['US'][4:], ['-', 'yes'])                    # the page the others are held against
-        self.assertEqual(self.trace()[-1]['rows'], 8)
+        self.assertEqual(self.trace()[-1]['rows'], 9)
         self.assertTrue(os.path.exists(os.path.join(self.dir, 'data', 'countries-%s.txt' % APP)))
 
     def test_a_store_that_could_not_be_read_is_not_a_store_without_it(self):
@@ -191,7 +239,7 @@ class TestCountries(Harness):
         self.shut = set(NINE)
         out, _, code = self.run_tool('countries', APP)
         self.assertEqual(code, 0)
-        self.assertIn('is in none of the nine stores', out)
+        self.assertIn('is in none of the ten stores', out)
 
     def test_the_language_is_read_from_the_letters(self):
         said = lambda text, country: self.box.translated({'trackName': '', 'description': text}, country)
@@ -409,20 +457,28 @@ class TestSheet(unittest.TestCase):
         self.assertEqual(set(re.findall(r'`([a-z][a-z-]*) (?:"<|"…|<|\[)', self.text)), commands)
 
     def test_parts_and_the_bar(self):
-        self.assertEqual(re.findall(r'^## .*$', self.text, re.M), ['## What we have learned', '## What you have', '## The bar', '## Hand it over'])
+        self.assertEqual(re.findall(r'^## .*$', self.text, re.M), ['## What you have', '## How they fit together', '## The bar', '## Hand it over'])
         self.assertTrue(self.text.startswith('# `/geo-gap` — '))
-        for words in ("search by the wedge's own phrasing and look inside those results", 'richly illustrated report (with real screenshots, paywalls, ads and charts)', 'real evidence, honest doubts, a judgement on each',
-                      'into the US counts as well', '[../references/data-layer.md](../references/data-layer.md)'):
+        for words in ("Search by the wedge's own phrasing and look inside those results", 'richly illustrated report (with real screenshots, paywalls, ads and charts)', 'real evidence, honest doubts, a judgement on each',
+                      "Don't stop to ask", '[../references/data-layer.md](../references/data-layer.md)'):
             self.assertIn(words, self.text)
         self.assertNotRegex(self.text, r'(?m)^\d+\. |\bStep \d')        # context, not a procedure
 
-    def test_figures_match_the_script_and_the_matrix(self):
-        tool, pool = load_script('geo-gap.py'), json.loads(read(POOL))
+    def test_figures_match_the_script(self):
+        tool = load_script('geo-gap.py')
         self.assertIn('%d credits a job' % tool.kit.BUDGET, self.text)
-        self.assertIn('matrix of %d plays in %d markets' % (len(pool['plays']), len(pool['markets'])), self.text)
+        self.assertLessEqual(len(self.text.encode()), 3600)
         self.assertIn('in %d countries' % len(tool.MARKETS), self.text)
         for text in (self.text, tool.__doc__):
             self.assertIn('2.6M+ apps', text)
+
+    def test_the_library_is_public_dated_and_not_shipped(self):
+        self.assertIn('`pool` is updated daily', self.text)
+        self.assertFalse(os.path.exists(os.path.join(SKILL, 'data', 'geo_gaps.json')))
+        for name in (('scripts', 'geo-gap.py'), ('scripts', 'geo-gap-report.py'), ('tools', 'geo-gap.md'), ('tools', 'README.md')):
+            text = read(SKILL, *name)
+            self.assertNotIn('geo_gaps.json', text)
+            self.assertNotRegex(text, r'(?i)komako\.(?:io|me)')
 
     def test_the_command_is_the_copy_of_its_neighbour(self):
         body = lambda name: read(ROOT, 'commands', name + '.md').split('---\n', 2)[2].replace(name + '.md', '*')
