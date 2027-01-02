@@ -13,7 +13,7 @@
 [![API · 23 Tools · Free Beta](https://img.shields.io/badge/API_Key-23_Tools_%C2%B7_Free-2563eb?style=for-the-badge)](https://stringers.io/en/start.html#key)
 [![License: MIT](https://img.shields.io/badge/License-MIT-374151?style=for-the-badge)](LICENSE)
 
-[**English**](README.md) · [**中文文档**](README.zh-CN.md) · [UI Styles](https://stringers.io/en/styles/) · [Brand Design (300)](https://stringers.io/en/brands/) · [60fps Motions](https://stringers.io/en/motion/) · [Paywalls](https://stringers.io/en/flows/) · [Promo Videos](https://stringers.io/en/ads/) · [Store Listing & ASO](https://stringers.io/en/aso/) · [Preflight](https://stringers.io/en/preflight/) · [Design Skills](https://stringers.io/en/skills/) · [Playbooks](https://stringers.io/en/playbooks/) · [2.6M+ App API Key](https://stringers.io/en/start.html#key)
+[**English**](README.md) · [**中文文档**](README.zh-CN.md) · [Toolbox (24)](https://stringers.io/en/toolbox/) · [UI Styles](https://stringers.io/en/styles/) · [Brand Design (300)](https://stringers.io/en/brands/) · [60fps Motions](https://stringers.io/en/motion/) · [Paywalls](https://stringers.io/en/flows/) · [Promo Videos](https://stringers.io/en/ads/) · [Store Listing & ASO](https://stringers.io/en/aso/) · [Preflight](https://stringers.io/en/preflight/) · [Design Skills](https://stringers.io/en/skills/) · [Playbooks](https://stringers.io/en/playbooks/) · [2.6M+ App API Key](https://stringers.io/en/start.html#key)
 
 <br/>
 
@@ -30,7 +30,7 @@
 One install gives **Claude Code**, **Cursor**, **Codex**, **Windsurf**, and any Agent Skills client all **9 tracks — zero login required**:
 
 ```bash
-npx skills add komako-workshop/stringers
+npx skills add komako-workshop/stringers -g
 ```
 
 > Using **Claude Code Plugins**? Install via plugin marketplace: `/plugin marketplace add komako-workshop/stringers` → `/plugin install stringer@stringers`
@@ -72,7 +72,7 @@ Coding agents already write code fast — what they lack is **real-device mobile
 │ 1290×2796 UI │    │  Preflight   │    │ Videos & Ads │    │ Design Skills│
 └──────────────┘    └──────────────┘    └──────────────┘    └──────────────┘
 
-              npx skills add komako-workshop/stringers
+              npx skills add komako-workshop/stringers -g
     All 9 tracks work zero-login · 30s free API Key unlocks all 23 tools
 ```
 
@@ -80,6 +80,7 @@ Coding agents already write code fast — what they lack is **real-device mobile
 
 | Pillar | What Your AI Gets | Zero-Login | Explore |
 |---|---|---|---|
+| **Toolbox (24)** | 24 tool commands built on the 9 pillars below, each carrying one job from start to finish: idea validation, pricing, paywall, onboarding, screenshots, ASO, growth and App Review | Free via Skill, most need no login | [Browse the Toolbox](https://stringers.io/en/toolbox/) |
 | **Mobile UI Styles** | 452 iOS Simulator-rendered design systems (`DESIGN.md` + 4-screen strips + `/ui-inspire` 4×4 preview gallery + anti-AI-slop craft floor) for SwiftUI, Expo, RN & Flutter | 100% free via Skill | [Browse 452 Styles](https://stringers.io/en/styles/) |
 | **60fps Mobile Motions** | 100 on-device 60fps micro-interactions, spring physics, shaders & AI orbs (100 SwiftUI · 100 Expo · 66 interactive playable) | 100% free via Skill (`index.tsv` + source) | [Play 100 Motions](https://stringers.io/en/motion/) |
 | **Onboarding & Paywalls** | 1,100+ real iPhone-captured flows paired with monthly revenue, ad activity, App Store **billing-backlash %** & objective `FLOW.md` | 100% free via Skill | [Inspect 1,100+ Flows](https://stringers.io/en/flows/) |
@@ -207,7 +208,7 @@ Never copy a high-revenue paywall blindly. Stringers pairs real-device captured 
 
 ## Unlock All 23 Tools with a Free `STRINGERS_API_KEY` (30 Seconds · Free in Beta)
 
-With only `npx skills add komako-workshop/stringers`, your agent already gets **live read-only trial queries** (18 tools) against the 2.6M+ app database (`POST /mcp/trial/call`). Unlock all **23 live data tools** (batch review pain-point mining, 4-platform live ad checks, competitor comparison, DuckDB SQL, and shareable web boards) and high daily quota in 30 seconds:
+With only `npx skills add komako-workshop/stringers -g`, your agent already gets **live read-only trial queries** (18 tools) against the 2.6M+ app database (`POST /mcp/trial/call`). Unlock all **23 live data tools** (batch review pain-point mining, 4-platform live ad checks, competitor comparison, DuckDB SQL, and shareable web boards) and high daily quota in 30 seconds:
 
 1. Claim your free `STRINGERS_API_KEY` (`wt_...`) at **[stringers.io/en/start.html#key](https://stringers.io/en/start.html#key)** (Google or phone, no card required).
 2. Save it locally in your own terminal to `~/.config/stringers/key` (`chmod 600`, or `export STRINGERS_API_KEY=...` — never paste raw keys into chat); your agent picks it up immediately with zero client restarts.

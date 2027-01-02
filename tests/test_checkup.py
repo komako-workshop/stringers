@@ -213,7 +213,8 @@ class TestCheckupReport(unittest.TestCase):
             self.assertIn('grade g-a', html)
             self.assertIn('grade g-na', html)
             self.assertIn('href="#s1"', html)
-            self.assertIn('href="https://stringers.io/tools/#aso-localize"', html)
+            self.assertIn('href="https://stringers.io/toolbox/#aso-localize"', html)
+            self.assertEqual(rpt.TOOLS_PAGE['en'], 'https://stringers.io/en/toolbox/')
             self.assertNotIn('copy-btn', html)
 
     def test_strangers_recognizes_pricing_and_storefront_ids(self):

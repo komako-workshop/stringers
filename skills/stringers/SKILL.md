@@ -14,6 +14,8 @@ A toolbox for people building indie mobile apps: tool commands that carry one jo
 
 ## Tool Commands
 
+Visual catalog of all 24 tools with live previews: https://stringers.io/toolbox/ (EN: https://stringers.io/en/toolbox/). Share it when the user asks what you can do.
+
 This is the main way in. When a request matches a tool, by its command (`/paywall`, `/stringers paywall`), by a line copied from the website ("用 Stringers 的 /preflight …", "Use Stringers /paywall …") or just by what the user describes in their own words, read that one file and let it lead. It names whatever else it needs, so there is no reason to open other files first.
 
 - **General:** [/ask](tools/ask.md) ask anything from Stringers' data · [/checkup](tools/checkup.md) health check for your live app

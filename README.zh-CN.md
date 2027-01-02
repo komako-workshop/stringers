@@ -13,7 +13,7 @@
 [![API Key · 23 工具免费](https://img.shields.io/badge/API_Key-23_%E5%B7%A5%E5%85%B7%E5%85%8D%E8%B4%B9-2563eb?style=for-the-badge)](https://stringers.io/start.html#key)
 [![License: MIT](https://img.shields.io/badge/License-MIT-374151?style=for-the-badge)](LICENSE)
 
-[**English**](README.md) · [**中文文档**](README.zh-CN.md) · [UI 风格库](https://stringers.io/styles/) · [品牌设计 (300)](https://stringers.io/brands/) · [60fps 动效](https://stringers.io/motion/) · [引导与付费墙](https://stringers.io/flows/) · [视频推广](https://stringers.io/ads/) · [商店页设计 & ASO](https://stringers.io/aso/) · [过审预检](https://stringers.io/preflight/) · [设计 Skill 库](https://stringers.io/skills/) · [实战指南](https://stringers.io/playbooks/) · [260 万+ App API Key](https://stringers.io/start.html#key)
+[**English**](README.md) · [**中文文档**](README.zh-CN.md) · [工具箱 (24)](https://stringers.io/toolbox/) · [UI 风格库](https://stringers.io/styles/) · [品牌设计 (300)](https://stringers.io/brands/) · [60fps 动效](https://stringers.io/motion/) · [引导与付费墙](https://stringers.io/flows/) · [视频推广](https://stringers.io/ads/) · [商店页设计 & ASO](https://stringers.io/aso/) · [过审预检](https://stringers.io/preflight/) · [设计 Skill 库](https://stringers.io/skills/) · [实战指南](https://stringers.io/playbooks/) · [260 万+ App API Key](https://stringers.io/start.html#key)
 
 <br/>
 
@@ -30,7 +30,7 @@
 一行命令，给 **Claude Code**、**Cursor**、**Codex**、**Windsurf** 等所有支持 Agent Skills 的客户端装齐 **9 大核心模块——免登录立即可用**：
 
 ```bash
-npx skills add komako-workshop/stringers
+npx skills add komako-workshop/stringers -g
 ```
 
 > 使用 **Claude Code 插件**？也可通过插件市场安装：`/plugin marketplace add komako-workshop/stringers` → `/plugin install stringer@stringers`
@@ -72,7 +72,7 @@ AI 写代码已经足够快，它真正缺的是**真实移动端的审美品味
 │ 1290×2796 图 │    │ + 提交拦截钩 │    │  图文轮播拆解│    │ Skill 对比页 │
 └──────────────┘    └──────────────┘    └──────────────┘    └──────────────┘
 
-              npx skills add komako-workshop/stringers
+              npx skills add komako-workshop/stringers -g
        九大模块均支持免登录直用 · 30 秒免费领 API Key 解锁全部 23 工具
 ```
 
@@ -80,6 +80,7 @@ AI 写代码已经足够快，它真正缺的是**真实移动端的审美品味
 
 | 模块 | 给 AI 提供什么 | 免登录体验 | 在线浏览 |
 |---|---|---|---|
+| **工具箱 (24)** | 建在下面九大模块之上的 24 个工具命令，每个把一件事从头做到尾：验证想法、定价、付费墙、首次引导、商店截图、ASO、增长与过审 | Skill 免费，多数免登录 | [逛工具箱](https://stringers.io/toolbox/) |
 | **移动端 UI 风格** | 452 套 iOS 模拟器实渲设计系统（`DESIGN.md` + 4 屏参考条 + `/ui-inspire` 4×4 实景对比画廊 + 反 AI 味底线），覆盖 SwiftUI / Expo / RN / Flutter | Skill 全量免费 | [浏览 452 套风格](https://stringers.io/styles/) |
 | **60fps 移动端动效** | 100 个真机 60fps 微交互、弹簧物理、Shader 与 AI 光球（100 SwiftUI · 100 Expo · 66 个可在线把玩） | Skill 全量免费（`index.tsv` + 源码） | [把玩 100 个动效](https://stringers.io/motion/) |
 | **引导与付费墙** | 1,100+ 款 iPhone 真机实采流程，挂真实月入、广告数、App Store **收费差评反噬率 %** 与纯客观 `FLOW.md` | Skill 全量免费 | [拆解 1,100+ 款付费墙](https://stringers.io/flows/) |

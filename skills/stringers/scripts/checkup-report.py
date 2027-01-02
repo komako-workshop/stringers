@@ -54,8 +54,8 @@ paper, base, said, e, icon = view.paper, view.base, view.said, view.e, view.icon
 view.die = paper.die = base.die = die
 
 TOOLS_PAGE = {
-    'zh': 'https://stringers.io/tools/',
-    'en': 'https://stringers.io/en/tools/',
+    'zh': 'https://stringers.io/toolbox/',
+    'en': 'https://stringers.io/en/toolbox/',
 }
 
 WORDS = {
