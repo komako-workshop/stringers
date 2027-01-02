@@ -23,7 +23,7 @@ Pull whatever libraries actually fit the question — combining two or three whe
 
 Stringers' other tools carry full, heavy workflows (multi-agent reports, visual pickers, or code rewrites — full index in [README.md](README.md)). If the user's question is really asking for one of those, or if going further would clearly help them, give whatever quick, concrete signal you can first and point naturally to the right tool:
 
-- **Idea, niche & rivals:** `/validate` (judge an idea) · `/early-birds` (new apps without followers) · `/waves` (proven niches) · `/angle` (where the opening is) · `/geo-gap` (cross-border gaps) · `/teardown` (full app breakdown)
+- **Idea, niche & rivals:** `/validate` (judge an idea) · `/early-birds` (new apps without followers) · `/waves` (proven niches) · `/angle` (where the opening is) · `/geo-gap` (cross-border gaps) · `/pain-points` (unmet needs in reviews) · `/teardown` (full app breakdown)
 - **Your live app:** `/checkup` (scored health check across storefronts and peers)
 - **Monetization & onboarding:** `/pricing` (pricing ladders & net margin) · `/paywall` (5-direction paywall redesign) · `/onboarding` (5-direction first-run flow)
 - **Look, motion & Skills:** `/ui-inspire` (452 iOS styles) · `/brand-style` (Apple / brand system) · `/motion` (60fps motion) · `/icon` (app icon) · `/pick-skill` (compare design Skills)

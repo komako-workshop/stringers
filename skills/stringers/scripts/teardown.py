@@ -752,7 +752,7 @@ def read_play_reviews(package, stars, room):
         with urllib.request.urlopen(request, timeout=30) as resp:
             text = resp.read().decode('utf-8', 'replace')
         rows = json.loads(json.loads(text[text.index('['):])[0][2])[0] or []
-        return [{'stars': x[2], 'title': '', 'text': x[4].strip(), 'likes': x[6] or 0, 'date': datetime.date.fromtimestamp(x[5][0]).isoformat(), 'store': 'play'} for x in rows if x[4]], {}
+        return [{'stars': x[2], 'title': '', 'text': x[4].strip(), 'likes': x[6] or 0, 'date': datetime.date.fromtimestamp(x[5][0]).isoformat(), 'store': 'play', 'id': x[0], 'version': x[10] if len(x) > 10 else None} for x in rows if x[4]], {}
     return logged('store', 'Google Play reviews', '%d stars, %s' % (stars, package), fetch) or []
 
 
