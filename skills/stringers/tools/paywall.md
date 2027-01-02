@@ -6,7 +6,7 @@ The compliance floor, anti-backlash lessons, and StoreKit 2 / RevenueCat build r
 
 ## Tools you have
 
-- **Real-Device Paywall Library (480+ earning apps)** — pricing, estimated monthly revenue, `backlash_pct` (share of 1–2★ reviews complaining about paywalls, trials, or surprise charges), and captured screenshots:
+- **Real-Device Paywall Library (1,100+ earning apps)** — pricing, estimated monthly revenue, `backlash_pct` (share of 1–2★ reviews complaining about paywalls, trials, or surprise charges), and captured screenshots:
   ```bash
   S flows search "pet food scanner" --has-paywall --has-pricing --limit 15
   S flows search --cat health --max-backlash 25 --has-paywall --has-pricing --limit 15

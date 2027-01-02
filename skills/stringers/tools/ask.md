@@ -26,6 +26,6 @@ Stringers' other tools carry full, heavy workflows (multi-agent reports, visual 
 - **Idea, niche & rivals:** `/validate` (judge an idea) · `/early-birds` (new apps without followers) · `/waves` (proven niches) · `/angle` (where the opening is) · `/geo-gap` (cross-border gaps) · `/pain-points` (unmet needs in reviews) · `/teardown` (full app breakdown)
 - **Your live app:** `/checkup` (scored health check across storefronts and peers)
 - **Monetization & onboarding:** `/pricing` (pricing ladders & net margin) · `/paywall` (5-direction paywall redesign) · `/onboarding` (5-direction first-run flow)
-- **Look, motion & Skills:** `/ui-inspire` (452 iOS styles) · `/brand-style` (Apple / brand system) · `/motion` (60fps motion) · `/icon` (app icon) · `/pick-skill` (compare design Skills)
+- **Look, motion & Skills:** `/ui-inspire` (452 iOS styles) · `/brand-style` (Apple / brand system) · `/motion` (60fps motion) · `/pick-skill` (compare design Skills)
 - **Store page & growth:** `/aso` (keywords & copy) · `/screenshots` (5-slide store screenshots) · `/aso-localize` (multi-country localization) · `/growth-map` (how a direction acquires users) · `/carousel` (viral photo carousels)
 - **App Review:** `/preflight` (pre-submission scan) · `/privacy` (privacy label & policy) · `/appeal` (answer a rejection)

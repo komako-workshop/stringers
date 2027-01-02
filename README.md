@@ -18,7 +18,7 @@
 <br/>
 
 <a href="https://stringers.io/en/styles/">
-  <img src="brand/png/readme-hero.png" alt="Stringers — 452 iOS UI Styles, 100 60fps Motions, 160 Paywall Flows, 814 Winning Video Ads, App Store Preflight & 2.6M+ App Intelligence" width="100%" />
+  <img src="brand/png/readme-hero.png" alt="Stringers — 452 iOS UI Styles, 100 60fps Motions, 1,100+ Paywall Flows, 3,000+ Winning Promo Videos, App Store Preflight & 2.6M+ App Intelligence" width="100%" />
 </a>
 
 </div>
@@ -58,18 +58,18 @@ Coding agents already write code fast — what they lack is **real-device mobile
 ```text
   01 DISCOVER          02 DESIGN            03 MOTION            04 CONVERT
 ┌──────────────┐    ┌──────────────┐    ┌──────────────┐    ┌──────────────┐
-│  2.6M+ Apps  │    │  452 iOS     │    │  100 60fps   │    │ 160 iPhone   │
-│  430+ Niches │───▶│  UI Styles   │───▶│  SwiftUI &   │───▶│  Paywalls ×  │
-│ 12.4M Reviews│    │  DESIGN.md   │    │ Expo Motions │    │  Backlash %  │
+│  2.6M+ Apps  │    │  452 iOS     │    │  100 60fps   │    │ 1,100+ Real  │
+│  570+ Niches │───▶│  UI Styles   │───▶│  SwiftUI &   │───▶│  Paywalls ×  │
+│  18M+ Reviews│    │  DESIGN.md   │    │ Expo Motions │    │  Backlash %  │
 └──────────────┘    └──────────────┘    └──────────────┘    └──────┬───────┘
                                                                    │
        ┌───────────────────────────────────────────────────────────┘
        ▼
   05 STORE & ASO       06 SHIP              07 GROW              + DESIGN SKILLS
 ┌──────────────┐    ┌──────────────┐    ┌──────────────┐    ┌──────────────┐
-│ 1,000 US iOS │    │   26-Rule    │    │ 817 Winning  │    │ 1,000+ Tests │
-│ Storefronts  │───▶│   Offline    │───▶│  Video Ads   │  + │ Open-Source  │
-│ 1290×2796 UI │    │  Preflight   │    │  + 26 Plays  │    │ Design Skills│
+│ 1,000 US iOS │    │   26-Rule    │    │  Real Viral  │    │ 1,000+ Tests │
+│ Storefronts  │───▶│   Offline    │───▶│ 3,000+ Promo │  + │ Open-Source  │
+│ 1290×2796 UI │    │  Preflight   │    │ Videos & Ads │    │ Design Skills│
 └──────────────┘    └──────────────┘    └──────────────┘    └──────────────┘
 
               npx skills add komako-workshop/stringers
@@ -81,14 +81,14 @@ Coding agents already write code fast — what they lack is **real-device mobile
 | Pillar | What Your AI Gets | Zero-Login | Explore |
 |---|---|---|---|
 | **Mobile UI Styles** | 452 iOS Simulator-rendered design systems (`DESIGN.md` + 4-screen strips + `/ui-inspire` 4×4 preview gallery + anti-AI-slop craft floor) for SwiftUI, Expo, RN & Flutter | 100% free via Skill | [Browse 452 Styles](https://stringers.io/en/styles/) |
-| **60fps Mobile Motions** | 100 on-device 60fps micro-interactions, spring physics, shaders & AI orbs (100 SwiftUI · 97 Expo · 66 interactive playable) | 100% free via Skill (`index.tsv` + source) | [Play 100 Motions](https://stringers.io/en/motion/) |
-| **Onboarding & Paywalls** | 160 real iPhone-captured flows (1,709 screens) paired with monthly revenue, ad activity, App Store **billing-backlash %** & objective `FLOW.md` | 100% free via Skill | [Inspect 160 Flows](https://stringers.io/en/flows/) |
-| **Promo Videos (Social + Ads)** | 1,140 viral TikTok & Reels posts (964 videos + 176 photo carousels from earning new apps) + 817 evergreen Meta video ads (60–865d live), all with deep `.md` teardowns & raw media | 100% free via Skill | [Study 1,957 Clips](https://stringers.io/en/ads/) |
+| **60fps Mobile Motions** | 100 on-device 60fps micro-interactions, spring physics, shaders & AI orbs (100 SwiftUI · 100 Expo · 66 interactive playable) | 100% free via Skill (`index.tsv` + source) | [Play 100 Motions](https://stringers.io/en/motion/) |
+| **Onboarding & Paywalls** | 1,100+ real iPhone-captured flows paired with monthly revenue, ad activity, App Store **billing-backlash %** & objective `FLOW.md` | 100% free via Skill | [Inspect 1,100+ Flows](https://stringers.io/en/flows/) |
+| **Promo Videos (Social + Ads)** | 3,000+ viral TikTok & Reels posts (videos & photo carousels from earning new apps) + evergreen Meta video ads (60–865d live), all with deep `.md` teardowns & raw media | 100% free via Skill | [Study 3,000+ Clips](https://stringers.io/en/ads/) |
 | **Store Listing & ASO** | 1,000 top-earning US non-game iOS storefronts across 24 categories: real 30-char Titles/Subtitles, 6.5"–6.9" screenshot galleries, `.md` teardowns, 22 conversion patterns, `?pick=` direction board & `1290×2796` rendering | 100% free via Skill | [Explore 1,000 Storefronts](https://stringers.io/en/aso/) |
 | **App Store Preflight** | Deterministic zero-dependency Python scanner (`stringer-preflight`): 26 rejection rules, `file:line` + Apple guideline + PreToolUse submit hook | 100% free & offline | [Preflight Docs](https://stringers.io/en/preflight/) |
 | **Open-Source Design Skills** | 1,000+ open-source design Skills (UI, motion, video, slides, diagrams), each tested with vs. without the Skill on the same brief: test cards, an excluded list with reasons & an advisor `?pick=` comparison board with tailored reasons ([Awesome List](https://github.com/komako-workshop/awesome-tested-design-skills)) | 100% free via Skill | [Compare 1,000+ Design Skills](https://stringers.io/en/skills/) |
 | **Stringers Playbooks** | 54 bilingual (EN + 中文) hands-on playbooks in 6 pillars — idea validation & competitor teardown, product design, monetization & paywalls, growth & acquisition, App Review & ops, and 16 vertical niches — each walking one job step by step on live Stringers data with copy-ready AI prompts; searched with a zero-dependency `research.py grep` / `read` script over the 7-column `index.tsv` | 100% free via Skill, no API key | [Read 54 Playbooks](https://stringers.io/en/playbooks/) |
-| **2.6M+ App Market Intel** | Revenue, downloads, 7d velocity, 430+ niches, 300+ early birds, 12.4M reviews, 4-platform ads, DuckDB SQL & shareable boards | Zero-login live trial → free API Key | [Get Free API Key](https://stringers.io/en/start.html#key) |
+| **2.6M+ App Market Intel** | Revenue, downloads, 7d velocity, 570+ niches, 300+ early birds, 18M+ reviews, 4-platform ads, DuckDB SQL & shareable boards | Zero-login live trial → free API Key | [Get Free API Key](https://stringers.io/en/start.html#key) |
 
 ---
 
@@ -265,14 +265,14 @@ All 23 tools are read-only queries against the live Stringers database (18 work 
 
 | Tool | Access | What it does |
 |---|:---:|---|
-| `search_flows` | Trial | Search 160 real iPhone-captured Onboarding & Paywall flows by niche, revenue, exit offer, trial timeline, or early rating prompt (includes paywall-backlash %) |
+| `search_flows` | Trial | Search 1,100+ real iPhone-captured Onboarding & Paywall flows by niche, revenue, exit offer, trial timeline, or early rating prompt (includes paywall-backlash %) |
 | `get_flow` | Trial | Objective `FLOW.md` fact sheet for one app (revenue + backlash % + sample 1★ quote + screen-by-screen copy table + full-res screenshot URLs) |
-| `search_ad_plays` | Trial | Search 1,140 viral TikTok/Reels social posts (videos & carousels) and 817 evergreen Meta ads by track, category, source, or format |
+| `search_ad_plays` | Trial | Search 3,000+ viral TikTok/Reels social posts (videos & carousels) and evergreen Meta ads by track, category, source, or format |
 | `get_ad_teardown` | Trial | Frame-by-frame teardown of one winning video ad |
 | `search_aso_patterns` | Trial | Search 1,000 top-earning US iOS storefronts and 22 ASO conversion patterns |
 | `get_aso_teardown` | Trial | One storefront's ASO teardown: Title/Subtitle 60-char audit, slide-by-slide conversion table, screenshot URLs |
 | `check_aso_keywords` | Trial | Live check for up to 5 keywords: Apple Ads Top-500 popularity (1–100 + genre rank), Apple Search autocomplete long-tails, Top-10 revenue ceiling & ratings difficulty |
-| `list_waves` | Trial | Profitable niches (430+) ranked by recent earning entrants; supports `q`, `category`, `store`, `detail=true`, `offset` |
+| `list_waves` | Trial | Profitable niches (570+) ranked by recent earning entrants; supports `q`, `category`, `store`, `detail=true`, `offset` |
 | `get_wave` | Trial | Full niche dossier: positioning, month-by-month entry pace, every earning member; pass any app to find its niche & entry rank |
 | `list_early_apps` | Trial | Recently launched apps (300+) already earning with zero look-alikes yet; supports `q`, `category`, `store`, `min_rev`, sorting |
 | `search_apps` | Trial | Hybrid semantic + keyword search across 2.6M+ apps (`rev_min`, `downloads_min`, `delta_7d_min`, `wow_min`, `dev_apps_max`, `ads_max`, `small_team`, etc.) |
@@ -283,7 +283,7 @@ All 23 tools are read-only queries against the live Stringers database (18 work 
 | `search_styles` | Trial | Search 452 curated mobile app UI styles and 300 brand-inspired `DESIGN.md` files (color tokens, typography, components, reference screens) |
 | `search_motions` | Trial | Search 100 real-device 60fps interaction motions with runnable SwiftUI / Expo (Reanimated) source |
 | `search_preflight` | Trial | Search the 26 high-frequency App Store rejection rules and their fixes, plus the 5 manual pre-submission checks |
-| `get_reviews` | API Key | Batch real user reviews & star distribution for 1–10 apps (12.41M reviews indexed) to surface shared 1–2★ pain points |
+| `get_reviews` | API Key | Batch real user reviews & star distribution for 1–10 apps (18M+ reviews indexed) to surface shared 1–2★ pain points |
 | `compare_apps` | API Key | 2–3 competitors side by side: revenue, downloads, top markets, ad activity, and real 1–2★ reviews |
 | `research_app` | API Key | Full single-app research bundle (revenue, reviews, charts, release notes, 4-platform ads, write-ups) + web verification checklist |
 | `query_sql` | API Key | Read-only DuckDB SQL across the 2.6M+ app database for distributions, percentiles, and custom cross-category analysis |
@@ -355,8 +355,8 @@ This repository is the public access layer (docs, Claude Code plugin, Agent Skil
   - [`scripts/stringers.py`](skills/stringers/scripts/stringers.py) — zero-dependency CLI for every library and the live API ([`references/data-layer.md`](skills/stringers/references/data-layer.md))
   - [`references/design.md`](skills/stringers/references/design.md), [`craft-floor.md`](skills/stringers/references/craft-floor.md), [`mobile-stacks.md`](skills/stringers/references/mobile-stacks.md) — mobile UI design
   - [`references/motion.md`](skills/stringers/references/motion.md) — 100 on-device 60fps SwiftUI & Expo motions
-  - [`references/flows.md`](skills/stringers/references/flows.md) — 160 real onboarding & paywall teardowns
-  - [`references/ads.md`](skills/stringers/references/ads.md) — 1,140 viral social posts (videos & carousels) + 817 evergreen Meta video ads
+  - [`references/flows.md`](skills/stringers/references/flows.md) — 1,100+ real onboarding & paywall teardowns
+  - [`references/ads.md`](skills/stringers/references/ads.md) — 3,000+ viral social posts (videos & carousels) + evergreen Meta video ads
   - [`references/aso.md`](skills/stringers/references/aso.md) — 1,000 top-earning iOS storefronts, 22 conversion patterns & `1290×2796` screenshot rendering
   - [`references/research.md`](skills/stringers/references/research.md) — 54 hands-on Stringers Playbooks + [`scripts/research.py`](skills/stringers/scripts/research.py) (`grep` the 7-column index, `read` a playbook)
   - [`references/market.md`](skills/stringers/references/market.md) — 2.6M+ app market intelligence & zero-login trial

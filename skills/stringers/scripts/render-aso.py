@@ -41,7 +41,7 @@ def find_chrome():
     candidates = ['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
                   '/Applications/Chromium.app/Contents/MacOS/Chromium']
     for cache in ('.cache/ms-playwright', 'Library/Caches/ms-playwright'):
-        for exe in ('chrome', 'chrome-headless-shell', 'Chromium', 'Google Chrome for Testing'):
+        for exe in ('chrome-headless-shell', 'chrome', 'Chromium', 'Google Chrome for Testing'):
             candidates += sorted(glob.glob(os.path.join(home, cache, '**', exe), recursive=True), reverse=True)
     for path in candidates:
         if os.path.isfile(path) and os.access(path, os.X_OK):
@@ -109,13 +109,16 @@ def shoot(chrome, url, png, w, h, tries=3, wait=30):
     for _ in range(tries):
         if os.path.exists(png):
             os.remove(png)
-        profile = tempfile.mkdtemp()
+        profile = tempfile.mkdtemp(dir='/tmp' if os.path.isdir('/tmp') else None)
+        env = os.environ.copy()
+        if os.path.isdir('/tmp'):
+            env['TMPDIR'] = '/tmp'
         proc = subprocess.Popen([chrome, '--headless', '--no-sandbox', '--disable-gpu', '--hide-scrollbars',
                                  '--no-first-run', '--disable-extensions', '--disable-sync',
                                  '--disable-background-networking', '--disable-component-update',
                                  '--force-device-scale-factor=1', '--window-size=%d,%d' % (w, h),
                                  '--user-data-dir=' + profile, '--screenshot=' + png, url],
-                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True, env=env)
         try:
             code = proc.wait(timeout=wait)
         except subprocess.TimeoutExpired:

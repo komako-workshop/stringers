@@ -8,7 +8,7 @@ Read [../references/flows.md](../references/flows.md) for the library vocabulary
 
 ## Tools you have
 
-- **Real-Device Flows Library (480+ earning apps)** — complete cold-start sequences, stage order, permission/login placement, and real screenshots:
+- **Real-Device Flows Library (1,100+ earning apps)** — complete cold-start sequences, stage order, permission/login placement, and real screenshots:
   ```bash
   S flows search "news research indie" --has-paywall --limit 15
   S flows get <slug>                 # screen-by-screen stages (Hook, Onboarding, Proof & Value, Permission, Account, Paywall)
